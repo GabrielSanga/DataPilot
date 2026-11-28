@@ -4,7 +4,6 @@ using DataPilot.Core.Models;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
-using DataPilot.Wpf.Services;
 using DataPilot.Wpf.ViewModels;
 using DataPilot.Wpf.Views;
 
@@ -38,7 +37,7 @@ public partial class App : Application
         var leitorTasks = new LeitorTasks(caminhoFontes ?? Constantes.RaizFontesPadrao);
 
         // Cria a ViewModel principal
-        _ViewModel = new MainViewModel(pasta, TimeProvider.System, Dispatcher, dados, abertura, new InteracaoJanelas(), leitorTasks);
+        _ViewModel = new MainViewModel(pasta, TimeProvider.System, Dispatcher, dados, abertura, leitorTasks);
 
         // Cria o WPF principal com a ViewModel
         var janela = new MainWindow { DataContext = _ViewModel };

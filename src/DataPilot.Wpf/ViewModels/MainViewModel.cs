@@ -13,8 +13,9 @@ using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Core.Validation;
+using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Helpers;
-using DataPilot.Wpf.Services;
+using DataPilot.Wpf.Views;
 
 namespace DataPilot.Wpf.ViewModels;
 
@@ -26,7 +27,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly ArquivoDeDados _dados;
     private readonly string _pastaStatus;
     private readonly AberturaSessao _abertura;
-    private readonly IInteracao _interacao;
     private readonly LeitorTasks _leitorTasks;
     private RetratoPasta? _retrato;
     private EstadoDados _estadoDados = EstadoDados.Vazio;
@@ -53,14 +53,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _mensagemEhErro;
     [ObservableProperty] private bool _temMensagem;
 
-    public MainViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, AberturaSessao abertura, IInteracao interacao, LeitorTasks leitorTasks)
+    public MainViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, AberturaSessao abertura, LeitorTasks leitorTasks)
     {
         _leitorTasks = leitorTasks;
         _relogio = relogio;
         _dispatcher = dispatcher;
         _dados = dados;
         _abertura = abertura;
-        _interacao = interacao;
         _sessoes = new DemandaItem(DemandaItem.ChaveSessoes, true, this);
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
@@ -78,11 +77,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         var estado = _dados.Carregar();
         var semSalvar = estado.Disponivel ? null : $"Não é possível salvar: o arquivo de dados está ilegível ({TextoExibicao.Limpar(estado.Erro ?? "")}).";
-        _interacao.DialogoConfiguracoes(_pastaStatus, estado.Configuracoes, semSalvar, c =>
+        Dialogos.Mostrar(new ConfiguracoesWindow(_pastaStatus, estado.Configuracoes, semSalvar, c =>
         {
             var r = _dados.SalvarConfiguracoes(c);
             return r.Ok ? null : r.Erro;
-        });
+        }));
     }
 
     // -------------------- DEMANDA -------------------------- \\
@@ -92,13 +91,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (!DadosDisponiveis) return;
         string? criada = null;
 
-        _interacao.DialogoTrabalho(null, titulo =>
+        Dialogos.Mostrar(new DemandaWindow(null, titulo =>
         {
             var r = _dados.CriarDemanda(titulo, _relogio.GetUtcNow());
             if (!r.Ok) return r.Erro;
             criada = r.Valor;
             return null;
-        });
+        }));
 
         if (criada is null) return;
         RecarregarEAplicar();
@@ -108,11 +107,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     internal void EditarDemanda(DemandaItem item)
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeEditar(demanda)) return;
-        var editou = _interacao.DialogoTrabalho(demanda.Titulo, titulo =>
+        var editou = Dialogos.Mostrar(new DemandaWindow(demanda.Titulo, titulo =>
         {
             var r = _dados.EditarDemanda(demanda.Id, titulo);
             return r.Ok ? null : r.Erro;
-        });
+        }));
         if (editou) RecarregarEAplicar();
     }
 
@@ -125,7 +124,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 ? "\"Sessões\" não pode ser arquivada." : "O trabalho já está arquivado.");
             return;
         }
-        if (item.TemSessaoEmAndamento && !_interacao.Confirmar("Arquivar o trabalho?", "Este trabalho tem sessões em andamento.", "Arquivar"))
+        if (item.TemSessaoEmAndamento && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem sessões em andamento.", "Arquivar"))
             return;
         var r = _dados.ArquivarDemanda(demanda.Id);
         RecarregarEAplicar();
@@ -158,11 +157,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeVincularRepositorio(demanda)) return;
 
-        var vinculou = _interacao.DialogoRepositorio(_leitorTasks.Raiz, null, null, (pasta, change) =>
+        var vinculou = Dialogos.Mostrar(new VincularRepositorioWindow(_leitorTasks.Raiz, null, null, (pasta, change) =>
         {
             var r = _dados.VincularRepositorio(demanda.Id, pasta, change);
             return r.Ok ? null : r.Erro;
-        });
+        }));
         if (vinculou) RecarregarEAplicar();
     }
 
@@ -175,7 +174,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             var msg = n == 1
                 ? "A sessão registrada neste repositório deixará de poder ser retomada neste trabalho."
                 : $"As {n} sessões registradas neste repositório deixarão de poder ser retomadas neste trabalho.";
-            if (!_interacao.Confirmar($"Remover o repositório {card.Pasta}?", msg, "Remover repositório")) return;
+            if (!Dialogos.Confirmar($"Remover o repositório {card.Pasta}?", msg, "Remover repositório")) return;
         }
         var r = _dados.RemoverRepositorio(card.DemandaId, card.Pasta);
         RecarregarEAplicar();
@@ -187,11 +186,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (!DadosDisponiveis) return;
         var demanda = _estadoDados.Demandas.FirstOrDefault(d => string.Equals(d.Id, card.DemandaId, StringComparison.OrdinalIgnoreCase));
         var atual = demanda?.Repositorios.FirstOrDefault(r => string.Equals(r.Pasta, card.Pasta, StringComparison.OrdinalIgnoreCase))?.OpenspecChange;
-        var trocou = _interacao.DialogoRepositorio(_leitorTasks.Raiz, card.Pasta, atual, (pasta, change) =>
+        var trocou = Dialogos.Mostrar(new VincularRepositorioWindow(_leitorTasks.Raiz, card.Pasta, atual, (pasta, change) =>
         {
             var r = _dados.DefinirChange(card.DemandaId, pasta, change);
             return r.Ok ? null : r.Erro;
-        });
+        }));
         if (trocou) RecarregarEAplicar();
     }
 
@@ -234,13 +233,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     // assíncrono mantém o botão desabilitado até ela terminar.
     private static Task<Resultado> Abrir(Func<Resultado> abertura) => Task.Run(abertura);
 
+    private static NovaSessaoEscolha? PedirNovaSessao()
+    {
+        var janela = new NovaSessaoWindow();
+        return Dialogos.Mostrar(janela) ? new NovaSessaoEscolha(janela.AgenteEscolhido, janela.Rotulo) : null;
+    }
+
     internal async Task NovaSessao(CardItem card)
     {
         if (!DadosDisponiveis) return;
         var demanda = DemandaSelecionada?.Demanda;
         if (demanda is null || !RegrasDemanda.PodeAbrirNovaSessao(demanda)) return;
 
-        var escolha = _interacao.PedirNovaSessao();
+        var escolha = PedirNovaSessao();
         if (escolha is null) return;
 
         var r = await Abrir(() => _abertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.Rotulo));
@@ -251,7 +256,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     internal async Task NovaSessaoEmSessoes(DemandaItem item)
     {
         if (!DadosDisponiveis) return;
-        var caminho = _interacao.EscolherPasta(_leitorTasks.Raiz);
+        var caminho = Dialogos.EscolherPasta(_leitorTasks.Raiz);
         if (caminho is null) return;
         var pasta = EscolhaDePasta.Validar(_leitorTasks.Raiz, caminho);
         if (!pasta.Ok)
@@ -260,7 +265,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var escolha = _interacao.PedirNovaSessao();
+        var escolha = PedirNovaSessao();
         if (escolha is null) return;
 
         var r = await Abrir(() => _abertura.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.Rotulo));
@@ -273,7 +278,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (!DadosDisponiveis) return;
 
         if (RegrasExibicao.ExigeConfirmacao(item.Status)
-            && !_interacao.Confirmar("Abrir outra aba desta sessão?",
+            && !Dialogos.Confirmar("Abrir outra aba desta sessão?",
                 $"Esta sessão aparece como \"{item.StatusTexto}\" e pode já estar aberta no terminal.", "Abrir outra aba"))
             return;
 
@@ -302,11 +307,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
         var sugerida = pastas.FirstOrDefault(p => RegrasVinculo.PastaCoincide(lida.Cwd, p));
-        var escolhida = _interacao.EscolherRepositorio(pastas, sugerida);
+        var escolhida = Dialogos.EscolherRepositorio(pastas, sugerida);
         if (escolhida is null) return;
 
         if (RegrasVinculo.AvisarPastaDivergente(lida.Cwd, escolhida)
-            && !_interacao.Confirmar("Retomar mesmo assim?",
+            && !Dialogos.Confirmar("Retomar mesmo assim?",
                 $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(lida.Cwd)}\", mas o repositório escolhido é \"{escolhida}\". "
                 + "A retomada pode não encontrar a conversa.", "Retomar"))
             return;
@@ -319,7 +324,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     internal void ExcluirSessao(SessaoItem item)
     {
         if (!DadosDisponiveis) return;
-        if (!_interacao.Confirmar("Excluir esta sessão?",
+        if (!Dialogos.Confirmar("Excluir esta sessão?",
                 "A conversa não é apagada, mas a sessão some do painel e não volta a aparecer.", "Excluir sessão"))
             return;
 
@@ -387,17 +392,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         var descricao = $"{Agentes.Nome(agente)}, pasta {TextoExibicao.NomePasta(cwd)}, sessão {TextoExibicao.Limpar(sessionId)}";
-        var vinculou = _interacao.DialogoVincularSessao(descricao, opcoes, escolha =>
+        var vinculou = Dialogos.Mostrar(new VincularSessaoWindow(descricao, opcoes, escolha =>
         {
             if (RegrasVinculo.AvisarPastaDivergente(cwd, escolha.Repositorio)
-                && !_interacao.Confirmar("Vincular mesmo assim?",
+                && !Dialogos.Confirmar("Vincular mesmo assim?",
                     $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(cwd)}\", mas o repositório escolhido é \"{escolha.Repositorio}\". "
                     + "Ao retomar, o agente pode não encontrar a conversa.", "Vincular"))
                 return ""; // não confirmou: o diálogo continua aberto
 
             var r = _dados.VincularSessao(pedido, escolha.DemandaId, escolha.Repositorio, escolha.Rotulo, _relogio.GetUtcNow());
             return r.Ok ? null : r.Erro;
-        });
+        }));
         if (vinculou) RecarregarEAplicar();
     }
 
