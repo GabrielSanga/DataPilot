@@ -758,7 +758,7 @@ public class DadosPainelTests
         Assert.NotNull(estado.Erro);
         Assert.Empty(estado.Demandas);
 
-        Assert.False(dados.CriarDemanda("A", "A", null, Fabrica.Agora).Ok);
+        Assert.False(dados.CriarDemanda("A", Fabrica.Agora).Ok);
         Assert.False(dados.EditarDemanda("A", "A").Ok);
         Assert.False(dados.ArquivarDemanda("A").Ok);
         Assert.False(dados.DesarquivarDemanda("A").Ok);
@@ -784,6 +784,7 @@ public class DadosPainelTests
         using var _p = pasta;
 
         Assert.True(dados.CriarDemanda("CHG-2", "Y", null, Fabrica.Agora).Ok);
+        Assert.True(dados.CriarDemanda("Criado pelo painel", Fabrica.Agora).Ok);
         Assert.True(dados.EditarDemanda("CHG-1", "X2").Ok);
         Assert.True(dados.VincularRepositorio("CHG-2", "B").Ok);
         Assert.True(dados.ArquivarDemanda("CHG-2").Ok);
@@ -812,7 +813,7 @@ public class DadosPainelTests
         // Um leitor sem compartilhamento de escrita faz a troca falhar.
         using (new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            var r = dados.CriarDemanda("B", "B", null, Fabrica.Agora);
+            var r = dados.CriarDemanda("B", Fabrica.Agora);
             Assert.False(r.Ok);
         }
 

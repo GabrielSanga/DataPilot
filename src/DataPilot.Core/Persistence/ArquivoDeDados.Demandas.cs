@@ -11,17 +11,6 @@ namespace DataPilot.Core.Persistence;
 
 public sealed partial class ArquivoDeDados
 {
-    public Resultado<string> CriarDemanda(string titulo, DateTimeOffset criadaEm, Func<Guid>? gerarGuid = null) => Criar(titulo, criadaEm, gerarGuid ?? Guid.NewGuid, idFixo: null);
-
-    internal Resultado<string> CriarDemandaComId(string id, string titulo, DateTimeOffset criadaEm)
-    {
-        if (!ValidadorEntrada.IdDemandaValido(id))
-            return Resultado<string>.Falha("Identificador inválido.");
-        if (RegrasDemanda.EhImplicita(id))
-            return Resultado<string>.Falha($"O identificador {RegrasDemanda.IdDemandaImplicita} é reservado.");
-        return Criar(titulo, criadaEm, Guid.NewGuid, idFixo: id);
-    }
-
     public Resultado EditarDemanda(string id, string titulo)
     {
         if (RegrasDemanda.EhImplicita(id))
@@ -48,8 +37,9 @@ public sealed partial class ArquivoDeDados
     public Resultado DesarquivarDemanda(string id) => DefinirArquivada(id, false);
 
 
-    private Resultado<string> Criar(string titulo, DateTimeOffset criadaEm, Func<Guid> guid, string? idFixo)
+    public Resultado<string> CriarDemanda(string titulo, DateTimeOffset criadaEm, Func<Guid>? gerarGuid = null)
     {
+        var guid = gerarGuid ?? Guid.NewGuid;
         var invalido = ValidarTitulo(titulo);
         if (invalido is not null) return Resultado<string>.Falha(invalido.Erro!);
 
@@ -63,12 +53,6 @@ public sealed partial class ArquivoDeDados
         existentes.Add(RegrasDemanda.IdDemandaImplicita);
 
         string? id = null;
-        if (idFixo is not null)
-        {
-            if (existentes.Contains(idFixo))
-                return Resultado<string>.Falha($"Já existe um trabalho com o identificador {idFixo}.");
-            id = idFixo;
-        }
         for (var tentativa = 0; tentativa < 100 && id is null; tentativa++)
         {
             var candidato = "t" + guid().ToString("N")[..8];
