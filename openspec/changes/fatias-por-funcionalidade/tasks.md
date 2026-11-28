@@ -41,7 +41,7 @@ Regras de todo grupo:
   - Esc cancela.
 
   Revisar o molde com o usuário antes do grupo 3
-- [ ] 2.6 Atualizar o `docs/arquitetura.md` com Configurações como exemplo do molde (os quatro arquivos e o caminho de um clique). Verificar que os caminhos citados existem
+- [x] 2.6 Atualizar o `docs/arquitetura.md` com Configurações como exemplo do molde (os quatro arquivos e o caminho de um clique). Verificar que os caminhos citados existem
 
 ## 3. Demanda
 

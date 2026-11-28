@@ -25,7 +25,29 @@ Regra de formato do arquivo ou de segurança fica num lugar só, mesmo com dois 
 - `Features/Painel/PainelViewModel.cs` é o único arquivo com campos e construtor: estado da tela, `Recarregar`, a faixa de mensagem, o filtro e a seleção.
 - Cada funcionalidade acrescenta um `PainelViewModel.<Pasta>.cs` na pasta dela, com os commands, e obtém o Service dela por uma propriedade. Os Services não guardam estado.
 - Um `partial` nunca chama o de outra pasta.
+- O `partial` usa o namespace do painel (`DataPilot.Wpf.Features.Painel`), mesmo ficando na pasta da funcionalidade.
 - Os itens da lista (`Features/Painel/Itens`) chamam o painel diretamente.
+
+### O molde: Configurações
+
+Uma funcionalidade com diálogo que grava tem quatro peças, aqui em `src/DataPilot.Wpf/Features/Configuracoes`:
+
+| Arquivo | Papel |
+|---|---|
+| `PainelViewModel.Configuracoes.cs` | O command `AbrirConfiguracoes`, que monta o view model e mostra a janela. |
+| `ConfiguracoesWindow.xaml` e `.xaml.cs` | Os campos ligados por binding; o code-behind só define o `DataContext`, o foco e fecha em `Concluido`. |
+| `ConfiguracoesViewModel.cs` | Valida o formato do campo e chama o Service. Herda de `DialogoViewModel`. |
+| `ConfiguracoesService.cs` | Revalida, abre a edição e grava. |
+
+O caminho de um clique, de cima para baixo:
+
+1. O botão de configurações (`MainWindow.xaml`) aciona `AbrirConfiguracoesCommand`.
+2. `AbrirConfiguracoes` cria o `ConfiguracoesViewModel` e chama `Dialogos.Mostrar`.
+3. Enter ou "Salvar" aciona `SalvarCommand`: `ValidateAllProperties`; com erro, o texto aparece abaixo do campo e o diálogo continua aberto.
+4. `ConfiguracoesService.Salvar` confere o container de novo e grava pela `Edicao`.
+5. A recusa vai para `ErroGeral`; o sucesso dispara `Concluido`, e a janela fecha.
+
+Quando a pasta tem o nome de um tipo (`Configuracoes`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Models.Configuracoes;`.
 
 ### Gravação: edição explícita com `using`
 
@@ -45,7 +67,7 @@ A edição é curta e síncrona: dentro dela não há `await`, Docker nem diálo
 | Situação | Forma |
 |---|---|
 | Falha que o usuário precisa ver (validação, regra, ambiente) | `Resultado` ou `Resultado<T>`, sempre com a mensagem |
-| Bug ou estado impossível | Exceção que ninguém captura no caminho; o `App` a mostra na faixa do painel e recarrega |
+| Bug ou estado impossível | Exceção que ninguém captura no caminho; o `App` a mostra no diálogo ativo (`DialogoViewModel.ErroGeral`) ou na faixa do painel, e recarrega |
 | Registro de arquivo que não serve | Ignorado sem mensagem |
 | Usuário cancelou | Não é erro |
 | Estado contínuo (dados ou pasta de status indisponíveis) | Estado da tela (`EstadoDados`, `RetratoPasta`) |
@@ -76,8 +98,9 @@ Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiáv
 | Pasta | O que tem |
 |---|---|
 | `Features/Painel` | `MainWindow` e `PainelViewModel`, que traduz as ações da tela em chamadas ao Core; em `Itens`, os `*Item` (que expõem a visão) e `Sinal`. |
-| `Compartilhado` | `Dialogos` (perguntas e diálogos), `ConfirmacaoWindow`, `SincronizacaoColecao`, `TodosVerdadeiros` e o tema (`Tema.xaml`). |
-| `Views` | Diálogos que ainda não foram para a pasta da funcionalidade. Os que gravam recebem do painel o callback `aplicar`. |
+| `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
+| `Compartilhado` | `Dialogos` (perguntas e diálogos), `DialogoViewModel`, `ConfirmacaoWindow`, `SincronizacaoColecao`, `TodosVerdadeiros` e o tema (`Tema.xaml`). |
+| `Views` | Diálogos que ainda não foram para a pasta da funcionalidade. Os que gravam ainda recebem do painel o callback `aplicar`. |
 
 ## Container (`docker/`)
 

@@ -242,7 +242,9 @@ Só onde o tipo muda de papel:
 - `IInteracao` e `InteracaoJanelas` viram `Dialogos`;
 - `IDisparador`, `IExecutorProcesso` e as classes de disparo viram `IProcessos`, `Processos` e `Terminal`.
 
-Os demais tipos só mudam de pasta e de namespace. O namespace segue a pasta: `DataPilot.Wpf.Features.Demanda`, `DataPilot.Wpf.Compartilhado`, `DataPilot.Core`.
+Os demais tipos só mudam de pasta e de namespace. O namespace segue a pasta: `DataPilot.Wpf.Features.Demanda`, `DataPilot.Wpf.Compartilhado`, `DataPilot.Core`. A exceção são os `PainelViewModel.<Pasta>.cs`, que ficam no namespace do painel por serem partes da mesma classe.
+
+As pastas `Configuracoes` e `Demanda` têm o nome de tipos do Core, então o nome curto passa a apontar para o namespace. Onde o tipo é usado, um alias depois da linha do `namespace` resolve (`using Configuracoes = Core.Models.Configuracoes;`).
 
 ### 10. Testes
 
