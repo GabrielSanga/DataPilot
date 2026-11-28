@@ -187,7 +187,7 @@ public class AberturaContainerTests
             abertura.Nova("CHG-142", fora, Agente.Codex, null),
             abertura.NovaEmSessoes(fora, Agente.Claude, null),
         })
-            Assert.Equal(LocaisContainer.MensagemFora, r.Mensagem);
+            Assert.Equal(LocaisContainer.MensagemFora, r.Erro);
 
         Assert.Equal(antes, File.ReadAllText(dados.Caminho));
         Assert.Empty(disparador.Comandos);

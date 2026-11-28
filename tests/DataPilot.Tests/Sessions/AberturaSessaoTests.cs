@@ -58,7 +58,7 @@ public class AberturaSessaoTests
         disparador.Falhar = true;
         var r = abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null);
         Assert.False(r.Ok);
-        Assert.Contains("wt.exe", r.Mensagem);
+        Assert.Contains("wt.exe", r.Erro);
         Assert.Empty(dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes);
     }
 
@@ -129,6 +129,6 @@ public class AberturaSessaoTests
         disparador.Falhar = true;
         var r = abertura.Retomar(new SessaoRegistrada(Agente.Claude, IdFixo, "Faturamento", null, Fabrica.Agora, "CHG-142", "Ajuste NF-e"));
         Assert.False(r.Ok);
-        Assert.NotNull(r.Mensagem);
+        Assert.NotNull(r.Erro);
     }
 }

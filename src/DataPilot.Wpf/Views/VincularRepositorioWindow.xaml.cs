@@ -54,11 +54,11 @@ public partial class VincularRepositorioWindow : Window
         var r = EscolhaDePasta.Validar(_raiz, caminho);
         if (!r.Ok)
         {
-            ErroPasta.Text = r.Erro!;
+            ErroPasta.Text = r.Erro;
             BotaoEscolher.Focus();
             return true;
         }
-        DefinirPasta(r.Pasta!);
+        DefinirPasta(r.Valor);
         return true;
     }
 

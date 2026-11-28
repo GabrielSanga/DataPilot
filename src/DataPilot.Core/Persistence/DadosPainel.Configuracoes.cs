@@ -7,15 +7,15 @@ namespace DataPilot.Core.Persistence;
 public sealed partial class DadosPainel
 {
     /// <summary>Grava a seção <c>configuracoes</c> só com o container, preservando o resto do arquivo.</summary>
-    public ResultadoOperacao SalvarConfiguracoes(Configuracoes configuracoes)
+    public Resultado SalvarConfiguracoes(Configuracoes configuracoes)
     {
         if (!ValidadorEntrada.ContainerValido(configuracoes.Container))
-            return ResultadoOperacao.Falha(ValidadorEntrada.MensagemContainer);
+            return Resultado.Falha(ValidadorEntrada.MensagemContainer);
 
         return Alterar(raiz =>
         {
             raiz["configuracoes"] = new JsonObject { ["container"] = configuracoes.Container };
-            return ResultadoOperacao.Sucesso;
+            return Resultado.Sucesso;
         });
     }
 

@@ -242,16 +242,16 @@ public class DadosPainelTests
         using var _p = pasta;
         var r = dados.CriarDemanda("Ajuste NF-e", Fabrica.Agora);
         Assert.True(r.Ok);
-        Assert.Matches(@"\At[0-9a-f]{8}\z", r.Id!);
+        Assert.Matches(@"\At[0-9a-f]{8}\z", r.Valor!);
 
         var no = JsonNode.Parse(Texto(caminho))!["demandas"]!.AsArray().Single()!;
-        Assert.Equal(r.Id, (string?)no["id"]);
+        Assert.Equal(r.Valor, (string?)no["id"]);
         Assert.Equal("Ajuste NF-e", (string?)no["titulo"]);
         Assert.Equal(Fabrica.Agora, DateTimeOffset.Parse((string)no["criadaEm"]!));
         Assert.False((bool)no["arquivada"]!);
         Assert.Empty(no["repositorios"]!.AsArray());
         Assert.Null(no["openspecChange"]);
-        Assert.Equal(Fabrica.Agora, Demanda(dados, r.Id!).CriadaEm);
+        Assert.Equal(Fabrica.Agora, Demanda(dados, r.Valor!).CriadaEm);
     }
 
     [Fact]
@@ -261,13 +261,13 @@ public class DadosPainelTests
         using var _p = pasta;
         var primeiro = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000000");
         var segundo = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000000");
-        Assert.Equal("taaaaaaaa", dados.CriarDemanda("A", Fabrica.Agora, () => primeiro).Id);
+        Assert.Equal("taaaaaaaa", dados.CriarDemanda("A", Fabrica.Agora, () => primeiro).Valor);
 
         // O gerador repete o primeiro valor (também em maiúsculas no arquivo): o painel tenta outro.
         var guids = new Queue<Guid>([primeiro, primeiro, segundo]);
         var r = dados.CriarDemanda("B", Fabrica.Agora, guids.Dequeue);
         Assert.True(r.Ok);
-        Assert.Equal("tbbbbbbbb", r.Id);
+        Assert.Equal("tbbbbbbbb", r.Valor);
         Assert.Equal(2, dados.Carregar().Demandas.Count);
     }
 
@@ -290,7 +290,7 @@ public class DadosPainelTests
         using var _p = pasta;
         var r = dados.CriarDemanda(titulo, Fabrica.Agora);
         Assert.False(r.Ok);
-        Assert.NotNull(r.Mensagem);
+        Assert.NotNull(r.Erro);
         Assert.Equal(original, Texto(caminho));
     }
 
@@ -299,7 +299,7 @@ public class DadosPainelTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        var id = dados.CriarDemanda("X", Fabrica.Agora).Id!;
+        var id = dados.CriarDemanda("X", Fabrica.Agora).Valor!;
         dados.VincularRepositorio(id, "Faturamento");
         var demandas = JsonNode.Parse(Texto(caminho))!["demandas"]!.AsArray();
         Assert.Equal(id, (string?)Assert.Single(demandas)!["id"]);
@@ -310,7 +310,7 @@ public class DadosPainelTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        var id = dados.CriarDemanda("Antigo", Fabrica.Agora).Id!;
+        var id = dados.CriarDemanda("Antigo", Fabrica.Agora).Valor!;
         dados.VincularRepositorio(id, "A");
         dados.RegistrarSessao(id, "A", Agente.Claude, Id1, null, Fabrica.Agora);
 
@@ -325,7 +325,7 @@ public class DadosPainelTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        var id = dados.CriarDemanda("A", Fabrica.Agora).Id!;
+        var id = dados.CriarDemanda("A", Fabrica.Agora).Valor!;
         var antes = Texto(caminho);
         Assert.False(dados.EditarDemanda(id, "").Ok);
         Assert.False(dados.EditarDemanda(id, "a\nb").Ok);
@@ -418,7 +418,7 @@ public class DadosPainelTests
         var antes = Texto(caminho);
         var r = dados.VincularRepositorio("A", nome);
         Assert.False(r.Ok);
-        Assert.NotNull(r.Mensagem);
+        Assert.NotNull(r.Erro);
         Assert.Equal(antes, Texto(caminho));
     }
 

@@ -10,7 +10,7 @@ namespace DataPilot.Core.Persistence;
 
 public sealed partial class DadosPainel
 {
-    public ResultadoOperacao RegistrarSessao(string demandaId, string pasta, Agente agente, string sessionId, string? rotulo, DateTimeOffset criadaEm)
+    public Resultado RegistrarSessao(string demandaId, string pasta, Agente agente, string sessionId, string? rotulo, DateTimeOffset criadaEm)
         => Registrar(demandaId, pasta, agente, sessionId, rotulo, criadaEm, vinculadaEm: null, criarRepositorio: false);
 
     /// <summary>
@@ -20,18 +20,18 @@ public sealed partial class DadosPainel
     /// Uma sessão já registrada em "Sessões" (<c>sem-demanda</c>) é movida para a demanda escolhida, com o repositório
     /// e o rótulo escolhidos (sem rótulo escolhido, mantém o que tinha).
     /// </summary>
-    public ResultadoOperacao VincularSessao(PedidoVinculo pedido, string demandaId, string pasta, string? rotulo, DateTimeOffset vinculadaEm)
+    public Resultado VincularSessao(PedidoVinculo pedido, string demandaId, string pasta, string? rotulo, DateTimeOffset vinculadaEm)
     {
-        if (!ValidadorEntrada.RepositorioValido(pasta)) return ResultadoOperacao.Falha(ValidadorEntrada.MensagemRepositorio);
-        if (!ValidadorEntrada.IdentificadorValido(pedido.SessionId)) return ResultadoOperacao.Falha("Identificador de sessão inválido.");
-        if (rotulo is not null && !ValidadorEntrada.RotuloValido(rotulo)) return ResultadoOperacao.Falha(ValidadorEntrada.MensagemRotulo);
+        if (!ValidadorEntrada.RepositorioValido(pasta)) return Resultado.Falha(ValidadorEntrada.MensagemRepositorio);
+        if (!ValidadorEntrada.IdentificadorValido(pedido.SessionId)) return Resultado.Falha("Identificador de sessão inválido.");
+        if (rotulo is not null && !ValidadorEntrada.RotuloValido(rotulo)) return Resultado.Falha(ValidadorEntrada.MensagemRotulo);
 
         return Alterar(raiz =>
         {
             var demanda = EncontrarOuCriarImplicita(raiz, demandaId);
-            if (demanda is null) return ResultadoOperacao.Falha($"O trabalho {demandaId} não existe.");
+            if (demanda is null) return Resultado.Falha($"O trabalho {demandaId} não existe.");
             if (EstaArquivada(demanda))
-                return ResultadoOperacao.Falha($"O trabalho {demandaId} está arquivado.");
+                return Resultado.Falha($"O trabalho {demandaId} está arquivado.");
 
             var existente = SessoesComId(raiz, pedido.SessionId).FirstOrDefault();
             JsonObject? no = null;
@@ -40,7 +40,7 @@ public sealed partial class DadosPainel
                 // Só a sessão registrada em "Sessões" pode ser movida; as de um trabalho continuam onde estão.
                 var implicita = EncontrarDemanda(raiz, RegrasDemanda.IdDemandaImplicita);
                 if (RegrasDemanda.EhImplicita(demandaId) || implicita is null || !ContemSessao(implicita, pedido.SessionId))
-                    return ResultadoOperacao.Falha("Esta sessão já está registrada.");
+                    return Resultado.Falha("Esta sessão já está registrada.");
                 no = RetirarSessao(implicita, pedido.SessionId);
             }
 
@@ -54,12 +54,12 @@ public sealed partial class DadosPainel
             if (no is null)
             {
                 AdicionarSessao(repo, pedido.Agente, pedido.SessionId, rotulo, vinculadaEm, vinculadaEm);
-                return ResultadoOperacao.Sucesso;
+                return Resultado.Sucesso;
             }
             if (rotulo is not null) no["rotulo"] = rotulo;
             if (repo["sessoes"] is not JsonArray sessoes) repo["sessoes"] = sessoes = new JsonArray();
             sessoes.Add(no);
-            return ResultadoOperacao.Sucesso;
+            return Resultado.Sucesso;
         });
     }
 
@@ -67,7 +67,7 @@ public sealed partial class DadosPainel
     /// "Retomar" numa sessão que o painel não registrou: registra-a em "Sessões" (<c>sem-demanda</c>), no repositório
     /// escolhido, com <c>vinculadaEm</c>. Só o <see cref="PedidoVinculo"/> (agente e GUID canônico) vem do arquivo de status.
     /// </summary>
-    public ResultadoOperacao RegistrarRetomada(PedidoVinculo pedido, string pasta, DateTimeOffset vinculadaEm)
+    public Resultado RegistrarRetomada(PedidoVinculo pedido, string pasta, DateTimeOffset vinculadaEm)
         => Registrar(RegrasDemanda.IdDemandaImplicita, pasta, pedido.Agente, pedido.SessionId, null, vinculadaEm, vinculadaEm,
             criarRepositorio: true);
 
@@ -91,24 +91,24 @@ public sealed partial class DadosPainel
         return null;
     }
 
-    private ResultadoOperacao Registrar(string demandaId, string pasta, Agente agente, string sessionId, string? rotulo,
+    private Resultado Registrar(string demandaId, string pasta, Agente agente, string sessionId, string? rotulo,
         DateTimeOffset criadaEm, DateTimeOffset? vinculadaEm, bool criarRepositorio)
     {
-        if (!ValidadorEntrada.RepositorioValido(pasta)) return ResultadoOperacao.Falha(ValidadorEntrada.MensagemRepositorio);
-        if (!ValidadorEntrada.IdentificadorValido(sessionId)) return ResultadoOperacao.Falha("Identificador de sessão inválido.");
-        if (rotulo is not null && !ValidadorEntrada.RotuloValido(rotulo)) return ResultadoOperacao.Falha(ValidadorEntrada.MensagemRotulo);
+        if (!ValidadorEntrada.RepositorioValido(pasta)) return Resultado.Falha(ValidadorEntrada.MensagemRepositorio);
+        if (!ValidadorEntrada.IdentificadorValido(sessionId)) return Resultado.Falha("Identificador de sessão inválido.");
+        if (rotulo is not null && !ValidadorEntrada.RotuloValido(rotulo)) return Resultado.Falha(ValidadorEntrada.MensagemRotulo);
 
         return Alterar(raiz =>
         {
             var demanda = EncontrarOuCriarImplicita(raiz, demandaId);
-            if (demanda is null) return ResultadoOperacao.Falha($"O trabalho {demandaId} não existe.");
+            if (demanda is null) return Resultado.Falha($"O trabalho {demandaId} não existe.");
             if (vinculadaEm is not null && EstaArquivada(demanda))
-                return ResultadoOperacao.Falha($"O trabalho {demandaId} está arquivado.");
+                return Resultado.Falha($"O trabalho {demandaId} está arquivado.");
             var repo = EncontrarRepositorio(demanda, pasta);
             if (repo is null && !criarRepositorio)
-                return ResultadoOperacao.Falha($"O repositório {pasta} não está vinculado a este trabalho.");
+                return Resultado.Falha($"O repositório {pasta} não está vinculado a este trabalho.");
             if (SessoesComId(raiz, sessionId).Any())
-                return ResultadoOperacao.Falha("Esta sessão já está registrada.");
+                return Resultado.Falha("Esta sessão já está registrada.");
             if (repo is null)
             {
                 repo = NovoRepositorio(pasta);
@@ -116,7 +116,7 @@ public sealed partial class DadosPainel
             }
 
             AdicionarSessao(repo, agente, sessionId, rotulo, criadaEm, vinculadaEm);
-            return ResultadoOperacao.Sucesso;
+            return Resultado.Sucesso;
         });
     }
 
@@ -144,10 +144,10 @@ public sealed partial class DadosPainel
     /// identificador e a data à lista <c>excluidas</c>. Nada do agente nem da pasta de status é tocado. Excluir de novo
     /// uma sessão já excluída não duplica o item.
     /// </summary>
-    public ResultadoOperacao ExcluirSessao(Agente agente, string sessionId, DateTimeOffset excluidaEm)
+    public Resultado ExcluirSessao(Agente agente, string sessionId, DateTimeOffset excluidaEm)
     {
-        if (!Enum.IsDefined(agente)) return ResultadoOperacao.Falha("Agente inválido.");
-        if (!ValidadorEntrada.IdentificadorExclusaoValido(sessionId)) return ResultadoOperacao.Falha("Identificador de sessão inválido.");
+        if (!Enum.IsDefined(agente)) return Resultado.Falha("Agente inválido.");
+        if (!ValidadorEntrada.IdentificadorExclusaoValido(sessionId)) return Resultado.Falha("Identificador de sessão inválido.");
 
         return Alterar(raiz =>
         {
@@ -164,7 +164,7 @@ public sealed partial class DadosPainel
                     ["sessionId"] = sessionId,
                     ["excluidaEm"] = excluidaEm.ToString("o", CultureInfo.InvariantCulture),
                 });
-            return ResultadoOperacao.Sucesso;
+            return Resultado.Sucesso;
         });
     }
 
@@ -185,6 +185,6 @@ public sealed partial class DadosPainel
     }
 
     /// <summary>Remove o registro de uma sessão (também usado para desfazer o registro quando o terminal não abre). Nada do agente nem da pasta de status é tocado.</summary>
-    public ResultadoOperacao DesfazerRegistro(string sessionId)
-        => Alterar(raiz => RetirarSessoes(raiz, sessionId) ? ResultadoOperacao.Sucesso : ResultadoOperacao.Falha("Sessão não registrada."));
+    public Resultado DesfazerRegistro(string sessionId)
+        => Alterar(raiz => RetirarSessoes(raiz, sessionId) ? Resultado.Sucesso : Resultado.Falha("Sessão não registrada."));
 }

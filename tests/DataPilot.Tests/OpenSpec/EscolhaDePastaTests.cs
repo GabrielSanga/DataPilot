@@ -19,10 +19,10 @@ public class EscolhaDePastaTests
     {
         var r = EscolhaDePasta.Validar(Raiz, caminho);
         Assert.True(r.Ok);
-        Assert.Equal(nome, r.Pasta);
+        Assert.Equal(nome, r.Valor);
     }
 
-    private static ResultadoPasta ComoPasta(string caminho, LeituraSegura.TipoEntrada tipo = LeituraSegura.TipoEntrada.Normal)
+    private static Resultado<string> ComoPasta(string caminho, LeituraSegura.TipoEntrada tipo = LeituraSegura.TipoEntrada.Normal)
         => EscolhaDePasta.Validar(Raiz, caminho, _ => tipo);
 
     [Theory]
@@ -35,7 +35,7 @@ public class EscolhaDePastaTests
     {
         var r = ComoPasta(caminho + @"\");
         Assert.True(r.Ok, r.Erro);
-        Assert.Equal(caminho, r.Pasta);
+        Assert.Equal(caminho, r.Valor);
     }
 
     [Theory]
@@ -50,7 +50,7 @@ public class EscolhaDePastaTests
     {
         var r = ComoPasta(caminho);
         Assert.False(r.Ok);
-        Assert.Null(r.Pasta);
+        Assert.Null(r.Valor);
         Assert.Equal(LocaisContainer.MensagemFora, r.Erro);
     }
 

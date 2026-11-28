@@ -81,7 +81,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _interacao.DialogoConfiguracoes(_pastaStatus, estado.Configuracoes, semSalvar, c =>
         {
             var r = _dados.SalvarConfiguracoes(c);
-            return r.Ok ? null : r.Mensagem;
+            return r.Ok ? null : r.Erro;
         });
     }
 
@@ -95,8 +95,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _interacao.DialogoTrabalho(null, titulo =>
         {
             var r = _dados.CriarDemanda(titulo, _relogio.GetUtcNow());
-            if (!r.Ok) return r.Mensagem;
-            criada = r.Id;
+            if (!r.Ok) return r.Erro;
+            criada = r.Valor;
             return null;
         });
 
@@ -111,7 +111,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var editou = _interacao.DialogoTrabalho(demanda.Titulo, titulo =>
         {
             var r = _dados.EditarDemanda(demanda.Id, titulo);
-            return r.Ok ? null : r.Mensagem;
+            return r.Ok ? null : r.Erro;
         });
         if (editou) RecarregarEAplicar();
     }
@@ -129,7 +129,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         var r = _dados.ArquivarDemanda(demanda.Id);
         RecarregarEAplicar();
-        if (!r.Ok) MostrarErro(r.Mensagem ?? "Não foi possível arquivar o trabalho.");
+        if (!r.Ok) MostrarErro(r.Erro);
     }
 
     internal void DesarquivarDemanda(DemandaItem item)
@@ -137,7 +137,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
         var r = _dados.DesarquivarDemanda(demanda.Id);
         RecarregarEAplicar();
-        if (!r.Ok) MostrarErro(r.Mensagem ?? "Não foi possível desarquivar o trabalho.");
+        if (!r.Ok) MostrarErro(r.Erro);
     }
 
     partial void OnDemandaSelecionadaChanged(DemandaItem? value) => AtualizarProgresso();
@@ -161,7 +161,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var vinculou = _interacao.DialogoRepositorio(_leitorTasks.Raiz, null, null, (pasta, change) =>
         {
             var r = _dados.VincularRepositorio(demanda.Id, pasta, change);
-            return r.Ok ? null : r.Mensagem;
+            return r.Ok ? null : r.Erro;
         });
         if (vinculou) RecarregarEAplicar();
     }
@@ -179,7 +179,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
         var r = _dados.RemoverRepositorio(card.DemandaId, card.Pasta);
         RecarregarEAplicar();
-        if (!r.Ok) MostrarErro(r.Mensagem ?? "Não foi possível remover o repositório.");
+        if (!r.Ok) MostrarErro(r.Erro);
     }
 
     internal void TrocarChange(CardItem card)
@@ -190,7 +190,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var trocou = _interacao.DialogoRepositorio(_leitorTasks.Raiz, card.Pasta, atual, (pasta, change) =>
         {
             var r = _dados.DefinirChange(card.DemandaId, pasta, change);
-            return r.Ok ? null : r.Mensagem;
+            return r.Ok ? null : r.Erro;
         });
         if (trocou) RecarregarEAplicar();
     }
@@ -232,7 +232,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     // A verificação do container pode levar segundos: a abertura roda fora da thread de interface, e o comando
     // assíncrono mantém o botão desabilitado até ela terminar.
-    private static Task<ResultadoOperacao> Abrir(Func<ResultadoOperacao> abertura) => Task.Run(abertura);
+    private static Task<Resultado> Abrir(Func<Resultado> abertura) => Task.Run(abertura);
 
     internal async Task NovaSessao(CardItem card)
     {
@@ -245,7 +245,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         var r = await Abrir(() => _abertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.Rotulo));
         RecarregarEAplicar();
-        if (!r.Ok) MostrarErro(r.Mensagem ?? "Não foi possível abrir a sessão.");
+        if (!r.Ok) MostrarErro(r.Erro);
     }
 
     internal async Task NovaSessaoEmSessoes(DemandaItem item)
@@ -256,16 +256,16 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var pasta = EscolhaDePasta.Validar(_leitorTasks.Raiz, caminho);
         if (!pasta.Ok)
         {
-            MostrarErro(pasta.Erro!);
+            MostrarErro(pasta.Erro);
             return;
         }
 
         var escolha = _interacao.PedirNovaSessao();
         if (escolha is null) return;
 
-        var r = await Abrir(() => _abertura.NovaEmSessoes(pasta.Pasta!, escolha.Agente, escolha.Rotulo));
+        var r = await Abrir(() => _abertura.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.Rotulo));
         RecarregarEAplicar();
-        if (!r.Ok) MostrarErro(r.Mensagem ?? "Não foi possível abrir a sessão.");
+        if (!r.Ok) MostrarErro(r.Erro);
     }
 
     internal async Task Retomar(SessaoItem item)
@@ -280,7 +280,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (item.Registrada is { } registrada)
         {
             var r = await Abrir(() => _abertura.Retomar(registrada));
-            if (!r.Ok) MostrarErro(r.Mensagem ?? "Não foi possível retomar a sessão.");
+            if (!r.Ok) MostrarErro(r.Erro);
             return;
         }
         if (item.Lida is { } lida) await RetomarNaoRegistrada(lida);
@@ -313,7 +313,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         var r = await Abrir(() => _abertura.RetomarNaoRegistrada(pedido, escolhida));
         RecarregarEAplicar();
-        if (!r.Ok) MostrarErro(r.Mensagem ?? "Não foi possível retomar a sessão.");
+        if (!r.Ok) MostrarErro(r.Erro);
     }
 
     internal void ExcluirSessao(SessaoItem item)
@@ -325,7 +325,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         var r = _dados.ExcluirSessao(item.AgenteDaSessao, item.SessionId, _relogio.GetUtcNow());
         RecarregarEAplicar();
-        if (!r.Ok) MostrarErro(r.Mensagem ?? "Não foi possível excluir a sessão.");
+        if (!r.Ok) MostrarErro(r.Erro);
     }
 
     private bool LancamentoExiste(string id)
@@ -338,7 +338,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var r = await Abrir(() => _abertura.ReabrirLancamento(item.Id));
         RecarregarEAplicar();
         // Só é erro se o lançamento continua no arquivo, ou seja, se a falha foi ao gravar ou ao iniciar o terminal.
-        if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Mensagem ?? "Não foi possível abrir a sessão.");
+        if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Erro);
     }
 
     internal void CancelarLancamento(LancamentoItem item)
@@ -347,7 +347,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var r = _dados.DesfazerLancamento(item.Id);
         RecarregarEAplicar();
         // Só é erro se o lançamento continua no arquivo, ou seja, se a gravação falhou.
-        if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Mensagem ?? "Não foi possível cancelar o lançamento.");
+        if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Erro);
     }
 
     internal void VincularSessao(SessaoItem item)
@@ -396,7 +396,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 return ""; // não confirmou: o diálogo continua aberto
 
             var r = _dados.VincularSessao(pedido, escolha.DemandaId, escolha.Repositorio, escolha.Rotulo, _relogio.GetUtcNow());
-            return r.Ok ? null : r.Mensagem ?? "Não foi possível vincular a sessão.";
+            return r.Ok ? null : r.Erro;
         });
         if (vinculou) RecarregarEAplicar();
     }

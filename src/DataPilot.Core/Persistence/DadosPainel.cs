@@ -35,12 +35,12 @@ public sealed partial class DadosPainel(string caminho)
     // ---------- leitura ----------
     private readonly record struct Leitura(JsonObject Raiz, string? Erro);
 
-    private ResultadoOperacao Alterar(Func<JsonObject, ResultadoOperacao> mudanca)
+    private Resultado Alterar(Func<JsonObject, Resultado> mudanca)
     {
         using var _ = _trava.EnterScope();
         var leitura = Ler();
         if (leitura.Erro is not null)
-            return ResultadoOperacao.Falha($"Arquivo de dados ilegível ({leitura.Erro}): {Caminho}");
+            return Resultado.Falha($"Arquivo de dados ilegível ({leitura.Erro}): {Caminho}");
 
         var raiz = leitura.Raiz;
         if (raiz["demandas"] is not JsonArray) raiz["demandas"] = new JsonArray();
@@ -51,11 +51,11 @@ public sealed partial class DadosPainel(string caminho)
         try
         {
             Gravar(raiz);
-            return ResultadoOperacao.Sucesso;
+            return Resultado.Sucesso;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return ResultadoOperacao.Falha($"Não foi possível gravar {Caminho}: {e.Message}");
+            return Resultado.Falha($"Não foi possível gravar {Caminho}: {e.Message}");
         }
     }
     private void Gravar(JsonObject raiz)

@@ -82,7 +82,7 @@ public class VinculoSessaoTests
 
         var r = dados.VincularSessao(Pedido(), "CHG-142", "Faturamento", "revisão", quando);
 
-        Assert.True(r.Ok, r.Mensagem);
+        Assert.True(r.Ok, r.Erro);
         var sessao = Assert.Single(dados.Carregar().Demandas.Single(d => d.Id == "CHG-142").Repositorios.Single().Sessoes);
         Assert.Equal(Agente.Codex, sessao.Agente);
         Assert.Equal(IdCodex, sessao.SessionId);
@@ -112,7 +112,7 @@ public class VinculoSessaoTests
 
         var r = dados.VincularSessao(Pedido(), "CHG-142", "Estoque", null, Fabrica.Agora);
 
-        Assert.True(r.Ok, r.Mensagem);
+        Assert.True(r.Ok, r.Erro);
         var demanda = dados.Carregar().Demandas.Single(d => d.Id == "CHG-142");
         Assert.Equal(["Faturamento", "Estoque"], demanda.Repositorios.Select(x => x.Pasta));
         Assert.Equal(IdCodex, Assert.Single(demanda.Repositorios[1].Sessoes).SessionId);
@@ -153,7 +153,7 @@ public class VinculoSessaoTests
         var r = dados.VincularSessao(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora.AddHours(1));
 
         Assert.False(r.Ok);
-        Assert.Contains("já está registrada", r.Mensagem);
+        Assert.Contains("já está registrada", r.Erro);
         Assert.Equal(antes, File.ReadAllText(caminho));
     }
 
@@ -182,7 +182,7 @@ public class VinculoSessaoTests
         var antes = File.ReadAllText(caminho);
         var r = dados.VincularSessao(Pedido(), "CHG-150", "Faturamento", null, Fabrica.Agora);
         Assert.False(r.Ok);
-        Assert.Contains("arquivado", r.Mensagem);
+        Assert.Contains("arquivado", r.Erro);
         Assert.Equal(antes, File.ReadAllText(caminho));
     }
 
@@ -194,7 +194,7 @@ public class VinculoSessaoTests
         var antes = File.ReadAllText(caminho);
         var r = dados.VincularSessao(Pedido(), "NAO-EXISTE", "Faturamento", null, Fabrica.Agora);
         Assert.False(r.Ok);
-        Assert.Contains("não existe", r.Mensagem);
+        Assert.Contains("não existe", r.Erro);
         Assert.Equal(antes, File.ReadAllText(caminho));
     }
 
@@ -220,7 +220,7 @@ public class VinculoSessaoTests
 
         var r = dados.VincularSessao(PedidoVinculo.Criar(lida)!, "CHG-142", "Faturamento", null, Fabrica.Agora);
 
-        Assert.True(r.Ok, r.Mensagem);
+        Assert.True(r.Ok, r.Erro);
         var texto = File.ReadAllText(caminho);
         Assert.DoesNotContain(TextoReconhecivel, texto);
         Assert.DoesNotContain("Atencao", texto, StringComparison.OrdinalIgnoreCase);
