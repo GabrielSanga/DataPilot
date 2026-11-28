@@ -1,38 +1,25 @@
 using System.Windows;
 
-namespace DataPilot.Wpf.Views;
+namespace DataPilot.Wpf.Features.Demanda;
 
-/// <summary>Criar (título atual nulo) ou editar um trabalho, só pelo título. Só fecha quando <c>aplicar</c> grava sem recusa.</summary>
 public partial class DemandaWindow : Window
 {
-    private readonly Func<string, string?> _aplicar;
-
-    public DemandaWindow(string? tituloAtual, Func<string, string?> aplicar)
+    public DemandaWindow(DemandaViewModel viewModel)
     {
-        _aplicar = aplicar;
         InitializeComponent();
-        var novo = tituloAtual is null;
-        Title = novo ? "Novo trabalho" : "Editar trabalho";
-        TituloJanela.Text = Title;
-        Principal.Content = novo ? "Criar trabalho" : "Salvar trabalho";
-        if (tituloAtual is not null) CampoTitulo.Text = tituloAtual;
-        Loaded += (_, _) =>
+        DataContext = viewModel;
+        viewModel.Concluido += () => DialogResult = true;
+        Loaded += (_, _) => FocarTitulo();
+        // Depois de uma recusa, o foco volta ao campo com o texto selecionado. O Click vem antes do command.
+        Principal.Click += (_, _) => Dispatcher.BeginInvoke(() =>
         {
-            CampoTitulo.Focus();
-            CampoTitulo.SelectAll();
-        };
+            if (viewModel.HasErrors || viewModel.ErroGeral.Length > 0) FocarTitulo();
+        });
     }
 
-    private void Ok_Click(object sender, RoutedEventArgs e)
+    private void FocarTitulo()
     {
-        var erro = _aplicar(CampoTitulo.Text.Trim());
-        if (erro is null) DialogResult = true;
-        else
-        {
-            // O erro aparece junto do campo. Nada é apagado.
-            ErroTitulo.Text = erro;
-            CampoTitulo.Focus();
-            CampoTitulo.SelectAll();
-        }
+        CampoTitulo.Focus();
+        CampoTitulo.SelectAll();
     }
 }

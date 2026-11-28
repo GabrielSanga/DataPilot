@@ -79,29 +79,16 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public void NovaDemanda()
     {
         if (!DadosDisponiveis) return;
-        string? criada = null;
-
-        Dialogos.Mostrar(new DemandaWindow(null, titulo =>
-        {
-            var r = new DemandaService(_dados).Criar(titulo, _relogio.GetUtcNow());
-            if (!r.Ok) return r.Erro;
-            criada = r.Valor;
-            return null;
-        }));
-
-        if (criada is null) return;
+        var viewModel = new DemandaViewModel(new DemandaService(_dados), _relogio);
+        if (!Dialogos.Mostrar(new DemandaWindow(viewModel))) return;
         Recarregar();
-        SelecionarPorChave(Chave(criada));
+        SelecionarPorChave(Chave(viewModel.IdCriado!));
     }
 
     internal void EditarDemanda(DemandaItem item)
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeEditar(demanda)) return;
-        var editou = Dialogos.Mostrar(new DemandaWindow(demanda.Titulo, titulo =>
-        {
-            var r = new DemandaService(_dados).Editar(demanda.Id, titulo);
-            return r.Ok ? null : r.Erro;
-        }));
+        var editou = Dialogos.Mostrar(new DemandaWindow(new DemandaViewModel(new DemandaService(_dados), _relogio, demanda)));
         if (editou) Recarregar();
     }
 
