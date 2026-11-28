@@ -1,3 +1,4 @@
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core.OpenSpec;
@@ -47,10 +48,13 @@ public sealed partial class VincularRepositorioViewModel : DialogoViewModel
     /// <summary>Uma pasta foi escolhida, aceita ou recusada: a janela ajusta o foco.</summary>
     public event Action? PastaEscolhida;
 
-    /// <summary>Abre a escolha de pasta. Falso se o usuário cancelou; pasta recusada mostra o erro e mantém a anterior.</summary>
-    public bool EscolherPasta()
+    /// <summary>
+    /// Abre a escolha de pasta. Falso se o usuário cancelou; pasta recusada mostra o erro e mantém a anterior.
+    /// <paramref name="dono"/> é a janela do diálogo: no <c>Loaded</c> ela ainda não é a janela ativa.
+    /// </summary>
+    public bool EscolherPasta(Window dono)
     {
-        var caminho = Dialogos.EscolherPasta(_raiz);
+        var caminho = Dialogos.EscolherPasta(_raiz, dono);
         if (caminho is null) return false;
 
         var r = EscolhaDePasta.Validar(_raiz, caminho);
@@ -61,7 +65,7 @@ public sealed partial class VincularRepositorioViewModel : DialogoViewModel
     }
 
     [RelayCommand]
-    private void Escolher() => EscolherPasta();
+    private void Escolher(Window dono) => EscolherPasta(dono);
 
     private void DefinirPasta(string pasta)
     {

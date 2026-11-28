@@ -11,7 +11,7 @@
 
         <TextBlock Text="Pasta" Style="{StaticResource TextoCampo}"/>
         <DockPanel>
-            <Button x:Name="BotaoEscolher" DockPanel.Dock="Right" Content="Escolher pasta…" Margin="8,0,0,0" Command="{Binding EscolherCommand}"
+            <Button x:Name="BotaoEscolher" DockPanel.Dock="Right" Content="Escolher pasta…" Margin="8,0,0,0" Command="{Binding EscolherCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
                     Visibility="{Binding PodeEscolher, Converter={StaticResource BoolParaVisibilidade}}"/>
             <TextBox Text="{Binding Pasta, Mode=OneWay}" IsReadOnly="True" AutomationProperties.Name="Pasta"/>
         </DockPanel>

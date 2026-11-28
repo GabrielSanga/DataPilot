@@ -14,7 +14,7 @@ public partial class VincularRepositorioWindow : Window
         {
             if (!viewModel.PodeEscolher) Focar();
             // A escolha de pasta do Windows abre junto; cancelá-la fecha o diálogo sem vincular nada.
-            else if (!viewModel.EscolherPasta()) DialogResult = false;
+            else if (!viewModel.EscolherPasta(this)) DialogResult = false;
         };
 
         // Pasta recusada: o foco fica em "Escolher pasta…"; aceita: vai para a lista de changes.
