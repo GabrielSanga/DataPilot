@@ -105,7 +105,7 @@ Regras de todo grupo:
 - [x] 6.3 Mover `VisaoAgrupada`, `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao` para `Features/Painel/Visao`, com os tempos de inatividade e de sessão antiga como constantes locais. Mover os testes de `Display/` (menos os de `TextoExibicao`). Verificar com `dotnet test`
 - [x] 6.4 Mover `LeitorTasks`, `LocalizadorTasks` e `ContadorTarefas` para `Features/Painel/ProgressoOpenspec`, com os testes. Verificar com `dotnet test`
 - [x] 6.5 Deixar o `PainelViewModel.cs` só com o estado da tela, `Receber`/`Aplicar`, `Recarregar`, `Concluir`, a faixa, o filtro e a seleção. Verificar que nenhum `PainelViewModel*.cs` chama `Editar()` diretamente (`grep -rn "Editar()" src/DataPilot.Wpf/Features/*/PainelViewModel*.cs` não encontra nada)
-- [ ] 6.6 **[manual]** Testar o ciclo de leitura:
+- [x] 6.6 **[manual]** Testar o ciclo de leitura:
   - mudança de status de uma sessão aparece sem reiniciar;
   - sessão nova do Codex vinculada pelo lançamento;
   - F8, filtro de trabalhos ("Sessões" sempre visível), "mostrar antigas" e "mostrar arquivadas";
