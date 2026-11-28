@@ -1,7 +1,7 @@
-using DataPilot.Core.Persistence;
 using DataPilot.Core.Validation;
-using DataPilot.Tests.Persistence;
+using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Configuracoes;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.Configuracoes;
 

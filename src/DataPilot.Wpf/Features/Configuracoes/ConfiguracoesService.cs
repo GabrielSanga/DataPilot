@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 using DataPilot.Core.Validation;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Configuracoes;
 

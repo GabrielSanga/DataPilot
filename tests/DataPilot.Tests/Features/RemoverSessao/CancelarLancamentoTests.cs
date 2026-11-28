@@ -1,12 +1,12 @@
 using DataPilot.Core.Display;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
-using DataPilot.Tests.Persistence;
+using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.RemoverSessao;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 using DataPilot.Wpf.Features.Painel.Visao;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.RemoverSessao;
 

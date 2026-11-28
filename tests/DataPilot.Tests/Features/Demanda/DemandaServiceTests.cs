@@ -1,11 +1,11 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
-using DataPilot.Tests.Persistence;
+using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
-using static DataPilot.Tests.Persistence.DadosPainelTests;
+using DataPilot.Wpf.Compartilhado;
+using static DataPilot.Tests.Compartilhado.DadosPainelTests;
 
 namespace DataPilot.Tests.Features.Demanda;
 

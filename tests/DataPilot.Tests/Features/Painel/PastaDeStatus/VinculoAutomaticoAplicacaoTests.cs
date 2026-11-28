@@ -1,8 +1,8 @@
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.Painel.PastaDeStatus;
 

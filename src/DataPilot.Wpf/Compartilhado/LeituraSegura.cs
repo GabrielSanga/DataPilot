@@ -1,7 +1,8 @@
 using System.Text;
 using Microsoft.Win32.SafeHandles;
+using System.IO;
 
-namespace DataPilot.Core.Arquivos;
+namespace DataPilot.Wpf.Compartilhado;
 
 /// <summary>
 /// Único lugar que conhece as regras de leitura de pastas que pertencem ao usuário <c>ia</c>: nunca seguir atalho ou

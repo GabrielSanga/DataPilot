@@ -3,8 +3,9 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using DataPilot.Core.Models;
 using DataPilot.Core.Validation;
+using System.IO;
 
-namespace DataPilot.Core.Persistence;
+namespace DataPilot.Wpf.Compartilhado;
 
 public sealed partial class ArquivoDeDados
 {
@@ -165,7 +166,7 @@ public sealed partial class ArquivoDeDados
         internal static bool SessaoIgual(JsonObject sessao, string sessionId)
             => string.Equals(Texto(sessao, "sessionId"), sessionId, StringComparison.OrdinalIgnoreCase);
 
-        public static bool LancamentoIgual(JsonObject lancamento, string id)
+        internal static bool LancamentoIgual(JsonObject lancamento, string id)
             => string.Equals(Texto(lancamento, "id"), id, StringComparison.OrdinalIgnoreCase);
 
         private static bool PastaIgual(JsonObject repo, string pasta)

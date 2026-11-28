@@ -5,9 +5,10 @@ using System.Text;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Validation;
-using static DataPilot.Core.Persistence.ArquivoDeDados.Edicao;
+using System.IO;
+using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
-namespace DataPilot.Core.Persistence;
+namespace DataPilot.Wpf.Compartilhado;
 
 /// <summary>
 /// Arquivo de dados do painel (<c>demandas.json</c>). Lê como árvore JSON, altera só os nós que conhece

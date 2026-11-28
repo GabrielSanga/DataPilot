@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Models;
 using DataPilot.Tests.Helpers;
-using DataPilot.Tests.Persistence;
+using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Configuracoes;
 
 namespace DataPilot.Tests.Features.Configuracoes;

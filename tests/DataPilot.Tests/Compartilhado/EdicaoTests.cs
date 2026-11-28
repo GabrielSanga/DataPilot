@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
-using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Tests.Persistence;
+namespace DataPilot.Tests.Compartilhado;
 
 public class EdicaoTests
 {

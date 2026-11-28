@@ -1,9 +1,9 @@
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
 

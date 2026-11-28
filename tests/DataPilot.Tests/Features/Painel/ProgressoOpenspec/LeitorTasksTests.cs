@@ -1,9 +1,8 @@
 using System.Diagnostics;
 using System.Text;
 using DataPilot.Core.Models;
-using DataPilot.Core.OpenSpec;
 using DataPilot.Tests.Helpers;
-using DataPilot.Tests.Persistence;
+using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
 namespace DataPilot.Tests.Features.Painel.ProgressoOpenspec;

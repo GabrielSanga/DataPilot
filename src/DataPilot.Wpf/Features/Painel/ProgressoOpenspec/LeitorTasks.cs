@@ -1,9 +1,9 @@
-using DataPilot.Core.Arquivos;
 using System.Runtime.InteropServices;
 using System.Text;
 using DataPilot.Core.Models;
 using Microsoft.Win32.SafeHandles;
 using System.IO;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 

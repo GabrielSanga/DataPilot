@@ -1,6 +1,5 @@
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 
 namespace DataPilot.Wpf.Features.Painel.Visao;
 

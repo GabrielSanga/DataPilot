@@ -1,14 +1,14 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Features.RemoverSessao;
+using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Tests.Persistence;
+namespace DataPilot.Tests.Compartilhado;
 
 public class DadosPainelTests
 {

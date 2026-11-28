@@ -1,7 +1,6 @@
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DataPilot.Core.OpenSpec;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Repositorio;

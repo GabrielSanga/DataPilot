@@ -2,9 +2,9 @@ using System.Text.Json.Nodes;
 using DataPilot.Core.Display;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 using DataPilot.Core.Validation;
-using static DataPilot.Core.Persistence.ArquivoDeDados.Edicao;
+using DataPilot.Wpf.Compartilhado;
+using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Features.VincularSessao;
 

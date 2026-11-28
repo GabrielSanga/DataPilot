@@ -2,10 +2,10 @@ using System.IO;
 using System.Text.Json.Nodes;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Features.Painel.Visao;
-using static DataPilot.Core.Persistence.ArquivoDeDados.Edicao;
+using DataPilot.Wpf.Compartilhado;
+using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 

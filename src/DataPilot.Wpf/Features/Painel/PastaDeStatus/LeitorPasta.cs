@@ -1,6 +1,6 @@
-using DataPilot.Core.Arquivos;
 using DataPilot.Core.Models;
 using System.IO;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 

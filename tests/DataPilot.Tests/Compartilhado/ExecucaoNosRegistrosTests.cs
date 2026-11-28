@@ -1,13 +1,13 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.VincularSessao;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
+using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Tests.Persistence;
+namespace DataPilot.Tests.Compartilhado;
 
 /// <summary>Cenários de "Ambiente de execução nos registros" (dados-do-painel).</summary>
 public class ExecucaoNosRegistrosTests

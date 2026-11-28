@@ -1,10 +1,9 @@
 using System.Diagnostics;
-using DataPilot.Core.Arquivos;
 using DataPilot.Core.Models;
-using DataPilot.Core.OpenSpec;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Tests.OpenSpec;
+namespace DataPilot.Tests.Compartilhado;
 
 public class EscolhaDePastaTests
 {
