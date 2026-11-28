@@ -1,5 +1,7 @@
 ﻿using System.IO;
 using System.Windows;
+using System.Windows.Threading;
+using DataPilot.Core.Display;
 using DataPilot.Core.Models;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
@@ -47,6 +49,9 @@ public partial class App : Application
         // Mostra a janela principal
         janela.Show();
 
+        // Só depois de a janela existir há onde mostrar o erro; uma falha antes disso encerra o app.
+        DispatcherUnhandledException += ErroInesperado;
+
         // Inicia os processos da ViewModel
         _ViewModel.Iniciar();
     }
@@ -60,6 +65,19 @@ public partial class App : Application
     #endregion
 
     #region "Métodos (Private)"
+
+    /// <summary>
+    /// Único lugar que captura o que ninguém esperava (bug ou estado impossível) na thread da tela: o painel continua
+    /// aberto, mostra o erro na faixa e relê os dados.
+    /// </summary>
+    private void ErroInesperado(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        e.Handled = true;
+        _ViewModel!.MostrarErro("Ocorreu um erro inesperado e o painel foi recarregado. Confira a lista e tente de novo. "
+            + $"Detalhe: {TextoExibicao.Limpar(e.Exception.Message)}");
+        // shortcut: se a própria releitura for o que falha, o app encerra como antes; tratar aqui se isso acontecer.
+        _ViewModel.Recarregar();
+    }
 
     private static string? LerParametro(string[] args, string nome)
     {

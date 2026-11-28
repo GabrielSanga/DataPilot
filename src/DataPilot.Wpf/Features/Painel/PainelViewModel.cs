@@ -100,7 +100,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         }));
 
         if (criada is null) return;
-        RecarregarEAplicar();
+        Recarregar();
         SelecionarPorChave(Chave(criada));
     }
 
@@ -112,7 +112,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
             var r = _dados.EditarDemanda(demanda.Id, titulo);
             return r.Ok ? null : r.Erro;
         }));
-        if (editou) RecarregarEAplicar();
+        if (editou) Recarregar();
     }
 
     internal void ArquivarDemanda(DemandaItem item)
@@ -127,7 +127,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         if (item.TemSessaoEmAndamento && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem sessões em andamento.", "Arquivar"))
             return;
         var r = _dados.ArquivarDemanda(demanda.Id);
-        RecarregarEAplicar();
+        Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
 
@@ -135,7 +135,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
         var r = _dados.DesarquivarDemanda(demanda.Id);
-        RecarregarEAplicar();
+        Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
 
@@ -162,7 +162,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
             var r = _dados.VincularRepositorio(demanda.Id, pasta, change);
             return r.Ok ? null : r.Erro;
         }));
-        if (vinculou) RecarregarEAplicar();
+        if (vinculou) Recarregar();
     }
 
     internal void RemoverRepositorio(CardItem card)
@@ -177,7 +177,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
             if (!Dialogos.Confirmar($"Remover o repositório {card.Pasta}?", msg, "Remover repositório")) return;
         }
         var r = _dados.RemoverRepositorio(card.DemandaId, card.Pasta);
-        RecarregarEAplicar();
+        Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
 
@@ -191,7 +191,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
             var r = _dados.DefinirChange(card.DemandaId, pasta, change);
             return r.Ok ? null : r.Erro;
         }));
-        if (trocou) RecarregarEAplicar();
+        if (trocou) Recarregar();
     }
 
     // -------------------- OPENSPEC -------------------------- \\
@@ -217,7 +217,8 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
               + "O arquivo não foi alterado; criar e alterar trabalhos, abrir e retomar estão desabilitados.";
     }
 
-    private void RecarregarEAplicar()
+    /// <summary>Relê o arquivo de dados e monta a tela de novo.</summary>
+    internal void Recarregar()
     {
         RecarregarDados();
         Aplicar();
@@ -249,7 +250,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         if (escolha is null) return;
 
         var r = await Abrir(() => _abertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.Rotulo));
-        RecarregarEAplicar();
+        Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
 
@@ -269,7 +270,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         if (escolha is null) return;
 
         var r = await Abrir(() => _abertura.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.Rotulo));
-        RecarregarEAplicar();
+        Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
 
@@ -317,7 +318,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
             return;
 
         var r = await Abrir(() => _abertura.RetomarNaoRegistrada(pedido, escolhida));
-        RecarregarEAplicar();
+        Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
 
@@ -329,7 +330,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
             return;
 
         var r = _dados.ExcluirSessao(item.AgenteDaSessao, item.SessionId, _relogio.GetUtcNow());
-        RecarregarEAplicar();
+        Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
 
@@ -341,7 +342,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         if (!DadosDisponiveis) return;
         var r = await Abrir(() => _abertura.ReabrirLancamento(item.Id));
-        RecarregarEAplicar();
+        Recarregar();
         // Só é erro se o lançamento continua no arquivo, ou seja, se a falha foi ao gravar ou ao iniciar o terminal.
         if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Erro);
     }
@@ -350,7 +351,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         if (!DadosDisponiveis) return;
         var r = _dados.DesfazerLancamento(item.Id);
-        RecarregarEAplicar();
+        Recarregar();
         // Só é erro se o lançamento continua no arquivo, ou seja, se a gravação falhou.
         if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Erro);
     }
@@ -403,12 +404,12 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
             var r = _dados.VincularSessao(pedido, escolha.DemandaId, escolha.Repositorio, escolha.Rotulo, _relogio.GetUtcNow());
             return r.Ok ? null : r.Erro;
         }));
-        if (vinculou) RecarregarEAplicar();
+        if (vinculou) Recarregar();
     }
 
     // -------------------- MENSAGENS ----------------------- \\
 
-    private void MostrarErro(string mensagem)
+    internal void MostrarErro(string mensagem)
     {
         Mensagem = mensagem;
         MensagemEhErro = true;
