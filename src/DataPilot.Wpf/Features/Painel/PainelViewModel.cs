@@ -14,7 +14,6 @@ using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
-using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Painel.Itens;
 using DataPilot.Wpf.Views;
 
@@ -73,42 +72,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     public void Iniciar() => _monitor.Iniciar();
 
-
-    // -------------------- DEMANDA -------------------------- \\
-
-    public void NovaDemanda()
-    {
-        if (!DadosDisponiveis) return;
-        var viewModel = new DemandaViewModel(new DemandaService(_dados), _relogio);
-        if (!Dialogos.Mostrar(new DemandaWindow(viewModel))) return;
-        Recarregar();
-        SelecionarPorChave(Chave(viewModel.IdCriado!));
-    }
-
-    internal void EditarDemanda(DemandaItem item)
-    {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeEditar(demanda)) return;
-        var editou = Dialogos.Mostrar(new DemandaWindow(new DemandaViewModel(new DemandaService(_dados), _relogio, demanda)));
-        if (editou) Recarregar();
-    }
-
-    internal void ArquivarDemanda(DemandaItem item)
-    {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
-        if (item.TemSessaoEmAndamento && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem sessões em andamento.", "Arquivar"))
-            return;
-        var r = new DemandaService(_dados).Arquivar(demanda.Id);
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    internal void DesarquivarDemanda(DemandaItem item)
-    {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
-        var r = new DemandaService(_dados).Desarquivar(demanda.Id);
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
 
     partial void OnDemandaSelecionadaChanged(DemandaItem? value) => AtualizarProgresso();
 
@@ -193,6 +156,13 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         RecarregarDados();
         Aplicar();
+    }
+
+    /// <summary>Relê a tela depois de uma operação e, se ela foi recusada, mostra o motivo.</summary>
+    private void Concluir(Resultado resultado)
+    {
+        Recarregar();
+        if (!resultado.Ok) MostrarErro(resultado.Erro);
     }
 
     private void SelecionarPorChave(string chave) => DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == chave);
