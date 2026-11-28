@@ -47,7 +47,7 @@ O caminho de um clique, de cima para baixo:
 4. `ConfiguracoesService.Salvar` confere o container de novo e grava pela `Edicao`.
 5. A recusa vai para `ErroGeral`; o sucesso dispara `Concluido`, e a janela fecha.
 
-Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Models.Configuracoes;`. Pelo mesmo motivo, o método `Repositorio` da edição é chamado com o nome completo: `ArquivoDeDados.Edicao.Repositorio`.
+Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Models.Configuracoes;`. Pelo mesmo motivo, o método `Repositorio` da edição é chamado com o nome completo: `ArquivoDeDados.Edicao.Repositorio`. Em `Features/Painel/Visao`, a pasta e o tipo `Visao` têm o mesmo nome; fora dela, o mesmo tipo de alias resolve.
 
 ### Gravação: edição explícita com `using`
 
@@ -83,20 +83,22 @@ Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiáv
 
 | Pasta | O que tem |
 |---|---|
-| `Models` | Tipos do domínio sem dependência de outra pasta: `Sessao`, `Demanda` e os registros do arquivo de dados, `Resultado`, `Constantes`, `Configuracoes` (nome do container), `LocaisContainer` (pastas do Windows vistas pelo container), `Agentes` (nome do agente), `ChaveSessao` e `RegrasDemanda` (restrições e validade do lançamento). |
+| `Models` | Tipos do domínio sem dependência de outra pasta: `Sessao`, `Demanda` e os registros do arquivo de dados, `Resultado`, `Constantes`, `Configuracoes` (nome do container), `LocaisContainer` (pastas do Windows vistas pelo container), `Agentes` (nome do agente) e `RegrasDemanda` (restrições e validade do lançamento). |
 | `Arquivos` | `LeituraSegura`: único lugar que lê arquivos e pastas em que o agente grava (sem atalhos, com limite, UTF-8 estrito). |
 | `Validation` | `ValidadorEntrada`: regras e mensagens de pasta, rótulo, título, change e identificadores. |
-| `Monitoring` | `MonitorPasta` e `LeitorPasta` leem a pasta de status; `ValidadorStatus` valida cada arquivo. |
-| `Persistence` | `ArquivoDeDados` (partial por assunto) e a `Edicao`: leem e gravam o `demandas.json` como árvore JSON, preservando campos desconhecidos. Só carrega sessões e lançamentos com `execucao` igual a `container`; os demais continuam no arquivo. |
-| `Linking` | `VinculoAutomatico` liga sessões a lançamentos pendentes; `PedidoVinculo` (só agente e identificador cruzam do arquivo de status) e `RegrasVinculo`. |
-| `Display` | `VisaoAgrupada` monta a visão; `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `TextoExibicao` são regras de tela. |
-| `OpenSpec` | Progresso das changes (`LocalizadorTasks`, `LeitorTasks`, `ContadorTarefas`) e validação da pasta escolhida (`EscolhaDePasta`). |
+| `Persistence` | `ArquivoDeDados` e a `Edicao`: leem e gravam o `demandas.json` como árvore JSON, preservando campos desconhecidos. Só carrega sessões e lançamentos com `execucao` igual a `container`; os demais continuam no arquivo. |
+| `Linking` | `PedidoVinculo` (só agente e identificador cruzam do arquivo de status) e `RegrasVinculo`. |
+| `Display` | `TextoExibicao`: limpa e corta todo texto não confiável antes de ele ir para a tela. |
+| `OpenSpec` | `EscolhaDePasta`: valida a pasta escolhida pelo usuário. |
 
 ## WPF (`src/DataPilot.Wpf`): liga tela e Core
 
 | Pasta | O que tem |
 |---|---|
-| `Features/Painel` | `MainWindow` e `PainelViewModel`, que traduz as ações da tela em chamadas ao Core; em `Itens`, os `*Item` (que expõem a visão) e `Sinal`. |
+| `Features/Painel` | A tela principal e o ciclo de leitura: `MainWindow` e `PainelViewModel` (estado da tela, faixa, filtro e seleção); em `Itens`, os `*Item` (que expõem a visão) e `Sinal`. |
+| `Features/Painel/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
+| `Features/Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao`. |
+| `Features/Painel/ProgressoOpenspec` | Progresso das changes: `LocalizadorTasks`, `LeitorTasks` e `ContadorTarefas`. |
 | `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
 | `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs` (inclusive o Ctrl+N), `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `PainelViewModel.Repositorio.cs`, `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
@@ -117,8 +119,10 @@ Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiáv
 
 ## Um ciclo de leitura
 
-1. `MonitorPasta` relê a pasta de status (`LeitorPasta` + `ValidadorStatus`) e entrega um retrato ao `PainelViewModel`.
+1. `MonitorPasta` relê a pasta de status (`LeitorPasta` + `ValidadorStatus`), por aviso do sistema de arquivos ou a cada 5 segundos, e entrega um retrato ao `PainelViewModel.Receber`, na thread da tela.
 2. O view model recarrega o `demandas.json` (`ArquivoDeDados.Carregar`).
 3. `VinculoAutomatico.Aplicar` liga sessões novas a lançamentos pendentes e grava cada vínculo.
 4. `VisaoAgrupada.Montar` combina trabalhos, sessões registradas e sessões lidas, e `RegrasExibicao` calcula status e ordem.
-5. Os itens de tela são atualizados a partir da visão.
+5. Os itens de tela são atualizados no lugar a partir da visão, e o progresso das changes do trabalho selecionado é relido (`LeitorTasks`).
+
+Os passos 1 e 3 ficam em `Features/Painel/PastaDeStatus`, o 4 em `Features/Painel/Visao` e a leitura do progresso em `Features/Painel/ProgressoOpenspec`.

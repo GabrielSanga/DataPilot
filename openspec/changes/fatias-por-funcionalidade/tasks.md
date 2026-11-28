@@ -113,7 +113,7 @@ Regras de todo grupo:
   - pasta de status indisponível.
 
   Comparar com o `main`
-- [ ] 6.7 Atualizar o mapa de pastas e a seção "Um ciclo de leitura" do `docs/arquitetura.md`. Verificar que os caminhos citados existem
+- [x] 6.7 Atualizar o mapa de pastas e a seção "Um ciclo de leitura" do `docs/arquitetura.md`. Verificar que os caminhos citados existem
 
 ## 7. Limpeza e fechamento
 
