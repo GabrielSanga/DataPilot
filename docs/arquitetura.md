@@ -47,7 +47,7 @@ O caminho de um clique, de cima para baixo:
 4. `ConfiguracoesService.Salvar` confere o container de novo e grava pela `Edicao`.
 5. A recusa vai para `ErroGeral`; o sucesso dispara `Concluido`, e a janela fecha.
 
-Quando a pasta tem o nome de um tipo (`Configuracoes`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Models.Configuracoes;`.
+Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Models.Configuracoes;`.
 
 ### Gravação: edição explícita com `using`
 
@@ -99,6 +99,7 @@ Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiáv
 |---|---|
 | `Features/Painel` | `MainWindow` e `PainelViewModel`, que traduz as ações da tela em chamadas ao Core; em `Itens`, os `*Item` (que expõem a visão) e `Sinal`. |
 | `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
+| `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs` (inclusive o Ctrl+N), `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Compartilhado` | `Dialogos` (perguntas e diálogos), `DialogoViewModel`, `ConfirmacaoWindow`, `SincronizacaoColecao`, `TodosVerdadeiros` e o tema (`Tema.xaml`). |
 | `Views` | Diálogos que ainda não foram para a pasta da funcionalidade. Os que gravam ainda recebem do painel o callback `aplicar`. |
 

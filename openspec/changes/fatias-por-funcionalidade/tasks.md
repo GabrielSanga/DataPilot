@@ -50,7 +50,7 @@ Regras de todo grupo:
 - [x] 3.3 Criar `DemandaViewModel` (título validado com `ValidadorEntrada.TituloValido`, `Salvar` pelo roteiro) e mover `DemandaWindow` para `Features/Demanda`, com o code-behind só com foco e `Concluido`. Adicionar testes do VM: título vazio ou longo deixa `HasErrors` verdadeiro sem gravar; título válido cria e expõe o id criado. Verificar com `dotnet test`
 - [x] 3.4 Criar `Features/Demanda/PainelViewModel.Demanda.cs` com os commands `NovaDemanda` (botão e Ctrl+N por `KeyBinding`, selecionando a demanda criada pelo id), `EditarDemanda`, `ArquivarDemanda` (confirma se há sessão em andamento) e `DesarquivarDemanda`, tirando-os do `PainelViewModel.cs` e do code-behind. Verificar que `grep -rn "NovaDemanda_Click\|Key.N" src/DataPilot.Wpf` não encontra nada e que `dotnet build` passa
 - [ ] 3.5 **[manual]** Criar um trabalho pelo botão e pelo Ctrl+N; editar com título inválido (o erro aparece junto do campo) e válido; arquivar com e sem sessão em andamento; tentar arquivar "Sessões"; desarquivar. Comparar com o `main`
-- [ ] 3.6 Atualizar o mapa de pastas do `docs/arquitetura.md` com `Features/Demanda`. Verificar que os caminhos citados existem
+- [x] 3.6 Atualizar o mapa de pastas do `docs/arquitetura.md` com `Features/Demanda`. Verificar que os caminhos citados existem
 
 ## 4. Repositório
 
