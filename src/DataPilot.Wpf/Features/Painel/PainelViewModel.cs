@@ -15,7 +15,6 @@ using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Painel.Itens;
-using DataPilot.Wpf.Views;
 
 namespace DataPilot.Wpf.Features.Painel;
 
@@ -151,57 +150,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         Recarregar();
         // Só é erro se o lançamento continua no arquivo, ou seja, se a gravação falhou.
         if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Erro);
-    }
-
-    internal void VincularSessao(SessaoItem item)
-    {
-        if (!DadosDisponiveis) return;
-
-        // Uma sessão já registrada em "Sessões" (sem arquivo de status) vincula pelos dados do registro: só o agente
-        // e o identificador do arquivo de dados viram o pedido; a pasta serve só para sugerir o repositório.
-        Agente agente;
-        string sessionId, cwd;
-        PedidoVinculo? pedido;
-        if (item.Lida is { } lida)
-            (agente, sessionId, cwd, pedido) = (lida.Agente, lida.SessionId, lida.Cwd, PedidoVinculo.Criar(lida));
-        else if (item.Registrada is { } registrada)
-            (agente, sessionId, cwd, pedido) = (registrada.Agente, registrada.SessionId,
-                Path.Combine(_leitorTasks.Raiz, registrada.Pasta), PedidoVinculo.Criar(registrada));
-        else return;
-
-        if (pedido is null)
-        {
-            MostrarErro(RegrasVinculo.MotivoIdentificadorInvalido);
-            return;
-        }
-
-        var opcoes = _estadoDados.Demandas
-            .Where(d => !d.Arquivada && !RegrasDemanda.EhImplicita(d.Id))
-            .Select(d => new OpcaoDemandaVinculo(
-                d.Id,
-                TextoExibicao.Limpar(d.Titulo),
-                d.Repositorios.Select(r => r.Pasta).ToList(),
-                d.Repositorios.Select(r => r.Pasta).FirstOrDefault(p => RegrasVinculo.PastaCoincide(cwd, p))))
-            .ToList();
-        if (opcoes.Count == 0)
-        {
-            MostrarInformacao("Não há trabalho para receber a sessão. Crie um trabalho primeiro.");
-            return;
-        }
-
-        var descricao = $"{Agentes.Nome(agente)}, pasta {TextoExibicao.NomePasta(cwd)}, sessão {TextoExibicao.Limpar(sessionId)}";
-        var vinculou = Dialogos.Mostrar(new VincularSessaoWindow(descricao, opcoes, escolha =>
-        {
-            if (RegrasVinculo.AvisarPastaDivergente(cwd, escolha.Repositorio)
-                && !Dialogos.Confirmar("Vincular mesmo assim?",
-                    $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(cwd)}\", mas o repositório escolhido é \"{escolha.Repositorio}\". "
-                    + "Ao retomar, o agente pode não encontrar a conversa.", "Vincular"))
-                return ""; // não confirmou: o diálogo continua aberto
-
-            var r = _dados.VincularSessao(pedido, escolha.DemandaId, escolha.Repositorio, escolha.Rotulo, _relogio.GetUtcNow());
-            return r.Ok ? null : r.Erro;
-        }));
-        if (vinculou) Recarregar();
     }
 
     // -------------------- MENSAGENS ----------------------- \\

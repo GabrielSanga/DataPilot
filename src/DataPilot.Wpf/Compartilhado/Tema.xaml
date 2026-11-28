@@ -479,6 +479,8 @@
     </Style>
 
     <Style TargetType="ComboBox">
+        <!-- Como no campo de texto: o erro aparece num texto abaixo. -->
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
         <Setter Property="Foreground" Value="{DynamicResource Grafite}"/>
         <Setter Property="FontFamily" Value="{StaticResource FonteTexto}"/>
         <Setter Property="FontSize" Value="{StaticResource TamCorpo}"/>

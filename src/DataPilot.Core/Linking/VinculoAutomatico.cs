@@ -66,7 +66,7 @@ public static class VinculoAutomatico
         foreach (var sessao in candidatas)
         {
             var pedido = PedidoVinculo.Criar(sessao);
-            if (pedido is null) continue;
+            if (!pedido.Ok) continue;
 
             var escolhido = disponiveis
                 .Where(x => x.Lancamento.Agente == sessao.Agente
@@ -80,7 +80,7 @@ public static class VinculoAutomatico
 
             var (demanda, pasta, lancamento) = escolhido.Value;
             disponiveis.RemoveAll(x => x.Lancamento.Id == lancamento.Id);
-            resultado.Add(new VinculoPorLancamento(pedido, demanda, pasta, lancamento));
+            resultado.Add(new VinculoPorLancamento(pedido.Valor, demanda, pasta, lancamento));
         }
         return resultado;
     }

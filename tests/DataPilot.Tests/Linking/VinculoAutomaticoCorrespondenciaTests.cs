@@ -146,7 +146,7 @@ public class VinculoAutomaticoCorrespondenciaTests
         dados.RegistrarLancamento("A", "Faturamento", Agente.Codex, L1, null, B);
         var claude = S(S1, null, agente: Agente.Claude);
         Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(B))
-            .RetomarNaoRegistrada(PedidoVinculo.Criar(claude)!, "Faturamento").Ok);
+            .RetomarNaoRegistrada(PedidoVinculo.Criar(claude).Valor!, "Faturamento").Ok);
 
         var gravados = VinculoAutomatico.Aplicar(dados, dados.Carregar(), [S(S1, B.AddMinutes(5))], new RelogioFalso(Agora));
 

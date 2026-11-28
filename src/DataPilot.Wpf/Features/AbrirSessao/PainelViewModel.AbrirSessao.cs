@@ -62,9 +62,9 @@ public sealed partial class PainelViewModel
     private async Task RetomarNaoRegistrada(Sessao lida)
     {
         var pedido = PedidoVinculo.Criar(lida);
-        if (pedido is null)
+        if (!pedido.Ok)
         {
-            MostrarErro(RegrasVinculo.MotivoIdentificadorInvalido);
+            MostrarErro(pedido.Erro);
             return;
         }
 
@@ -84,7 +84,7 @@ public sealed partial class PainelViewModel
                 + "A retomada pode não encontrar a conversa.", "Retomar"))
             return;
 
-        Concluir(await Task.Run(() => ServicoDeAbertura.RetomarNaoRegistrada(pedido, escolhida)));
+        Concluir(await Task.Run(() => ServicoDeAbertura.RetomarNaoRegistrada(pedido.Valor, escolhida)));
     }
 
     internal async Task AbrirLancamento(LancamentoItem item)

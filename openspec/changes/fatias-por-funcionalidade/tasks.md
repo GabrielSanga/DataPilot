@@ -77,7 +77,7 @@ Regras de todo grupo:
 
   Mover os testes de `Sessions/` e `LancamentosRegistroTests` chamando o Service. Adicionar testes de que (a) quando o registro em `NovaEmSessoes` é recusado, nenhum repositório fica vinculado a "Sessões", e (b) abrir um lançamento inexistente não chama `Iniciar`. Verificar com `dotnet test`
 - [x] 5.4 Criar `NovaSessaoViewModel` (agente, e rótulo validado) e mover `NovaSessaoWindow` e `EscolherRepositorioWindow` para `Features/AbrirSessao`. Criar `PainelViewModel.AbrirSessao.cs` com `NovaSessao`, `NovaSessaoEmSessoes`, `Retomar` (confirma quando `ExigeConfirmacao`), `RetomarNaoRegistrada` e `AbrirLancamento`, com `Task.Run`. O `App` cria o `Processos` e o entrega ao painel. Adicionar um teste do VM: rótulo com `;` deixa `HasErrors` verdadeiro. Verificar que `grep -rn "ValidadorEntrada" src/DataPilot.Wpf/Features/AbrirSessao/NovaSessaoWindow.xaml.cs` não encontra nada e que `dotnet test` passa
-- [ ] 5.5 Trocar `PedidoVinculo.Criar` por `Resultado<PedidoVinculo>`, ajustando `SessaoItem` e o `VinculoAutomatico`. Criar `Features/VincularSessao/VincularSessaoService`, que move `VincularSessao` do `ArquivoDeDados` e a montagem das opções (`OpcaoDemandaVinculo`) que hoje está no VM. Criar `VincularSessaoViewModel`:
+- [x] 5.5 Trocar `PedidoVinculo.Criar` por `Resultado<PedidoVinculo>`, ajustando `SessaoItem` e o `VinculoAutomatico`. Criar `Features/VincularSessao/VincularSessaoService`, que move `VincularSessao` do `ArquivoDeDados` e a montagem das opções (`OpcaoDemandaVinculo`) que hoje está no VM. Criar `VincularSessaoViewModel`:
   - rótulo e repositório validados no campo;
   - aviso de pasta divergente com `Dialogos.Confirmar`: se o usuário não confirmar, o diálogo fica aberto sem mensagem;
   - erro do Service no `ErroGeral`.

@@ -82,7 +82,7 @@ public sealed partial class SessaoItem : ObservableObject
         AgenteDaSessao = e.Sessao.Agente;
         EmSessoes = true;
         var s = e.Sessao;
-        var pode = PedidoVinculo.Criar(s) is not null;
+        var pode = PedidoVinculo.Criar(s).Ok;
         PodeRetomar = pode;
         PodeVincular = pode;
         Motivo = pode ? "" : RegrasVinculo.MotivoIdentificadorInvalido;

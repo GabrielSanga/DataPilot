@@ -4,6 +4,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.VincularSessao;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -25,7 +26,7 @@ public class ExecucaoNosRegistrosTests
     private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single(x => x.Id == "CHG-142").Repositorios.Single();
 
     private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex)
-        => PedidoVinculo.Criar(Fabrica.Sessao(StatusGravado.Ativa, TimeSpan.Zero, id, agente))!;
+        => PedidoVinculo.Criar(Fabrica.Sessao(StatusGravado.Ativa, TimeSpan.Zero, id, agente)).Valor!;
 
     private static JsonObject NoRepo(string caminho)
         => JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!["repositorios"]![0]!.AsObject();
@@ -105,7 +106,7 @@ public class ExecucaoNosRegistrosTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
 
-        Assert.True(dados.VincularSessao(Pedido(Id), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
+        Assert.True(new VincularSessaoService(dados).Vincular(Pedido(Id), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
 
         Assert.Single(Repo(dados).Sessoes);
     }

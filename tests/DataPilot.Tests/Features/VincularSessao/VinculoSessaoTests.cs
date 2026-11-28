@@ -7,8 +7,11 @@ using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Features.VincularSessao;
 
-namespace DataPilot.Tests.Linking;
+namespace DataPilot.Tests.Features.VincularSessao;
+
+using Demanda = Core.Models.Demanda;
 
 public class VinculoSessaoTests
 {
@@ -23,7 +26,7 @@ public class VinculoSessaoTests
         => new(agente, id, cwd, status, Fabrica.Agora - (idade ?? TimeSpan.FromMinutes(1)));
 
     private static PedidoVinculo Pedido(string id = IdCodex, Agente agente = Agente.Codex)
-        => PedidoVinculo.Criar(Lida(id, agente))!;
+        => PedidoVinculo.Criar(Lida(id, agente)).Valor!;
 
     /// <summary>Arquivo com a demanda CHG-142 (repositório Faturamento) e CHG-150 (arquivada).</summary>
     private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) ComDemanda()
@@ -41,7 +44,7 @@ public class VinculoSessaoTests
     [Fact]
     public void Pedido_e_criado_para_guid_canonico_com_agente_e_identificador()
     {
-        var pedido = PedidoVinculo.Criar(Lida(IdCodex, Agente.Codex));
+        var pedido = PedidoVinculo.Criar(Lida(IdCodex, Agente.Codex)).Valor;
         Assert.NotNull(pedido);
         Assert.Equal(Agente.Codex, pedido.Agente);
         Assert.Equal(IdCodex, pedido.SessionId);
@@ -58,15 +61,15 @@ public class VinculoSessaoTests
     [InlineData("0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c1g")]
     public void Pedido_e_recusado_para_identificador_fora_do_formato(string id)
     {
-        Assert.Null(PedidoVinculo.Criar(Lida(id)));
-        Assert.Null(PedidoVinculo.Criar(Registrada(id)));
+        Assert.False(PedidoVinculo.Criar(Lida(id)).Ok);
+        Assert.False(PedidoVinculo.Criar(Registrada(id)).Ok);
     }
 
     [Fact]
     public void Pode_vincular_guid_canonico()
     {
-        Assert.NotNull(PedidoVinculo.Criar(Lida(IdCodex)));
-        var pedido = PedidoVinculo.Criar(Registrada(IdCodex));
+        Assert.True(PedidoVinculo.Criar(Lida(IdCodex)).Ok);
+        var pedido = PedidoVinculo.Criar(Registrada(IdCodex)).Valor;
         Assert.Equal((Agente.Codex, IdCodex), (pedido!.Agente, pedido.SessionId));
     }
 
@@ -82,7 +85,7 @@ public class VinculoSessaoTests
         using var _ = pasta;
         var quando = Fabrica.Agora.AddMinutes(5);
 
-        var r = dados.VincularSessao(Pedido(), "CHG-142", "Faturamento", "revisão", quando);
+        var r = new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "Faturamento", "revisão", quando);
 
         Assert.True(r.Ok, r.Erro);
         var sessao = Assert.Single(dados.Carregar().Demandas.Single(d => d.Id == "CHG-142").Repositorios.Single().Sessoes);
@@ -100,7 +103,7 @@ public class VinculoSessaoTests
     {
         var (dados, pasta, caminho) = ComDemanda();
         using var _ = pasta;
-        Assert.True(dados.VincularSessao(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
+        Assert.True(new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
         var no = JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!["repositorios"]![0]!["sessoes"]![0]!.AsObject();
         Assert.False(no.ContainsKey("rotulo"));
         Assert.True(no.ContainsKey("vinculadaEm"));
@@ -112,7 +115,7 @@ public class VinculoSessaoTests
         var (dados, pasta, _) = ComDemanda();
         using var _p = pasta;
 
-        var r = dados.VincularSessao(Pedido(), "CHG-142", "Estoque", null, Fabrica.Agora);
+        var r = new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "Estoque", null, Fabrica.Agora);
 
         Assert.True(r.Ok, r.Erro);
         var demanda = dados.Carregar().Demandas.Single(d => d.Id == "CHG-142");
@@ -126,8 +129,8 @@ public class VinculoSessaoTests
         var (dados, pasta, caminho) = ComDemanda();
         using var _p = pasta;
         var antes = File.ReadAllText(caminho);
-        Assert.False(dados.VincularSessao(Pedido(), "CHG-142", "..", null, Fabrica.Agora).Ok);
-        Assert.False(dados.VincularSessao(Pedido(), "CHG-142", "a;b", null, Fabrica.Agora).Ok);
+        Assert.False(new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "..", null, Fabrica.Agora).Ok);
+        Assert.False(new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "a;b", null, Fabrica.Agora).Ok);
         Assert.Equal(antes, File.ReadAllText(caminho));
     }
 
@@ -137,7 +140,7 @@ public class VinculoSessaoTests
         var (dados, pasta, caminho) = ComDemanda();
         using var _p = pasta;
         var antes = File.ReadAllText(caminho);
-        var r = dados.VincularSessao(Pedido(), "CHG-142", "Faturamento", "a;b", Fabrica.Agora);
+        var r = new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "Faturamento", "a;b", Fabrica.Agora);
         Assert.False(r.Ok);
         Assert.Equal(antes, File.ReadAllText(caminho));
     }
@@ -149,10 +152,10 @@ public class VinculoSessaoTests
     {
         var (dados, pasta, caminho) = ComDemanda();
         using var _p = pasta;
-        Assert.True(dados.VincularSessao(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
+        Assert.True(new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
         var antes = File.ReadAllText(caminho);
 
-        var r = dados.VincularSessao(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora.AddHours(1));
+        var r = new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora.AddHours(1));
 
         Assert.False(r.Ok);
         Assert.Contains("já está registrada", r.Erro);
@@ -165,10 +168,10 @@ public class VinculoSessaoTests
         var (dados, pasta, caminho) = ComDemanda();
         using var _p = pasta;
         Assert.True(dados.CriarDemanda("CHG-160", "Outra", null, Fabrica.Agora).Ok);
-        Assert.True(dados.VincularSessao(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
+        Assert.True(new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
         var antes = File.ReadAllText(caminho);
 
-        var r = dados.VincularSessao(Pedido(), "CHG-160", "Estoque", null, Fabrica.Agora);
+        var r = new VincularSessaoService(dados).Vincular(Pedido(), "CHG-160", "Estoque", null, Fabrica.Agora);
 
         Assert.False(r.Ok);
         Assert.Equal(antes, File.ReadAllText(caminho));
@@ -182,7 +185,7 @@ public class VinculoSessaoTests
         var (dados, pasta, caminho) = ComDemanda();
         using var _p = pasta;
         var antes = File.ReadAllText(caminho);
-        var r = dados.VincularSessao(Pedido(), "CHG-150", "Faturamento", null, Fabrica.Agora);
+        var r = new VincularSessaoService(dados).Vincular(Pedido(), "CHG-150", "Faturamento", null, Fabrica.Agora);
         Assert.False(r.Ok);
         Assert.Contains("arquivado", r.Erro);
         Assert.Equal(antes, File.ReadAllText(caminho));
@@ -194,7 +197,7 @@ public class VinculoSessaoTests
         var (dados, pasta, caminho) = ComDemanda();
         using var _p = pasta;
         var antes = File.ReadAllText(caminho);
-        var r = dados.VincularSessao(Pedido(), "NAO-EXISTE", "Faturamento", null, Fabrica.Agora);
+        var r = new VincularSessaoService(dados).Vincular(Pedido(), "NAO-EXISTE", "Faturamento", null, Fabrica.Agora);
         Assert.False(r.Ok);
         Assert.Contains("não existe", r.Erro);
         Assert.Equal(antes, File.ReadAllText(caminho));
@@ -205,7 +208,7 @@ public class VinculoSessaoTests
     {
         var (dados, pasta, caminho) = DadosPainelTests.Novo("isto nao e json");
         using var _p = pasta;
-        var r = dados.VincularSessao(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora);
+        var r = new VincularSessaoService(dados).Vincular(Pedido(), "CHG-142", "Faturamento", null, Fabrica.Agora);
         Assert.False(r.Ok);
         Assert.Equal("isto nao e json", File.ReadAllText(caminho));
     }
@@ -220,7 +223,7 @@ public class VinculoSessaoTests
         var lida = new Sessao(Agente.Codex, IdCodex, "/workspace/" + TextoReconhecivel, StatusGravado.Atencao,
             new DateTimeOffset(2001, 2, 3, 4, 5, 6, TimeSpan.Zero));
 
-        var r = dados.VincularSessao(PedidoVinculo.Criar(lida)!, "CHG-142", "Faturamento", null, Fabrica.Agora);
+        var r = new VincularSessaoService(dados).Vincular(PedidoVinculo.Criar(lida).Valor!, "CHG-142", "Faturamento", null, Fabrica.Agora);
 
         Assert.True(r.Ok, r.Erro);
         var texto = File.ReadAllText(caminho);
@@ -263,7 +266,7 @@ public class VinculoSessaoTests
         var (dados, pasta, _) = ComDemanda();
         using var _p = pasta;
         var lida = Lida(IdCodex);
-        Assert.True(dados.VincularSessao(PedidoVinculo.Criar(lida)!, "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
+        Assert.True(new VincularSessaoService(dados).Vincular(PedidoVinculo.Criar(lida).Valor!, "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
 
         var vinculada = VisaoAgrupada.Montar(dados.Carregar().Demandas, [lida], false, false, Relogio);
         Assert.Empty(vinculada.Sessoes.NaoRegistradas);
@@ -274,7 +277,7 @@ public class VinculoSessaoTests
         var depois = VisaoAgrupada.Montar(dados.Carregar().Demandas, [lida], false, false, Relogio);
         Assert.Equal(IdCodex, Assert.Single(depois.Sessoes.NaoRegistradas).Sessao.SessionId);
         Assert.Empty(depois.Demandas.Single().Cards.Single().Sessoes);
-        Assert.NotNull(PedidoVinculo.Criar(lida));
+        Assert.True(PedidoVinculo.Criar(lida).Ok);
     }
 
     // ---------- Sem sugestões no card: não vinculadas ficam só na entrada própria ----------
