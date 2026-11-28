@@ -21,7 +21,7 @@ public static class VinculoAutomatico
     /// dentro dela: se outra instância do painel já o aplicou, a gravação é recusada. Falhas são ignoradas, e a sessão
     /// continua em "Sessões" até a leitura seguinte. Devolve quantos vínculos foram gravados.
     /// </summary>
-    public static int Aplicar(DadosPainel dados, EstadoDados estado, IReadOnlyList<Sessao> sessoes, TimeProvider relogio)
+    public static int Aplicar(ArquivoDeDados dados, EstadoDados estado, IReadOnlyList<Sessao> sessoes, TimeProvider relogio)
     {
         if (!estado.Disponivel) return 0;
         var gravados = 0;

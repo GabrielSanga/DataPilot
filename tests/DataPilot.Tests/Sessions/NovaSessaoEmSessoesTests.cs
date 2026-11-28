@@ -11,10 +11,10 @@ public class NovaSessaoEmSessoesTests
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
     private const string IdOutro = "11111111-2222-3333-4444-555555555555";
 
-    private static (AberturaSessao Abertura, DadosPainel Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AberturaSessao Abertura, ArquivoDeDados Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var pasta = new PastaTemporaria();
-        var dados = new DadosPainel(Path.Combine(pasta.Caminho, "demandas.json"));
+        var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
         var disparador = new DisparadorFalso();
         var abertura = new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo));
         return (abertura, dados, disparador, pasta);

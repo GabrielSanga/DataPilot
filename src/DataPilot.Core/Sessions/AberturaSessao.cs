@@ -6,7 +6,7 @@ using DataPilot.Core.Validation;
 namespace DataPilot.Core.Sessions;
 
 /// <summary>Operações de abrir e retomar sessões: registrar, disparar e desfazer o registro quando o disparo falha.</summary>
-public sealed class AberturaSessao(DadosPainel dados, IDisparador disparador, TimeProvider relogio, Func<Guid>? gerarGuid = null)
+public sealed class AberturaSessao(ArquivoDeDados dados, IDisparador disparador, TimeProvider relogio, Func<Guid>? gerarGuid = null)
 {
     private readonly Func<Guid> _gerarGuid = gerarGuid ?? Guid.NewGuid;
 

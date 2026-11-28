@@ -12,7 +12,7 @@ public class DadosPainelTests
     internal const string Id2 = "11111111-2222-3333-4444-555555555555";
     internal const string Id3 = "22222222-3333-4444-5555-666666666666";
 
-    internal static (DadosPainel Dados, PastaTemporaria Pasta, string Caminho) Novo(string? conteudo = null)
+    internal static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) Novo(string? conteudo = null)
     {
         var pasta = new PastaTemporaria();
         var caminho = Path.Combine(pasta.Caminho, "Painel", "demandas.json");
@@ -21,7 +21,7 @@ public class DadosPainelTests
             Directory.CreateDirectory(Path.GetDirectoryName(caminho)!);
             File.WriteAllText(caminho, conteudo);
         }
-        return (new DadosPainel(caminho), pasta, caminho);
+        return (new ArquivoDeDados(caminho), pasta, caminho);
     }
 
     /// <summary>Só a demanda sem-demanda, sem <c>criadaEm</c> nem <c>openspecChange</c>, como a gravada pela Etapa 3.</summary>
@@ -32,7 +32,7 @@ public class DadosPainelTests
           {"nome":"Estoque","pasta":"Estoque","sessoes":[]}]}]}
         """;
 
-    private static Demanda Demanda(DadosPainel dados, string id)
+    private static Demanda Demanda(ArquivoDeDados dados, string id)
         => dados.Carregar().Demandas.Single(d => d.Id == id);
 
     private static string Texto(string caminho) => File.ReadAllText(caminho);
@@ -591,7 +591,7 @@ public class DadosPainelTests
 
     // ---------- Vincular a um trabalho a partir de "Sessões" ----------
 
-    private static (DadosPainel Dados, PastaTemporaria Pasta, string Caminho) ComSessaoEmSemDemanda()
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) ComSessaoEmSemDemanda()
     {
         var r = Novo(ArquivoDaEtapa3());
         r.Dados.CriarDemanda("CHG-142", "Ajuste NF-e", null, Fabrica.Agora);

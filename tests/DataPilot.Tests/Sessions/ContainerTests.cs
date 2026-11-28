@@ -113,14 +113,14 @@ public class AberturaContainerTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AberturaSessao Abertura, DadosPainel Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AberturaSessao Abertura, ArquivoDeDados Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         var disparador = new DisparadorFalso();
         return (new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id)), dados, disparador, pasta);
     }
 
-    private static RepositorioCadastrado Repo(DadosPainel d, string demanda = "CHG-142")
+    private static RepositorioCadastrado Repo(ArquivoDeDados d, string demanda = "CHG-142")
         => d.Carregar().Demandas.Single(x => x.Id == demanda).Repositorios.Single();
 
     [Fact]

@@ -23,7 +23,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly MonitorPasta _monitor;
     private readonly TimeProvider _relogio;
     private readonly Dispatcher _dispatcher;
-    private readonly DadosPainel _dados;
+    private readonly ArquivoDeDados _dados;
     private readonly string _pastaStatus;
     private readonly AberturaSessao _abertura;
     private readonly IInteracao _interacao;
@@ -53,7 +53,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _mensagemEhErro;
     [ObservableProperty] private bool _temMensagem;
 
-    public MainViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, DadosPainel dados, AberturaSessao abertura, IInteracao interacao, LeitorTasks leitorTasks)
+    public MainViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, AberturaSessao abertura, IInteracao interacao, LeitorTasks leitorTasks)
     {
         _leitorTasks = leitorTasks;
         _relogio = relogio;

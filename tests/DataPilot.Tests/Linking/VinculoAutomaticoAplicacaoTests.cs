@@ -17,7 +17,7 @@ public class VinculoAutomaticoAplicacaoTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
         dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, "ajuste", B);
-        var outra = new DadosPainel(dados.Caminho);
+        var outra = new ArquivoDeDados(dados.Caminho);
         var relogio = new RelogioFalso(B.AddHours(1));
         var lidas = new[] { ApoioVinculoAutomatico.Codex(S1, B.AddMinutes(5)) };
 

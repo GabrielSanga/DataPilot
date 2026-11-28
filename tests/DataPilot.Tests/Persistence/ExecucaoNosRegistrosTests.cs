@@ -13,7 +13,7 @@ public class ExecucaoNosRegistrosTests
     private const string L1 = DadosPainelTests.Id2;
     private const string Outro = "11111111-2222-3333-4444-555555555555";
 
-    private static (DadosPainel Dados, PastaTemporaria Pasta, string Caminho) Com(string sessao, string lancamento)
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) Com(string sessao, string lancamento)
         => DadosPainelTests.Novo($$"""
             {"demandas":[{"id":"CHG-142","titulo":"Ajuste","arquivada":false,"repositorios":[
               {"pasta":"Faturamento",
@@ -21,7 +21,7 @@ public class ExecucaoNosRegistrosTests
                "lancamentos":[{"id":"{{L1}}","agente":"codex","criadoEm":"2026-11-14T12:00:00+00:00"{{lancamento}}}]}]}]}
             """);
 
-    private static RepositorioCadastrado Repo(DadosPainel d) => d.Carregar().Demandas.Single(x => x.Id == "CHG-142").Repositorios.Single();
+    private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single(x => x.Id == "CHG-142").Repositorios.Single();
 
     private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex)
         => PedidoVinculo.Criar(Fabrica.Sessao(StatusGravado.Ativa, TimeSpan.Zero, id, agente))!;

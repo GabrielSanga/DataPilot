@@ -9,14 +9,14 @@ public class AberturaCodexLancamentoTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AberturaSessao Abertura, DadosPainel Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AberturaSessao Abertura, ArquivoDeDados Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         var disparador = new DisparadorFalso();
         return (new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
     }
 
-    private static RepositorioCadastrado Repo(DadosPainel d) => d.Carregar().Demandas.Single().Repositorios.Single();
+    private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single().Repositorios.Single();
 
     [Fact]
     public void Codex_novo_registra_o_lancamento_com_agente_rotulo_e_data()

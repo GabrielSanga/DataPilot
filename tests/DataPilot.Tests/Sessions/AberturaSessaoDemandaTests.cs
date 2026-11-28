@@ -10,10 +10,10 @@ public class AberturaSessaoDemandaTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AberturaSessao Abertura, DadosPainel Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AberturaSessao Abertura, ArquivoDeDados Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var pasta = new PastaTemporaria();
-        var dados = new DadosPainel(Path.Combine(pasta.Caminho, "demandas.json"));
+        var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
         dados.CriarDemanda("A", "A", null, Fabrica.Agora);
         dados.CriarDemanda("B", "B", null, Fabrica.Agora);
         dados.VincularRepositorio("A", "Faturamento");

@@ -13,7 +13,7 @@ public class ReabrirLancamentoTests
     private static readonly DateTimeOffset Clique = Fabrica.Agora;
     private static readonly DateTimeOffset Depois = Clique.AddMinutes(40);
 
-    private static (AberturaSessao Abertura, DadosPainel Dados, DisparadorFalso Disparador, RelogioFalso Relogio, PastaTemporaria Pasta)
+    private static (AberturaSessao Abertura, ArquivoDeDados Dados, DisparadorFalso Disparador, RelogioFalso Relogio, PastaTemporaria Pasta)
         ComLancamento(string? rotulo = "ajuste")
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
@@ -23,7 +23,7 @@ public class ReabrirLancamentoTests
         return (new AberturaSessao(dados, disparador, relogio), dados, disparador, relogio, pasta);
     }
 
-    private static RepositorioCadastrado Repo(DadosPainel d) => d.Carregar().Demandas.Single().Repositorios.Single();
+    private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single().Repositorios.Single();
 
     [Fact]
     public void Abre_o_mesmo_comando_de_uma_sessao_nova_com_o_rotulo_do_lancamento()

@@ -10,7 +10,7 @@ public class ExcluirSessaoTests
     private const string Id1 = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
     private const string IdHook = "abc_DEF-123";
 
-    private static (DadosPainel Dados, PastaTemporaria Pasta, string Caminho) ComSessao()
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) ComSessao()
     {
         var r = DadosPainelTests.Novo();
         r.Dados.CriarDemanda("A", "A", null, Fabrica.Agora);

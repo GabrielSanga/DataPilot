@@ -13,7 +13,7 @@ public class CancelarLancamentoTests
     private const string S1 = ApoioVinculoAutomatico.S1;
     private static readonly DateTimeOffset Base = ApoioVinculoAutomatico.Base;
 
-    private static (DadosPainel Dados, PastaTemporaria Pasta) ComDoisLancamentos()
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta) ComDoisLancamentos()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, "um", Base);

@@ -24,7 +24,7 @@ public class VinculoSessaoTests
         => PedidoVinculo.Criar(Lida(id, agente))!;
 
     /// <summary>Arquivo com a demanda CHG-142 (repositório Faturamento) e CHG-150 (arquivada).</summary>
-    private static (DadosPainel Dados, PastaTemporaria Pasta, string Caminho) ComDemanda()
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) ComDemanda()
     {
         var (dados, pasta, caminho) = DadosPainelTests.Novo();
         Assert.True(dados.CriarDemanda("CHG-142", "Ajuste NF-e", null, Fabrica.Agora).Ok);

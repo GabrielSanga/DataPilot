@@ -14,7 +14,7 @@ public class VinculoPorLancamentoTests
     private const string S1 = ApoioVinculoAutomatico.S1;
     private const string S2 = ApoioVinculoAutomatico.S2;
 
-    private static (DadosPainel Dados, PastaTemporaria Pasta) ComLancamento(string? rotulo = "ajuste", params string[] demandas)
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta) ComLancamento(string? rotulo = "ajuste", params string[] demandas)
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados(demandas.Length == 0 ? ["CHG-142"] : demandas);
         dados.RegistrarLancamento(demandas.Length == 0 ? "CHG-142" : demandas[0], "Faturamento", Agente.Codex, L1, rotulo, B);
@@ -24,7 +24,7 @@ public class VinculoPorLancamentoTests
     private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex)
         => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Outra", StatusGravado.Ativa, B))!;
 
-    private static RepositorioCadastrado Repo(DadosPainel d, string demanda = "CHG-142")
+    private static RepositorioCadastrado Repo(ArquivoDeDados d, string demanda = "CHG-142")
         => d.Carregar().Demandas.Single(x => x.Id == demanda).Repositorios.Single();
 
     [Fact]
@@ -82,7 +82,7 @@ public class VinculoPorLancamentoTests
     {
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
-        var outra = new DadosPainel(dados.Caminho);
+        var outra = new ArquivoDeDados(dados.Caminho);
         Assert.True(dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
         Assert.False(outra.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
         Assert.Single(Repo(dados).Sessoes);

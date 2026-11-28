@@ -5,6 +5,7 @@ using System.Text;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Validation;
+using static DataPilot.Core.Persistence.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Core.Persistence;
 
@@ -13,7 +14,7 @@ namespace DataPilot.Core.Persistence;
 /// e grava a árvore inteira, de modo que campos desconhecidos são preservados. Cada operação relê o arquivo
 /// e grava por temporário e troca. Arquivo ilegível nunca é sobrescrito.
 /// </summary>
-public sealed partial class DadosPainel(string caminho)
+public sealed partial class ArquivoDeDados(string caminho)
 {
     private static readonly JsonSerializerOptions Gravacao = new()
     {
@@ -24,8 +25,6 @@ public sealed partial class DadosPainel(string caminho)
 
     public string Caminho { get; } = caminho;
 
-    private const string ExecucaoContainer = "container";
-
     // A abertura roda fora da thread de interface (a verificação do container demora); a trava impede que duas
     // operações do painel releiam e regravem o arquivo ao mesmo tempo.
     private readonly Lock _trava = new();
@@ -35,30 +34,7 @@ public sealed partial class DadosPainel(string caminho)
     // ---------- leitura ----------
     private readonly record struct Leitura(JsonObject Raiz, string? Erro);
 
-    private Resultado Alterar(Func<JsonObject, Resultado> mudanca)
-    {
-        using var _ = _trava.EnterScope();
-        var leitura = Ler();
-        if (leitura.Erro is not null)
-            return Resultado.Falha($"Arquivo de dados ilegível ({leitura.Erro}): {Caminho}");
-
-        var raiz = leitura.Raiz;
-        if (raiz["demandas"] is not JsonArray) raiz["demandas"] = new JsonArray();
-
-        var resultado = mudanca(raiz);
-        if (!resultado.Ok) return resultado;
-
-        try
-        {
-            Gravar(raiz);
-            return Resultado.Sucesso;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return Resultado.Falha($"Não foi possível gravar {Caminho}: {e.Message}");
-        }
-    }
-    private void Gravar(JsonObject raiz)
+    private void Substituir(JsonObject raiz)
     {
         var pasta = Path.GetDirectoryName(Path.GetFullPath(Caminho))!;
         Directory.CreateDirectory(pasta);
@@ -201,93 +177,4 @@ public sealed partial class DadosPainel(string caminho)
         }
         return resultado;
     }
-
-    private static bool DemandaCarregavel(JsonObject demanda)
-        => ValidadorEntrada.IdDemandaValido(Texto(demanda, "id")) && ValidadorEntrada.TituloValido(Texto(demanda, "titulo"));
-
-    private static string? Texto(JsonObject o, string nome)
-        => o[nome] is JsonValue v && v.TryGetValue<string>(out var t) ? t : null;
-
-    /// <summary>Registro sem <c>execucao</c> ou com outro valor é do antigo modo Windows (ou desconhecido) e não é carregado.</summary>
-    private static bool DoContainer(JsonObject registro) => Texto(registro, "execucao") == ExecucaoContainer;
-
-    private static bool EstaArquivada(JsonObject demanda)
-        => demanda["arquivada"] is JsonValue v && v.TryGetValue<bool>(out var arquivada) && arquivada;
-
-    private static bool RetirarSessoes(JsonObject raiz, string sessionId)
-    {
-        var removido = false;
-        foreach (var demanda in raiz["demandas"]!.AsArray().OfType<JsonObject>())
-        {
-            if (demanda["repositorios"] is not JsonArray repos) continue;
-            foreach (var repo in repos.OfType<JsonObject>())
-            {
-                if (repo["sessoes"] is not JsonArray sessoes) continue;
-                for (var i = sessoes.Count - 1; i >= 0; i--)
-                {
-                    if (sessoes[i] is JsonObject s && SessaoIgual(s, sessionId))
-                    {
-                        sessoes.RemoveAt(i);
-                        removido = true;
-                    }
-                }
-            }
-        }
-        return removido;
-    }
-
-    private static bool SessaoIgual(JsonObject sessao, string sessionId)
-        => string.Equals(Texto(sessao, "sessionId"), sessionId, StringComparison.OrdinalIgnoreCase);
-
-    private static IEnumerable<JsonObject> SessoesComId(JsonObject raiz, string sessionId)
-        => raiz["demandas"]!.AsArray().OfType<JsonObject>()
-            .Select(d => d["repositorios"] as JsonArray).OfType<JsonArray>()
-            .SelectMany(rs => rs.OfType<JsonObject>())
-            .Select(r => r["sessoes"] as JsonArray).OfType<JsonArray>()
-            .SelectMany(ss => ss.OfType<JsonObject>())
-            .Where(s => SessaoIgual(s, sessionId));
-
-    private static bool PastaIgual(JsonObject repo, string pasta)
-    {
-        var p = Texto(repo, "pasta");
-        return ValidadorEntrada.RepositorioValido(p) && string.Equals(p, pasta, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static JsonObject? EncontrarDemanda(JsonObject raiz, string id)
-        => raiz["demandas"]!.AsArray().OfType<JsonObject>()
-            .FirstOrDefault(d => DemandaCarregavel(d) && string.Equals(Texto(d, "id"), id, StringComparison.OrdinalIgnoreCase));
-
-    private static JsonObject? EncontrarOuCriarImplicita(JsonObject raiz, string id)
-    {
-        var existente = EncontrarDemanda(raiz, id);
-        if (existente is not null || !RegrasDemanda.EhImplicita(id)) return existente;
-        var nova = new JsonObject
-        {
-            ["id"] = RegrasDemanda.IdDemandaImplicita,
-            ["titulo"] = RegrasDemanda.TituloDemandaImplicita,
-            ["arquivada"] = false,
-            ["repositorios"] = new JsonArray(),
-        };
-        raiz["demandas"]!.AsArray().Add(nova);
-        return nova;
-    }
-
-    private static JsonObject? EncontrarRepositorio(JsonObject demanda, string pasta)
-        => demanda["repositorios"] is JsonArray repos
-            ? repos.OfType<JsonObject>().FirstOrDefault(r => PastaIgual(r, pasta))
-            : null;
-
-    private static JsonArray Repositorios(JsonObject demanda)
-    {
-        if (demanda["repositorios"] is not JsonArray repos) demanda["repositorios"] = repos = new JsonArray();
-        return repos;
-    }
-
-    private static JsonObject NovoRepositorio(string pasta) => new()
-    {
-        ["nome"] = pasta,
-        ["pasta"] = pasta,
-        ["sessoes"] = new JsonArray(),
-    };
-
 }

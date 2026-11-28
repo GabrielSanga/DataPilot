@@ -13,10 +13,10 @@ internal static class ApoioVinculoAutomatico
 
     internal static readonly DateTimeOffset Base = new(2026, 11, 14, 10, 0, 0, TimeSpan.Zero);
 
-    internal static (DadosPainel Dados, PastaTemporaria Pasta) NovoDados(params string[] demandas)
+    internal static (ArquivoDeDados Dados, PastaTemporaria Pasta) NovoDados(params string[] demandas)
     {
         var pasta = new PastaTemporaria();
-        var dados = new DadosPainel(Path.Combine(pasta.Caminho, "demandas.json"));
+        var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
         foreach (var d in demandas)
         {
             dados.CriarDemanda(d, d, null, Base);

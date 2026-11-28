@@ -6,7 +6,7 @@ namespace DataPilot.Tests.Persistence;
 
 public class ChangeNoRepositorioTests
 {
-    private static (DadosPainel Dados, PastaTemporaria Pasta, string Caminho) Novo(string? json = null)
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) Novo(string? json = null)
         => DadosPainelTests.Novo(json);
 
     [Fact]
