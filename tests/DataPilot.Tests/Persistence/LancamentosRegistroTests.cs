@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Models;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Repositorio;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -92,7 +93,7 @@ public class LancamentosRegistroTests
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
-        dados.VincularRepositorio("CHG-142", "Estoque");
+        new RepositorioService(dados).Vincular("CHG-142", "Estoque");
         var b = ApoioVinculoAutomatico.Base;
         dados.RegistrarLancamento("CHG-142", "Estoque", Agente.Codex, ApoioVinculoAutomatico.L1, null, b);
         dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L2, null, b.AddHours(30));

@@ -4,6 +4,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Demanda;
+using DataPilot.Wpf.Features.Repositorio;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -234,137 +235,6 @@ public class DadosPainelTests
         Assert.Equal([Id1], dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes.Select(s => s.SessionId));
     }
 
-    // ---------- Cadastro de repositórios ----------
-
-    [Fact]
-    public void Vincula_repositorio_a_demanda()
-    {
-        var (dados, pasta, caminho) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        Assert.True(dados.VincularRepositorio("A", "Faturamento").Ok);
-        Assert.Equal(["Faturamento"], Demanda(dados, "A").Repositorios.Select(r => r.Pasta));
-        var repo = JsonNode.Parse(Texto(caminho))!["demandas"]![0]!["repositorios"]![0]!;
-        Assert.Equal("Faturamento", (string?)repo["nome"]);
-        Assert.Equal("Faturamento", (string?)repo["pasta"]);
-    }
-
-    [Fact]
-    public void Demanda_com_dois_repositorios()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "Faturamento");
-        dados.VincularRepositorio("A", "Estoque");
-        Assert.Equal(["Faturamento", "Estoque"], Demanda(dados, "A").Repositorios.Select(r => r.Pasta));
-    }
-
-    [Theory]
-    [InlineData("com espaço")]
-    [InlineData("a\\b")]
-    [InlineData("a/b")]
-    [InlineData("a;b")]
-    [InlineData("..")]
-    [InlineData("")]
-    public void Vinculo_invalido_e_recusado_sem_alterar_o_arquivo(string nome)
-    {
-        var (dados, pasta, caminho) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        var antes = Texto(caminho);
-        var r = dados.VincularRepositorio("A", nome);
-        Assert.False(r.Ok);
-        Assert.NotNull(r.Erro);
-        Assert.Equal(antes, Texto(caminho));
-    }
-
-    [Fact]
-    public void Nome_repetido_na_mesma_demanda_sem_diferenciar_caixa_e_recusado()
-    {
-        var (dados, pasta, caminho) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "Faturamento");
-        var antes = Texto(caminho);
-        Assert.False(dados.VincularRepositorio("A", "faturamento").Ok);
-        Assert.Equal(antes, Texto(caminho));
-    }
-
-    [Fact]
-    public void Mesma_pasta_em_outra_demanda_e_aceita()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.CriarDemanda("B", "B", null, Fabrica.Agora);
-        Assert.True(dados.VincularRepositorio("A", "Faturamento").Ok);
-        Assert.True(dados.VincularRepositorio("B", "Faturamento").Ok);
-        Assert.All(dados.Carregar().Demandas, d => Assert.Equal(["Faturamento"], d.Repositorios.Select(r => r.Pasta)));
-    }
-
-    [Fact]
-    public void Vincular_a_demanda_inexistente_falha()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        Assert.False(dados.VincularRepositorio("X", "A").Ok);
-    }
-
-    // ---------- Remoção de repositório ----------
-
-    [Fact]
-    public void Remove_repositorio_sem_sessoes_so_da_demanda()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "X");
-        dados.VincularRepositorio("A", "Y");
-        Assert.True(dados.RemoverRepositorio("A", "x").Ok);
-        Assert.Equal(["Y"], Demanda(dados, "A").Repositorios.Select(r => r.Pasta));
-    }
-
-    [Fact]
-    public void Remover_repositorio_inexistente_falha()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        Assert.False(dados.RemoverRepositorio("A", "B").Ok);
-        Assert.False(dados.RemoverRepositorio("Z", "B").Ok);
-    }
-
-    [Fact]
-    public void Remover_repositorio_leva_as_sessoes_dele()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "X");
-        dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora);
-        Assert.True(dados.RemoverRepositorio("A", "X").Ok);
-        Assert.Empty(Demanda(dados, "A").Repositorios);
-    }
-
-    [Fact]
-    public void Remover_repositorio_nao_afeta_o_mesmo_repositorio_em_outra_demanda()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.CriarDemanda("B", "B", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "Faturamento");
-        dados.VincularRepositorio("B", "Faturamento");
-        dados.RegistrarSessao("B", "Faturamento", Agente.Claude, Id2, null, Fabrica.Agora);
-
-        Assert.True(dados.RemoverRepositorio("A", "Faturamento").Ok);
-        Assert.Empty(Demanda(dados, "A").Repositorios);
-        var b = Demanda(dados, "B");
-        Assert.Equal(["Faturamento"], b.Repositorios.Select(r => r.Pasta));
-        Assert.Equal([Id2], b.Repositorios.Single().Sessoes.Select(s => s.SessionId));
-    }
-
     // ---------- Registro de sessões ----------
 
     [Fact]
@@ -373,7 +243,7 @@ public class DadosPainelTests
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
         dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "Faturamento");
+        new RepositorioService(dados).Vincular("A", "Faturamento");
         Assert.True(dados.RegistrarSessao("A", "Faturamento", Agente.Claude, Id1, "implementação", Fabrica.Agora).Ok);
         var s = Demanda(dados, "A").Repositorios.Single().Sessoes.Single();
         Assert.Equal(Agente.Claude, s.Agente);
@@ -390,8 +260,8 @@ public class DadosPainelTests
         using var _p = pasta;
         dados.CriarDemanda("A", "A", null, Fabrica.Agora);
         dados.CriarDemanda("B", "B", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "Faturamento");
-        dados.VincularRepositorio("B", "Faturamento");
+        new RepositorioService(dados).Vincular("A", "Faturamento");
+        new RepositorioService(dados).Vincular("B", "Faturamento");
         dados.RegistrarSessao("B", "Faturamento", Agente.Claude, Id1, null, Fabrica.Agora);
         Assert.Empty(Demanda(dados, "A").Repositorios.Single().Sessoes);
         Assert.Single(Demanda(dados, "B").Repositorios.Single().Sessoes);
@@ -413,7 +283,7 @@ public class DadosPainelTests
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
         dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "X");
+        new RepositorioService(dados).Vincular("A", "X");
         Assert.False(dados.RegistrarSessao("A", "X", Agente.Claude, "x", null, Fabrica.Agora).Ok);
         Assert.False(dados.RegistrarSessao("A", "X", Agente.Claude, Id1, "a;b", Fabrica.Agora).Ok);
         Assert.Empty(Demanda(dados, "A").Repositorios.Single().Sessoes);
@@ -426,8 +296,8 @@ public class DadosPainelTests
         using var _p = pasta;
         dados.CriarDemanda("A", "A", null, Fabrica.Agora);
         dados.CriarDemanda("B", "B", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "X");
-        dados.VincularRepositorio("B", "X");
+        new RepositorioService(dados).Vincular("A", "X");
+        new RepositorioService(dados).Vincular("B", "X");
         Assert.True(dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora).Ok);
         Assert.False(dados.RegistrarSessao("B", "X", Agente.Claude, Id1.ToUpperInvariant(), null, Fabrica.Agora).Ok);
         Assert.Empty(Demanda(dados, "B").Repositorios.Single().Sessoes);
@@ -439,7 +309,7 @@ public class DadosPainelTests
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
         dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "X");
+        new RepositorioService(dados).Vincular("A", "X");
         dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora);
         dados.RegistrarSessao("A", "X", Agente.Claude, Id2, null, Fabrica.Agora);
         Assert.True(dados.DesfazerRegistro(Id1).Ok);
@@ -481,7 +351,7 @@ public class DadosPainelTests
     {
         var (dados, pasta, _) = ComSessaoEmSemDemanda();
         using var _p = pasta;
-        dados.VincularRepositorio("CHG-142", "Estoque");
+        new RepositorioService(dados).Vincular("CHG-142", "Estoque");
         Assert.True(dados.VincularSessao(Pedido(Id1), "CHG-142", "Estoque", "novo", Fabrica.Agora).Ok);
         var s = Assert.Single(Demanda(dados, "CHG-142").Repositorios.Single().Sessoes);
         Assert.Equal("Estoque", s.Pasta);
@@ -619,8 +489,8 @@ public class DadosPainelTests
         Assert.False(new DemandaService(dados).Editar("A", "A").Ok);
         Assert.False(new DemandaService(dados).Arquivar("A").Ok);
         Assert.False(new DemandaService(dados).Desarquivar("A").Ok);
-        Assert.False(dados.VincularRepositorio("A", "X").Ok);
-        Assert.False(dados.RemoverRepositorio("A", "X").Ok);
+        Assert.False(new RepositorioService(dados).Vincular("A", "X").Ok);
+        Assert.False(new RepositorioService(dados).Remover("A", "X").Ok);
         Assert.False(dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora).Ok);
         Assert.False(dados.ExcluirSessao(Agente.Claude, Id1, Fabrica.Agora).Ok);
         Assert.False(dados.DesfazerRegistro(Id1).Ok);
@@ -643,12 +513,12 @@ public class DadosPainelTests
         Assert.True(dados.CriarDemanda("CHG-2", "Y", null, Fabrica.Agora).Ok);
         Assert.True(new DemandaService(dados).Criar("Criado pelo painel", Fabrica.Agora).Ok);
         Assert.True(new DemandaService(dados).Editar("CHG-1", "X2").Ok);
-        Assert.True(dados.VincularRepositorio("CHG-2", "B").Ok);
+        Assert.True(new RepositorioService(dados).Vincular("CHG-2", "B").Ok);
         Assert.True(new DemandaService(dados).Arquivar("CHG-2").Ok);
         Assert.True(new DemandaService(dados).Desarquivar("CHG-2").Ok);
         Assert.True(dados.RegistrarSessao("CHG-1", "A", Agente.Codex, Id2, null, Fabrica.Agora).Ok);
         Assert.True(dados.DesfazerRegistro(Id2).Ok);
-        Assert.True(dados.RemoverRepositorio("CHG-2", "B").Ok);
+        Assert.True(new RepositorioService(dados).Remover("CHG-2", "B").Ok);
 
         var raiz = JsonNode.Parse(Texto(caminho))!;
         Assert.Equal(2, (int?)raiz["versao"]);
@@ -685,7 +555,7 @@ public class DadosPainelTests
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
         dados.CriarDemanda("A", "Implementação", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "X");
+        new RepositorioService(dados).Vincular("A", "X");
         dados.RegistrarSessao("A", "X", Agente.Claude, Id1, "implementação", Fabrica.Agora);
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(caminho)!));
         var bytes = File.ReadAllBytes(caminho);

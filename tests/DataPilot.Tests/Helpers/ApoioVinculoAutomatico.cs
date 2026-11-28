@@ -1,5 +1,6 @@
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
+using DataPilot.Wpf.Features.Repositorio;
 
 namespace DataPilot.Tests.Helpers;
 
@@ -20,7 +21,7 @@ internal static class ApoioVinculoAutomatico
         foreach (var d in demandas)
         {
             dados.CriarDemanda(d, d, null, Base);
-            dados.VincularRepositorio(d, "Faturamento");
+            new RepositorioService(dados).Vincular(d, "Faturamento");
         }
         return (dados, pasta);
     }

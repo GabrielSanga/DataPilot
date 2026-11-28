@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Repositorio;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -14,7 +15,7 @@ public class ExcluirSessaoTests
     {
         var r = DadosPainelTests.Novo();
         r.Dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        r.Dados.VincularRepositorio("A", "X");
+        new RepositorioService(r.Dados).Vincular("A", "X");
         r.Dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora);
         return r;
     }

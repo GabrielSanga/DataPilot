@@ -15,6 +15,7 @@ using DataPilot.Core.Sessions;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Painel.Itens;
+using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Views;
 
 namespace DataPilot.Wpf.Features.Painel;
@@ -93,7 +94,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
         var vinculou = Dialogos.Mostrar(new VincularRepositorioWindow(_leitorTasks.Raiz, null, null, (pasta, change) =>
         {
-            var r = _dados.VincularRepositorio(demanda.Id, pasta, change);
+            var r = new RepositorioService(_dados).Vincular(demanda.Id, pasta, change);
             return r.Ok ? null : r.Erro;
         }));
         if (vinculou) Recarregar();
@@ -110,7 +111,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
                 : $"As {n} sessões registradas neste repositório deixarão de poder ser retomadas neste trabalho.";
             if (!Dialogos.Confirmar($"Remover o repositório {card.Pasta}?", msg, "Remover repositório")) return;
         }
-        var r = _dados.RemoverRepositorio(card.DemandaId, card.Pasta);
+        var r = new RepositorioService(_dados).Remover(card.DemandaId, card.Pasta);
         Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
@@ -122,7 +123,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         var atual = demanda?.Repositorios.FirstOrDefault(r => string.Equals(r.Pasta, card.Pasta, StringComparison.OrdinalIgnoreCase))?.OpenspecChange;
         var trocou = Dialogos.Mostrar(new VincularRepositorioWindow(_leitorTasks.Raiz, card.Pasta, atual, (pasta, change) =>
         {
-            var r = _dados.DefinirChange(card.DemandaId, pasta, change);
+            var r = new RepositorioService(_dados).TrocarChange(card.DemandaId, pasta, change);
             return r.Ok ? null : r.Erro;
         }));
         if (trocou) Recarregar();

@@ -7,6 +7,7 @@ using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Core.Validation;
+using DataPilot.Wpf.Features.Repositorio;
 
 namespace DataPilot.Tests.Sessions;
 
@@ -179,7 +180,7 @@ public class AberturaContainerTests
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
         const string fora = @"D:\Projetos\Faturamento";
-        dados.VincularRepositorio("CHG-142", fora);
+        new RepositorioService(dados).Vincular("CHG-142", fora);
         var antes = File.ReadAllText(dados.Caminho);
 
         foreach (var r in new[]
