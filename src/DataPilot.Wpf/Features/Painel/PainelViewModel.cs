@@ -73,61 +73,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public void Iniciar() => _monitor.Iniciar();
 
 
-    // -------------------- DEMANDA -------------------------- \\
-
-    public void NovaDemanda()
-    {
-        if (!DadosDisponiveis) return;
-        string? criada = null;
-
-        Dialogos.Mostrar(new DemandaWindow(null, titulo =>
-        {
-            var r = _dados.CriarDemanda(titulo, _relogio.GetUtcNow());
-            if (!r.Ok) return r.Erro;
-            criada = r.Valor;
-            return null;
-        }));
-
-        if (criada is null) return;
-        Recarregar();
-        SelecionarPorChave(Chave(criada));
-    }
-
-    internal void EditarDemanda(DemandaItem item)
-    {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeEditar(demanda)) return;
-        var editou = Dialogos.Mostrar(new DemandaWindow(demanda.Titulo, titulo =>
-        {
-            var r = _dados.EditarDemanda(demanda.Id, titulo);
-            return r.Ok ? null : r.Erro;
-        }));
-        if (editou) Recarregar();
-    }
-
-    internal void ArquivarDemanda(DemandaItem item)
-    {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
-        if (!RegrasDemanda.PodeArquivar(demanda))
-        {
-            MostrarErro(RegrasDemanda.EhImplicita(demanda.Id)
-                ? "\"Sessões\" não pode ser arquivada." : "O trabalho já está arquivado.");
-            return;
-        }
-        if (item.TemSessaoEmAndamento && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem sessões em andamento.", "Arquivar"))
-            return;
-        var r = _dados.ArquivarDemanda(demanda.Id);
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    internal void DesarquivarDemanda(DemandaItem item)
-    {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
-        var r = _dados.DesarquivarDemanda(demanda.Id);
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
     partial void OnDemandaSelecionadaChanged(DemandaItem? value) => AtualizarProgresso();
 
     private bool CasaComFiltro(object o) => o is not DemandaItem { Demanda: { } demanda } || FiltroDemandas.Casa(demanda, FiltroTexto);
@@ -211,6 +156,13 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         RecarregarDados();
         Aplicar();
+    }
+
+    /// <summary>Relê a tela depois de uma operação e, se ela foi recusada, mostra o motivo.</summary>
+    private void Concluir(Resultado resultado)
+    {
+        Recarregar();
+        if (!resultado.Ok) MostrarErro(resultado.Erro);
     }
 
     private void SelecionarPorChave(string chave) => DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == chave);

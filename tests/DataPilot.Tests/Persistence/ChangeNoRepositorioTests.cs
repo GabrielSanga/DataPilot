@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Demanda;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -14,7 +15,7 @@ public class ChangeNoRepositorioTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        var id = dados.CriarDemanda("X", Fabrica.Agora).Valor!;
+        var id = new DemandaService(dados).Criar("X", Fabrica.Agora).Valor!;
         Assert.True(dados.VincularRepositorio(id, "Faturamento", "ajuste-boleto").Ok);
 
         var demanda = JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!;
@@ -28,7 +29,7 @@ public class ChangeNoRepositorioTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        var id = dados.CriarDemanda("X", Fabrica.Agora).Valor!;
+        var id = new DemandaService(dados).Criar("X", Fabrica.Agora).Valor!;
         dados.VincularRepositorio(id, "A", "uma");
         dados.VincularRepositorio(id, "B", "outra");
         Assert.True(dados.DefinirChange(id, "A", "nova").Ok);
@@ -42,7 +43,7 @@ public class ChangeNoRepositorioTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        var id = dados.CriarDemanda("X", Fabrica.Agora).Valor!;
+        var id = new DemandaService(dados).Criar("X", Fabrica.Agora).Valor!;
         dados.VincularRepositorio(id, "A", "uma");
         Assert.True(dados.DefinirChange(id, "A", null).Ok);
         Assert.Null(dados.Carregar().Demandas.Single().Repositorios.Single().OpenspecChange);
@@ -53,7 +54,7 @@ public class ChangeNoRepositorioTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        var id = dados.CriarDemanda("X", Fabrica.Agora).Valor!;
+        var id = new DemandaService(dados).Criar("X", Fabrica.Agora).Valor!;
         dados.VincularRepositorio(id, "A");
         var antes = File.ReadAllText(caminho);
         Assert.False(dados.DefinirChange(id, "A", "a b").Ok);

@@ -3,6 +3,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Demanda;
 
 namespace DataPilot.Tests.Sessions;
 
@@ -51,7 +52,7 @@ public class AberturaSessaoDemandaTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        dados.ArquivarDemanda("A");
+        new DemandaService(dados).Arquivar("A");
         Assert.False(abertura.Nova("A", "Faturamento", Agente.Claude, null).Ok);
         Assert.False(abertura.Nova("Z", "Faturamento", Agente.Claude, null).Ok);
         Assert.Empty(disparador.Comandos);

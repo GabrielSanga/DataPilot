@@ -5,6 +5,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
+using DataPilot.Wpf.Features.Demanda;
 
 namespace DataPilot.Tests.Linking;
 
@@ -30,7 +31,7 @@ public class VinculoSessaoTests
         Assert.True(dados.CriarDemanda("CHG-142", "Ajuste NF-e", null, Fabrica.Agora).Ok);
         Assert.True(dados.VincularRepositorio("CHG-142", "Faturamento").Ok);
         Assert.True(dados.CriarDemanda("CHG-150", "Arquivada", null, Fabrica.Agora).Ok);
-        Assert.True(dados.ArquivarDemanda("CHG-150").Ok);
+        Assert.True(new DemandaService(dados).Arquivar("CHG-150").Ok);
         return (dados, pasta, caminho);
     }
 

@@ -11,6 +11,9 @@
         Style="{StaticResource EstiloJanela}"
         Icon="/Assets/aviao.png"
         Title="DataPilot" Height="680" Width="1140" MinWidth="820" MinHeight="420">
+    <Window.InputBindings>
+        <KeyBinding Modifiers="Control" Key="N" Command="{Binding NovaDemandaCommand}"/>
+    </Window.InputBindings>
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolParaVisibilidade"/>
 
@@ -385,7 +388,7 @@
             <Border Grid.Column="0" Background="{DynamicResource Trilho}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="14,14,14,10">
-                        <Button x:Name="BotaoNovaDemanda" Style="{StaticResource BotaoPrincipal}" Click="NovaDemanda_Click" IsEnabled="{Binding DadosDisponiveis}" ToolTip="Novo trabalho (Ctrl+N)" AutomationProperties.Name="Novo trabalho">
+                        <Button x:Name="BotaoNovaDemanda" Style="{StaticResource BotaoPrincipal}" Command="{Binding NovaDemandaCommand}" IsEnabled="{Binding DadosDisponiveis}" ToolTip="Novo trabalho (Ctrl+N)" AutomationProperties.Name="Novo trabalho">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="12" Margin="0,0,8,0"/>
                                 <TextBlock Text="Novo trabalho"/>

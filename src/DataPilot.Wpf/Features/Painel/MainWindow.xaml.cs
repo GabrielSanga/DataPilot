@@ -64,12 +64,7 @@ public partial class MainWindow : Window
     {
         base.OnPreviewKeyDown(e);
         var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
-        if (ctrl && e.Key == Key.N)
-        {
-            e.Handled = true;
-            _ViewModel.NovaDemanda();
-        }
-        else if (ctrl && e.Key == Key.F)
+        if (ctrl && e.Key == Key.F)
         {
             e.Handled = true;
             CampoFiltro.Focus();
@@ -85,8 +80,6 @@ public partial class MainWindow : Window
     }
 
     private void Inicio_Click(object sender, RoutedEventArgs e) => _ViewModel.DemandaSelecionada = null;
-
-    private void NovaDemanda_Click(object sender, RoutedEventArgs e) => _ViewModel.NovaDemanda();
 
     private void ListaDemandas_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
