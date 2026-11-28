@@ -2,8 +2,12 @@ using DataPilot.Core.Display;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
+using DataPilot.Wpf.Features.Painel.Visao;
 
-namespace DataPilot.Tests.Display;
+namespace DataPilot.Tests.Features.Painel.Visao;
+
+using Demanda = Core.Models.Demanda;
 
 public class SessoesNaVisaoTests
 {

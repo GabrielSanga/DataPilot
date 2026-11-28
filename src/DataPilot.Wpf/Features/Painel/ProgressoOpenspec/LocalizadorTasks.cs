@@ -1,8 +1,9 @@
 using static DataPilot.Core.Arquivos.LeituraSegura;
 using System.Globalization;
 using DataPilot.Core.Validation;
+using System.IO;
 
-namespace DataPilot.Core.OpenSpec;
+namespace DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
 public enum EstadoLocalizacao
 {

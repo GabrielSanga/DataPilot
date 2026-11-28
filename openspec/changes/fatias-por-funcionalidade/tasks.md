@@ -100,12 +100,12 @@ Regras de todo grupo:
 
 ## 6. Painel
 
-- [ ] 6.1 Mover `MonitorPasta`, `LeitorPasta` e `ValidadorStatus` para `Features/Painel/PastaDeStatus`, com o intervalo de releitura e os limites de arquivo como constantes locais. Mover os testes de `Monitoring/`. Verificar com `dotnet test`
-- [ ] 6.2 Mover `VinculoAutomatico` para `Features/Painel/PastaDeStatus`, levando para ele o `VincularPorLancamento` do `ArquivoDeDados` (pela `Edicao`). Mover `VinculoAutomatico*Tests` e `VinculoPorLancamentoTests`. Verificar com `dotnet test` e que `grep -rn "VincularPorLancamento" src/DataPilot.Core` não encontra nada
-- [ ] 6.3 Mover `VisaoAgrupada`, `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao` para `Features/Painel/Visao`, com os tempos de inatividade e de sessão antiga como constantes locais. Mover os testes de `Display/` (menos os de `TextoExibicao`). Verificar com `dotnet test`
-- [ ] 6.4 Mover `LeitorTasks`, `LocalizadorTasks` e `ContadorTarefas` para `Features/Painel/ProgressoOpenspec`, com os testes. Verificar com `dotnet test`
-- [ ] 6.5 Deixar o `PainelViewModel.cs` só com o estado da tela, `Receber`/`Aplicar`, `Recarregar`, `Concluir`, a faixa, o filtro e a seleção. Verificar que nenhum `PainelViewModel*.cs` chama `Editar()` diretamente (`grep -rn "Editar()" src/DataPilot.Wpf/Features/*/PainelViewModel*.cs` não encontra nada)
-- [ ] 6.6 **[manual]** Testar o ciclo de leitura:
+- [x] 6.1 Mover `MonitorPasta`, `LeitorPasta` e `ValidadorStatus` para `Features/Painel/PastaDeStatus`, com o intervalo de releitura e os limites de arquivo como constantes locais. Mover os testes de `Monitoring/`. Verificar com `dotnet test`
+- [x] 6.2 Mover `VinculoAutomatico` para `Features/Painel/PastaDeStatus`, levando para ele o `VincularPorLancamento` do `ArquivoDeDados` (pela `Edicao`). Mover `VinculoAutomatico*Tests` e `VinculoPorLancamentoTests`. Verificar com `dotnet test` e que `grep -rn "VincularPorLancamento" src/DataPilot.Core` não encontra nada
+- [x] 6.3 Mover `VisaoAgrupada`, `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao` para `Features/Painel/Visao`, com os tempos de inatividade e de sessão antiga como constantes locais. Mover os testes de `Display/` (menos os de `TextoExibicao`). Verificar com `dotnet test`
+- [x] 6.4 Mover `LeitorTasks`, `LocalizadorTasks` e `ContadorTarefas` para `Features/Painel/ProgressoOpenspec`, com os testes. Verificar com `dotnet test`
+- [x] 6.5 Deixar o `PainelViewModel.cs` só com o estado da tela, `Receber`/`Aplicar`, `Recarregar`, `Concluir`, a faixa, o filtro e a seleção. Verificar que nenhum `PainelViewModel*.cs` chama `Editar()` diretamente (`grep -rn "Editar()" src/DataPilot.Wpf/Features/*/PainelViewModel*.cs` não encontra nada)
+- [x] 6.6 **[manual]** Testar o ciclo de leitura:
   - mudança de status de uma sessão aparece sem reiniciar;
   - sessão nova do Codex vinculada pelo lançamento;
   - F8, filtro de trabalhos ("Sessões" sempre visível), "mostrar antigas" e "mostrar arquivadas";
@@ -113,7 +113,7 @@ Regras de todo grupo:
   - pasta de status indisponível.
 
   Comparar com o `main`
-- [ ] 6.7 Atualizar o mapa de pastas e a seção "Um ciclo de leitura" do `docs/arquitetura.md`. Verificar que os caminhos citados existem
+- [x] 6.7 Atualizar o mapa de pastas e a seção "Um ciclo de leitura" do `docs/arquitetura.md`. Verificar que os caminhos citados existem
 
 ## 7. Limpeza e fechamento
 

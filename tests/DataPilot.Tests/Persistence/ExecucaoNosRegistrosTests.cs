@@ -5,6 +5,7 @@ using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.VincularSessao;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -51,7 +52,7 @@ public class ExecucaoNosRegistrosTests
         using var _ = pasta;
         Assert.Empty(Repo(dados).Sessoes);
         Assert.Empty(Repo(dados).Lancamentos);
-        Assert.False(dados.VincularPorLancamento(Pedido(Outro), "CHG-142", "Faturamento", L1, Fabrica.Agora).Ok);
+        Assert.False(VinculoAutomatico.VincularPorLancamento(dados, Pedido(Outro), "CHG-142", "Faturamento", L1, Fabrica.Agora).Ok);
     }
 
     [Theory]
@@ -94,7 +95,7 @@ public class ExecucaoNosRegistrosTests
         using var _ = pasta;
         dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, null, Fabrica.Agora);
 
-        Assert.True(dados.VincularPorLancamento(Pedido(Id), "CHG-142", "Faturamento", L1, Fabrica.Agora).Ok);
+        Assert.True(VinculoAutomatico.VincularPorLancamento(dados, Pedido(Id), "CHG-142", "Faturamento", L1, Fabrica.Agora).Ok);
 
         Assert.Equal("container", (string?)NoRepo(dados.Caminho)["sessoes"]![0]!["execucao"]);
         Assert.Single(Repo(dados).Sessoes);

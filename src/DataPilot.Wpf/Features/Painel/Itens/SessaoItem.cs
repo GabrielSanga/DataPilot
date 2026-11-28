@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core.Display;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
+using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Wpf.Features.Painel.Itens;
 

@@ -3,8 +3,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using DataPilot.Core.Models;
 using Microsoft.Win32.SafeHandles;
+using System.IO;
 
-namespace DataPilot.Core.OpenSpec;
+namespace DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
 public enum EstadoRepositorio
 {

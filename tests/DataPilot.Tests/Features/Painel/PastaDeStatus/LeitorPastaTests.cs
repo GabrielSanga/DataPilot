@@ -2,10 +2,12 @@ using System.Diagnostics;
 using System.Text;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Monitoring;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-namespace DataPilot.Tests.Monitoring;
+namespace DataPilot.Tests.Features.Painel.PastaDeStatus;
+
+using Demanda = Core.Models.Demanda;
 
 public class LeitorPastaTests
 {
@@ -114,9 +116,9 @@ public class LeitorPastaTests
         using var p = new PastaTemporaria();
         // Preenche com espaços até exatamente 16 KB (JSON continua válido) e depois 1 byte além.
         var baseJson = Fabrica.Json();
-        p.Escrever("s1.json", baseJson + new string(' ', Constantes.TamanhoMaximoArquivo - baseJson.Length));
+        p.Escrever("s1.json", baseJson + new string(' ', LeitorPasta.TamanhoMaximoArquivo - baseJson.Length));
         var grande = Fabrica.Json(id: "s2");
-        p.Escrever("s2.json", grande + new string(' ', Constantes.TamanhoMaximoArquivo - grande.Length + 1));
+        p.Escrever("s2.json", grande + new string(' ', LeitorPasta.TamanhoMaximoArquivo - grande.Length + 1));
         var r = new LeitorPasta(p.Caminho).Ler();
         Assert.Equal("s1", Assert.Single(r.Sessoes).SessionId);
     }

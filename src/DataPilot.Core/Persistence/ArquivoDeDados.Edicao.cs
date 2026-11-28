@@ -165,7 +165,7 @@ public sealed partial class ArquivoDeDados
         internal static bool SessaoIgual(JsonObject sessao, string sessionId)
             => string.Equals(Texto(sessao, "sessionId"), sessionId, StringComparison.OrdinalIgnoreCase);
 
-        internal static bool LancamentoIgual(JsonObject lancamento, string id)
+        public static bool LancamentoIgual(JsonObject lancamento, string id)
             => string.Equals(Texto(lancamento, "id"), id, StringComparison.OrdinalIgnoreCase);
 
         private static bool PastaIgual(JsonObject repo, string pasta)

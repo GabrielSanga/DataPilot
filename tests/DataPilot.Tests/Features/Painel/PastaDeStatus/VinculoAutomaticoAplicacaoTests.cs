@@ -2,8 +2,9 @@ using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-namespace DataPilot.Tests.Linking;
+namespace DataPilot.Tests.Features.Painel.PastaDeStatus;
 
 public class VinculoAutomaticoAplicacaoTests
 {
