@@ -20,16 +20,19 @@ public sealed class PedidoVinculo
         SessionId = sessionId;
     }
 
-    /// <summary>Cria o pedido a partir de uma sessão lida; null se o identificador não for um GUID canônico.</summary>
-    public static PedidoVinculo? Criar(Sessao lida)
-        => ValidadorEntrada.IdentificadorValido(lida.SessionId) ? new PedidoVinculo(lida.Agente, lida.SessionId) : null;
+    /// <summary>Cria o pedido a partir de uma sessão lida; falha se o identificador não for um GUID canônico.</summary>
+    public static Resultado<PedidoVinculo> Criar(Sessao lida) => Criar(lida.Agente, lida.SessionId);
 
     /// <summary>
-    /// Cria o pedido a partir de uma sessão registrada, cujo agente e identificador vêm do arquivo de dados; null se
+    /// Cria o pedido a partir de uma sessão registrada, cujo agente e identificador vêm do arquivo de dados; falha se
     /// o identificador não for um GUID canônico.
     /// </summary>
-    public static PedidoVinculo? Criar(SessaoRegistrada registrada)
-        => ValidadorEntrada.IdentificadorValido(registrada.SessionId) ? new PedidoVinculo(registrada.Agente, registrada.SessionId) : null;
+    public static Resultado<PedidoVinculo> Criar(SessaoRegistrada registrada) => Criar(registrada.Agente, registrada.SessionId);
+
+    private static Resultado<PedidoVinculo> Criar(Agente agente, string sessionId)
+        => ValidadorEntrada.IdentificadorValido(sessionId)
+            ? Resultado<PedidoVinculo>.Sucesso(new PedidoVinculo(agente, sessionId))
+            : Resultado<PedidoVinculo>.Falha(RegrasVinculo.MotivoIdentificadorInvalido);
 }
 
 /// <summary>Regras de tela do vínculo, como funções puras.</summary>

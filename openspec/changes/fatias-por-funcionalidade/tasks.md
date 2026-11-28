@@ -68,24 +68,24 @@ Regras de todo grupo:
 
 ## 5. Sessões
 
-- [ ] 5.1 Criar `Features/AbrirSessao/Processos.cs` (`IProcessos` com `Executar` e `Iniciar`, e a classe `Processos`) e `Terminal.cs` (confere e inicia o container e abre o wt, devolvendo `Resultado` com as mensagens de hoje). Nos testes, criar `ProcessosFalso`, que substitui `DisparadorFalso` e o `ExecutorFalso`, e reescrever `ContainerTests` sobre o `Terminal` com os mesmos cenários e mensagens. Verificar com `dotnet test`
-- [ ] 5.2 Fundir `MontadorComando` no record `ComandoTerminal` (`Novo`, `Retomar`, `Titulo`) em `Features/AbrirSessao/ComandoTerminal.cs`. A entrada inválida passa a lançar `ArgumentException`. Mover `MontadorComando*Tests` e `TituloDaAbaTests` e trocar as asserções de `EntradaInvalidaException` por `ArgumentException`, sem perder nenhum caso. Verificar que `grep -rn "MontadorComando\|EntradaInvalidaException" src tests` não encontra nada e que `dotnet test` passa
-- [ ] 5.3 Criar `Features/AbrirSessao/AbrirSessaoService` com `Nova`, `NovaEmSessoes`, `Retomar`, `RetomarNaoRegistrada` e `ReabrirLancamento`, escritos por extenso como na decisão 8: validar; numa edição, conferir as regras, montar o comando e gravar; abrir o terminal fora da edição; desfazer numa segunda edição. `NovaEmSessoes` grava numa edição só, e abrir um lançamento que já não existe devolve `Sucesso`. Apagar:
+- [x] 5.1 Criar `Features/AbrirSessao/Processos.cs` (`IProcessos` com `Executar` e `Iniciar`, e a classe `Processos`) e `Terminal.cs` (confere e inicia o container e abre o wt, devolvendo `Resultado` com as mensagens de hoje). Nos testes, criar `ProcessosFalso`, que substitui `DisparadorFalso` e o `ExecutorFalso`, e reescrever `ContainerTests` sobre o `Terminal` com os mesmos cenários e mensagens. Verificar com `dotnet test`
+- [x] 5.2 Fundir `MontadorComando` no record `ComandoTerminal` (`Novo`, `Retomar`, `Titulo`) em `Features/AbrirSessao/ComandoTerminal.cs`. A entrada inválida passa a lançar `ArgumentException`. Mover `MontadorComando*Tests` e `TituloDaAbaTests` e trocar as asserções de `EntradaInvalidaException` por `ArgumentException`, sem perder nenhum caso. Verificar que `grep -rn "MontadorComando\|EntradaInvalidaException" src tests` não encontra nada e que `dotnet test` passa
+- [x] 5.3 Criar `Features/AbrirSessao/AbrirSessaoService` com `Nova`, `NovaEmSessoes`, `Retomar`, `RetomarNaoRegistrada` e `ReabrirLancamento`, escritos por extenso como na decisão 8: validar; numa edição, conferir as regras, montar o comando e gravar; abrir o terminal fora da edição; desfazer numa segunda edição. `NovaEmSessoes` grava numa edição só, e abrir um lançamento que já não existe devolve `Sucesso`. Apagar:
   - `AberturaSessao` e `Executar`;
   - `FalhaDisparoException`, `IDisparador`, `DisparadorContainer`, `DisparadorProcesso`, `ExecutorProcesso`;
   - os trechos de registro, renovação e desfazer dos `partial` de sessões e lançamentos do `ArquivoDeDados`.
 
   Mover os testes de `Sessions/` e `LancamentosRegistroTests` chamando o Service. Adicionar testes de que (a) quando o registro em `NovaEmSessoes` é recusado, nenhum repositório fica vinculado a "Sessões", e (b) abrir um lançamento inexistente não chama `Iniciar`. Verificar com `dotnet test`
-- [ ] 5.4 Criar `NovaSessaoViewModel` (agente, e rótulo validado) e mover `NovaSessaoWindow` e `EscolherRepositorioWindow` para `Features/AbrirSessao`. Criar `PainelViewModel.AbrirSessao.cs` com `NovaSessao`, `NovaSessaoEmSessoes`, `Retomar` (confirma quando `ExigeConfirmacao`), `RetomarNaoRegistrada` e `AbrirLancamento`, com `Task.Run`. O `App` cria o `Processos` e o entrega ao painel. Adicionar um teste do VM: rótulo com `;` deixa `HasErrors` verdadeiro. Verificar que `grep -rn "ValidadorEntrada" src/DataPilot.Wpf/Features/AbrirSessao/NovaSessaoWindow.xaml.cs` não encontra nada e que `dotnet test` passa
-- [ ] 5.5 Trocar `PedidoVinculo.Criar` por `Resultado<PedidoVinculo>`, ajustando `SessaoItem` e o `VinculoAutomatico`. Criar `Features/VincularSessao/VincularSessaoService`, que move `VincularSessao` do `ArquivoDeDados` e a montagem das opções (`OpcaoDemandaVinculo`) que hoje está no VM. Criar `VincularSessaoViewModel`:
+- [x] 5.4 Criar `NovaSessaoViewModel` (agente, e rótulo validado) e mover `NovaSessaoWindow` e `EscolherRepositorioWindow` para `Features/AbrirSessao`. Criar `PainelViewModel.AbrirSessao.cs` com `NovaSessao`, `NovaSessaoEmSessoes`, `Retomar` (confirma quando `ExigeConfirmacao`), `RetomarNaoRegistrada` e `AbrirLancamento`, com `Task.Run`. O `App` cria o `Processos` e o entrega ao painel. Adicionar um teste do VM: rótulo com `;` deixa `HasErrors` verdadeiro. Verificar que `grep -rn "ValidadorEntrada" src/DataPilot.Wpf/Features/AbrirSessao/NovaSessaoWindow.xaml.cs` não encontra nada e que `dotnet test` passa
+- [x] 5.5 Trocar `PedidoVinculo.Criar` por `Resultado<PedidoVinculo>`, ajustando `SessaoItem` e o `VinculoAutomatico`. Criar `Features/VincularSessao/VincularSessaoService`, que move `VincularSessao` do `ArquivoDeDados` e a montagem das opções (`OpcaoDemandaVinculo`) que hoje está no VM. Criar `VincularSessaoViewModel`:
   - rótulo e repositório validados no campo;
   - aviso de pasta divergente com `Dialogos.Confirmar`: se o usuário não confirmar, o diálogo fica aberto sem mensagem;
   - erro do Service no `ErroGeral`.
 
   Mover a janela e criar `PainelViewModel.VincularSessao.cs`. Mover `VinculoSessaoTests` chamando o Service. Verificar que `grep -rn 'StartsWith("Repositório"\|return "";' src/DataPilot.Wpf` não encontra nada e que `dotnet test` passa
-- [ ] 5.6 Criar `Features/RemoverSessao/RemoverSessaoService` com `Excluir` (move `ExcluirSessao`, revalidando o id) e `CancelarLancamento` (lançamento inexistente devolve `Sucesso`). Criar `PainelViewModel.RemoverSessao.cs` com as confirmações de hoje e apagar `LancamentoExiste`. Mover `ExcluirSessaoTests` e `CancelarLancamentoTests` chamando o Service. Verificar que `grep -rn "LancamentoExiste" src` não encontra nada e que `dotnet test` passa
-- [ ] 5.7 Conferir que o `ArquivoDeDados` ficou só com a leitura, a `Edicao` e `VincularPorLancamento`. Verificar com `grep -n "public" src/DataPilot.Core/Persistence/ArquivoDeDados*.cs`
-- [ ] 5.8 **[manual]** Testar as sessões:
+- [x] 5.6 Criar `Features/RemoverSessao/RemoverSessaoService` com `Excluir` (move `ExcluirSessao`, revalidando o id) e `CancelarLancamento` (lançamento inexistente devolve `Sucesso`). Criar `PainelViewModel.RemoverSessao.cs` com as confirmações de hoje e apagar `LancamentoExiste`. Mover `ExcluirSessaoTests` e `CancelarLancamentoTests` chamando o Service. Verificar que `grep -rn "LancamentoExiste" src` não encontra nada e que `dotnet test` passa
+- [x] 5.7 Conferir que o `ArquivoDeDados` ficou só com a leitura, a `Edicao` e `VincularPorLancamento`. Verificar com `grep -n "public" src/DataPilot.Core/Persistence/ArquivoDeDados*.cs`
+- [x] 5.8 **[manual]** Testar as sessões:
   - nova sessão Claude e Codex no card;
   - nova sessão em "Sessões" com uma pasta nova;
   - retomar uma sessão em andamento (com confirmação) e uma encerrada;
@@ -96,7 +96,7 @@ Regras de todo grupo:
   - com o Docker parado, conferir a mensagem na faixa.
 
   Comparar com o `main`
-- [ ] 5.9 Atualizar o mapa de pastas do `docs/arquitetura.md` com `AbrirSessao`, `VincularSessao` e `RemoverSessao`. Verificar que os caminhos citados existem
+- [x] 5.9 Atualizar o mapa de pastas do `docs/arquitetura.md` com `AbrirSessao`, `VincularSessao` e `RemoverSessao`. Verificar que os caminhos citados existem
 
 ## 6. Painel
 

@@ -3,8 +3,10 @@ using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Features.RemoverSessao;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -235,231 +237,8 @@ public class DadosPainelTests
         Assert.Equal([Id1], dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes.Select(s => s.SessionId));
     }
 
-    // ---------- Registro de sessões ----------
-
-    [Fact]
-    public void Registra_sessao_do_claude_no_repositorio_da_demanda()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        new RepositorioService(dados).Vincular("A", "Faturamento");
-        Assert.True(dados.RegistrarSessao("A", "Faturamento", Agente.Claude, Id1, "implementação", Fabrica.Agora).Ok);
-        var s = Demanda(dados, "A").Repositorios.Single().Sessoes.Single();
-        Assert.Equal(Agente.Claude, s.Agente);
-        Assert.Equal(Id1, s.SessionId);
-        Assert.Equal("implementação", s.Rotulo);
-        Assert.Equal(Fabrica.Agora, s.CriadaEm);
-        Assert.Equal("A", s.DemandaId);
-    }
-
-    [Fact]
-    public void Registra_na_demanda_certa_quando_a_pasta_esta_em_duas()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.CriarDemanda("B", "B", null, Fabrica.Agora);
-        new RepositorioService(dados).Vincular("A", "Faturamento");
-        new RepositorioService(dados).Vincular("B", "Faturamento");
-        dados.RegistrarSessao("B", "Faturamento", Agente.Claude, Id1, null, Fabrica.Agora);
-        Assert.Empty(Demanda(dados, "A").Repositorios.Single().Sessoes);
-        Assert.Single(Demanda(dados, "B").Repositorios.Single().Sessoes);
-    }
-
-    [Fact]
-    public void Registro_em_repositorio_ou_demanda_inexistente_falha()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        Assert.False(dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora).Ok);
-        Assert.False(dados.RegistrarSessao("Z", "X", Agente.Claude, Id1, null, Fabrica.Agora).Ok);
-    }
-
-    [Fact]
-    public void Registro_com_identificador_ou_rotulo_invalido_falha()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        new RepositorioService(dados).Vincular("A", "X");
-        Assert.False(dados.RegistrarSessao("A", "X", Agente.Claude, "x", null, Fabrica.Agora).Ok);
-        Assert.False(dados.RegistrarSessao("A", "X", Agente.Claude, Id1, "a;b", Fabrica.Agora).Ok);
-        Assert.Empty(Demanda(dados, "A").Repositorios.Single().Sessoes);
-    }
-
-    [Fact]
-    public void Registro_de_identificador_ja_existente_no_arquivo_e_recusado()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.CriarDemanda("B", "B", null, Fabrica.Agora);
-        new RepositorioService(dados).Vincular("A", "X");
-        new RepositorioService(dados).Vincular("B", "X");
-        Assert.True(dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora).Ok);
-        Assert.False(dados.RegistrarSessao("B", "X", Agente.Claude, Id1.ToUpperInvariant(), null, Fabrica.Agora).Ok);
-        Assert.Empty(Demanda(dados, "B").Repositorios.Single().Sessoes);
-    }
-
-    [Fact]
-    public void Desfazer_remove_o_registro()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        new RepositorioService(dados).Vincular("A", "X");
-        dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora);
-        dados.RegistrarSessao("A", "X", Agente.Claude, Id2, null, Fabrica.Agora);
-        Assert.True(dados.DesfazerRegistro(Id1).Ok);
-        Assert.Equal([Id2], Demanda(dados, "A").Repositorios.Single().Sessoes.Select(s => s.SessionId));
-    }
-
-    // ---------- Vincular a um trabalho a partir de "Sessões" ----------
-
-    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) ComSessaoEmSemDemanda()
-    {
-        var r = Novo(ArquivoDaEtapa3());
-        r.Dados.CriarDemanda("CHG-142", "Ajuste NF-e", null, Fabrica.Agora);
-        return r;
-    }
-
-    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Claude)
-        => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora))!;
-
-    [Fact]
-    public void Vincular_sessao_registrada_em_sessoes_move_para_o_trabalho_e_vincula_o_repositorio()
-    {
-        var (dados, pasta, _) = ComSessaoEmSemDemanda();
-        using var _p = pasta;
-        Assert.True(dados.VincularSessao(Pedido(Id1), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
-
-        var semDemanda = Demanda(dados, "sem-demanda");
-        Assert.Empty(semDemanda.Repositorios.Single(r => r.Pasta == "Faturamento").Sessoes);
-
-        var repo = Assert.Single(Demanda(dados, "CHG-142").Repositorios);
-        Assert.Equal("Faturamento", repo.Pasta);
-        var s = Assert.Single(repo.Sessoes);
-        Assert.Equal(Id1, s.SessionId);
-        Assert.Equal("CHG-142", s.DemandaId);
-        Assert.Equal("implementação", s.Rotulo); // sem rótulo escolhido, mantém o que tinha
-    }
-
-    [Fact]
-    public void Vincular_sessao_movida_usa_o_repositorio_e_o_rotulo_escolhidos()
-    {
-        var (dados, pasta, _) = ComSessaoEmSemDemanda();
-        using var _p = pasta;
-        new RepositorioService(dados).Vincular("CHG-142", "Estoque");
-        Assert.True(dados.VincularSessao(Pedido(Id1), "CHG-142", "Estoque", "novo", Fabrica.Agora).Ok);
-        var s = Assert.Single(Demanda(dados, "CHG-142").Repositorios.Single().Sessoes);
-        Assert.Equal("Estoque", s.Pasta);
-        Assert.Equal("novo", s.Rotulo);
-    }
-
-    [Fact]
-    public void Apos_vincular_o_identificador_consta_so_no_trabalho_de_destino()
-    {
-        var (dados, pasta, caminho) = ComSessaoEmSemDemanda();
-        using var _p = pasta;
-        dados.VincularSessao(Pedido(Id1), "CHG-142", "Faturamento", null, Fabrica.Agora);
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(Texto(caminho), Id1));
-    }
-
-    [Fact]
-    public void Vincular_preserva_campos_desconhecidos_da_sessao_movida()
-    {
-        var json = $$"""
-        {"demandas":[
-          {"id":"sem-demanda","titulo":"Sem demanda","repositorios":[{"pasta":"X","sessoes":[{"agente":"claude","execucao":"container","sessionId":"{{Id1}}","nota":"guardar"}]}]},
-          {"id":"B","titulo":"B","repositorios":[]}]}
-        """;
-        var (dados, pasta, caminho) = Novo(json);
-        using var _p = pasta;
-        Assert.True(dados.VincularSessao(Pedido(Id1), "B", "X", null, Fabrica.Agora).Ok);
-        var no = JsonNode.Parse(Texto(caminho))!["demandas"]![1]!["repositorios"]![0]!["sessoes"]![0]!;
-        Assert.Equal("guardar", (string?)no["nota"]);
-    }
-
-    [Fact]
-    public void Sessao_registrada_em_um_trabalho_nao_e_movida_por_vinculo()
-    {
-        var (dados, pasta, caminho) = ComSessaoEmSemDemanda();
-        using var _p = pasta;
-        dados.VincularSessao(Pedido(Id1), "CHG-142", "Faturamento", null, Fabrica.Agora);
-        dados.CriarDemanda("OUTRO", "Outro", null, Fabrica.Agora);
-        var antes = Texto(caminho);
-        Assert.False(dados.VincularSessao(Pedido(Id1), "OUTRO", "Faturamento", null, Fabrica.Agora).Ok);
-        Assert.Equal(antes, Texto(caminho));
-    }
-
-    [Fact]
-    public void Vincular_a_trabalho_arquivado_ou_inexistente_falha_sem_alterar()
-    {
-        var (dados, pasta, caminho) = ComSessaoEmSemDemanda();
-        using var _p = pasta;
-        new DemandaService(dados).Arquivar("CHG-142");
-        var antes = Texto(caminho);
-        Assert.False(dados.VincularSessao(Pedido(Id1), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
-        Assert.False(dados.VincularSessao(Pedido(Id1), "NAO-EXISTE", "Faturamento", null, Fabrica.Agora).Ok);
-        Assert.Equal(antes, Texto(caminho));
-    }
-
-    // ---------- Retomar sessão não registrada ----------
-
-    [Fact]
-    public void Retomada_registra_em_sessoes_no_repositorio_escolhido_com_vinculadaEm()
-    {
-        var (dados, pasta, caminho) = Novo(ArquivoDaEtapa3());
-        using var _p = pasta;
-        Assert.True(dados.RegistrarRetomada(Pedido(Id2, Agente.Codex), "Estoque", Fabrica.Agora).Ok);
-        var s = Assert.Single(Demanda(dados, "sem-demanda").Repositorios.Single(r => r.Pasta == "Estoque").Sessoes);
-        Assert.Equal(Id2, s.SessionId);
-        Assert.Equal(Agente.Codex, s.Agente);
-        var no = JsonNode.Parse(Texto(caminho))!["demandas"]![0]!["repositorios"]![1]!["sessoes"]![0]!;
-        Assert.Equal(Fabrica.Agora, DateTimeOffset.Parse((string)no["vinculadaEm"]!));
-    }
-
-    [Fact]
-    public void Retomada_cria_a_entrada_sessoes_quando_o_arquivo_ainda_nao_a_tem()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        Assert.True(dados.RegistrarRetomada(Pedido(Id2), "Estoque", Fabrica.Agora).Ok);
-        var d = Assert.Single(dados.Carregar().Demandas);
-        Assert.Equal("sem-demanda", d.Id);
-        Assert.Equal(Id2, d.Repositorios.Single().Sessoes.Single().SessionId);
-    }
-
-    [Fact]
-    public void Retomada_de_sessao_ja_registrada_falha()
-    {
-        var (dados, pasta, caminho) = Novo(ArquivoDaEtapa3());
-        using var _p = pasta;
-        var antes = Texto(caminho);
-        Assert.False(dados.RegistrarRetomada(Pedido(Id1), "Faturamento", Fabrica.Agora).Ok);
-        Assert.Equal(antes, Texto(caminho));
-    }
-
-    // ---------- Remover sessão ----------
-
-    [Fact]
-    public void Remove_o_registro_de_uma_sessao()
-    {
-        var (dados, pasta, _) = Novo(ArquivoDaEtapa3());
-        using var _p = pasta;
-        Assert.True(dados.DesfazerRegistro(Id1).Ok);
-        Assert.Empty(Demanda(dados, "sem-demanda").Repositorios.Single(r => r.Pasta == "Faturamento").Sessoes);
-    }
-
-    [Fact]
-    public void Remover_sessao_desconhecida_falha()
-    {
-        var (dados, pasta, _) = Novo(ArquivoDaEtapa3());
-        using var _p = pasta;
-        Assert.False(dados.DesfazerRegistro(Id3).Ok);
-    }
+    private static PedidoVinculo Pedido(string id)
+        => PedidoVinculo.Criar(new Sessao(Agente.Claude, id, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
 
     // ---------- Arquivo ilegível e gravação segura ----------
 
@@ -491,10 +270,9 @@ public class DadosPainelTests
         Assert.False(new DemandaService(dados).Desarquivar("A").Ok);
         Assert.False(new RepositorioService(dados).Vincular("A", "X").Ok);
         Assert.False(new RepositorioService(dados).Remover("A", "X").Ok);
-        Assert.False(dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora).Ok);
-        Assert.False(dados.ExcluirSessao(Agente.Claude, Id1, Fabrica.Agora).Ok);
-        Assert.False(dados.DesfazerRegistro(Id1).Ok);
-        Assert.False(dados.DesfazerRegistro(Id1).Ok);
+        Assert.False(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).Nova("A", "X", Agente.Claude, null).Ok);
+        Assert.False(new RemoverSessaoService(dados).Excluir(Agente.Claude, Id1, Fabrica.Agora).Ok);
+        Assert.False(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).RetomarNaoRegistrada(Pedido(Id1), "X").Ok);
 
         Assert.Equal(bytes, File.ReadAllBytes(caminho));
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(caminho)!));
@@ -516,8 +294,8 @@ public class DadosPainelTests
         Assert.True(new RepositorioService(dados).Vincular("CHG-2", "B").Ok);
         Assert.True(new DemandaService(dados).Arquivar("CHG-2").Ok);
         Assert.True(new DemandaService(dados).Desarquivar("CHG-2").Ok);
-        Assert.True(dados.RegistrarSessao("CHG-1", "A", Agente.Codex, Id2, null, Fabrica.Agora).Ok);
-        Assert.True(dados.DesfazerRegistro(Id2).Ok);
+        // O terminal não abre: grava o registro e depois o desfaz.
+        Assert.False(new AbrirSessaoService(dados, new ProcessosFalso { Falhar = true }, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id2)).Nova("CHG-1", "A", Agente.Claude, null).Ok);
         Assert.True(new RepositorioService(dados).Remover("CHG-2", "B").Ok);
 
         var raiz = JsonNode.Parse(Texto(caminho))!;
@@ -556,7 +334,7 @@ public class DadosPainelTests
         using var _p = pasta;
         dados.CriarDemanda("A", "Implementação", null, Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "X");
-        dados.RegistrarSessao("A", "X", Agente.Claude, Id1, "implementação", Fabrica.Agora);
+        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).Nova("A", "X", Agente.Claude, "implementação").Ok);
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(caminho)!));
         var bytes = File.ReadAllBytes(caminho);
         Assert.NotEqual(0xEF, bytes[0]);

@@ -11,11 +11,10 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Monitoring;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
-using DataPilot.Core.Sessions;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
+using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Painel.Itens;
-using DataPilot.Wpf.Views;
 
 namespace DataPilot.Wpf.Features.Painel;
 
@@ -26,7 +25,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private readonly Dispatcher _dispatcher;
     private readonly ArquivoDeDados _dados;
     private readonly string _pastaStatus;
-    private readonly AberturaSessao _abertura;
+    private readonly IProcessos _processos;
     private readonly LeitorTasks _leitorTasks;
     private RetratoPasta? _retrato;
     private EstadoDados _estadoDados = EstadoDados.Vazio;
@@ -53,13 +52,13 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _mensagemEhErro;
     [ObservableProperty] private bool _temMensagem;
 
-    public PainelViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, AberturaSessao abertura, LeitorTasks leitorTasks)
+    public PainelViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, LeitorTasks leitorTasks)
     {
         _leitorTasks = leitorTasks;
         _relogio = relogio;
         _dispatcher = dispatcher;
         _dados = dados;
-        _abertura = abertura;
+        _processos = processos;
         _sessoes = new DemandaItem(DemandaItem.ChaveSessoes, true, this);
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
@@ -125,185 +124,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private void SelecionarPorChave(string chave) => DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == chave);
 
     private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
-
-    // --------------------- SESSÕES -------------------------- \\
-
-    // A verificação do container pode levar segundos: a abertura roda fora da thread de interface, e o comando
-    // assíncrono mantém o botão desabilitado até ela terminar.
-    private static Task<Resultado> Abrir(Func<Resultado> abertura) => Task.Run(abertura);
-
-    private static NovaSessaoEscolha? PedirNovaSessao()
-    {
-        var janela = new NovaSessaoWindow();
-        return Dialogos.Mostrar(janela) ? new NovaSessaoEscolha(janela.AgenteEscolhido, janela.Rotulo) : null;
-    }
-
-    internal async Task NovaSessao(CardItem card)
-    {
-        if (!DadosDisponiveis) return;
-        var demanda = DemandaSelecionada?.Demanda;
-        if (demanda is null || !RegrasDemanda.PodeAbrirNovaSessao(demanda)) return;
-
-        var escolha = PedirNovaSessao();
-        if (escolha is null) return;
-
-        var r = await Abrir(() => _abertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.Rotulo));
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    internal async Task NovaSessaoEmSessoes(DemandaItem item)
-    {
-        if (!DadosDisponiveis) return;
-        var caminho = Dialogos.EscolherPasta(_leitorTasks.Raiz);
-        if (caminho is null) return;
-        var pasta = EscolhaDePasta.Validar(_leitorTasks.Raiz, caminho);
-        if (!pasta.Ok)
-        {
-            MostrarErro(pasta.Erro);
-            return;
-        }
-
-        var escolha = PedirNovaSessao();
-        if (escolha is null) return;
-
-        var r = await Abrir(() => _abertura.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.Rotulo));
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    internal async Task Retomar(SessaoItem item)
-    {
-        if (!DadosDisponiveis) return;
-
-        if (RegrasExibicao.ExigeConfirmacao(item.Status)
-            && !Dialogos.Confirmar("Abrir outra aba desta sessão?",
-                $"Esta sessão aparece como \"{item.StatusTexto}\" e pode já estar aberta no terminal.", "Abrir outra aba"))
-            return;
-
-        if (item.Registrada is { } registrada)
-        {
-            var r = await Abrir(() => _abertura.Retomar(registrada));
-            if (!r.Ok) MostrarErro(r.Erro);
-            return;
-        }
-        if (item.Lida is { } lida) await RetomarNaoRegistrada(lida);
-    }
-
-    private async Task RetomarNaoRegistrada(Sessao lida)
-    {
-        var pedido = PedidoVinculo.Criar(lida);
-        if (pedido is null)
-        {
-            MostrarErro(RegrasVinculo.MotivoIdentificadorInvalido);
-            return;
-        }
-
-        var pastas = EscolhaDePasta.PastasDaRaiz(_leitorTasks.Raiz);
-        if (pastas.Count == 0)
-        {
-            MostrarErro($"Nenhuma pasta encontrada em {TextoExibicao.Limpar(_leitorTasks.Raiz)}.");
-            return;
-        }
-        var sugerida = pastas.FirstOrDefault(p => RegrasVinculo.PastaCoincide(lida.Cwd, p));
-        var escolhida = Dialogos.EscolherRepositorio(pastas, sugerida);
-        if (escolhida is null) return;
-
-        if (RegrasVinculo.AvisarPastaDivergente(lida.Cwd, escolhida)
-            && !Dialogos.Confirmar("Retomar mesmo assim?",
-                $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(lida.Cwd)}\", mas o repositório escolhido é \"{escolhida}\". "
-                + "A retomada pode não encontrar a conversa.", "Retomar"))
-            return;
-
-        var r = await Abrir(() => _abertura.RetomarNaoRegistrada(pedido, escolhida));
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    internal void ExcluirSessao(SessaoItem item)
-    {
-        if (!DadosDisponiveis) return;
-        if (!Dialogos.Confirmar("Excluir esta sessão?",
-                "A conversa não é apagada, mas a sessão some do painel e não volta a aparecer.", "Excluir sessão"))
-            return;
-
-        var r = _dados.ExcluirSessao(item.AgenteDaSessao, item.SessionId, _relogio.GetUtcNow());
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    private bool LancamentoExiste(string id)
-        => _estadoDados.Demandas.SelectMany(d => d.Repositorios).SelectMany(x => x.Lancamentos)
-            .Any(l => string.Equals(l.Id, id, StringComparison.OrdinalIgnoreCase));
-
-    internal async Task AbrirLancamento(LancamentoItem item)
-    {
-        if (!DadosDisponiveis) return;
-        var r = await Abrir(() => _abertura.ReabrirLancamento(item.Id));
-        Recarregar();
-        // Só é erro se o lançamento continua no arquivo, ou seja, se a falha foi ao gravar ou ao iniciar o terminal.
-        if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Erro);
-    }
-
-    internal void CancelarLancamento(LancamentoItem item)
-    {
-        if (!DadosDisponiveis) return;
-        var r = _dados.DesfazerLancamento(item.Id);
-        Recarregar();
-        // Só é erro se o lançamento continua no arquivo, ou seja, se a gravação falhou.
-        if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Erro);
-    }
-
-    internal void VincularSessao(SessaoItem item)
-    {
-        if (!DadosDisponiveis) return;
-
-        // Uma sessão já registrada em "Sessões" (sem arquivo de status) vincula pelos dados do registro: só o agente
-        // e o identificador do arquivo de dados viram o pedido; a pasta serve só para sugerir o repositório.
-        Agente agente;
-        string sessionId, cwd;
-        PedidoVinculo? pedido;
-        if (item.Lida is { } lida)
-            (agente, sessionId, cwd, pedido) = (lida.Agente, lida.SessionId, lida.Cwd, PedidoVinculo.Criar(lida));
-        else if (item.Registrada is { } registrada)
-            (agente, sessionId, cwd, pedido) = (registrada.Agente, registrada.SessionId,
-                Path.Combine(_leitorTasks.Raiz, registrada.Pasta), PedidoVinculo.Criar(registrada));
-        else return;
-
-        if (pedido is null)
-        {
-            MostrarErro(RegrasVinculo.MotivoIdentificadorInvalido);
-            return;
-        }
-
-        var opcoes = _estadoDados.Demandas
-            .Where(d => !d.Arquivada && !RegrasDemanda.EhImplicita(d.Id))
-            .Select(d => new OpcaoDemandaVinculo(
-                d.Id,
-                TextoExibicao.Limpar(d.Titulo),
-                d.Repositorios.Select(r => r.Pasta).ToList(),
-                d.Repositorios.Select(r => r.Pasta).FirstOrDefault(p => RegrasVinculo.PastaCoincide(cwd, p))))
-            .ToList();
-        if (opcoes.Count == 0)
-        {
-            MostrarInformacao("Não há trabalho para receber a sessão. Crie um trabalho primeiro.");
-            return;
-        }
-
-        var descricao = $"{Agentes.Nome(agente)}, pasta {TextoExibicao.NomePasta(cwd)}, sessão {TextoExibicao.Limpar(sessionId)}";
-        var vinculou = Dialogos.Mostrar(new VincularSessaoWindow(descricao, opcoes, escolha =>
-        {
-            if (RegrasVinculo.AvisarPastaDivergente(cwd, escolha.Repositorio)
-                && !Dialogos.Confirmar("Vincular mesmo assim?",
-                    $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(cwd)}\", mas o repositório escolhido é \"{escolha.Repositorio}\". "
-                    + "Ao retomar, o agente pode não encontrar a conversa.", "Vincular"))
-                return ""; // não confirmou: o diálogo continua aberto
-
-            var r = _dados.VincularSessao(pedido, escolha.DemandaId, escolha.Repositorio, escolha.Rotulo, _relogio.GetUtcNow());
-            return r.Ok ? null : r.Erro;
-        }));
-        if (vinculou) Recarregar();
-    }
 
     // -------------------- MENSAGENS ----------------------- \\
 

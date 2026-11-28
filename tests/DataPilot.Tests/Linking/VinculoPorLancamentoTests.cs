@@ -6,6 +6,7 @@ using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Features.RemoverSessao;
 
 namespace DataPilot.Tests.Linking;
 
@@ -24,7 +25,7 @@ public class VinculoPorLancamentoTests
     }
 
     private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex)
-        => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Outra", StatusGravado.Ativa, B))!;
+        => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Outra", StatusGravado.Ativa, B)).Valor!;
 
     private static RepositorioCadastrado Repo(ArquivoDeDados d, string demanda = "CHG-142")
         => d.Carregar().Demandas.Single(x => x.Id == demanda).Repositorios.Single();
@@ -72,7 +73,7 @@ public class VinculoPorLancamentoTests
     {
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
-        dados.DesfazerLancamento(L1);
+        new RemoverSessaoService(dados).CancelarLancamento(L1);
         var antes = File.ReadAllText(dados.Caminho);
         var r = dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B);
         Assert.False(r.Ok);
@@ -148,7 +149,7 @@ public class VinculoPorLancamentoTests
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
         dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B);
-        Assert.True(dados.DesfazerRegistro(S1).Ok);
+        Assert.True(dados.RetirarSessao(S1).Ok);
 
         var lida = ApoioVinculoAutomatico.Codex(S1, B.AddMinutes(1));
         Assert.Empty(VinculoAutomatico.Calcular(dados.Carregar().Demandas, [lida], B.AddHours(1)));
