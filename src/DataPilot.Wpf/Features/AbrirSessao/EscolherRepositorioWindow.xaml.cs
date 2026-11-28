@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace DataPilot.Wpf.Views;
+namespace DataPilot.Wpf.Features.AbrirSessao;
 
 /// <summary>Escolha do repositório entre as pastas diretas da raiz dos fontes, para retomar uma sessão que o painel não registrou.</summary>
 public partial class EscolherRepositorioWindow : Window

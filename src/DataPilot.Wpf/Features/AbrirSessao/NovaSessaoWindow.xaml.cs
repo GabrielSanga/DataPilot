@@ -1,32 +1,19 @@
 using System.Windows;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
 
-namespace DataPilot.Wpf.Views;
+namespace DataPilot.Wpf.Features.AbrirSessao;
 
 public partial class NovaSessaoWindow : Window
 {
-    public Agente AgenteEscolhido { get; private set; }
-    public string? Rotulo { get; private set; }
-
-    public NovaSessaoWindow()
+    public NovaSessaoWindow(NovaSessaoViewModel viewModel)
     {
         InitializeComponent();
+        DataContext = viewModel;
+        viewModel.Concluido += () => DialogResult = true;
         Loaded += (_, _) => CampoRotulo.Focus();
-    }
-
-    private void Abrir_Click(object sender, RoutedEventArgs e)
-    {
-        var rotulo = CampoRotulo.Text.Trim();
-        if (rotulo.Length > 0 && !ValidadorEntrada.RotuloValido(rotulo))
+        // Depois de uma recusa, o foco volta ao campo. O Click vem antes do command.
+        Principal.Click += (_, _) => Dispatcher.BeginInvoke(() =>
         {
-            Mensagem.Text = ValidadorEntrada.MensagemRotulo;
-            CampoRotulo.Focus();
-            return;
-        }
-
-        AgenteEscolhido = EscolhaCodex.IsChecked == true ? Agente.Codex : Agente.Claude;
-        Rotulo = rotulo.Length == 0 ? null : rotulo;
-        DialogResult = true;
+            if (viewModel.HasErrors) CampoRotulo.Focus();
+        });
     }
 }

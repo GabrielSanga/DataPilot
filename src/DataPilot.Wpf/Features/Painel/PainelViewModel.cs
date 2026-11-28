@@ -126,101 +126,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
 
-    // --------------------- SESSÕES -------------------------- \\
-
-    // A verificação do container pode levar segundos: a abertura roda fora da thread de interface, e o comando
-    // assíncrono mantém o botão desabilitado até ela terminar.
-    private static Task<Resultado> Abrir(Func<Resultado> abertura) => Task.Run(abertura);
-
-    private AbrirSessaoService ServicoDeAbertura => new(_dados, _processos, _relogio);
-
-    private static NovaSessaoEscolha? PedirNovaSessao()
-    {
-        var janela = new NovaSessaoWindow();
-        return Dialogos.Mostrar(janela) ? new NovaSessaoEscolha(janela.AgenteEscolhido, janela.Rotulo) : null;
-    }
-
-    internal async Task NovaSessao(CardItem card)
-    {
-        if (!DadosDisponiveis) return;
-        var demanda = DemandaSelecionada?.Demanda;
-        if (demanda is null || !RegrasDemanda.PodeAbrirNovaSessao(demanda)) return;
-
-        var escolha = PedirNovaSessao();
-        if (escolha is null) return;
-
-        var r = await Abrir(() => ServicoDeAbertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.Rotulo));
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    internal async Task NovaSessaoEmSessoes(DemandaItem item)
-    {
-        if (!DadosDisponiveis) return;
-        var caminho = Dialogos.EscolherPasta(_leitorTasks.Raiz);
-        if (caminho is null) return;
-        var pasta = EscolhaDePasta.Validar(_leitorTasks.Raiz, caminho);
-        if (!pasta.Ok)
-        {
-            MostrarErro(pasta.Erro);
-            return;
-        }
-
-        var escolha = PedirNovaSessao();
-        if (escolha is null) return;
-
-        var r = await Abrir(() => ServicoDeAbertura.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.Rotulo));
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    internal async Task Retomar(SessaoItem item)
-    {
-        if (!DadosDisponiveis) return;
-
-        if (RegrasExibicao.ExigeConfirmacao(item.Status)
-            && !Dialogos.Confirmar("Abrir outra aba desta sessão?",
-                $"Esta sessão aparece como \"{item.StatusTexto}\" e pode já estar aberta no terminal.", "Abrir outra aba"))
-            return;
-
-        if (item.Registrada is { } registrada)
-        {
-            var r = await Abrir(() => ServicoDeAbertura.Retomar(registrada));
-            if (!r.Ok) MostrarErro(r.Erro);
-            return;
-        }
-        if (item.Lida is { } lida) await RetomarNaoRegistrada(lida);
-    }
-
-    private async Task RetomarNaoRegistrada(Sessao lida)
-    {
-        var pedido = PedidoVinculo.Criar(lida);
-        if (pedido is null)
-        {
-            MostrarErro(RegrasVinculo.MotivoIdentificadorInvalido);
-            return;
-        }
-
-        var pastas = EscolhaDePasta.PastasDaRaiz(_leitorTasks.Raiz);
-        if (pastas.Count == 0)
-        {
-            MostrarErro($"Nenhuma pasta encontrada em {TextoExibicao.Limpar(_leitorTasks.Raiz)}.");
-            return;
-        }
-        var sugerida = pastas.FirstOrDefault(p => RegrasVinculo.PastaCoincide(lida.Cwd, p));
-        var escolhida = Dialogos.EscolherRepositorio(pastas, sugerida);
-        if (escolhida is null) return;
-
-        if (RegrasVinculo.AvisarPastaDivergente(lida.Cwd, escolhida)
-            && !Dialogos.Confirmar("Retomar mesmo assim?",
-                $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(lida.Cwd)}\", mas o repositório escolhido é \"{escolhida}\". "
-                + "A retomada pode não encontrar a conversa.", "Retomar"))
-            return;
-
-        var r = await Abrir(() => ServicoDeAbertura.RetomarNaoRegistrada(pedido, escolhida));
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
+    // --------------------- SESSÕES -------------------------- \
 
     internal void ExcluirSessao(SessaoItem item)
     {
@@ -237,13 +143,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private bool LancamentoExiste(string id)
         => _estadoDados.Demandas.SelectMany(d => d.Repositorios).SelectMany(x => x.Lancamentos)
             .Any(l => string.Equals(l.Id, id, StringComparison.OrdinalIgnoreCase));
-
-    internal async Task AbrirLancamento(LancamentoItem item)
-    {
-        if (!DadosDisponiveis) return;
-        var r = await Abrir(() => ServicoDeAbertura.ReabrirLancamento(item.Id));
-        Concluir(r);
-    }
 
     internal void CancelarLancamento(LancamentoItem item)
     {

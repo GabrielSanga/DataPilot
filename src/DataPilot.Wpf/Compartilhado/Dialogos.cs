@@ -1,6 +1,6 @@
 using System.IO;
 using System.Windows;
-using DataPilot.Core.Models;
+using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Views;
 
 namespace DataPilot.Wpf.Compartilhado;
@@ -49,8 +49,6 @@ public static class Dialogos
 }
 
 public sealed record EscolhaVinculo(string DemandaId, string Repositorio, string? Rotulo);
-
-public sealed record NovaSessaoEscolha(Agente Agente, string? Rotulo);
 
 /// <summary>Trabalho oferecido no diálogo de vínculo, com os repositórios dele e o que coincide com a pasta da sessão (se houver).</summary>
 public sealed record OpcaoDemandaVinculo(string Id, string Texto, IReadOnlyList<string> Repositorios, string? RepositorioSugerido);
