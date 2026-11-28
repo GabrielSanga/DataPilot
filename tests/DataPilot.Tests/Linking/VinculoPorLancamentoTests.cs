@@ -5,6 +5,7 @@ using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.Demanda;
+using DataPilot.Wpf.Features.Repositorio;
 
 namespace DataPilot.Tests.Linking;
 
@@ -94,7 +95,7 @@ public class VinculoPorLancamentoTests
     {
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
-        dados.VincularRepositorio("CHG-142", "Estoque");
+        new RepositorioService(dados).Vincular("CHG-142", "Estoque");
         dados.RegistrarSessao("CHG-142", "Estoque", Agente.Codex, S1, null, B);
         Assert.False(dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
         var fat = dados.Carregar().Demandas.Single().Repositorios.Single(r => r.Pasta == "Faturamento");

@@ -85,49 +85,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(DemandaSelecionada));
     }
 
-    //--------------------- REPOSITORIO ---------------------\\
-
-    internal void VincularRepositorio(DemandaItem item)
-    {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeVincularRepositorio(demanda)) return;
-
-        var vinculou = Dialogos.Mostrar(new VincularRepositorioWindow(_leitorTasks.Raiz, null, null, (pasta, change) =>
-        {
-            var r = _dados.VincularRepositorio(demanda.Id, pasta, change);
-            return r.Ok ? null : r.Erro;
-        }));
-        if (vinculou) Recarregar();
-    }
-
-    internal void RemoverRepositorio(CardItem card)
-    {
-        if (!DadosDisponiveis) return;
-        if (card.Sessoes.Count > 0)
-        {
-            var n = card.Sessoes.Count;
-            var msg = n == 1
-                ? "A sessão registrada neste repositório deixará de poder ser retomada neste trabalho."
-                : $"As {n} sessões registradas neste repositório deixarão de poder ser retomadas neste trabalho.";
-            if (!Dialogos.Confirmar($"Remover o repositório {card.Pasta}?", msg, "Remover repositório")) return;
-        }
-        var r = _dados.RemoverRepositorio(card.DemandaId, card.Pasta);
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    internal void TrocarChange(CardItem card)
-    {
-        if (!DadosDisponiveis) return;
-        var demanda = _estadoDados.Demandas.FirstOrDefault(d => string.Equals(d.Id, card.DemandaId, StringComparison.OrdinalIgnoreCase));
-        var atual = demanda?.Repositorios.FirstOrDefault(r => string.Equals(r.Pasta, card.Pasta, StringComparison.OrdinalIgnoreCase))?.OpenspecChange;
-        var trocou = Dialogos.Mostrar(new VincularRepositorioWindow(_leitorTasks.Raiz, card.Pasta, atual, (pasta, change) =>
-        {
-            var r = _dados.DefinirChange(card.DemandaId, pasta, change);
-            return r.Ok ? null : r.Erro;
-        }));
-        if (trocou) Recarregar();
-    }
-
     // -------------------- OPENSPEC -------------------------- \\
 
     private void AtualizarProgresso()

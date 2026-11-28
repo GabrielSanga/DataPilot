@@ -2,6 +2,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Repositorio;
 
 namespace DataPilot.Tests.Sessions;
 
@@ -14,7 +15,7 @@ public class AberturaSessaoTests
         var pasta = new PastaTemporaria();
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
         dados.CriarDemanda("CHG-142", "Ajuste NF-e", null, Fabrica.Agora);
-        if (cadastrar) dados.VincularRepositorio("CHG-142", "Faturamento");
+        if (cadastrar) new RepositorioService(dados).Vincular("CHG-142", "Faturamento");
         var disparador = new DisparadorFalso();
         var abertura = new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo));
         return (abertura, dados, disparador, pasta);

@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using DataPilot.Core.OpenSpec;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Repositorio;
 
-namespace DataPilot.Tests.OpenSpec;
+namespace DataPilot.Tests.Features.Repositorio;
 
 public class ChangesDoRepositorioTests : IDisposable
 {

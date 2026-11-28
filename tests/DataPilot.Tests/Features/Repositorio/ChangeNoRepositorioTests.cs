@@ -1,9 +1,11 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.Demanda;
+using DataPilot.Wpf.Features.Repositorio;
 
-namespace DataPilot.Tests.Persistence;
+namespace DataPilot.Tests.Features.Repositorio;
 
 public class ChangeNoRepositorioTests
 {
@@ -16,7 +18,7 @@ public class ChangeNoRepositorioTests
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
         var id = new DemandaService(dados).Criar("X", Fabrica.Agora).Valor!;
-        Assert.True(dados.VincularRepositorio(id, "Faturamento", "ajuste-boleto").Ok);
+        Assert.True(new RepositorioService(dados).Vincular(id, "Faturamento", "ajuste-boleto").Ok);
 
         var demanda = JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!;
         Assert.Equal("ajuste-boleto", (string?)demanda["repositorios"]![0]!["openspecChange"]);
@@ -30,9 +32,9 @@ public class ChangeNoRepositorioTests
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
         var id = new DemandaService(dados).Criar("X", Fabrica.Agora).Valor!;
-        dados.VincularRepositorio(id, "A", "uma");
-        dados.VincularRepositorio(id, "B", "outra");
-        Assert.True(dados.DefinirChange(id, "A", "nova").Ok);
+        new RepositorioService(dados).Vincular(id, "A", "uma");
+        new RepositorioService(dados).Vincular(id, "B", "outra");
+        Assert.True(new RepositorioService(dados).TrocarChange(id, "A", "nova").Ok);
         var repos = dados.Carregar().Demandas.Single().Repositorios;
         Assert.Equal("nova", repos.Single(r => r.Pasta == "A").OpenspecChange);
         Assert.Equal("outra", repos.Single(r => r.Pasta == "B").OpenspecChange);
@@ -44,8 +46,8 @@ public class ChangeNoRepositorioTests
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
         var id = new DemandaService(dados).Criar("X", Fabrica.Agora).Valor!;
-        dados.VincularRepositorio(id, "A", "uma");
-        Assert.True(dados.DefinirChange(id, "A", null).Ok);
+        new RepositorioService(dados).Vincular(id, "A", "uma");
+        Assert.True(new RepositorioService(dados).TrocarChange(id, "A", null).Ok);
         Assert.Null(dados.Carregar().Demandas.Single().Repositorios.Single().OpenspecChange);
     }
 
@@ -55,11 +57,11 @@ public class ChangeNoRepositorioTests
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
         var id = new DemandaService(dados).Criar("X", Fabrica.Agora).Valor!;
-        dados.VincularRepositorio(id, "A");
+        new RepositorioService(dados).Vincular(id, "A");
         var antes = File.ReadAllText(caminho);
-        Assert.False(dados.DefinirChange(id, "A", "a b").Ok);
-        Assert.False(dados.VincularRepositorio(id, "B", "a;b").Ok);
-        Assert.False(dados.DefinirChange(id, "Inexistente", "x").Ok);
+        Assert.False(new RepositorioService(dados).TrocarChange(id, "A", "a b").Ok);
+        Assert.False(new RepositorioService(dados).Vincular(id, "B", "a;b").Ok);
+        Assert.False(new RepositorioService(dados).TrocarChange(id, "Inexistente", "x").Ok);
         Assert.Equal(antes, File.ReadAllText(caminho));
     }
 
@@ -99,7 +101,7 @@ public class ChangeNoRepositorioTests
         var (dados, pasta, _) = Novo(
             """{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X"}]}]}""");
         using var _p = pasta;
-        Assert.True(dados.DefinirChange("A", "X", null).Ok);
+        Assert.True(new RepositorioService(dados).TrocarChange("A", "X", null).Ok);
         Assert.Null(dados.Carregar().Demandas.Single().Repositorios.Single().OpenspecChange);
     }
 
@@ -109,7 +111,7 @@ public class ChangeNoRepositorioTests
         var (dados, pasta, caminho) = Novo(
             """{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X"}]}]}""");
         using var _p = pasta;
-        dados.DefinirChange("A", "X", "nova");
+        new RepositorioService(dados).TrocarChange("A", "X", "nova");
         Assert.Equal("antiga", (string?)JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!["openspecChange"]);
     }
 }

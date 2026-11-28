@@ -102,14 +102,21 @@ public sealed class AberturaSessao(ArquivoDeDados dados, IDisparador disparador,
         if (!ValidadorEntrada.PastaValida(pasta) && LocaisContainer.Traduzir(pasta) is null)
             return Resultado.Falha(LocaisContainer.MensagemFora);
 
-        var implicita = estado.Demandas.FirstOrDefault(d => RegrasDemanda.EhImplicita(d.Id));
-        var jaVinculado = implicita?.Repositorios.Any(r => string.Equals(r.Pasta, pasta, StringComparison.OrdinalIgnoreCase)) == true;
-        if (!jaVinculado)
-        {
-            var vinculo = dados.VincularRepositorio(RegrasDemanda.IdDemandaImplicita, pasta);
-            if (!vinculo.Ok) return vinculo;
-        }
+        var vinculo = VincularEmSessoes(pasta);
+        if (!vinculo.Ok) return vinculo;
         return Nova(RegrasDemanda.IdDemandaImplicita, pasta, agente, rotulo);
+    }
+
+    // shortcut: gravação à parte, como antes; a abertura passa a vincular e registrar numa edição só quando virar Service.
+    private Resultado VincularEmSessoes(string pasta)
+    {
+        using var edicao = dados.Editar();
+        if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
+
+        var sessoes = edicao.DemandaOuImplicita(RegrasDemanda.IdDemandaImplicita)!;
+        if (ArquivoDeDados.Edicao.Repositorio(sessoes, pasta) is not null) return Resultado.Sucesso;
+        ArquivoDeDados.Edicao.NovoRepositorio(sessoes, pasta);
+        return edicao.Gravar();
     }
 
     /// <summary>

@@ -4,6 +4,7 @@ using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.Demanda;
+using DataPilot.Wpf.Features.Repositorio;
 using static DataPilot.Tests.Persistence.DadosPainelTests;
 
 namespace DataPilot.Tests.Features.Demanda;
@@ -82,7 +83,7 @@ public class DemandaServiceTests
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
         var id = new DemandaService(dados).Criar("X", Fabrica.Agora).Valor!;
-        dados.VincularRepositorio(id, "Faturamento");
+        new RepositorioService(dados).Vincular(id, "Faturamento");
         var demandas = JsonNode.Parse(Texto(caminho))!["demandas"]!.AsArray();
         Assert.Equal(id, (string?)Assert.Single(demandas)!["id"]);
     }
@@ -93,7 +94,7 @@ public class DemandaServiceTests
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
         var id = new DemandaService(dados).Criar("Antigo", Fabrica.Agora).Valor!;
-        dados.VincularRepositorio(id, "A");
+        new RepositorioService(dados).Vincular(id, "A");
         dados.RegistrarSessao(id, "A", Agente.Claude, Id1, null, Fabrica.Agora);
 
         Assert.True(new DemandaService(dados).Editar(id, "Novo").Ok);

@@ -4,6 +4,7 @@ using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Demanda;
+using DataPilot.Wpf.Features.Repositorio;
 
 namespace DataPilot.Tests.Sessions;
 
@@ -17,8 +18,8 @@ public class AberturaSessaoDemandaTests
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
         dados.CriarDemanda("A", "A", null, Fabrica.Agora);
         dados.CriarDemanda("B", "B", null, Fabrica.Agora);
-        dados.VincularRepositorio("A", "Faturamento");
-        dados.VincularRepositorio("B", "Faturamento");
+        new RepositorioService(dados).Vincular("A", "Faturamento");
+        new RepositorioService(dados).Vincular("B", "Faturamento");
         var disparador = new DisparadorFalso();
         return (new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
     }
@@ -63,7 +64,7 @@ public class AberturaSessaoDemandaTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        dados.VincularRepositorio("A", "Estoque");
+        new RepositorioService(dados).Vincular("A", "Estoque");
         Assert.False(abertura.Nova("B", "Estoque", Agente.Claude, null).Ok);
         Assert.Empty(disparador.Comandos);
     }

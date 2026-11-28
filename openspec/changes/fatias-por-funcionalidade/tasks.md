@@ -54,17 +54,17 @@ Regras de todo grupo:
 
 ## 4. Repositório
 
-- [ ] 4.1 Criar `Features/Repositorio/RepositorioService` com `Vincular`, `TrocarChange` e `Remover`, movendo o `partial` de repositórios do `ArquivoDeDados` e revalidando a pasta e a change. Mover `ChangeNoRepositorioTests` e os testes de repositório de `DadosPainelTests` chamando o Service. Verificar que passam com as mesmas asserções e que o `partial` de repositórios não existe mais
-- [ ] 4.2 Mover `ChangesDoRepositorio` e os testes dele para `Features/Repositorio`. Verificar com `dotnet test`
-- [ ] 4.3 Criar `VincularRepositorioViewModel` com a lógica que hoje está no code-behind:
+- [x] 4.1 Criar `Features/Repositorio/RepositorioService` com `Vincular`, `TrocarChange` e `Remover`, movendo o `partial` de repositórios do `ArquivoDeDados` e revalidando a pasta e a change. Mover `ChangeNoRepositorioTests` e os testes de repositório de `DadosPainelTests` chamando o Service. Verificar que passam com as mesmas asserções e que o `partial` de repositórios não existe mais
+- [x] 4.2 Mover `ChangesDoRepositorio` e os testes dele para `Features/Repositorio`. Verificar com `dotnet test`
+- [x] 4.3 Criar `VincularRepositorioViewModel` com a lógica que hoje está no code-behind:
   - escolher a pasta por `Dialogos.EscolherPasta` e `EscolhaDePasta.Validar`, com o erro junto do campo;
   - listar as changes, com "Nenhuma" e a change atual mantida;
   - o `Salvar` pelo roteiro.
 
   O code-behind de `VincularRepositorioWindow` fica só com o foco e o `Loaded`, que aciona a escolha de pasta e fecha se o usuário cancelar. Adicionar testes do VM sobre a lista de changes (change atual fora da lista entra no topo, "Nenhuma" no fim), usando uma pasta temporária. Verificar com `dotnet test`
-- [ ] 4.4 Criar `Features/Repositorio/PainelViewModel.Repositorio.cs` com `VincularRepositorio`, `TrocarChange` e `RemoverRepositorio` (com o texto de confirmação de hoje). Verificar que esses métodos não existem mais no `PainelViewModel.cs` e que `dotnet build` passa
-- [ ] 4.5 **[manual]** Vincular uma pasta da raiz e uma fora dela dentro de `C:\openspec\ERP`; tentar uma pasta fora dos locais do container e uma junção (o erro aparece junto do campo); trocar a change e escolher "Nenhuma"; remover um repositório com sessões (com confirmação). Comparar com o `main`
-- [ ] 4.6 Atualizar o mapa de pastas do `docs/arquitetura.md` com `Features/Repositorio`. Verificar que os caminhos citados existem
+- [x] 4.4 Criar `Features/Repositorio/PainelViewModel.Repositorio.cs` com `VincularRepositorio`, `TrocarChange` e `RemoverRepositorio` (com o texto de confirmação de hoje). Verificar que esses métodos não existem mais no `PainelViewModel.cs` e que `dotnet build` passa
+- [x] 4.5 **[manual]** Vincular uma pasta da raiz e uma fora dela dentro de `C:\openspec\ERP`; tentar uma pasta fora dos locais do container e uma junção (o erro aparece junto do campo); trocar a change e escolher "Nenhuma"; remover um repositório com sessões (com confirmação). Comparar com o `main`
+- [x] 4.6 Atualizar o mapa de pastas do `docs/arquitetura.md` com `Features/Repositorio`. Verificar que os caminhos citados existem
 
 ## 5. Sessões
 

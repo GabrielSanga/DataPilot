@@ -1,0 +1,31 @@
+<Window x:Class="DataPilot.Wpf.Features.Repositorio.VincularRepositorioWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource EstiloDialogo}" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Title="{Binding TituloJanela}" SizeToContent="Height" Width="460" ResizeMode="NoResize">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolParaVisibilidade"/>
+    </Window.Resources>
+    <StackPanel Margin="24,22,24,20">
+        <TextBlock Text="{Binding TituloJanela}" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+        <TextBlock Text="Pasta" Style="{StaticResource TextoCampo}"/>
+        <DockPanel>
+            <Button x:Name="BotaoEscolher" DockPanel.Dock="Right" Content="Escolher pasta…" Margin="8,0,0,0" Command="{Binding EscolherCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                    Visibility="{Binding PodeEscolher, Converter={StaticResource BoolParaVisibilidade}}"/>
+            <TextBox Text="{Binding Pasta, Mode=OneWay}" IsReadOnly="True" AutomationProperties.Name="Pasta"/>
+        </DockPanel>
+        <TextBlock Text="{Binding ErroPasta}" Style="{StaticResource TextoErro}"/>
+
+        <TextBlock Text="Change do OpenSpec" Style="{StaticResource TextoCampo}" Margin="0,16,0,4"/>
+        <ListBox x:Name="ListaChanges" ItemsSource="{Binding Changes}" SelectedItem="{Binding ChangeEscolhida}" MaxHeight="180" AutomationProperties.Name="Change do OpenSpec"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+        <TextBlock Text="{Binding ErroGeral}" Style="{StaticResource TextoErro}"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="{Binding Acao}" Style="{StaticResource BotaoPrincipal}" Margin="0,0,8,0" MinWidth="96"
+                    IsDefault="True" Command="{Binding SalvarCommand}"/>
+            <Button Content="Cancelar" IsCancel="True" MinWidth="86"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

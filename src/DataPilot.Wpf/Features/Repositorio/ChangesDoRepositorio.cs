@@ -1,7 +1,8 @@
+using System.IO;
 using DataPilot.Core.Arquivos;
 using DataPilot.Core.Validation;
 
-namespace DataPilot.Core.OpenSpec;
+namespace DataPilot.Wpf.Features.Repositorio;
 
 /// <summary>
 /// Lista as changes ativas de um repositório (pastas de <c>openspec\changes</c>, sem <c>archive</c>). A pasta é do
