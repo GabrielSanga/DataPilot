@@ -51,6 +51,12 @@ public sealed partial class ArquivoDeDados
         /// <summary>A árvore relida; campos que o painel não conhece voltam para o arquivo como vieram.</summary>
         public JsonObject Raiz { get; }
 
+        /// <summary>
+        /// A árvore relida, lida como em <see cref="Carregar"/> e sem ir ao disco de novo. Só vale com <see cref="Ok"/>;
+        /// é um retrato do momento, então mudanças feitas depois nos nós não aparecem nele.
+        /// </summary>
+        public EstadoDados Estado() => Projetar(Raiz);
+
         /// <summary>Grava a árvore inteira por temporário e troca. Uma edição grava no máximo uma vez.</summary>
         public Resultado Gravar()
         {

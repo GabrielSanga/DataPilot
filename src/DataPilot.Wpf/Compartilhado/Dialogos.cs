@@ -1,6 +1,5 @@
 using System.IO;
 using System.Windows;
-using DataPilot.Wpf.Features.AbrirSessao;
 
 namespace DataPilot.Wpf.Compartilhado;
 
@@ -37,12 +36,5 @@ public static class Dialogos
         };
         if (Directory.Exists(raiz)) dialogo.InitialDirectory = raiz;
         return (dono is null ? dialogo.ShowDialog() : dialogo.ShowDialog(dono)) == true ? dialogo.FolderName : null;
-    }
-
-    /// <summary>Escolha do repositório entre as pastas diretas da raiz, pré-selecionando <paramref name="sugerida"/>. Nulo quando cancela.</summary>
-    public static string? EscolherRepositorio(IReadOnlyList<string> pastas, string? sugerida)
-    {
-        var janela = new EscolherRepositorioWindow(pastas, sugerida);
-        return Mostrar(janela) ? janela.Escolhido : null;
     }
 }

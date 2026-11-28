@@ -49,12 +49,9 @@ public sealed partial class PainelViewModel
             return;
 
         if (item.Registrada is { } registrada)
-        {
-            var r = await Task.Run(() => ServicoDeAbertura.Retomar(registrada));
-            if (!r.Ok) MostrarErro(r.Erro);
-            return;
-        }
-        if (item.Lida is { } lida) await RetomarNaoRegistrada(lida);
+            Concluir(await Task.Run(() => ServicoDeAbertura.Retomar(registrada)));
+        else if (item.Lida is { } lida)
+            await RetomarNaoRegistrada(lida);
     }
 
     private async Task RetomarNaoRegistrada(Sessao lida)
@@ -73,8 +70,8 @@ public sealed partial class PainelViewModel
             return;
         }
         var sugerida = pastas.FirstOrDefault(p => RegrasVinculo.PastaCoincide(lida.Cwd, p));
-        var escolhida = Dialogos.EscolherRepositorio(pastas, sugerida);
-        if (escolhida is null) return;
+        var janela = new EscolherRepositorioWindow(pastas, sugerida);
+        if (!Dialogos.Mostrar(janela) || janela.Escolhido is not { } escolhida) return;
 
         if (RegrasVinculo.AvisarPastaDivergente(lida.Cwd, escolhida)
             && !Dialogos.Confirmar("Retomar mesmo assim?",

@@ -71,10 +71,12 @@ public sealed partial class ArquivoDeDados(string caminho)
     {
         using var _ = _trava.EnterScope();
         var leitura = Ler();
-        return leitura.Erro is not null
-            ? new EstadoDados(false, [], leitura.Erro)
-            : new EstadoDados(true, Extrair(leitura.Raiz), null) { Excluidas = ExtrairExcluidas(leitura.Raiz), Configuracoes = ExtrairConfiguracoes(leitura.Raiz) };
+        return leitura.Erro is not null ? new EstadoDados(false, [], leitura.Erro) : Projetar(leitura.Raiz);
     }
+
+    /// <summary>A árvore já lida, com a leitura tolerante: o que não serve é ignorado.</summary>
+    private static EstadoDados Projetar(JsonObject raiz)
+        => new(true, Extrair(raiz), null) { Excluidas = ExtrairExcluidas(raiz), Configuracoes = ExtrairConfiguracoes(raiz) };
 
     private static Leitura Ilegivel(string motivo) => new(NovaRaiz(), motivo);
 
