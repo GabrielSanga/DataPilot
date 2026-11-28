@@ -47,7 +47,7 @@ O caminho de um clique, de cima para baixo:
 4. `ConfiguracoesService.Salvar` confere o container de novo e grava pela `Edicao`.
 5. A recusa vai para `ErroGeral`; o sucesso dispara `Concluido`, e a janela fecha.
 
-Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Models.Configuracoes;`.
+Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Models.Configuracoes;`. Pelo mesmo motivo, o método `Repositorio` da edição é chamado com o nome completo: `ArquivoDeDados.Edicao.Repositorio`.
 
 ### Gravação: edição explícita com `using`
 
@@ -90,7 +90,7 @@ Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiáv
 | `Persistence` | `ArquivoDeDados` (partial por assunto) e a `Edicao`: leem e gravam o `demandas.json` como árvore JSON, preservando campos desconhecidos. Só carrega sessões e lançamentos com `execucao` igual a `container`; os demais continuam no arquivo. |
 | `Linking` | `VinculoAutomatico` liga sessões a lançamentos pendentes; `PedidoVinculo` e `RegrasVinculo` cuidam do vínculo manual. |
 | `Display` | `VisaoAgrupada` monta a visão; `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `TextoExibicao` são regras de tela. |
-| `OpenSpec` | Progresso das changes (`LocalizadorTasks`, `LeitorTasks`, `ContadorTarefas`) e escolha de pasta e de change. |
+| `OpenSpec` | Progresso das changes (`LocalizadorTasks`, `LeitorTasks`, `ContadorTarefas`) e validação da pasta escolhida (`EscolhaDePasta`). |
 | `Sessions` | `AberturaSessao` abre e retoma sessões; `MontadorComando` monta o comando do `docker exec`; `DisparadorContainer` confere e inicia o container antes de o `DisparadorProcesso` (`Disparo.cs`) abrir o terminal. |
 
 ## WPF (`src/DataPilot.Wpf`): liga tela e Core
@@ -100,6 +100,7 @@ Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiáv
 | `Features/Painel` | `MainWindow` e `PainelViewModel`, que traduz as ações da tela em chamadas ao Core; em `Itens`, os `*Item` (que expõem a visão) e `Sinal`. |
 | `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
 | `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs` (inclusive o Ctrl+N), `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
+| `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `PainelViewModel.Repositorio.cs`, `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
 | `Compartilhado` | `Dialogos` (perguntas e diálogos), `DialogoViewModel`, `ConfirmacaoWindow`, `SincronizacaoColecao`, `TodosVerdadeiros` e o tema (`Tema.xaml`). |
 | `Views` | Diálogos que ainda não foram para a pasta da funcionalidade. Os que gravam ainda recebem do painel o callback `aplicar`. |
 

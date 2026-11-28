@@ -244,7 +244,7 @@ Só onde o tipo muda de papel:
 
 Os demais tipos só mudam de pasta e de namespace. O namespace segue a pasta: `DataPilot.Wpf.Features.Demanda`, `DataPilot.Wpf.Compartilhado`, `DataPilot.Core`. A exceção são os `PainelViewModel.<Pasta>.cs`, que ficam no namespace do painel por serem partes da mesma classe.
 
-As pastas `Configuracoes` e `Demanda` têm o nome de tipos do Core, então o nome curto passa a apontar para o namespace. Onde o tipo é usado, um alias depois da linha do `namespace` resolve (`using Configuracoes = Core.Models.Configuracoes;`).
+As pastas `Configuracoes` e `Demanda` têm o nome de tipos do Core, então o nome curto passa a apontar para o namespace. Onde o tipo é usado, um alias depois da linha do `namespace` resolve (`using Configuracoes = Core.Models.Configuracoes;`). O mesmo vale para o método `Repositorio` da `Edicao`, chamado como `ArquivoDeDados.Edicao.Repositorio`.
 
 ### 10. Testes
 
@@ -296,7 +296,7 @@ As fases:
    - Criar o `DialogoViewModel` e fazer o handler rotear o erro para o diálogo ativo.
    - Fazer o molde completo (`partial`, janela, ViewModel, Service e testes) e revisá-lo antes de seguir.
 3. **Demanda.**
-4. **Repositório.**
+4. **Repositório.** O `AberturaSessao` ainda está no Core e não pode chamar o `RepositorioService`; até a fase 5, o `NovaEmSessoes` vincula o repositório pela própria `Edicao`, numa gravação à parte, como hoje.
 5. **Sessões:** `IProcessos`/`Terminal`, `ComandoTerminal`, `AbrirSessao`, `VincularSessao` e `RemoverSessao`. O `AberturaSessao` deixa de existir.
 6. **Painel:** `PastaDeStatus` (com `VincularPorLancamento` saindo do `ArquivoDeDados`), `Visao`, `ProgressoOpenspec` e o `PainelViewModel` enxuto.
 7. **Limpeza.**

@@ -64,7 +64,7 @@ Regras de todo grupo:
   O code-behind de `VincularRepositorioWindow` fica só com o foco e o `Loaded`, que aciona a escolha de pasta e fecha se o usuário cancelar. Adicionar testes do VM sobre a lista de changes (change atual fora da lista entra no topo, "Nenhuma" no fim), usando uma pasta temporária. Verificar com `dotnet test`
 - [x] 4.4 Criar `Features/Repositorio/PainelViewModel.Repositorio.cs` com `VincularRepositorio`, `TrocarChange` e `RemoverRepositorio` (com o texto de confirmação de hoje). Verificar que esses métodos não existem mais no `PainelViewModel.cs` e que `dotnet build` passa
 - [ ] 4.5 **[manual]** Vincular uma pasta da raiz e uma fora dela dentro de `C:\openspec\ERP`; tentar uma pasta fora dos locais do container e uma junção (o erro aparece junto do campo); trocar a change e escolher "Nenhuma"; remover um repositório com sessões (com confirmação). Comparar com o `main`
-- [ ] 4.6 Atualizar o mapa de pastas do `docs/arquitetura.md` com `Features/Repositorio`. Verificar que os caminhos citados existem
+- [x] 4.6 Atualizar o mapa de pastas do `docs/arquitetura.md` com `Features/Repositorio`. Verificar que os caminhos citados existem
 
 ## 5. Sessões
 
