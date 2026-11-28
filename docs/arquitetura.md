@@ -8,13 +8,13 @@ O código, o arquivo `demandas.json` e as specs dizem **Demanda**; a tela diz **
 
 ## Organização por funcionalidade
 
-O código está passando da divisão por passo técnico para a divisão por funcionalidade: entender uma ação deve ser abrir uma pasta e ler o fluxo de cima para baixo (View, command do ViewModel, Service, E/S). A mudança acontece em fases; os mapas abaixo mostram o estado atual, e o plano está em `openspec/changes/fatias-por-funcionalidade`.
+O código é dividido por funcionalidade, e não por passo técnico: entender uma ação é abrir uma pasta e ler o fluxo de cima para baixo (View, command do ViewModel, Service, E/S). São dois projetos, `src/DataPilot.Core` e `src/DataPilot.Wpf`, e um de testes, `tests/DataPilot.Tests`, com as pastas `Core`, `Compartilhado` e `Features`.
 
 ### Onde cada código mora
 
 | Lugar | O que entra |
 |---|---|
-| `DataPilot.Core` | Regra pura (sem E/S e sem estado de aplicação) usada por duas ou mais funcionalidades ou pela leitura do arquivo de dados. |
+| `src/DataPilot.Core` | Regra pura (sem E/S e sem estado de aplicação) usada por duas ou mais funcionalidades ou pela leitura do arquivo de dados. |
 | `src/DataPilot.Wpf/Compartilhado` | E/S, ou regra com E/S, usada por duas ou mais funcionalidades. |
 | `src/DataPilot.Wpf/Features/<Pasta>` | Tudo o que só uma funcionalidade usa. |
 
@@ -22,7 +22,7 @@ Regra de formato do arquivo ou de segurança fica num lugar só, mesmo com dois 
 
 ### Um `partial` do `PainelViewModel` por funcionalidade
 
-- `Features/Painel/PainelViewModel.cs` é o único arquivo com campos e construtor: estado da tela, `Recarregar`, a faixa de mensagem, o filtro e a seleção.
+- `Features/Painel/PainelViewModel.cs` é o único arquivo com campos e construtor: estado da tela, o ciclo de leitura, `Recarregar`, `Concluir`, a faixa de mensagem, o filtro e a seleção.
 - Cada funcionalidade acrescenta um `PainelViewModel.<Pasta>.cs` na pasta dela, com os commands, e obtém o Service dela por uma propriedade. Os Services não guardam estado.
 - Um `partial` nunca chama o de outra pasta.
 - O `partial` usa o namespace do painel (`DataPilot.Wpf.Features.Painel`), mesmo ficando na pasta da funcionalidade.
@@ -47,7 +47,7 @@ O caminho de um clique, de cima para baixo:
 4. `ConfiguracoesService.Salvar` confere o container de novo e grava pela `Edicao`.
 5. A recusa vai para `ErroGeral`; o sucesso dispara `Concluido`, e a janela fecha.
 
-Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Models.Configuracoes;`. Pelo mesmo motivo, o método `Repositorio` da edição é chamado com o nome completo: `ArquivoDeDados.Edicao.Repositorio`. Em `Features/Painel/Visao`, a pasta e o tipo `Visao` têm o mesmo nome; fora dela, o mesmo tipo de alias resolve.
+Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Configuracoes;` (nos testes, que têm uma pasta `Core`, o nome completo: `DataPilot.Core.Configuracoes`). Pelo mesmo motivo, o método `Repositorio` da edição é chamado com o nome completo: `ArquivoDeDados.Edicao.Repositorio`. Em `Features/Painel/Visao`, a pasta e o tipo `Visao` têm o mesmo nome; fora dela, o mesmo tipo de alias resolve.
 
 ### Gravação: edição explícita com `using`
 
@@ -79,19 +79,36 @@ A edição é curta e síncrona: dentro dela não há `await`, Docker nem diálo
 
 Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiável, editável à mão) e a guarda do comando do terminal, que impede `;` nos argumentos.
 
-## Core (`src/DataPilot.Core`): regras e acesso a arquivos
+## Core (`src/DataPilot.Core`): regras puras
 
-| Pasta | O que tem |
+Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem processos.
+
+| Arquivo | O que tem |
 |---|---|
-| `Models` | Tipos do domínio sem dependência de outra pasta: `Sessao`, `Demanda` e os registros do arquivo de dados, `Resultado`, `Constantes`, `Configuracoes` (nome do container), `LocaisContainer` (pastas do Windows vistas pelo container), `Agentes` (nome do agente) e `RegrasDemanda` (restrições e validade do lançamento). |
-| `Arquivos` | `LeituraSegura`: único lugar que lê arquivos e pastas em que o agente grava (sem atalhos, com limite, UTF-8 estrito). |
-| `Validation` | `ValidadorEntrada`: regras e mensagens de pasta, rótulo, título, change e identificadores. |
-| `Persistence` | `ArquivoDeDados` e a `Edicao`: leem e gravam o `demandas.json` como árvore JSON, preservando campos desconhecidos. Só carrega sessões e lançamentos com `execucao` igual a `container`; os demais continuam no arquivo. |
-| `Linking` | `PedidoVinculo` (só agente e identificador cruzam do arquivo de status) e `RegrasVinculo`. |
-| `Display` | `TextoExibicao`: limpa e corta todo texto não confiável antes de ele ir para a tela. |
-| `OpenSpec` | `EscolhaDePasta`: valida a pasta escolhida pelo usuário. |
+| `Sessao.cs` | A sessão lida de um arquivo de status e os enums de agente e status. |
+| `Demanda.cs` | Os registros do arquivo de dados (`Demanda`, repositório, sessão, lançamento, excluída) e o `EstadoDados`. |
+| `Resultado.cs` | `Resultado` e `Resultado<T>`. |
+| `Constantes.cs`, `Configuracoes.cs` | Os caminhos padrão, o container padrão e a configuração do nome do container. |
+| `LocaisContainer.cs` | As pastas do Windows que o container enxerga. |
+| `Agentes.cs` | O nome do agente no arquivo. |
+| `RegrasDemanda.cs` | Restrições de demanda e validade do lançamento. |
+| `ValidadorEntrada.cs` | Regras e mensagens de pasta, rótulo, título, change e identificadores. |
+| `PedidoVinculo.cs` | `PedidoVinculo` (só agente e identificador cruzam do arquivo de status) e `RegrasVinculo`. |
+| `TextoExibicao.cs` | Limpa e corta todo texto não confiável antes de ele ir para a tela. |
 
-## WPF (`src/DataPilot.Wpf`): liga tela e Core
+## Compartilhado (`src/DataPilot.Wpf/Compartilhado`)
+
+| Arquivo | O que tem |
+|---|---|
+| `ArquivoDeDados.cs`, `ArquivoDeDados.Edicao.cs` | Leem e gravam o `demandas.json` como árvore JSON, preservando campos desconhecidos. Só carregam sessões e lançamentos com `execucao` igual a `container`; os demais continuam no arquivo. |
+| `LeituraSegura.cs` | Único lugar que conhece as regras de leitura de arquivos e pastas em que o agente grava (sem atalhos, com limite, UTF-8 estrito). |
+| `EscolhaDePasta.cs` | Valida a pasta escolhida para um repositório e lista as pastas da raiz dos fontes. |
+| `Dialogos.cs`, `DialogoViewModel.cs`, `ConfirmacaoWindow.xaml` | Perguntas, abertura de diálogos e a base dos view models deles. |
+| `SincronizacaoColecao.cs`, `TodosVerdadeiros.cs`, `Tema.xaml` | Atualização das listas no lugar, conversor e o tema. |
+
+## Funcionalidades (`src/DataPilot.Wpf/Features`)
+
+O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `PainelViewModel`, e trata o erro inesperado.
 
 | Pasta | O que tem |
 |---|---|
@@ -105,7 +122,6 @@ Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiáv
 | `Features/AbrirSessao` | Abrir e retomar sessões: `PainelViewModel.AbrirSessao.cs`, `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) é a única interface, trocada por um falso nos testes. |
 | `Features/VincularSessao` | Vincular uma sessão a um trabalho: `PainelViewModel.VincularSessao.cs`, `VincularSessaoWindow`, `VincularSessaoViewModel` e `VincularSessaoService`. |
 | `Features/RemoverSessao` | Excluir uma sessão e cancelar um lançamento: `PainelViewModel.RemoverSessao.cs` (com as confirmações) e `RemoverSessaoService`. |
-| `Compartilhado` | `Dialogos` (perguntas e diálogos), `DialogoViewModel`, `ConfirmacaoWindow`, `SincronizacaoColecao`, `TodosVerdadeiros` e o tema (`Tema.xaml`). |
 
 ## Container (`docker/`)
 

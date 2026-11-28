@@ -221,7 +221,7 @@ dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exempl
 - Para ver o aviso de dados indisponíveis, aponte `--dados` para um arquivo com texto que não seja JSON: **Novo trabalho** e as ações dos trabalhos ficam desabilitados e o arquivo não é alterado.
 - Para ver o estado de nenhum trabalho, aponte `--dados` para um arquivo que não existe: a janela orienta a criar um trabalho ou usar **Sessões**.
 
-Com os dados reais (grupo 6 de `openspec/changes/etapa-4a-demandas/tasks.md`): copie o `demandas.json`, abra o painel com `--dados` apontando para a cópia e confira que **Sessões** traz os repositórios e as sessões do container, e que **Retomar** abre a conversa certa.
+Com os dados reais (grupo 6 de `openspec/changes/archive/2026-11-14-etapa-4a-demandas/tasks.md`): copie o `demandas.json`, abra o painel com `--dados` apontando para a cópia e confira que **Sessões** traz os repositórios e as sessões do container, e que **Retomar** abre a conversa certa.
 
 ### Roteiro de trabalhos e sessões
 
@@ -242,7 +242,7 @@ Confira na tela:
 - **Trocar change** (menu do repositório): lista as changes do repositório e **Nenhuma**.
 - **Excluir:** a lixeira abre a confirmação "Excluir esta sessão?" com os botões **Excluir sessão** e **Cancelar**; **Enter** cancela.
 
-Conferência manual com sessões reais (grupo 5 de `openspec/changes/trabalhos-e-sessoes/tasks.md`):
+Conferência manual com sessões reais (grupo 5 de `openspec/changes/archive/2026-11-26-trabalhos-e-sessoes/tasks.md`):
 
 1. Crie um trabalho só com o título, vincule um repositório de `C:\Fontes` pela escolha de pasta e escolha uma change: o progresso aparece no card e nenhum identificador aparece.
 2. Tente vincular uma pasta fora de `C:\Fontes` (por exemplo `C:\Windows`): o painel mostra o erro e nada é vinculado.
