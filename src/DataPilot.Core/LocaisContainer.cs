@@ -1,4 +1,4 @@
-namespace DataPilot.Core.Models;
+namespace DataPilot.Core;
 
 /// <summary>Pastas do Windows montadas no container (as do <c>docker/compose.yml</c>) e o caminho de cada uma lá dentro.</summary>
 public static class LocaisContainer

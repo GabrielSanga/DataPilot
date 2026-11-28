@@ -1,8 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json.Nodes;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using System.IO;
 
 namespace DataPilot.Wpf.Compartilhado;

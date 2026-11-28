@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Painel.Itens;

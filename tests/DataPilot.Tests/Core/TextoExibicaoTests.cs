@@ -1,6 +1,6 @@
-using DataPilot.Core.Display;
+using DataPilot.Core;
 
-namespace DataPilot.Tests.Display;
+namespace DataPilot.Tests.Core;
 
 public class TextoExibicaoTests
 {

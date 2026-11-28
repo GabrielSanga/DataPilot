@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Text;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.Painel.Visao;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = Core.Demanda;
 
 /// <summary>Filtro da lista de demandas, como função pura.</summary>
 public static class FiltroDemandas

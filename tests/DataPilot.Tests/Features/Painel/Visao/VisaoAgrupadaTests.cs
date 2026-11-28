@@ -1,5 +1,4 @@
-using DataPilot.Core.Display;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Painel.Visao;
 
@@ -7,7 +6,7 @@ namespace DataPilot.Tests.Features.Painel.Visao;
 
 using Visao = DataPilot.Wpf.Features.Painel.Visao.Visao;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = DataPilot.Core.Demanda;
 
 public class VisaoAgrupadaTests
 {

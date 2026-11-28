@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.IO;
-using DataPilot.Core.Display;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 

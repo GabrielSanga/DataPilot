@@ -1,4 +1,4 @@
-namespace DataPilot.Core.Models;
+namespace DataPilot.Core;
 
 /// <summary>Restrições da demanda fixa "Sem demanda" (a entrada "Sessões") e das demandas arquivadas, em um só lugar.</summary>
 public static class RegrasDemanda

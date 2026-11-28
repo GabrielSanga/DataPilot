@@ -1,10 +1,8 @@
-using DataPilot.Core.Display;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
-using Configuracoes = Core.Models.Configuracoes;
+using Configuracoes = Core.Configuracoes;
 
 /// <summary>
 /// Comando a iniciar: executável e lista de argumentos já separados, nunca por shell. <see cref="Container"/> é o

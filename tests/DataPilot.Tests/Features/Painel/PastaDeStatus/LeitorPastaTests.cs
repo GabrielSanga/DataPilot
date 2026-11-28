@@ -1,13 +1,12 @@
 using System.Diagnostics;
 using System.Text;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 namespace DataPilot.Tests.Features.Painel.PastaDeStatus;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = DataPilot.Core.Demanda;
 
 public class LeitorPastaTests
 {

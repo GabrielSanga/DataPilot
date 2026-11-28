@@ -1,4 +1,4 @@
-namespace DataPilot.Core.Models;
+namespace DataPilot.Core;
 
 #region "Enums"
 

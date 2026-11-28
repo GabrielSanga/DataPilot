@@ -1,4 +1,4 @@
-namespace DataPilot.Core.Models;
+namespace DataPilot.Core;
 
 /// <summary>
 /// Sessão registrada no arquivo de dados do painel. Nenhum campo vem de arquivo de status.

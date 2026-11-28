@@ -1,4 +1,4 @@
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Wpf.Compartilhado;

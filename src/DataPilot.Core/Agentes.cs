@@ -1,4 +1,4 @@
-namespace DataPilot.Core.Models;
+namespace DataPilot.Core;
 
 /// <summary>Conversões do agente: o texto do arquivo e do comando (minúsculo) e o nome na tela.</summary>
 public static class Agentes

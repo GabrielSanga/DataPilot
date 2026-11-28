@@ -1,12 +1,12 @@
 using System.Text.Json.Nodes;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Configuracoes;
 
 namespace DataPilot.Tests.Features.Configuracoes;
 
-using Configuracoes = Core.Models.Configuracoes;
+using Configuracoes = DataPilot.Core.Configuracoes;
 
 public class ConfiguracoesTests
 {

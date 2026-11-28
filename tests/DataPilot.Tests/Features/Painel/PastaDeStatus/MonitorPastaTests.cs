@@ -1,4 +1,4 @@
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 

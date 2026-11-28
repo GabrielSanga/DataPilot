@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using Microsoft.Win32.SafeHandles;
 using System.IO;
 using DataPilot.Wpf.Compartilhado;

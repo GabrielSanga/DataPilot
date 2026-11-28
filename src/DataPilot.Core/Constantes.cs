@@ -1,4 +1,4 @@
-namespace DataPilot.Core.Models;
+namespace DataPilot.Core;
 
 public static class Constantes
 {
@@ -6,5 +6,4 @@ public static class Constantes
     public const string RaizFontesPadrao = @"C:\Fontes";
     public const string PastaOpenspec = @"C:\openspec\ERP";
     public const string ContainerPadrao = "datapilot-agente";
-    public const int MaximoTexto = 260;
 }

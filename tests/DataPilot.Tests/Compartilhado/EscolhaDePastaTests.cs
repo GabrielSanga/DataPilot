@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Compartilhado;
 
@@ -60,7 +60,7 @@ public class EscolhaDePastaTests
     {
         var r = EscolhaDePasta.Validar(Raiz, caminho);
         Assert.False(r.Ok);
-        Assert.Equal(DataPilot.Core.Validation.ValidadorEntrada.MensagemRepositorio, r.Erro);
+        Assert.Equal(DataPilot.Core.ValidadorEntrada.MensagemRepositorio, r.Erro);
     }
 
     [Fact]

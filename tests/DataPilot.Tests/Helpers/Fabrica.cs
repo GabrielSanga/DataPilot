@@ -1,4 +1,4 @@
-using DataPilot.Core.Models;
+using DataPilot.Core;
 
 namespace DataPilot.Tests.Helpers;
 

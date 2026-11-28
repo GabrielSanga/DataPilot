@@ -1,6 +1,6 @@
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 
-namespace DataPilot.Tests.Validation;
+namespace DataPilot.Tests.Core;
 
 public class ValidadorEntradaTests
 {

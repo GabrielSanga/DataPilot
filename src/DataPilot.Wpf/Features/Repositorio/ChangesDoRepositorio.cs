@@ -1,5 +1,5 @@
 using System.IO;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Repositorio;

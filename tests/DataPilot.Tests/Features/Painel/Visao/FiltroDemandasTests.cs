@@ -1,10 +1,9 @@
-using DataPilot.Core.Display;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Tests.Features.Painel.Visao;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = DataPilot.Core.Demanda;
 
 public class FiltroDemandasTests
 {

@@ -1,5 +1,4 @@
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Wpf.Features.AbrirSessao;
 
 namespace DataPilot.Tests.Features.AbrirSessao;

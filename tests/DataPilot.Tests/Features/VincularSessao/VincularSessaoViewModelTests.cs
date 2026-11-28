@@ -1,6 +1,4 @@
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Repositorio;

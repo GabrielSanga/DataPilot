@@ -1,7 +1,5 @@
 using System.Text.Json.Nodes;
-using DataPilot.Core.Display;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Demanda;
@@ -12,7 +10,7 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.VincularSessao;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = DataPilot.Core.Demanda;
 
 public class VinculoSessaoTests
 {

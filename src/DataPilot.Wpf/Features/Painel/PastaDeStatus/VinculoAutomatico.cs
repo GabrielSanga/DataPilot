@@ -1,15 +1,13 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Wpf.Features.Painel.Visao;
 using DataPilot.Wpf.Compartilhado;
 using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = Core.Demanda;
 
 /// <summary>
 /// Um vínculo a aplicar: o pedido (só agente e identificador, vindos do arquivo de status) e o lançamento pendente

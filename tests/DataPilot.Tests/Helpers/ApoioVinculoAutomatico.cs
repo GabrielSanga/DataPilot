@@ -1,4 +1,4 @@
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Compartilhado;
 

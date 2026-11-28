@@ -1,6 +1,6 @@
 using static DataPilot.Wpf.Compartilhado.LeituraSegura;
 using System.Globalization;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using System.IO;
 using DataPilot.Wpf.Compartilhado;
 

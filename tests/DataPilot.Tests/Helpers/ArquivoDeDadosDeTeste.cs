@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Helpers;

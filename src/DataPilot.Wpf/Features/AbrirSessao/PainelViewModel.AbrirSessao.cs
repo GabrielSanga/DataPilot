@@ -1,6 +1,4 @@
-using DataPilot.Core.Display;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Painel.Itens;

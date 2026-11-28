@@ -2,9 +2,7 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Text;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using System.IO;
 using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
