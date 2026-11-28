@@ -8,7 +8,7 @@ Regras de todo grupo:
 
 ## 1. Fundação
 
-- [ ] 1.1 Renomear `tests/DataPilot.Core.Tests` para `tests/DataPilot.Tests`, em `net10.0-windows` com `UseWPF`, referenciando o Core e o WPF. Atualizar o `DataPilot.slnx`, adicionar `InternalsVisibleTo Include="DataPilot.Tests"` no Core e no WPF e trocar o namespace raiz dos testes. Verificar que `dotnet test` lista o mesmo número de testes de antes
+- [x] 1.1 Renomear `tests/DataPilot.Core.Tests` para `tests/DataPilot.Tests`, em `net10.0-windows` com `UseWPF`, referenciando o Core e o WPF. Atualizar o `DataPilot.slnx`, adicionar `InternalsVisibleTo Include="DataPilot.Tests"` no Core e no WPF e trocar o namespace raiz dos testes. Verificar que `dotnet test` lista o mesmo número de testes de antes
 - [ ] 1.2 Criar `Resultado` e `Resultado<T>` em `src/DataPilot.Core/Models` (`Falha` exige mensagem não vazia). Trocar `ResultadoOperacao` por `Resultado` (o `.Id` da criação vira `Resultado<string>`) e `ResultadoPasta` por `Resultado<string>`. Tirar do `MainViewModel` os `?? "Não foi possível..."`. Adicionar um teste de que `Falha("")` lança exceção. Verificar que `grep -rn "ResultadoOperacao\|ResultadoPasta\|Não foi possível .*??" src` não encontra nada e que `dotnet test` passa
 - [ ] 1.3 Renomear `DadosPainel` para `ArquivoDeDados` (arquivos `partial` inclusive) e criar `Editar()`, que devolve uma `Edicao : IDisposable`:
   - `Enter` da trava no construtor e `Exit` no `Dispose`;
