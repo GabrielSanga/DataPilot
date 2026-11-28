@@ -1,22 +1,18 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.IO;
 using System.Windows.Data;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core.Display;
-using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
-using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Painel.Itens;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
-using DataPilot.Wpf.Features.Painel.Visao;
 using DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
+using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Wpf.Features.Painel;
 
@@ -73,8 +69,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     public void Iniciar() => _monitor.Iniciar();
 
-
-    partial void OnDemandaSelecionadaChanged(DemandaItem? value) => AtualizarProgresso();
+    // ---------------- FILTRO E SELEÇÃO ---------------------- \\
 
     private bool CasaComFiltro(object o) => o is not DemandaItem { Demanda: { } demanda } || FiltroDemandas.Casa(demanda, FiltroTexto);
 
@@ -86,17 +81,15 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(DemandaSelecionada));
     }
 
-    // -------------------- OPENSPEC -------------------------- \\
-
-    private void AtualizarProgresso()
-    {
-        if (DemandaSelecionada is not { Demanda: { } demanda } item) return;
-        item.AplicarProgresso(_leitorTasks.LerRepositorios(demanda.Repositorios));
-    }
-
     partial void OnMostrarAntigasChanged(bool value) => Aplicar();
 
     partial void OnMostrarArquivadasChanged(bool value) => Aplicar();
+
+    partial void OnDemandaSelecionadaChanged(DemandaItem? value) => AtualizarProgresso();
+
+    private void SelecionarPorChave(string chave) => DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == chave);
+
+    private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
 
     // -------------------- DADOS PAINEL ---------------------\\
 
@@ -122,10 +115,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         Recarregar();
         if (!resultado.Ok) MostrarErro(resultado.Erro);
     }
-
-    private void SelecionarPorChave(string chave) => DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == chave);
-
-    private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
 
     // -------------------- MENSAGENS ----------------------- \\
 
@@ -208,6 +197,13 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         ContagemAtencao = resumo.PrecisaAtencao > 0 ? resumo.TextoPrecisaAtencao : "";
         ContagemAguardando = resumo.Aguardando > 0 ? resumo.TextoAguardando : "";
         ContagemExecutando = resumo.Executando > 0 ? resumo.TextoExecutando : "";
+    }
+
+    /// <summary>Progresso das changes do trabalho selecionado, relido a cada montagem e troca de seleção.</summary>
+    private void AtualizarProgresso()
+    {
+        if (DemandaSelecionada is not { Demanda: { } demanda } item) return;
+        item.AplicarProgresso(_leitorTasks.LerRepositorios(demanda.Repositorios));
     }
 
     public void Dispose() => _monitor.Dispose();
