@@ -1,15 +1,15 @@
 using System.Text.Json.Nodes;
-using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Repositorio;
-using static DataPilot.Tests.Persistence.DadosPainelTests;
+using DataPilot.Wpf.Compartilhado;
+using static DataPilot.Tests.Compartilhado.DadosPainelTests;
 
 namespace DataPilot.Tests.Features.Repositorio;
 
 public class RepositorioServiceTests
 {
-    private static Core.Models.Demanda Demanda(ArquivoDeDados dados, string id)
+    private static DataPilot.Core.Demanda Demanda(ArquivoDeDados dados, string id)
         => dados.Carregar().Demandas.Single(d => d.Id == id);
 
     private static string Texto(string caminho) => File.ReadAllText(caminho);

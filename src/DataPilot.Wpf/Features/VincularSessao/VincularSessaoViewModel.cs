@@ -1,9 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DataPilot.Core.Display;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.VincularSessao;

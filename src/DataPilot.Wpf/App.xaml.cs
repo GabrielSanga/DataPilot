@@ -1,10 +1,7 @@
 ﻿using System.IO;
 using System.Windows;
 using System.Windows.Threading;
-using DataPilot.Core.Display;
-using DataPilot.Core.Models;
-using DataPilot.Core.OpenSpec;
-using DataPilot.Core.Persistence;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Painel;

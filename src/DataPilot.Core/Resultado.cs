@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace DataPilot.Core.Models;
+namespace DataPilot.Core;
 
 /// <summary>
 /// Operação que pode falhar de um jeito que o usuário precisa ver (validação, regra, ambiente): a falha vem sempre

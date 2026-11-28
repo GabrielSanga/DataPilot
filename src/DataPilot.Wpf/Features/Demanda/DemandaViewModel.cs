@@ -1,12 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Demanda;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = Core.Demanda;
 
 /// <summary>Criar (sem trabalho atual) ou editar um trabalho, só pelo título.</summary>
 public sealed partial class DemandaViewModel : DialogoViewModel

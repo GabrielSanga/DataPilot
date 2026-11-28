@@ -1,23 +1,24 @@
 using System.Text;
-using DataPilot.Core.Models;
 
-namespace DataPilot.Core.Display;
+namespace DataPilot.Core;
 
 /// <summary>Limpeza de texto vindo dos arquivos e extração do nome da pasta.</summary>
 public static class TextoExibicao
 {
+    private const int MaximoTexto = 260;
+
     public static string Limpar(string? texto)
     {
         if (string.IsNullOrEmpty(texto)) return "";
-        var sb = new StringBuilder(Math.Min(texto.Length, Constantes.MaximoTexto + 1));
+        var sb = new StringBuilder(Math.Min(texto.Length, MaximoTexto + 1));
         foreach (var rune in texto.EnumerateRunes())
         {
             if (Rune.IsControl(rune) || IsFormatoOuSeparador(rune)) continue;
             sb.Append(rune.ToString());
         }
         var limpo = sb.ToString();
-        if (limpo.Length <= Constantes.MaximoTexto) return limpo;
-        var corte = Constantes.MaximoTexto;
+        if (limpo.Length <= MaximoTexto) return limpo;
+        var corte = MaximoTexto;
         if (char.IsHighSurrogate(limpo[corte - 1])) corte--;
         return limpo[..corte] + "…";
     }

@@ -1,4 +1,3 @@
-using DataPilot.Core.OpenSpec;
 using DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
 namespace DataPilot.Tests.Features.Painel.ProgressoOpenspec;

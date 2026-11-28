@@ -1,10 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json.Nodes;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
+using System.IO;
 
-namespace DataPilot.Core.Persistence;
+namespace DataPilot.Wpf.Compartilhado;
 
 public sealed partial class ArquivoDeDados
 {
@@ -50,6 +50,12 @@ public sealed partial class ArquivoDeDados
 
         /// <summary>A árvore relida; campos que o painel não conhece voltam para o arquivo como vieram.</summary>
         public JsonObject Raiz { get; }
+
+        /// <summary>
+        /// A árvore relida, lida como em <see cref="Carregar"/> e sem ir ao disco de novo. Só vale com <see cref="Ok"/>;
+        /// é um retrato do momento, então mudanças feitas depois nos nós não aparecem nele.
+        /// </summary>
+        public EstadoDados Estado() => Projetar(Raiz);
 
         /// <summary>Grava a árvore inteira por temporário e troca. Uma edição grava no máximo uma vez.</summary>
         public Resultado Gravar()
@@ -165,7 +171,7 @@ public sealed partial class ArquivoDeDados
         internal static bool SessaoIgual(JsonObject sessao, string sessionId)
             => string.Equals(Texto(sessao, "sessionId"), sessionId, StringComparison.OrdinalIgnoreCase);
 
-        public static bool LancamentoIgual(JsonObject lancamento, string id)
+        internal static bool LancamentoIgual(JsonObject lancamento, string id)
             => string.Equals(Texto(lancamento, "id"), id, StringComparison.OrdinalIgnoreCase);
 
         private static bool PastaIgual(JsonObject repo, string pasta)

@@ -27,7 +27,7 @@ Nenhuma.
 
 ## Impact
 
-- **Código:** uma função do `DataPilot.Core` que decide, a cada retrato, o que notificar; no `DataPilot.Wpf`, o ícone da bandeja, as notificações e a ligação com a janela.
+- **Código:** em `src/DataPilot.Wpf`, numa pasta própria em `Features`, uma função pura que decide, a cada retrato, o que notificar, o ícone da bandeja, as notificações e a ligação com a janela.
 - **Dependências:** nenhum pacote novo. O ícone e as notificações usam os recursos de bandeja que acompanham o .NET para Windows, em vez do pacote de terceiros sugerido no PRD.
 - **Segurança:** o ícone e as notificações só mostram informação e trazem a janela para a frente; nunca executam ação. O texto vem do arquivo de dados, não do arquivo de status.
 - **Scripts e dados:** nenhuma mudança.

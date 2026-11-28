@@ -1,10 +1,8 @@
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
+using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.Painel.Visao;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = Core.Demanda;
 
 /// <summary>
 /// Sessão registrada como a tela a mostra. <see cref="Lida"/> é null quando não há arquivo de status

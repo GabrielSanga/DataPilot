@@ -113,6 +113,7 @@ ArquivoDeDados (Compartilhado/)
 Edicao : IDisposable
   Ok, Erro                           arquivo ilegível: Ok = false, nada pode ser gravado
   Raiz                               árvore JSON relida
+  Estado() -> EstadoDados            a Raiz lida como no Carregar, sem ir ao disco de novo
   Gravar() -> Resultado              temporário + troca; IOException vira Falha
   Dispose()                          solta a trava
   -- nós que duas ou mais funcionalidades leem ou gravam --
@@ -213,7 +214,7 @@ Exemplo do rótulo:
 
 Saem:
 - `IDisparador`, `IExecutorProcesso`, `DisparadorContainer`, `DisparadorProcesso` e `ExecutorProcesso`;
-- `IInteracao` e `InteracaoJanelas`, que viram a classe estática `Compartilhado/Dialogos`: `Confirmar`, `EscolherPasta`, `EscolherRepositorio` e `Mostrar(janela)`.
+- `IInteracao` e `InteracaoJanelas`, que viram a classe estática `Compartilhado/Dialogos`: `Confirmar`, `EscolherPasta` e `Mostrar(janela)`. A escolha de repositório, que só a abertura de sessão usa, fica no `partial` dela.
 
 O `App` cria um `Processos` e o entrega ao `PainelViewModel`, que o repassa ao `AbrirSessaoService` pelo `partial`. Os testes usam um fake único (`ProcessosFalso`) com respostas roteirizadas para `Executar` e o registro das chamadas a `Iniciar`. Ele substitui `DisparadorFalso` e o `ExecutorFalso` do `ContainerTests`.
 

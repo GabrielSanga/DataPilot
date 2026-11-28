@@ -1,8 +1,4 @@
-using DataPilot.Core.Display;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
-
-namespace DataPilot.Core.Linking;
+namespace DataPilot.Core;
 
 /// <summary>
 /// Pedido de vínculo de uma sessão que o painel não abriu. É o único ponto em que um valor lido de arquivo

@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
-using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Tests.Persistence;
+namespace DataPilot.Tests.Compartilhado;
 
 public class EdicaoTests
 {
@@ -90,6 +90,25 @@ public class EdicaoTests
         }
 
         Assert.Empty(dados.Carregar().Demandas.Single().Repositorios.Single(r => r.Pasta == "Faturamento").Sessoes);
+    }
+
+    [Fact]
+    public void Retirar_sessoes_preserva_as_outras()
+    {
+        var (dados, pasta, caminho) = Novo($$"""
+            {"demandas":[{"id":"A","titulo":"A","repositorios":[{"pasta":"X","sessoes":[
+              {"sessionId":"{{DadosPainelTests.Id1}}"},{"sessionId":"{{DadosPainelTests.Id2}}"}]}]}]}
+            """);
+        using var _p = pasta;
+
+        using (var edicao = dados.Editar())
+        {
+            Assert.True(edicao.RetirarSessoes(DadosPainelTests.Id1));
+            Assert.True(edicao.Gravar().Ok);
+        }
+
+        var restante = Assert.Single(JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!["repositorios"]![0]!["sessoes"]!.AsArray());
+        Assert.Equal(DadosPainelTests.Id2, (string?)restante!["sessionId"]);
     }
 
     [Fact]

@@ -1,9 +1,9 @@
 using System.Text.Json.Nodes;
-using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
-using DataPilot.Tests.Persistence;
+using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.Repositorio;
 

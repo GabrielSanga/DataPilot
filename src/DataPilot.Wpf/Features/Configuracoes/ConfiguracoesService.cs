@@ -1,12 +1,11 @@
 using System.Text.Json.Nodes;
-using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Configuracoes;
 
 // O alias fica dentro do namespace: fora dele, o nome curto apontaria para o namespace desta pasta.
-using Configuracoes = Core.Models.Configuracoes;
+using Configuracoes = Core.Configuracoes;
 
 public sealed class ConfiguracoesService(ArquivoDeDados arquivo)
 {

@@ -1,15 +1,12 @@
-using System.IO;
 using System.Text.Json.Nodes;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Wpf.Features.Painel.Visao;
-using static DataPilot.Core.Persistence.ArquivoDeDados.Edicao;
+using DataPilot.Wpf.Compartilhado;
+using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = Core.Demanda;
 
 /// <summary>
 /// Um vínculo a aplicar: o pedido (só agente e identificador, vindos do arquivo de status) e o lançamento pendente
@@ -33,18 +30,10 @@ public static class VinculoAutomatico
     {
         if (!estado.Disponivel) return 0;
         var gravados = 0;
+        // Erro de leitura ou gravação já volta como falha, que é ignorada: a próxima leitura tenta de novo.
         foreach (var v in Calcular(estado.Demandas, sessoes, relogio.GetUtcNow(), estado.Excluidas))
-        {
-            try
-            {
-                if (VincularPorLancamento(dados, v.Pedido, v.DemandaId, v.Pasta, v.Lancamento.Id, relogio.GetUtcNow()).Ok)
-                    gravados++;
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // Ignorada: a próxima leitura tenta de novo.
-            }
-        }
+            if (VincularPorLancamento(dados, v.Pedido, v.DemandaId, v.Pasta, v.Lancamento.Id, relogio.GetUtcNow()).Ok)
+                gravados++;
         return gravados;
     }
 

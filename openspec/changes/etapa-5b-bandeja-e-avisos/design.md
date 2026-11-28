@@ -53,7 +53,7 @@ Fechar a janela encerra o painel, e o ícone é removido na saída. Minimizar n�
 
 ### 4. Quando notificar
 
-A cada retrato, uma função pura do Core compara o status exibido de cada sessão com o do retrato anterior e decide:
+A cada retrato, uma função pura da funcionalidade compara o status exibido de cada sessão com o do retrato anterior e decide:
 
 - **Precisa de atenção:** notifica quando a sessão entra nesse status, vindo de outro status ou surgindo já nele.
 - **Aguardando você:** notifica quando a sessão está nesse status há pelo menos 2 minutos sem ter saído dele, uma vez por permanência.
@@ -86,7 +86,7 @@ Clicar na notificação restaura e ativa a janela e seleciona a demanda da sess�
 
 ### 8. Testes
 
-No Core: a função de decisão com relógio controlado, cobrindo a entrada em atenção, a espera de 2 minutos em aguardando (inclusive a saída antes do prazo), o descarte com o painel em foco, a abertura sem notificação, a repetição dentro de 2 minutos, a sessão que vira inativa, o agrupamento e o texto de sessão vinculada e não vinculada. A contagem do ícone é comparada com a do resumo do cabeçalho. O ícone, a janela e as notificações do Windows são verificados à mão.
+Em teste de unidade: a função de decisão com relógio controlado, cobrindo a entrada em atenção, a espera de 2 minutos em aguardando (inclusive a saída antes do prazo), o descarte com o painel em foco, a abertura sem notificação, a repetição dentro de 2 minutos, a sessão que vira inativa, o agrupamento e o texto de sessão vinculada e não vinculada. A contagem do ícone é comparada com a do resumo do cabeçalho. O ícone, a janela e as notificações do Windows são verificados à mão.
 
 ## Risks / Trade-offs
 

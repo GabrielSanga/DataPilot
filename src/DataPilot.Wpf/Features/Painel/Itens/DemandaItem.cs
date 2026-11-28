@@ -1,16 +1,14 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DataPilot.Core.Display;
-using DataPilot.Core.Models;
-using DataPilot.Core.OpenSpec;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Painel.Visao;
 using DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
 namespace DataPilot.Wpf.Features.Painel.Itens;
 
-using Demanda = Core.Models.Demanda;
+using Demanda = Core.Demanda;
 
 /// <summary>
 /// Entrada da lista de trabalhos, também usada para "Sessões" (<see cref="EhSessoes"/>).

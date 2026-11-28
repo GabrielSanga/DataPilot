@@ -1,8 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using DataPilot.Core.Models;
 
-namespace DataPilot.Core.Validation;
+namespace DataPilot.Core;
 
 /// <summary>
 /// Regras de validação das entradas que podem chegar a um comando: pasta, identificador de sessão e rótulo.

@@ -1,4 +1,4 @@
-namespace DataPilot.Core.Models;
+namespace DataPilot.Core;
 
 /// <summary>Configurações do painel: o nome do container Docker em que os agentes rodam.</summary>
 public sealed record Configuracoes(string Container)

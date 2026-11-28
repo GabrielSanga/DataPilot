@@ -117,9 +117,9 @@ Regras de todo grupo:
 
 ## 7. Limpeza e fechamento
 
-- [ ] 7.1 Mover `ArquivoDeDados`, `LeituraSegura` e `EscolhaDePasta` para `src/DataPilot.Wpf/Compartilhado`, com os testes. Verificar que `grep -rln "File\.\|Directory\.\|FileStream\|Process\b\|FileSystemWatcher" src/DataPilot.Core` não encontra nada
-- [ ] 7.2 Reduzir `Constantes` aos caminhos padrão e ao container padrão, levando `MaximoTexto` para `TextoExibicao`. Pôr os arquivos que ficam no Core na raiz do projeto, no namespace `DataPilot.Core`, e apagar as pastas vazias do Core e do WPF (`ViewModels`, `Views`, `Services`, `Helpers`, `Converters`, `Themes`). Verificar com `dotnet build` e `dotnet test`
-- [ ] 7.3 Fechar o `docs/arquitetura.md`: o mapa final do Core, de `Compartilhado` e de `Features`, as regras da seção "Organização por funcionalidade" e o ciclo de leitura. Conferir os links no `README.md` e em `docs/desenvolvimento.md` (inclusive o nome do projeto de testes). Verificar que todo caminho citado existe
+- [x] 7.1 Mover `ArquivoDeDados`, `LeituraSegura` e `EscolhaDePasta` para `src/DataPilot.Wpf/Compartilhado`, com os testes. Verificar que `grep -rln "File\.\|Directory\.\|FileStream\|Process\b\|FileSystemWatcher" src/DataPilot.Core` não encontra nada
+- [x] 7.2 Reduzir `Constantes` aos caminhos padrão e ao container padrão, levando `MaximoTexto` para `TextoExibicao`. Pôr os arquivos que ficam no Core na raiz do projeto, no namespace `DataPilot.Core`, e apagar as pastas vazias do Core e do WPF (`ViewModels`, `Views`, `Services`, `Helpers`, `Converters`, `Themes`). Verificar com `dotnet build` e `dotnet test`
+- [x] 7.3 Fechar o `docs/arquitetura.md`: o mapa final do Core, de `Compartilhado` e de `Features`, as regras da seção "Organização por funcionalidade" e o ciclo de leitura. Conferir os links no `README.md` e em `docs/desenvolvimento.md` (inclusive o nome do projeto de testes). Verificar que todo caminho citado existe
 - [ ] 7.4 Atualizar os nomes e caminhos em `openspec/changes/terminal-embutido` e `openspec/changes/etapa-5b-bandeja-e-avisos`. As trocas são:
   - `MontadorComando` → `ComandoTerminal`;
   - `DadosPainel` → `ArquivoDeDados` e o Service da funcionalidade;
@@ -127,7 +127,7 @@ Regras de todo grupo:
   - os caminhos de `RegrasExibicao` e `IDisparador` → os novos.
 
   Verificar que `grep -rn "MontadorComando\|DadosPainel\|MainViewModel\|IDisparador" openspec/changes/terminal-embutido openspec/changes/etapa-5b-bandeja-e-avisos` não encontra nada e que `openspec validate` passa para as duas
-- [ ] 7.5 Verificação final:
+- [x] 7.5 Verificação final:
   - `dotnet build` sem avisos novos e `dotnet test` verde;
   - comparar a lista de testes com a do `main`: só podem sair testes de código apagado, e só se o mesmo cenário estiver coberto no novo lugar;
   - `grep -rn "IInteracao\|IDisparador\|IExecutorProcesso\|ResultadoOperacao\|Alterar(\|Func<string, string?>" src` não encontra nada;

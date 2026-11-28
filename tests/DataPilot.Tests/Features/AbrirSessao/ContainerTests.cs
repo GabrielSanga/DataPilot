@@ -1,16 +1,14 @@
 using System.Text;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Configuracoes;
-using DataPilot.Core.Validation;
 using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
 
-using Configuracoes = Core.Models.Configuracoes;
+using Configuracoes = DataPilot.Core.Configuracoes;
 
 /// <summary>Comando do container (lancamento-de-sessao) e locais disponíveis nele.</summary>
 public class ComandoTerminalContainerTests

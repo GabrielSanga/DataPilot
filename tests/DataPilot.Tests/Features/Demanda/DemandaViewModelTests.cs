@@ -1,14 +1,14 @@
-using DataPilot.Core.Persistence;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Tests.Helpers;
-using DataPilot.Tests.Persistence;
+using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Demanda;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.Demanda;
 
 public class DemandaViewModelTests
 {
-    private static (DemandaViewModel Vm, Func<bool> Concluiu) Novo(ArquivoDeDados dados, Core.Models.Demanda? atual = null)
+    private static (DemandaViewModel Vm, Func<bool> Concluiu) Novo(ArquivoDeDados dados, DataPilot.Core.Demanda? atual = null)
     {
         var vm = new DemandaViewModel(new DemandaService(dados), new RelogioFalso(Fabrica.Agora), atual);
         var concluiu = false;

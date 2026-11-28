@@ -1,10 +1,8 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
-using DataPilot.Core.Persistence;
-using DataPilot.Core.Validation;
-using static DataPilot.Core.Persistence.ArquivoDeDados.Edicao;
+using DataPilot.Core;
+using DataPilot.Wpf.Compartilhado;
+using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
@@ -31,9 +29,8 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
 
     public Resultado Retomar(SessaoRegistrada sessao)
     {
-        var recusa = Recusa(sessao.Pasta, sessao.Rotulo, sessao.SessionId);
-        if (recusa is not null) return Resultado.Falha(recusa);
-        return _terminal.Abrir(ComandoTerminal.Retomar(sessao, arquivo.Carregar().Configuracoes));
+        var formato = ConferirFormato(sessao.Pasta, sessao.Rotulo, sessao.SessionId);
+        return formato.Ok ? _terminal.Abrir(ComandoTerminal.Retomar(sessao, arquivo.Carregar().Configuracoes)) : formato;
     }
 
     /// <summary>
@@ -43,8 +40,8 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
     /// </summary>
     public Resultado RetomarNaoRegistrada(PedidoVinculo pedido, string pasta)
     {
-        var recusa = Recusa(pasta, null, pedido.SessionId);
-        if (recusa is not null) return Resultado.Falha(recusa);
+        var formato = ConferirFormato(pasta, null, pedido.SessionId);
+        if (!formato.Ok) return formato;
         var agora = relogio.GetUtcNow();
         ComandoTerminal comando;
 
@@ -60,7 +57,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             comando = ComandoTerminal.Retomar(
                 new SessaoRegistrada(pedido.Agente, pedido.SessionId, pasta, null, agora,
                     RegrasDemanda.IdDemandaImplicita, RegrasDemanda.TituloDemandaImplicita),
-                arquivo.Carregar().Configuracoes);
+                edicao.Estado().Configuracoes);
             AdicionarSessao(repo, pedido.Agente, pedido.SessionId, null, agora, agora);
 
             var gravou = edicao.Gravar();
@@ -91,7 +88,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         using (var edicao = arquivo.Editar())
         {
             if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
-            var estado = arquivo.Carregar();
+            var estado = edicao.Estado();
             var achado = estado.Demandas
                 .SelectMany(d => d.Repositorios.SelectMany(r => r.Lancamentos.Select(l => (Demanda: d, Repo: r, Lancamento: l))))
                 .FirstOrDefault(x => string.Equals(x.Lancamento.Id, lancamentoId, StringComparison.OrdinalIgnoreCase));
@@ -103,8 +100,8 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             // Só o Codex gera lançamento; um do Claude vem de edição à mão do arquivo.
             if (lancamento.Agente == Agente.Claude)
                 return Resultado.Falha("A sessão nova do Claude precisa de um identificador.");
-            var recusa = Recusa(repo.Pasta, lancamento.Rotulo);
-            if (recusa is not null) return Resultado.Falha(recusa);
+            var formato = ConferirFormato(repo.Pasta, lancamento.Rotulo);
+            if (!formato.Ok) return formato;
 
             anterior = lancamento;
             comando = ComandoTerminal.Novo(demanda.Id, demanda.Titulo, repo, lancamento.Agente, null, lancamento.Rotulo,
@@ -127,8 +124,8 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
     private Resultado RegistrarEAbrir(string demandaId, string pasta, Agente agente, string? rotulo, bool emSessoes)
     {
         rotulo = string.IsNullOrWhiteSpace(rotulo) ? null : rotulo.Trim();
-        var recusa = Recusa(pasta, rotulo);
-        if (recusa is not null) return Resultado.Falha(recusa);
+        var formato = ConferirFormato(pasta, rotulo);
+        if (!formato.Ok) return formato;
 
         // O GUID da sessão só existe para o Claude; o do Codex aparece depois, pelo hook. Para o Codex, o painel
         // registra um lançamento pendente, que vincula a sessão quando ela surgir na pasta de status.
@@ -150,7 +147,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
 
             comando = ComandoTerminal.Novo(Texto(demanda, "id")!, Texto(demanda, "titulo"),
                 new RepositorioCadastrado(Texto(repo, "pasta")!, []), agente, claude ? id : null, rotulo,
-                arquivo.Carregar().Configuracoes);
+                edicao.Estado().Configuracoes);
             if (claude) AdicionarSessao(repo, agente, id, rotulo, agora, vinculadaEm: null);
             else AdicionarLancamento(repo, agente, id, rotulo, agora);
 
@@ -168,13 +165,13 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
     }
 
     /// <summary>Os formatos que vão para o arquivo ou para o comando, e os locais que o container enxerga.</summary>
-    private static string? Recusa(string pasta, string? rotulo, string? sessionId = null)
+    private static Resultado ConferirFormato(string pasta, string? rotulo, string? sessionId = null)
     {
-        if (!ValidadorEntrada.RepositorioValido(pasta)) return ValidadorEntrada.MensagemRepositorio;
-        if (sessionId is not null && !ValidadorEntrada.IdentificadorValido(sessionId)) return "Identificador de sessão inválido.";
-        if (rotulo is not null && !ValidadorEntrada.RotuloValido(rotulo)) return ValidadorEntrada.MensagemRotulo;
-        if (!ValidadorEntrada.PastaValida(pasta) && LocaisContainer.Traduzir(pasta) is null) return LocaisContainer.MensagemFora;
-        return null;
+        if (!ValidadorEntrada.RepositorioValido(pasta)) return Resultado.Falha(ValidadorEntrada.MensagemRepositorio);
+        if (sessionId is not null && !ValidadorEntrada.IdentificadorValido(sessionId)) return Resultado.Falha("Identificador de sessão inválido.");
+        if (rotulo is not null && !ValidadorEntrada.RotuloValido(rotulo)) return Resultado.Falha(ValidadorEntrada.MensagemRotulo);
+        if (!ValidadorEntrada.PastaValida(pasta) && LocaisContainer.Traduzir(pasta) is null) return Resultado.Falha(LocaisContainer.MensagemFora);
+        return Resultado.Sucesso;
     }
 
     /// <summary>

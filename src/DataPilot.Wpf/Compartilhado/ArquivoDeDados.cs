@@ -2,12 +2,11 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Text;
-using DataPilot.Core.Linking;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
-using static DataPilot.Core.Persistence.ArquivoDeDados.Edicao;
+using DataPilot.Core;
+using System.IO;
+using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
-namespace DataPilot.Core.Persistence;
+namespace DataPilot.Wpf.Compartilhado;
 
 /// <summary>
 /// Arquivo de dados do painel (<c>demandas.json</c>). Lê como árvore JSON, altera só os nós que conhece
@@ -72,10 +71,12 @@ public sealed partial class ArquivoDeDados(string caminho)
     {
         using var _ = _trava.EnterScope();
         var leitura = Ler();
-        return leitura.Erro is not null
-            ? new EstadoDados(false, [], leitura.Erro)
-            : new EstadoDados(true, Extrair(leitura.Raiz), null) { Excluidas = ExtrairExcluidas(leitura.Raiz), Configuracoes = ExtrairConfiguracoes(leitura.Raiz) };
+        return leitura.Erro is not null ? new EstadoDados(false, [], leitura.Erro) : Projetar(leitura.Raiz);
     }
+
+    /// <summary>A árvore já lida, com a leitura tolerante: o que não serve é ignorado.</summary>
+    private static EstadoDados Projetar(JsonObject raiz)
+        => new(true, Extrair(raiz), null) { Excluidas = ExtrairExcluidas(raiz), Configuracoes = ExtrairConfiguracoes(raiz) };
 
     private static Leitura Ilegivel(string motivo) => new(NovaRaiz(), motivo);
 

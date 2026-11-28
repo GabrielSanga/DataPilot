@@ -1,4 +1,4 @@
-using DataPilot.Core.Models;
+using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.Painel.Visao;
 
@@ -21,23 +21,23 @@ public static class RegrasExibicao
         var idade = Idade(s, relogio);
         return s.Status switch
         {
-            StatusGravado.Encerrada => Core.Models.StatusExibido.Encerrada,
-            StatusGravado.Ativa => idade > InatividadeAtiva ? Core.Models.StatusExibido.Inativa : Core.Models.StatusExibido.Ativa,
-            StatusGravado.Executando => idade > InatividadeAtiva ? Core.Models.StatusExibido.Inativa : Core.Models.StatusExibido.Executando,
-            StatusGravado.Aguardando => idade > InatividadeEspera ? Core.Models.StatusExibido.Inativa : Core.Models.StatusExibido.Aguardando,
-            StatusGravado.Atencao => idade > InatividadeEspera ? Core.Models.StatusExibido.Inativa : Core.Models.StatusExibido.PrecisaAtencao,
-            _ => Core.Models.StatusExibido.Inativa,
+            StatusGravado.Encerrada => Core.StatusExibido.Encerrada,
+            StatusGravado.Ativa => idade > InatividadeAtiva ? Core.StatusExibido.Inativa : Core.StatusExibido.Ativa,
+            StatusGravado.Executando => idade > InatividadeAtiva ? Core.StatusExibido.Inativa : Core.StatusExibido.Executando,
+            StatusGravado.Aguardando => idade > InatividadeEspera ? Core.StatusExibido.Inativa : Core.StatusExibido.Aguardando,
+            StatusGravado.Atencao => idade > InatividadeEspera ? Core.StatusExibido.Inativa : Core.StatusExibido.PrecisaAtencao,
+            _ => Core.StatusExibido.Inativa,
         };
     }
 
     public static string Texto(StatusExibido status) => status switch
     {
-        Core.Models.StatusExibido.PrecisaAtencao => "precisa de atenção",
-        Core.Models.StatusExibido.Aguardando => "aguardando você",
-        Core.Models.StatusExibido.Executando => "executando",
-        Core.Models.StatusExibido.Ativa => "ativa",
-        Core.Models.StatusExibido.Inativa => "inativa",
-        Core.Models.StatusExibido.SemStatus => "sem status",
+        Core.StatusExibido.PrecisaAtencao => "precisa de atenção",
+        Core.StatusExibido.Aguardando => "aguardando você",
+        Core.StatusExibido.Executando => "executando",
+        Core.StatusExibido.Ativa => "ativa",
+        Core.StatusExibido.Inativa => "inativa",
+        Core.StatusExibido.SemStatus => "sem status",
         _ => "encerrada",
     };
 
@@ -45,7 +45,7 @@ public static class RegrasExibicao
     public static bool EhAntiga(Sessao s, TimeProvider relogio)
     {
         var status = StatusExibido(s, relogio);
-        return status is Core.Models.StatusExibido.Encerrada or Core.Models.StatusExibido.Inativa
+        return status is Core.StatusExibido.Encerrada or Core.StatusExibido.Inativa
             && Idade(s, relogio) > IdadeSessaoAntiga;
     }
 
@@ -80,9 +80,9 @@ public static class RegrasExibicao
         {
             switch (v.Status)
             {
-                case Core.Models.StatusExibido.PrecisaAtencao: atencao++; break;
-                case Core.Models.StatusExibido.Aguardando: aguardando++; break;
-                case Core.Models.StatusExibido.Executando: executando++; break;
+                case Core.StatusExibido.PrecisaAtencao: atencao++; break;
+                case Core.StatusExibido.Aguardando: aguardando++; break;
+                case Core.StatusExibido.Executando: executando++; break;
             }
         }
         return new ResumoCabecalho(atencao, aguardando, executando);
@@ -94,7 +94,7 @@ public static class RegrasExibicao
 
     /// <summary>Avisa antes de retomar ou arquivar quando a sessão não está encerrada, inativa nem sem status.</summary>
     public static bool ExigeConfirmacao(StatusExibido status)
-        => status is not (Core.Models.StatusExibido.Encerrada or Core.Models.StatusExibido.Inativa or Core.Models.StatusExibido.SemStatus);
+        => status is not (Core.StatusExibido.Encerrada or Core.StatusExibido.Inativa or Core.StatusExibido.SemStatus);
 
     public static string TempoDecorrido(TimeSpan idade)
     {

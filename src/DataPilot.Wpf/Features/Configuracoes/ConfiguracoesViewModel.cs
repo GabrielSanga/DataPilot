@@ -1,14 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using DataPilot.Core.Display;
-using DataPilot.Core.Models;
-using DataPilot.Core.Validation;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Configuracoes;
 
-using Configuracoes = Core.Models.Configuracoes;
+using Configuracoes = Core.Configuracoes;
 
 /// <summary>Pasta de status (só leitura) e nome do container.</summary>
 public sealed partial class ConfiguracoesViewModel : DialogoViewModel

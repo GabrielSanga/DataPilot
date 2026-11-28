@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using DataPilot.Core.Models;
+using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
