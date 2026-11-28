@@ -84,7 +84,7 @@ Regras de todo grupo:
 
   Mover a janela e criar `PainelViewModel.VincularSessao.cs`. Mover `VinculoSessaoTests` chamando o Service. Verificar que `grep -rn 'StartsWith("Repositório"\|return "";' src/DataPilot.Wpf` não encontra nada e que `dotnet test` passa
 - [x] 5.6 Criar `Features/RemoverSessao/RemoverSessaoService` com `Excluir` (move `ExcluirSessao`, revalidando o id) e `CancelarLancamento` (lançamento inexistente devolve `Sucesso`). Criar `PainelViewModel.RemoverSessao.cs` com as confirmações de hoje e apagar `LancamentoExiste`. Mover `ExcluirSessaoTests` e `CancelarLancamentoTests` chamando o Service. Verificar que `grep -rn "LancamentoExiste" src` não encontra nada e que `dotnet test` passa
-- [ ] 5.7 Conferir que o `ArquivoDeDados` ficou só com a leitura, a `Edicao` e `VincularPorLancamento`. Verificar com `grep -n "public" src/DataPilot.Core/Persistence/ArquivoDeDados*.cs`
+- [x] 5.7 Conferir que o `ArquivoDeDados` ficou só com a leitura, a `Edicao` e `VincularPorLancamento`. Verificar com `grep -n "public" src/DataPilot.Core/Persistence/ArquivoDeDados*.cs`
 - [ ] 5.8 **[manual]** Testar as sessões:
   - nova sessão Claude e Codex no card;
   - nova sessão em "Sessões" com uma pasta nova;
