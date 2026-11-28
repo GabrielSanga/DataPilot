@@ -6,11 +6,14 @@
     <StackPanel Margin="24,22,24,20">
         <TextBlock Text="Configurações" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" Margin="0,0,0,16"/>
 
-        <TextBlock Text="Pasta de status das sessões de IA" Style="{StaticResource TextoCampo}"/>
-        <TextBox Text="{Binding PastaStatus, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,16" AutomationProperties.Name="Pasta de status"/>
+        <TextBlock Text="Status:" Style="{StaticResource TextoCampo}"/>
+        <TextBox Text="{Binding PastaStatus, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,16" AutomationProperties.Name="Status"/>
 
-        <TextBlock Text="Nome do container" Style="{StaticResource TextoCampo}"/>
-        <TextBox x:Name="CampoContainer" Text="{Binding Container, UpdateSourceTrigger=PropertyChanged}" MaxLength="63" AutomationProperties.Name="Nome do container"/>
+        <TextBlock Text="Trabalhos:" Style="{StaticResource TextoCampo}"/>
+        <TextBox Text="{Binding ArquivoTrabalhos, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,16" AutomationProperties.Name="Trabalhos"/>
+
+        <TextBlock Text="Container:" Style="{StaticResource TextoCampo}"/>
+        <TextBox x:Name="CampoContainer" Text="{Binding Container, UpdateSourceTrigger=PropertyChanged}" MaxLength="63" AutomationProperties.Name="Container"/>
         <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=CampoContainer}" Style="{StaticResource TextoErro}"/>
         <TextBlock Text="{Binding ErroGeral}" Style="{StaticResource TextoErro}"/>
 

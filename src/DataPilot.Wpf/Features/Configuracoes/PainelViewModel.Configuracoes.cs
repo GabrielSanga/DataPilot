@@ -12,5 +12,5 @@ public sealed partial class PainelViewModel
     [RelayCommand]
     private void AbrirConfiguracoes()
         => Dialogos.Mostrar(new ConfiguracoesWindow(
-            new ConfiguracoesViewModel(ServicoDeConfiguracoes, _pastaStatus, _dados.Carregar())));
+            new ConfiguracoesViewModel(ServicoDeConfiguracoes, _pastaStatus, _dados.Caminho, _dados.Carregar())));
 }

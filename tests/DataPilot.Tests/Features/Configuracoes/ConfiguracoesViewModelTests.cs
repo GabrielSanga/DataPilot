@@ -9,7 +9,7 @@ public class ConfiguracoesViewModelTests
 {
     private static (ConfiguracoesViewModel Vm, Func<bool> Concluiu) Novo(ArquivoDeDados dados)
     {
-        var vm = new ConfiguracoesViewModel(new ConfiguracoesService(dados), @"C:\status", dados.Carregar());
+        var vm = new ConfiguracoesViewModel(new ConfiguracoesService(dados), @"C:\status", dados.Caminho, dados.Carregar());
         var concluiu = false;
         vm.Concluido += () => concluiu = true;
         return (vm, () => concluiu);

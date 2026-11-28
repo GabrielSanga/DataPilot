@@ -46,6 +46,8 @@
                       Visibility="{Binding PodeArquivar, Converter={StaticResource BoolParaVisibilidade}}"/>
             <MenuItem Header="Desarquivar" Command="{Binding DesarquivarCommand}"
                       Visibility="{Binding PodeDesarquivar, Converter={StaticResource BoolParaVisibilidade}}"/>
+            <MenuItem Header="Deletar" Command="{Binding DeletarCommand}"
+                      Visibility="{Binding PodeDeletar, Converter={StaticResource BoolParaVisibilidade}}"/>
         </ContextMenu>
 
         <DataTemplate x:Key="LinhaSessao" DataType="{x:Type local:SessaoItem}">
@@ -208,11 +210,9 @@
 
         <DataTemplate x:Key="DetalheDemanda" DataType="{x:Type local:DemandaItem}">
             <DockPanel>
-                <Grid DockPanel.Dock="Top" Margin="0,0,12,22" ContextMenu="{StaticResource MenuDemanda}"
-                      Tag="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
+                <Grid DockPanel.Dock="Top" Margin="0,0,12,22">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
@@ -226,10 +226,6 @@
                             Command="{Binding VincularCommand}"
                             Visibility="{Binding PodeVincular, Converter={StaticResource BoolParaVisibilidade}}"
                             IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                    <Button Grid.Column="2" Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" VerticalAlignment="Center"
-                            AutomationProperties.Name="Mais ações do trabalho" ToolTip="Mais ações">
-                        <TextBlock Style="{StaticResource Icone}" Text="&#xE712;"/>
-                    </Button>
                 </Grid>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                     <StackPanel Margin="0,0,12,0">
@@ -281,7 +277,24 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="4"/>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Tag" Value="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Style.Triggers>
+                                <!-- "Sessões" não tem ações de trabalho. -->
+                                <DataTrigger Binding="{Binding EhSessoes}" Value="False">
+                                    <Setter Property="ContextMenu" Value="{StaticResource MenuDemanda}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Button Grid.Column="2" Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" VerticalAlignment="Center" Margin="0,0,4,0"
+                            AutomationProperties.Name="Mais ações do trabalho" ToolTip="Mais ações"
+                            Visibility="{Binding PodeDeletar, Converter={StaticResource BoolParaVisibilidade}}">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE712;"/>
+                    </Button>
                     <Border Grid.Column="0" Style="{StaticResource FaixaSinal}"/>
                     <StackPanel Grid.Column="1" Margin="12,8,10,9">
                         <TextBlock Text="{Binding Titulo}" Style="{StaticResource TextoInstrumento}"

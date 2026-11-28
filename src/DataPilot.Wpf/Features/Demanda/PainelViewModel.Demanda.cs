@@ -42,4 +42,17 @@ public sealed partial class PainelViewModel
         if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
         Concluir(ServicoDeDemanda.Desarquivar(demanda.Id));
     }
+
+    internal void DeletarDemanda(DemandaItem item)
+    {
+        if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeDeletar(demanda)) return;
+        if (!Dialogos.Confirmar($"Deletar o trabalho {item.Titulo}?",
+                "O trabalho é apagado do arquivo de dados, com os repositórios e as sessões registradas nele. "
+                + "As conversas não são apagadas.", "Deletar trabalho"))
+            return;
+
+        var r = ServicoDeDemanda.Deletar(demanda.Id);
+        if (r.Ok) DemandaSelecionada = null;
+        Concluir(r);
+    }
 }

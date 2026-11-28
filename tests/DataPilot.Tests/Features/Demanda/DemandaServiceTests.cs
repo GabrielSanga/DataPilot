@@ -174,4 +174,51 @@ public class DemandaServiceTests
         Assert.Equal("O trabalho já está arquivado.", r.Erro);
         Assert.Equal(antes, Texto(caminho));
     }
+
+    // ---------- Deletar ----------
+
+    [Fact]
+    public void Deletar_apaga_o_trabalho_e_preserva_o_resto_do_arquivo()
+    {
+        var json = $$"""
+            {"extra":1,"demandas":[
+              {"id":"A","titulo":"A","repositorios":[{"nome":"Faturamento","pasta":"Faturamento","sessoes":[
+                {"agente":"claude","execucao":"container","sessionId":"{{Id1}}","criadaEm":"2026-11-13T10:05:00-03:00"}]}]},
+              {"id":"B","titulo":"B","campoNovo":"x","repositorios":[]}]}
+            """;
+        var (dados, pasta, caminho) = Novo(json);
+        using var _p = pasta;
+
+        Assert.True(new DemandaService(dados).Deletar("a").Ok);
+
+        var raiz = JsonNode.Parse(Texto(caminho))!;
+        var restante = Assert.Single(raiz["demandas"]!.AsArray())!;
+        Assert.Equal("B", (string?)restante["id"]);
+        Assert.Equal("x", (string?)restante["campoNovo"]);
+        Assert.Equal(1, (int)raiz["extra"]!);
+        Assert.DoesNotContain(Id1, Texto(caminho));
+    }
+
+    [Fact]
+    public void Deletar_tira_tambem_o_id_repetido()
+    {
+        var (dados, pasta, caminho) = Novo("""{"demandas":[{"id":"A","titulo":"A"},{"id":"a","titulo":"Cópia"}]}""");
+        using var _p = pasta;
+
+        Assert.True(new DemandaService(dados).Deletar("A").Ok);
+
+        Assert.Empty(JsonNode.Parse(Texto(caminho))!["demandas"]!.AsArray());
+    }
+
+    [Fact]
+    public void Deletar_recusa_sessoes_e_trabalho_inexistente_sem_gravar()
+    {
+        var (dados, pasta, caminho) = Novo(ArquivoDaEtapa3());
+        using var _p = pasta;
+        var antes = Texto(caminho);
+
+        Assert.Equal("\"Sessões\" não pode ser deletada.", new DemandaService(dados).Deletar("sem-demanda").Erro);
+        Assert.Equal("O trabalho X não existe.", new DemandaService(dados).Deletar("X").Erro);
+        Assert.Equal(antes, Texto(caminho));
+    }
 }
