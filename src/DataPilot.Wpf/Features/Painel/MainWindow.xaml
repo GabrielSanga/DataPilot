@@ -311,7 +311,7 @@
 
         <Border Grid.Row="0" Background="{DynamicResource Nevoa}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" Padding="18,0" Height="54">
             <Grid>
-                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource BotaoIcone}" Click="Configuracoes_Click"
+                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource BotaoIcone}" Command="{Binding AbrirConfiguracoesCommand}"
                     AutomationProperties.Name="Configurações" ToolTip="Configurações">
                 <TextBlock Style="{StaticResource Icone}" Text="&#xE713;"/>
             </Button>

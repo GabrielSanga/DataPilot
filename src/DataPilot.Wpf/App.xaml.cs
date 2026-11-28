@@ -6,6 +6,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
+using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Painel;
 
 namespace DataPilot.Wpf;
@@ -68,15 +69,19 @@ public partial class App : Application
 
     /// <summary>
     /// Único lugar que captura o que ninguém esperava (bug ou estado impossível) na thread da tela: o painel continua
-    /// aberto, mostra o erro na faixa e relê os dados.
+    /// aberto, mostra o erro no diálogo ativo (ou na faixa do painel) e relê os dados.
     /// </summary>
     private void ErroInesperado(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         e.Handled = true;
-        _ViewModel!.MostrarErro("Ocorreu um erro inesperado e o painel foi recarregado. Confira a lista e tente de novo. "
-            + $"Detalhe: {TextoExibicao.Limpar(e.Exception.Message)}");
+        var mensagem = "Ocorreu um erro inesperado e o painel foi recarregado. Confira a lista e tente de novo. "
+            + $"Detalhe: {TextoExibicao.Limpar(e.Exception.Message)}";
+        if (Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)?.DataContext is DialogoViewModel dialogo)
+            dialogo.ErroGeral = mensagem;
+        else
+            _ViewModel!.MostrarErro(mensagem);
         // shortcut: se a própria releitura for o que falha, o app encerra como antes; tratar aqui se isso acontecer.
-        _ViewModel.Recarregar();
+        _ViewModel!.Recarregar();
     }
 
     private static string? LerParametro(string[] args, string nome)
