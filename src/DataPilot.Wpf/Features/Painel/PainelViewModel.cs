@@ -14,7 +14,6 @@ using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
-using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Wpf.Features.Painel.Itens;
 using DataPilot.Wpf.Views;
 
@@ -73,10 +72,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     public void Iniciar() => _monitor.Iniciar();
 
-
-    public void AbrirConfiguracoes()
-        => Dialogos.Mostrar(new ConfiguracoesWindow(
-            new ConfiguracoesViewModel(new ConfiguracoesService(_dados), _pastaStatus, _dados.Carregar())));
 
     // -------------------- DEMANDA -------------------------- \\
 
