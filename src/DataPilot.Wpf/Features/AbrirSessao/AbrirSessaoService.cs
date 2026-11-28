@@ -16,16 +16,9 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
     private readonly Terminal _terminal = new(processos);
     private readonly Func<Guid> _gerarGuid = gerarGuid ?? Guid.NewGuid;
 
-    /// <summary>"Nova sessão" no card de um repositório.</summary>
-    public Resultado Nova(string demandaId, string pasta, Agente agente, string? rotulo)
-        => RegistrarEAbrir(demandaId, pasta, agente, rotulo, emSessoes: false);
+    public Resultado Nova(string demandaId, string pasta, Agente agente, string? rotulo) => RegistrarEAbrir(demandaId, pasta, agente, rotulo, emSessoes: false);
 
-    /// <summary>
-    /// "Nova sessão" em "Sessões": vincula a pasta à <c>sem-demanda</c>, se ainda não estiver, na mesma gravação do
-    /// registro.
-    /// </summary>
-    public Resultado NovaEmSessoes(string pasta, Agente agente, string? rotulo)
-        => RegistrarEAbrir(RegrasDemanda.IdDemandaImplicita, pasta, agente, rotulo, emSessoes: true);
+    public Resultado NovaEmSessoes(string pasta, Agente agente, string? rotulo) => RegistrarEAbrir(RegrasDemanda.IdDemandaImplicita, pasta, agente, rotulo, emSessoes: true);
 
     public Resultado Retomar(SessaoRegistrada sessao)
     {
@@ -33,11 +26,6 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         return formato.Ok ? _terminal.Abrir(ComandoTerminal.Retomar(sessao, arquivo.Carregar().Configuracoes)) : formato;
     }
 
-    /// <summary>
-    /// "Retomar" numa sessão que o painel não registrou: registra-a em "Sessões", no repositório escolhido, com
-    /// <c>vinculadaEm</c>, e abre a conversa. Só o <see cref="PedidoVinculo"/> (agente e GUID canônico) vem do arquivo
-    /// de status.
-    /// </summary>
     public Resultado RetomarNaoRegistrada(PedidoVinculo pedido, string pasta)
     {
         var formato = ConferirFormato(pasta, null, pedido.SessionId);
@@ -69,54 +57,6 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         {
             using var edicao = arquivo.Editar();
             if (edicao.Ok && edicao.RetirarSessoes(pedido.SessionId)) edicao.Gravar();
-        }
-        return abriu;
-    }
-
-    /// <summary>
-    /// Abre de novo o agente de um lançamento pendente (aba fechada antes da primeira mensagem). Como ainda não existe
-    /// conversa, é o mesmo comando de uma sessão nova. Reaproveita o lançamento: a data passa a ser a deste clique, e
-    /// volta à anterior se o terminal não abrir. Se o lançamento não existe mais, porque o vínculo automático o
-    /// consumiu, não há o que fazer.
-    /// </summary>
-    public Resultado ReabrirLancamento(string lancamentoId)
-    {
-        var agora = relogio.GetUtcNow();
-        LancamentoPendente anterior;
-        ComandoTerminal comando;
-
-        using (var edicao = arquivo.Editar())
-        {
-            if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
-            var estado = edicao.Estado();
-            var achado = estado.Demandas
-                .SelectMany(d => d.Repositorios.SelectMany(r => r.Lancamentos.Select(l => (Demanda: d, Repo: r, Lancamento: l))))
-                .FirstOrDefault(x => string.Equals(x.Lancamento.Id, lancamentoId, StringComparison.OrdinalIgnoreCase));
-            if (achado.Lancamento is null) return Resultado.Sucesso;
-
-            var (demanda, repo, lancamento) = achado;
-            if (!RegrasDemanda.LancamentoValido(demanda, lancamento, agora))
-                return Resultado.Falha("Este lançamento não existe mais.");
-            // Só o Codex gera lançamento; um do Claude vem de edição à mão do arquivo.
-            if (lancamento.Agente == Agente.Claude)
-                return Resultado.Falha("A sessão nova do Claude precisa de um identificador.");
-            var formato = ConferirFormato(repo.Pasta, lancamento.Rotulo);
-            if (!formato.Ok) return formato;
-
-            anterior = lancamento;
-            comando = ComandoTerminal.Novo(demanda.Id, demanda.Titulo, repo, lancamento.Agente, null, lancamento.Rotulo,
-                estado.Configuracoes);
-            Datar(edicao, lancamento.Id, agora);
-
-            var gravou = edicao.Gravar();
-            if (!gravou.Ok) return gravou;
-        }
-
-        var abriu = _terminal.Abrir(comando);
-        if (!abriu.Ok)
-        {
-            using var edicao = arquivo.Editar();
-            if (edicao.Ok && Datar(edicao, anterior.Id, anterior.CriadoEm)) edicao.Gravar();
         }
         return abriu;
     }
@@ -164,7 +104,6 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         return abriu;
     }
 
-    /// <summary>Os formatos que vão para o arquivo ou para o comando, e os locais que o container enxerga.</summary>
     private static Resultado ConferirFormato(string pasta, string? rotulo, string? sessionId = null)
     {
         if (!ValidadorEntrada.RepositorioValido(pasta)) return Resultado.Falha(ValidadorEntrada.MensagemRepositorio);
@@ -174,10 +113,6 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         return Resultado.Sucesso;
     }
 
-    /// <summary>
-    /// Acrescenta o lançamento pendente ao repositório, tirando na mesma gravação os que passaram de
-    /// <see cref="RegrasDemanda.ValidadeLancamento"/>.
-    /// </summary>
     private static void AdicionarLancamento(JsonObject repo, Agente agente, string id, string? rotulo, DateTimeOffset criadoEm)
     {
         var lista = repo["lancamentos"] as JsonArray;
@@ -199,9 +134,49 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         lista.Add(novo);
     }
 
-    private static bool Vencido(JsonObject lancamento, DateTimeOffset agora)
-        => DateTimeOffset.TryParse(Texto(lancamento, "criadoEm"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var criado)
-           && agora - criado > RegrasDemanda.ValidadeLancamento;
+    public Resultado ReabrirLancamento(string lancamentoId)
+    {
+        var agora = relogio.GetUtcNow();
+        LancamentoPendente anterior;
+        ComandoTerminal comando;
+
+        using (var edicao = arquivo.Editar())
+        {
+            if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
+            var estado = edicao.Estado();
+            var achado = estado.Demandas
+                .SelectMany(d => d.Repositorios.SelectMany(r => r.Lancamentos.Select(l => (Demanda: d, Repo: r, Lancamento: l))))
+                .FirstOrDefault(x => string.Equals(x.Lancamento.Id, lancamentoId, StringComparison.OrdinalIgnoreCase));
+            if (achado.Lancamento is null) return Resultado.Sucesso;
+
+            var (demanda, repo, lancamento) = achado;
+            if (!RegrasDemanda.LancamentoValido(demanda, lancamento, agora))
+                return Resultado.Falha("Este lançamento não existe mais.");
+            // Só o Codex gera lançamento; um do Claude vem de edição à mão do arquivo.
+            if (lancamento.Agente == Agente.Claude)
+                return Resultado.Falha("A sessão nova do Claude precisa de um identificador.");
+            var formato = ConferirFormato(repo.Pasta, lancamento.Rotulo);
+            if (!formato.Ok) return formato;
+
+            anterior = lancamento;
+            comando = ComandoTerminal.Novo(demanda.Id, demanda.Titulo, repo, lancamento.Agente, null, lancamento.Rotulo,
+                estado.Configuracoes);
+            Datar(edicao, lancamento.Id, agora);
+
+            var gravou = edicao.Gravar();
+            if (!gravou.Ok) return gravou;
+        }
+
+        var abriu = _terminal.Abrir(comando);
+        if (!abriu.Ok)
+        {
+            using var edicao = arquivo.Editar();
+            if (edicao.Ok && Datar(edicao, anterior.Id, anterior.CriadoEm)) edicao.Gravar();
+        }
+        return abriu;
+    }
+
+    private static bool Vencido(JsonObject lancamento, DateTimeOffset agora) => DateTimeOffset.TryParse(Texto(lancamento, "criadoEm"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var criado) && agora - criado > RegrasDemanda.ValidadeLancamento;
 
     /// <summary>Troca a data do lançamento: a validade recomeça e só uma sessão criada depois disso corresponde a ele.</summary>
     private static bool Datar(ArquivoDeDados.Edicao edicao, string lancamentoId, DateTimeOffset criadoEm)

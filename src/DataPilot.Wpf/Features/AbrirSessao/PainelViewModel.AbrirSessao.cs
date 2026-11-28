@@ -43,11 +43,6 @@ public sealed partial class PainelViewModel
     {
         if (!DadosDisponiveis) return;
 
-        if (RegrasExibicao.ExigeConfirmacao(item.Status)
-            && !Dialogos.Confirmar("Abrir outra aba desta sessão?",
-                $"Esta sessão aparece como \"{item.StatusTexto}\" e pode já estar aberta no terminal.", "Abrir outra aba"))
-            return;
-
         if (item.Registrada is { } registrada)
             Concluir(await Task.Run(() => ServicoDeAbertura.Retomar(registrada)));
         else if (item.Lida is { } lida)
@@ -73,10 +68,7 @@ public sealed partial class PainelViewModel
         var janela = new EscolherRepositorioWindow(pastas, sugerida);
         if (!Dialogos.Mostrar(janela) || janela.Escolhido is not { } escolhida) return;
 
-        if (RegrasVinculo.AvisarPastaDivergente(lida.Cwd, escolhida)
-            && !Dialogos.Confirmar("Retomar mesmo assim?",
-                $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(lida.Cwd)}\", mas o repositório escolhido é \"{escolhida}\". "
-                + "A retomada pode não encontrar a conversa.", "Retomar"))
+        if (RegrasVinculo.AvisarPastaDivergente(lida.Cwd, escolhida) && !Dialogos.Confirmar("Retomar mesmo assim?", $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(lida.Cwd)}\", mas o repositório escolhido é \"{escolhida}\". " + "A retomada pode não encontrar a conversa.", "Retomar"))
             return;
 
         Concluir(await Task.Run(() => ServicoDeAbertura.RetomarNaoRegistrada(pedido.Valor, escolhida)));
