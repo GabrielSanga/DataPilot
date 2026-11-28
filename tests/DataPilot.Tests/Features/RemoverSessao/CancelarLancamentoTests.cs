@@ -6,6 +6,7 @@ using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.RemoverSessao;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
+using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Tests.Features.RemoverSessao;
 

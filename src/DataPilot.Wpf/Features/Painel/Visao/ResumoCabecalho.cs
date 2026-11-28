@@ -1,6 +1,6 @@
 using DataPilot.Core.Models;
 
-namespace DataPilot.Core.Display;
+namespace DataPilot.Wpf.Features.Painel.Visao;
 
 /// <summary>
 /// Resumo estruturado do cabeçalho: contagens por status e os textos com plural correto. A tela monta as partes

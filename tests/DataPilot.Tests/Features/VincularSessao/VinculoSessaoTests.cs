@@ -8,6 +8,7 @@ using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Features.VincularSessao;
+using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Tests.Features.VincularSessao;
 

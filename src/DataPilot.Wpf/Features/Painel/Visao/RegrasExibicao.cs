@@ -1,10 +1,14 @@
 using DataPilot.Core.Models;
 
-namespace DataPilot.Core.Display;
+namespace DataPilot.Wpf.Features.Painel.Visao;
 
 /// <summary>Regras de exibição, como funções puras. O relógio entra por <see cref="TimeProvider"/>.</summary>
 public static class RegrasExibicao
 {
+    private static readonly TimeSpan InatividadeAtiva = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan InatividadeEspera = TimeSpan.FromHours(8);
+    private static readonly TimeSpan IdadeSessaoAntiga = TimeSpan.FromDays(3);
+
     /// <summary>Tempo desde a última atualização; data no futuro conta como agora.</summary>
     public static TimeSpan Idade(Sessao s, TimeProvider relogio)
     {
@@ -17,23 +21,23 @@ public static class RegrasExibicao
         var idade = Idade(s, relogio);
         return s.Status switch
         {
-            StatusGravado.Encerrada => Models.StatusExibido.Encerrada,
-            StatusGravado.Ativa => idade > Constantes.InatividadeAtiva ? Models.StatusExibido.Inativa : Models.StatusExibido.Ativa,
-            StatusGravado.Executando => idade > Constantes.InatividadeAtiva ? Models.StatusExibido.Inativa : Models.StatusExibido.Executando,
-            StatusGravado.Aguardando => idade > Constantes.InatividadeEspera ? Models.StatusExibido.Inativa : Models.StatusExibido.Aguardando,
-            StatusGravado.Atencao => idade > Constantes.InatividadeEspera ? Models.StatusExibido.Inativa : Models.StatusExibido.PrecisaAtencao,
-            _ => Models.StatusExibido.Inativa,
+            StatusGravado.Encerrada => Core.Models.StatusExibido.Encerrada,
+            StatusGravado.Ativa => idade > InatividadeAtiva ? Core.Models.StatusExibido.Inativa : Core.Models.StatusExibido.Ativa,
+            StatusGravado.Executando => idade > InatividadeAtiva ? Core.Models.StatusExibido.Inativa : Core.Models.StatusExibido.Executando,
+            StatusGravado.Aguardando => idade > InatividadeEspera ? Core.Models.StatusExibido.Inativa : Core.Models.StatusExibido.Aguardando,
+            StatusGravado.Atencao => idade > InatividadeEspera ? Core.Models.StatusExibido.Inativa : Core.Models.StatusExibido.PrecisaAtencao,
+            _ => Core.Models.StatusExibido.Inativa,
         };
     }
 
     public static string Texto(StatusExibido status) => status switch
     {
-        Models.StatusExibido.PrecisaAtencao => "precisa de atenção",
-        Models.StatusExibido.Aguardando => "aguardando você",
-        Models.StatusExibido.Executando => "executando",
-        Models.StatusExibido.Ativa => "ativa",
-        Models.StatusExibido.Inativa => "inativa",
-        Models.StatusExibido.SemStatus => "sem status",
+        Core.Models.StatusExibido.PrecisaAtencao => "precisa de atenção",
+        Core.Models.StatusExibido.Aguardando => "aguardando você",
+        Core.Models.StatusExibido.Executando => "executando",
+        Core.Models.StatusExibido.Ativa => "ativa",
+        Core.Models.StatusExibido.Inativa => "inativa",
+        Core.Models.StatusExibido.SemStatus => "sem status",
         _ => "encerrada",
     };
 
@@ -41,8 +45,8 @@ public static class RegrasExibicao
     public static bool EhAntiga(Sessao s, TimeProvider relogio)
     {
         var status = StatusExibido(s, relogio);
-        return status is Models.StatusExibido.Encerrada or Models.StatusExibido.Inativa
-            && Idade(s, relogio) > Constantes.IdadeSessaoAntiga;
+        return status is Core.Models.StatusExibido.Encerrada or Core.Models.StatusExibido.Inativa
+            && Idade(s, relogio) > IdadeSessaoAntiga;
     }
 
     /// <summary>Sessões visíveis, na ordem de urgência e, dentro do status, da mais recente para a mais antiga.</summary>
@@ -76,9 +80,9 @@ public static class RegrasExibicao
         {
             switch (v.Status)
             {
-                case Models.StatusExibido.PrecisaAtencao: atencao++; break;
-                case Models.StatusExibido.Aguardando: aguardando++; break;
-                case Models.StatusExibido.Executando: executando++; break;
+                case Core.Models.StatusExibido.PrecisaAtencao: atencao++; break;
+                case Core.Models.StatusExibido.Aguardando: aguardando++; break;
+                case Core.Models.StatusExibido.Executando: executando++; break;
             }
         }
         return new ResumoCabecalho(atencao, aguardando, executando);
@@ -90,7 +94,7 @@ public static class RegrasExibicao
 
     /// <summary>Avisa antes de retomar ou arquivar quando a sessão não está encerrada, inativa nem sem status.</summary>
     public static bool ExigeConfirmacao(StatusExibido status)
-        => status is not (Models.StatusExibido.Encerrada or Models.StatusExibido.Inativa or Models.StatusExibido.SemStatus);
+        => status is not (Core.Models.StatusExibido.Encerrada or Core.Models.StatusExibido.Inativa or Core.Models.StatusExibido.SemStatus);
 
     public static string TempoDecorrido(TimeSpan idade)
     {

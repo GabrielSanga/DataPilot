@@ -4,6 +4,7 @@ using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Validation;
+using DataPilot.Wpf.Features.Painel.Visao;
 using static DataPilot.Core.Persistence.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;

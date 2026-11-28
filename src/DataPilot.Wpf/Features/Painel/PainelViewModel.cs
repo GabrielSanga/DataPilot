@@ -15,6 +15,7 @@ using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Painel.Itens;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
+using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Wpf.Features.Painel;
 
