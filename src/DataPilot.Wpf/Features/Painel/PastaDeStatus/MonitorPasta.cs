@@ -1,6 +1,6 @@
-using DataPilot.Core.Models;
+using System.IO;
 
-namespace DataPilot.Core.Monitoring;
+namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 /// <summary>
 /// Produz retratos completos da pasta: por aviso do sistema de arquivos (com pequena espera para agrupar
@@ -8,6 +8,8 @@ namespace DataPilot.Core.Monitoring;
 /// </summary>
 public sealed class MonitorPasta : IDisposable
 {
+    private static readonly TimeSpan IntervaloReleitura = TimeSpan.FromSeconds(5);
+
     private readonly LeitorPasta _leitor;
     private readonly TimeSpan _intervalo;
     private readonly bool _usarAviso;
@@ -21,7 +23,7 @@ public sealed class MonitorPasta : IDisposable
     public MonitorPasta(string pasta, TimeSpan? intervalo = null, bool usarAviso = true, TimeSpan? espera = null)
     {
         _leitor = new LeitorPasta(pasta);
-        _intervalo = intervalo ?? Constantes.IntervaloReleitura;
+        _intervalo = intervalo ?? IntervaloReleitura;
         _usarAviso = usarAviso;
         _espera = espera ?? TimeSpan.FromMilliseconds(200);
     }

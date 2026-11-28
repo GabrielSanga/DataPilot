@@ -1,8 +1,8 @@
 using DataPilot.Core.Models;
-using DataPilot.Core.Monitoring;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-namespace DataPilot.Tests.Monitoring;
+namespace DataPilot.Tests.Features.Painel.PastaDeStatus;
 
 public class ValidadorStatusTests
 {

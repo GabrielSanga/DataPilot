@@ -100,7 +100,7 @@ Regras de todo grupo:
 
 ## 6. Painel
 
-- [ ] 6.1 Mover `MonitorPasta`, `LeitorPasta` e `ValidadorStatus` para `Features/Painel/PastaDeStatus`, com o intervalo de releitura e os limites de arquivo como constantes locais. Mover os testes de `Monitoring/`. Verificar com `dotnet test`
+- [x] 6.1 Mover `MonitorPasta`, `LeitorPasta` e `ValidadorStatus` para `Features/Painel/PastaDeStatus`, com o intervalo de releitura e os limites de arquivo como constantes locais. Mover os testes de `Monitoring/`. Verificar com `dotnet test`
 - [ ] 6.2 Mover `VinculoAutomatico` para `Features/Painel/PastaDeStatus`, levando para ele o `VincularPorLancamento` do `ArquivoDeDados` (pela `Edicao`). Mover `VinculoAutomatico*Tests` e `VinculoPorLancamentoTests`. Verificar com `dotnet test` e que `grep -rn "VincularPorLancamento" src/DataPilot.Core` não encontra nada
 - [ ] 6.3 Mover `VisaoAgrupada`, `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao` para `Features/Painel/Visao`, com os tempos de inatividade e de sessão antiga como constantes locais. Mover os testes de `Display/` (menos os de `TextoExibicao`). Verificar com `dotnet test`
 - [ ] 6.4 Mover `LeitorTasks`, `LocalizadorTasks` e `ContadorTarefas` para `Features/Painel/ProgressoOpenspec`, com os testes. Verificar com `dotnet test`

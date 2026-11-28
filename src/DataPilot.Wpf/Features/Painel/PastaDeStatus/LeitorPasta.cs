@@ -1,7 +1,8 @@
 using DataPilot.Core.Arquivos;
 using DataPilot.Core.Models;
+using System.IO;
 
-namespace DataPilot.Core.Monitoring;
+namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 /// <summary>Retrato completo da pasta de status em um instante.</summary>
 public sealed record RetratoPasta(bool Disponivel, IReadOnlyList<Sessao> Sessoes)
@@ -15,6 +16,9 @@ public sealed record RetratoPasta(bool Disponivel, IReadOnlyList<Sessao> Sessoes
 /// </summary>
 public sealed class LeitorPasta
 {
+    public const int TamanhoMaximoArquivo = 16 * 1024;
+    private const int MaximoArquivos = 500;
+
     private readonly string _pasta;
     private readonly Dictionary<string, (DateTime Modificado, DateTime? Criado, long Tamanho, Sessao? Sessao)> _cache =
         new(StringComparer.OrdinalIgnoreCase);
@@ -76,7 +80,7 @@ public sealed class LeitorPasta
         }
         return candidatos
             .OrderByDescending(c => c.Modificado)
-            .Take(Constantes.MaximoArquivos)
+            .Take(MaximoArquivos)
             .Select(c => c.Arquivo)
             .ToList();
     }
@@ -121,7 +125,7 @@ public sealed class LeitorPasta
 
     private static Sessao? LerEValidar(FileInfo arq)
     {
-        var texto = LeituraSegura.LerTexto(arq.FullName, Constantes.TamanhoMaximoArquivo);
+        var texto = LeituraSegura.LerTexto(arq.FullName, TamanhoMaximoArquivo);
         if (texto is null) return null;
 
         var nome = Path.GetFileNameWithoutExtension(arq.Name);

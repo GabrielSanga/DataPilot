@@ -8,13 +8,13 @@ using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core.Display;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
-using DataPilot.Core.Monitoring;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Painel.Itens;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 namespace DataPilot.Wpf.Features.Painel;
 

@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using DataPilot.Core.Models;
 
-namespace DataPilot.Core.Monitoring;
+namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 /// <summary>Valida o conteúdo (não confiável) de um arquivo de status.</summary>
 public static partial class ValidadorStatus

@@ -9,8 +9,5 @@ public static class Constantes
     public static readonly TimeSpan InatividadeAtiva = TimeSpan.FromMinutes(15);
     public static readonly TimeSpan InatividadeEspera = TimeSpan.FromHours(8);
     public static readonly TimeSpan IdadeSessaoAntiga = TimeSpan.FromDays(3);
-    public static readonly TimeSpan IntervaloReleitura = TimeSpan.FromSeconds(5);
-    public const int TamanhoMaximoArquivo = 16 * 1024;
-    public const int MaximoArquivos = 500;
     public const int MaximoTexto = 260;
 }
