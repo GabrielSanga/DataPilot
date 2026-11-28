@@ -11,15 +11,6 @@ namespace DataPilot.Core.Persistence;
 
 public sealed partial class ArquivoDeDados
 {
-    /// <summary>Cancela o lançamento pendente.</summary>
-    public Resultado DesfazerLancamento(string lancamentoId)
-    {
-        using var edicao = Editar();
-        if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
-
-        return edicao.RetirarLancamento(lancamentoId) ? edicao.Gravar() : Resultado.Falha("Lançamento não registrado.");
-    }
-
     /// <summary>
     /// Aplica, numa única gravação, o vínculo de uma sessão a um lançamento pendente: confere que o lançamento ainda
     /// existe (com o mesmo agente) e que o identificador não está registrado, registra a sessão com o rótulo do

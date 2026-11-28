@@ -111,6 +111,22 @@ public sealed partial class ArquivoDeDados(string caminho)
         return ValidadorEntrada.ContainerValido(container) ? new Configuracoes(container!) : Configuracoes.Padrao;
     }
 
+    private static List<SessaoExcluida> ExtrairExcluidas(JsonObject raiz)
+    {
+        var resultado = new List<SessaoExcluida>();
+        if (raiz["excluidas"] is not JsonArray lista) return resultado;
+        foreach (var e in lista.OfType<JsonObject>())
+        {
+            if (!Agentes.TentarLer(Texto(e, "agente"), out var agente)) continue;
+            var id = Texto(e, "sessionId");
+            if (!ValidadorEntrada.IdentificadorExclusaoValido(id)) continue;
+            var data = DateTimeOffset.TryParse(Texto(e, "excluidaEm"), CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var d) ? d : DateTimeOffset.MinValue;
+            resultado.Add(new SessaoExcluida(agente, id!, data));
+        }
+        return resultado;
+    }
+
     private static List<Demanda> Extrair(JsonObject raiz)
     {
         var resultado = new List<Demanda>();

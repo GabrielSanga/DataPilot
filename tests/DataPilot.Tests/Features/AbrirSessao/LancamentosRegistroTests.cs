@@ -58,18 +58,6 @@ public class LancamentosRegistroTests
     }
 
     [Fact]
-    public void Desfazer_remove_so_o_lancamento_indicado()
-    {
-        var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        using var _ = pasta;
-        Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base);
-        Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L2, null, ApoioVinculoAutomatico.Base);
-        Assert.True(dados.DesfazerLancamento(ApoioVinculoAutomatico.L1).Ok);
-        Assert.Equal(ApoioVinculoAutomatico.L2, Assert.Single(dados.Carregar().Demandas.Single().Repositorios.Single().Lancamentos).Id);
-        Assert.False(dados.DesfazerLancamento(ApoioVinculoAutomatico.L1).Ok);
-    }
-
-    [Fact]
     public void Lancamento_vencido_e_removido_ao_gravar_outro_no_mesmo_repositorio()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");

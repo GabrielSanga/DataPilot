@@ -2,9 +2,11 @@ using System.Text.Json.Nodes;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Features.RemoverSessao;
 
-namespace DataPilot.Tests.Persistence;
+namespace DataPilot.Tests.Features.RemoverSessao;
 
 public class ExcluirSessaoTests
 {
@@ -25,7 +27,7 @@ public class ExcluirSessaoTests
     {
         var (dados, pasta, caminho) = ComSessao();
         using var _p = pasta;
-        Assert.True(dados.ExcluirSessao(Agente.Claude, Id1, Fabrica.Agora).Ok);
+        Assert.True(new RemoverSessaoService(dados).Excluir(Agente.Claude, Id1, Fabrica.Agora).Ok);
 
         var raiz = JsonNode.Parse(File.ReadAllText(caminho))!;
         Assert.Empty(raiz["demandas"]![0]!["repositorios"]![0]!["sessoes"]!.AsArray());
@@ -43,7 +45,7 @@ public class ExcluirSessaoTests
     {
         var (dados, pasta, _) = DadosPainelTests.Novo();
         using var _p = pasta;
-        Assert.True(dados.ExcluirSessao(Agente.Codex, IdHook, Fabrica.Agora).Ok);
+        Assert.True(new RemoverSessaoService(dados).Excluir(Agente.Codex, IdHook, Fabrica.Agora).Ok);
         Assert.Equal(IdHook, Assert.Single(dados.Carregar().Excluidas).SessionId);
     }
 
@@ -57,8 +59,8 @@ public class ExcluirSessaoTests
         var (dados, pasta, caminho) = ComSessao();
         using var _p = pasta;
         var antes = File.ReadAllText(caminho);
-        Assert.False(dados.ExcluirSessao(Agente.Claude, id, Fabrica.Agora).Ok);
-        Assert.False(dados.ExcluirSessao(Agente.Claude, new string('a', 101), Fabrica.Agora).Ok);
+        Assert.False(new RemoverSessaoService(dados).Excluir(Agente.Claude, id, Fabrica.Agora).Ok);
+        Assert.False(new RemoverSessaoService(dados).Excluir(Agente.Claude, new string('a', 101), Fabrica.Agora).Ok);
         Assert.Equal(antes, File.ReadAllText(caminho));
     }
 
@@ -67,8 +69,8 @@ public class ExcluirSessaoTests
     {
         var (dados, pasta, _) = ComSessao();
         using var _p = pasta;
-        dados.ExcluirSessao(Agente.Claude, Id1, Fabrica.Agora);
-        Assert.True(dados.ExcluirSessao(Agente.Claude, Id1.ToUpperInvariant(), Fabrica.Agora.AddHours(1)).Ok);
+        new RemoverSessaoService(dados).Excluir(Agente.Claude, Id1, Fabrica.Agora);
+        Assert.True(new RemoverSessaoService(dados).Excluir(Agente.Claude, Id1.ToUpperInvariant(), Fabrica.Agora.AddHours(1)).Ok);
         Assert.Single(dados.Carregar().Excluidas);
     }
 
@@ -103,7 +105,7 @@ public class ExcluirSessaoTests
         var (dados, pasta, caminho) = DadosPainelTests.Novo("""{"demandas":[],"excluidas":5}""");
         using var _p = pasta;
         Assert.False(dados.Carregar().Disponivel);
-        Assert.False(dados.ExcluirSessao(Agente.Claude, Id1, Fabrica.Agora).Ok);
+        Assert.False(new RemoverSessaoService(dados).Excluir(Agente.Claude, Id1, Fabrica.Agora).Ok);
         Assert.Equal("""{"demandas":[],"excluidas":5}""", File.ReadAllText(caminho));
     }
 
@@ -114,7 +116,7 @@ public class ExcluirSessaoTests
             {"versao":2,"demandas":[{"id":"A","titulo":"A","extra":1,"repositorios":[{"pasta":"X","sessoes":[{"agente":"claude","sessionId":"{{Id1}}"}]}]}]}
             """);
         using var _p = pasta;
-        dados.ExcluirSessao(Agente.Claude, Id1, Fabrica.Agora);
+        new RemoverSessaoService(dados).Excluir(Agente.Claude, Id1, Fabrica.Agora);
         var raiz = JsonNode.Parse(File.ReadAllText(caminho))!;
         Assert.Equal(2, (int?)raiz["versao"]);
         Assert.Equal(1, (int?)raiz["demandas"]![0]!["extra"]);

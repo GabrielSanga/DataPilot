@@ -125,33 +125,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
 
-    // --------------------- SESSÕES -------------------------- \
-
-    internal void ExcluirSessao(SessaoItem item)
-    {
-        if (!DadosDisponiveis) return;
-        if (!Dialogos.Confirmar("Excluir esta sessão?",
-                "A conversa não é apagada, mas a sessão some do painel e não volta a aparecer.", "Excluir sessão"))
-            return;
-
-        var r = _dados.ExcluirSessao(item.AgenteDaSessao, item.SessionId, _relogio.GetUtcNow());
-        Recarregar();
-        if (!r.Ok) MostrarErro(r.Erro);
-    }
-
-    private bool LancamentoExiste(string id)
-        => _estadoDados.Demandas.SelectMany(d => d.Repositorios).SelectMany(x => x.Lancamentos)
-            .Any(l => string.Equals(l.Id, id, StringComparison.OrdinalIgnoreCase));
-
-    internal void CancelarLancamento(LancamentoItem item)
-    {
-        if (!DadosDisponiveis) return;
-        var r = _dados.DesfazerLancamento(item.Id);
-        Recarregar();
-        // Só é erro se o lançamento continua no arquivo, ou seja, se a gravação falhou.
-        if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Erro);
-    }
-
     // -------------------- MENSAGENS ----------------------- \\
 
     internal void MostrarErro(string mensagem)

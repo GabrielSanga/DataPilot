@@ -6,6 +6,7 @@ using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Features.RemoverSessao;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -270,7 +271,7 @@ public class DadosPainelTests
         Assert.False(new RepositorioService(dados).Vincular("A", "X").Ok);
         Assert.False(new RepositorioService(dados).Remover("A", "X").Ok);
         Assert.False(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).Nova("A", "X", Agente.Claude, null).Ok);
-        Assert.False(dados.ExcluirSessao(Agente.Claude, Id1, Fabrica.Agora).Ok);
+        Assert.False(new RemoverSessaoService(dados).Excluir(Agente.Claude, Id1, Fabrica.Agora).Ok);
         Assert.False(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).RetomarNaoRegistrada(Pedido(Id1), "X").Ok);
 
         Assert.Equal(bytes, File.ReadAllBytes(caminho));

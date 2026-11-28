@@ -4,6 +4,7 @@ using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.RemoverSessao;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
 
@@ -104,7 +105,7 @@ public class ReabrirLancamentoTests
     {
         var (abertura, dados, disparador, _, pasta) = ComLancamento();
         using var _1 = pasta;
-        Assert.True(dados.DesfazerLancamento(L1).Ok);
+        Assert.True(new RemoverSessaoService(dados).CancelarLancamento(L1).Ok);
         var conteudo = File.ReadAllText(dados.Caminho);
 
         Assert.True(abertura.ReabrirLancamento(L1).Ok);

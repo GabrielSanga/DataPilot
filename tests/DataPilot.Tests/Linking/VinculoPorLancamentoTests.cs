@@ -6,6 +6,7 @@ using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Features.RemoverSessao;
 
 namespace DataPilot.Tests.Linking;
 
@@ -72,7 +73,7 @@ public class VinculoPorLancamentoTests
     {
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
-        dados.DesfazerLancamento(L1);
+        new RemoverSessaoService(dados).CancelarLancamento(L1);
         var antes = File.ReadAllText(dados.Caminho);
         var r = dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B);
         Assert.False(r.Ok);
