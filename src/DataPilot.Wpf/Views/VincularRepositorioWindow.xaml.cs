@@ -1,6 +1,7 @@
 using System.Windows;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Wpf.Compartilhado;
+using DataPilot.Wpf.Features.Repositorio;
 
 namespace DataPilot.Wpf.Views;
 

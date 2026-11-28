@@ -11,9 +11,9 @@ public static class LeituraSegura
 {
     private static readonly UTF8Encoding Utf8Estrito = new(false, true);
 
-    internal enum TipoEntrada { Inexistente, Normal, Atalho }
+    public enum TipoEntrada { Inexistente, Normal, Atalho }
 
-    internal static TipoEntrada Tipo(string caminho)
+    public static TipoEntrada Tipo(string caminho)
     {
         try
         {
