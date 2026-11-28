@@ -4,6 +4,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
+using DataPilot.Wpf.Features.Demanda;
 
 namespace DataPilot.Tests.Linking;
 
@@ -116,7 +117,7 @@ public class VinculoPorLancamentoTests
     {
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
-        dados.ArquivarDemanda("CHG-142");
+        new DemandaService(dados).Arquivar("CHG-142");
         Assert.False(dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
         Assert.Single(Repo(dados).Lancamentos);
     }

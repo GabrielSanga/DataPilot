@@ -3,6 +3,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Demanda;
 
 namespace DataPilot.Tests.Sessions;
 
@@ -136,7 +137,7 @@ public class ReabrirLancamentoTests
     {
         var (abertura, dados, disparador, _, pasta) = ComLancamento();
         using var _1 = pasta;
-        Assert.True(dados.ArquivarDemanda("CHG-142").Ok);
+        Assert.True(new DemandaService(dados).Arquivar("CHG-142").Ok);
 
         Assert.False(abertura.ReabrirLancamento(L1).Ok);
 

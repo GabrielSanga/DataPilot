@@ -14,6 +14,7 @@ using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
+using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Painel.Itens;
 using DataPilot.Wpf.Views;
 
@@ -82,7 +83,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
         Dialogos.Mostrar(new DemandaWindow(null, titulo =>
         {
-            var r = _dados.CriarDemanda(titulo, _relogio.GetUtcNow());
+            var r = new DemandaService(_dados).Criar(titulo, _relogio.GetUtcNow());
             if (!r.Ok) return r.Erro;
             criada = r.Valor;
             return null;
@@ -98,7 +99,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeEditar(demanda)) return;
         var editou = Dialogos.Mostrar(new DemandaWindow(demanda.Titulo, titulo =>
         {
-            var r = _dados.EditarDemanda(demanda.Id, titulo);
+            var r = new DemandaService(_dados).Editar(demanda.Id, titulo);
             return r.Ok ? null : r.Erro;
         }));
         if (editou) Recarregar();
@@ -107,15 +108,9 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     internal void ArquivarDemanda(DemandaItem item)
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
-        if (!RegrasDemanda.PodeArquivar(demanda))
-        {
-            MostrarErro(RegrasDemanda.EhImplicita(demanda.Id)
-                ? "\"Sessões\" não pode ser arquivada." : "O trabalho já está arquivado.");
-            return;
-        }
         if (item.TemSessaoEmAndamento && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem sessões em andamento.", "Arquivar"))
             return;
-        var r = _dados.ArquivarDemanda(demanda.Id);
+        var r = new DemandaService(_dados).Arquivar(demanda.Id);
         Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
@@ -123,7 +118,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     internal void DesarquivarDemanda(DemandaItem item)
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
-        var r = _dados.DesarquivarDemanda(demanda.Id);
+        var r = new DemandaService(_dados).Desarquivar(demanda.Id);
         Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }

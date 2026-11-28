@@ -8,6 +8,8 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Painel.Itens;
 
+using Demanda = Core.Models.Demanda;
+
 /// <summary>Card de um repositório dentro de um trabalho. Chave: a pasta (única dentro do trabalho).</summary>
 public sealed partial class CardItem : ObservableObject
 {

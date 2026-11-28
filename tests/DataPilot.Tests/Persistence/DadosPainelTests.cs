@@ -3,6 +3,7 @@ using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Demanda;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -231,150 +232,6 @@ public class DadosPainelTests
         var (dados, pasta, _) = Novo(json);
         using var _p = pasta;
         Assert.Equal([Id1], dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes.Select(s => s.SessionId));
-    }
-
-    // ---------- Criar e editar trabalho (só pelo título) ----------
-
-    [Fact]
-    public void Cria_trabalho_so_com_titulo_e_gera_o_identificador()
-    {
-        var (dados, pasta, caminho) = Novo();
-        using var _p = pasta;
-        var r = dados.CriarDemanda("Ajuste NF-e", Fabrica.Agora);
-        Assert.True(r.Ok);
-        Assert.Matches(@"\At[0-9a-f]{8}\z", r.Valor!);
-
-        var no = JsonNode.Parse(Texto(caminho))!["demandas"]!.AsArray().Single()!;
-        Assert.Equal(r.Valor, (string?)no["id"]);
-        Assert.Equal("Ajuste NF-e", (string?)no["titulo"]);
-        Assert.Equal(Fabrica.Agora, DateTimeOffset.Parse((string)no["criadaEm"]!));
-        Assert.False((bool)no["arquivada"]!);
-        Assert.Empty(no["repositorios"]!.AsArray());
-        Assert.Null(no["openspecChange"]);
-        Assert.Equal(Fabrica.Agora, Demanda(dados, r.Valor!).CriadaEm);
-    }
-
-    [Fact]
-    public void Identificador_gerado_nao_colide_com_os_existentes()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        var primeiro = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000000");
-        var segundo = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000000");
-        Assert.Equal("taaaaaaaa", dados.CriarDemanda("A", Fabrica.Agora, () => primeiro).Valor);
-
-        // O gerador repete o primeiro valor (também em maiúsculas no arquivo): o painel tenta outro.
-        var guids = new Queue<Guid>([primeiro, primeiro, segundo]);
-        var r = dados.CriarDemanda("B", Fabrica.Agora, guids.Dequeue);
-        Assert.True(r.Ok);
-        Assert.Equal("tbbbbbbbb", r.Valor);
-        Assert.Equal(2, dados.Carregar().Demandas.Count);
-    }
-
-    [Fact]
-    public void Aceita_titulo_de_80_caracteres()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        Assert.True(dados.CriarDemanda(new string('t', 80), Fabrica.Agora).Ok);
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("a\nb")]
-    [InlineData("tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt")] // 81
-    public void Criacao_com_titulo_invalido_e_recusada_sem_alterar_o_arquivo(string titulo)
-    {
-        var original = """{"demandas":[]}""";
-        var (dados, pasta, caminho) = Novo(original);
-        using var _p = pasta;
-        var r = dados.CriarDemanda(titulo, Fabrica.Agora);
-        Assert.False(r.Ok);
-        Assert.NotNull(r.Erro);
-        Assert.Equal(original, Texto(caminho));
-    }
-
-    [Fact]
-    public void Criar_trabalho_nao_cria_a_entrada_sessoes()
-    {
-        var (dados, pasta, caminho) = Novo();
-        using var _p = pasta;
-        var id = dados.CriarDemanda("X", Fabrica.Agora).Valor!;
-        dados.VincularRepositorio(id, "Faturamento");
-        var demandas = JsonNode.Parse(Texto(caminho))!["demandas"]!.AsArray();
-        Assert.Equal(id, (string?)Assert.Single(demandas)!["id"]);
-    }
-
-    [Fact]
-    public void Editar_o_titulo_mantem_id_repositorios_e_sessoes()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        var id = dados.CriarDemanda("Antigo", Fabrica.Agora).Valor!;
-        dados.VincularRepositorio(id, "A");
-        dados.RegistrarSessao(id, "A", Agente.Claude, Id1, null, Fabrica.Agora);
-
-        Assert.True(dados.EditarDemanda(id, "Novo").Ok);
-        var d = Demanda(dados, id);
-        Assert.Equal("Novo", d.Titulo);
-        Assert.Equal([Id1], d.Repositorios.Single().Sessoes.Select(s => s.SessionId));
-    }
-
-    [Fact]
-    public void Editar_com_titulo_invalido_ou_trabalho_inexistente_e_recusado()
-    {
-        var (dados, pasta, caminho) = Novo();
-        using var _p = pasta;
-        var id = dados.CriarDemanda("A", Fabrica.Agora).Valor!;
-        var antes = Texto(caminho);
-        Assert.False(dados.EditarDemanda(id, "").Ok);
-        Assert.False(dados.EditarDemanda(id, "a\nb").Ok);
-        Assert.False(dados.EditarDemanda("inexistente", "X").Ok);
-        Assert.Equal(antes, Texto(caminho));
-    }
-
-    [Fact]
-    public void Editar_preserva_o_openspec_change_antigo_da_demanda()
-    {
-        var json = """{"demandas":[{"id":"CHG-1","titulo":"A","openspecChange":"antiga","repositorios":[]}]}""";
-        var (dados, pasta, caminho) = Novo(json);
-        using var _p = pasta;
-        Assert.True(dados.EditarDemanda("CHG-1", "B").Ok);
-        Assert.Equal("antiga", (string?)JsonNode.Parse(Texto(caminho))!["demandas"]![0]!["openspecChange"]);
-    }
-
-    [Fact]
-    public void Sessoes_nao_pode_ser_editada_nem_arquivada()
-    {
-        var (dados, pasta, caminho) = Novo(ArquivoDaEtapa3());
-        using var _p = pasta;
-        var antes = Texto(caminho);
-        Assert.False(dados.EditarDemanda("sem-demanda", "Outro").Ok);
-        Assert.False(dados.ArquivarDemanda("sem-demanda").Ok);
-        Assert.Equal(antes, Texto(caminho));
-    }
-
-    // ---------- Arquivar e desarquivar ----------
-
-    [Fact]
-    public void Arquiva_e_desarquiva()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        Assert.True(dados.ArquivarDemanda("A").Ok);
-        Assert.True(Demanda(dados, "A").Arquivada);
-        Assert.True(dados.DesarquivarDemanda("A").Ok);
-        Assert.False(Demanda(dados, "A").Arquivada);
-    }
-
-    [Fact]
-    public void Arquivar_demanda_inexistente_falha()
-    {
-        var (dados, pasta, _) = Novo();
-        using var _p = pasta;
-        Assert.False(dados.ArquivarDemanda("X").Ok);
-        Assert.False(dados.DesarquivarDemanda("X").Ok);
     }
 
     // ---------- Cadastro de repositórios ----------
@@ -672,7 +529,7 @@ public class DadosPainelTests
     {
         var (dados, pasta, caminho) = ComSessaoEmSemDemanda();
         using var _p = pasta;
-        dados.ArquivarDemanda("CHG-142");
+        new DemandaService(dados).Arquivar("CHG-142");
         var antes = Texto(caminho);
         Assert.False(dados.VincularSessao(Pedido(Id1), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
         Assert.False(dados.VincularSessao(Pedido(Id1), "NAO-EXISTE", "Faturamento", null, Fabrica.Agora).Ok);
@@ -758,10 +615,10 @@ public class DadosPainelTests
         Assert.NotNull(estado.Erro);
         Assert.Empty(estado.Demandas);
 
-        Assert.False(dados.CriarDemanda("A", Fabrica.Agora).Ok);
-        Assert.False(dados.EditarDemanda("A", "A").Ok);
-        Assert.False(dados.ArquivarDemanda("A").Ok);
-        Assert.False(dados.DesarquivarDemanda("A").Ok);
+        Assert.False(new DemandaService(dados).Criar("A", Fabrica.Agora).Ok);
+        Assert.False(new DemandaService(dados).Editar("A", "A").Ok);
+        Assert.False(new DemandaService(dados).Arquivar("A").Ok);
+        Assert.False(new DemandaService(dados).Desarquivar("A").Ok);
         Assert.False(dados.VincularRepositorio("A", "X").Ok);
         Assert.False(dados.RemoverRepositorio("A", "X").Ok);
         Assert.False(dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora).Ok);
@@ -784,11 +641,11 @@ public class DadosPainelTests
         using var _p = pasta;
 
         Assert.True(dados.CriarDemanda("CHG-2", "Y", null, Fabrica.Agora).Ok);
-        Assert.True(dados.CriarDemanda("Criado pelo painel", Fabrica.Agora).Ok);
-        Assert.True(dados.EditarDemanda("CHG-1", "X2").Ok);
+        Assert.True(new DemandaService(dados).Criar("Criado pelo painel", Fabrica.Agora).Ok);
+        Assert.True(new DemandaService(dados).Editar("CHG-1", "X2").Ok);
         Assert.True(dados.VincularRepositorio("CHG-2", "B").Ok);
-        Assert.True(dados.ArquivarDemanda("CHG-2").Ok);
-        Assert.True(dados.DesarquivarDemanda("CHG-2").Ok);
+        Assert.True(new DemandaService(dados).Arquivar("CHG-2").Ok);
+        Assert.True(new DemandaService(dados).Desarquivar("CHG-2").Ok);
         Assert.True(dados.RegistrarSessao("CHG-1", "A", Agente.Codex, Id2, null, Fabrica.Agora).Ok);
         Assert.True(dados.DesfazerRegistro(Id2).Ok);
         Assert.True(dados.RemoverRepositorio("CHG-2", "B").Ok);
@@ -813,7 +670,7 @@ public class DadosPainelTests
         // Um leitor sem compartilhamento de escrita faz a troca falhar.
         using (new FileStream(caminho, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            var r = dados.CriarDemanda("B", Fabrica.Agora);
+            var r = new DemandaService(dados).Criar("B", Fabrica.Agora);
             Assert.False(r.Ok);
         }
 

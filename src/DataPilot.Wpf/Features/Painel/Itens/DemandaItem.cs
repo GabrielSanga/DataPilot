@@ -8,6 +8,8 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Painel.Itens;
 
+using Demanda = Core.Models.Demanda;
+
 /// <summary>
 /// Entrada da lista de trabalhos, também usada para "Sessões" (<see cref="EhSessoes"/>).
 /// Chave: o <c>id</c> do trabalho (que nunca é exibido); a da entrada especial é fixa.
