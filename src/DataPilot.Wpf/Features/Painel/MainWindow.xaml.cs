@@ -4,16 +4,16 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using DataPilot.Wpf.ViewModels;
+using DataPilot.Wpf.Features.Painel.Itens;
 
-namespace DataPilot.Wpf.Views;
+namespace DataPilot.Wpf.Features.Painel;
 
 public partial class MainWindow : Window
 {
 
     #region "Variáveis"
 
-    private MainViewModel _ViewModel => (MainViewModel)DataContext;
+    private PainelViewModel _ViewModel => (PainelViewModel)DataContext;
 
     private bool _sincronizandoSelecao;
 
@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     {
         switch (e.PropertyName)
         {
-            case nameof(MainViewModel.DemandaSelecionada):
+            case nameof(PainelViewModel.DemandaSelecionada):
                 SincronizarSelecaoDaLista();
                 break;
         }

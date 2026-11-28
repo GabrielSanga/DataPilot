@@ -18,7 +18,7 @@ Regras de todo grupo:
 
   Reescrever todos os métodos de operação sobre a `Edicao` e apagar `Alterar`. Adicionar testes de que o arquivo ilegível não é gravado, sair sem `Gravar` não grava nada, o campo desconhecido é preservado, a IOException vira `Falha` e o segundo `Gravar` lança. Verificar que `grep -rn "Alterar(" src` não encontra nada e que os testes de `Persistence` passam sem mudar as asserções
 - [x] 1.4 Trocar `IInteracao` e `InteracaoJanelas` pela classe estática `src/DataPilot.Wpf/Compartilhado/Dialogos.cs` (`Confirmar`, `EscolherPasta`, `EscolherRepositorio`, `Mostrar`), mantendo os records de escolha no mesmo arquivo até a fase de cada um. Verificar que `grep -rn "IInteracao\|InteracaoJanelas" src` não encontra nada e que o app abre os diálogos
-- [ ] 1.5 Mover os arquivos, como commit puro de movimento:
+- [x] 1.5 Mover os arquivos, como commit puro de movimento:
   - renomear `MainViewModel` para `PainelViewModel`;
   - mover `MainWindow`, `PainelViewModel`, os `*Item` e `Sinal` para `src/DataPilot.Wpf/Features/Painel` (os itens em `Itens/`);
   - mover `SincronizacaoColecao`, `TodosVerdadeiros`, `ConfirmacaoWindow` e `Tema.xaml` para `src/DataPilot.Wpf/Compartilhado`, ajustando o caminho do recurso no `App.xaml`.

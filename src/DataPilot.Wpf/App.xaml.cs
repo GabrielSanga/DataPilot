@@ -4,8 +4,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
-using DataPilot.Wpf.ViewModels;
-using DataPilot.Wpf.Views;
+using DataPilot.Wpf.Features.Painel;
 
 namespace DataPilot.Wpf;
 
@@ -13,7 +12,7 @@ public partial class App : Application
 {
     #region "Variáveis"
 
-    private MainViewModel? _ViewModel;
+    private PainelViewModel? _ViewModel;
 
     #endregion
 
@@ -37,7 +36,7 @@ public partial class App : Application
         var leitorTasks = new LeitorTasks(caminhoFontes ?? Constantes.RaizFontesPadrao);
 
         // Cria a ViewModel principal
-        _ViewModel = new MainViewModel(pasta, TimeProvider.System, Dispatcher, dados, abertura, leitorTasks);
+        _ViewModel = new PainelViewModel(pasta, TimeProvider.System, Dispatcher, dados, abertura, leitorTasks);
 
         // Cria o WPF principal com a ViewModel
         var janela = new MainWindow { DataContext = _ViewModel };

@@ -14,12 +14,12 @@ using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
-using DataPilot.Wpf.Helpers;
+using DataPilot.Wpf.Features.Painel.Itens;
 using DataPilot.Wpf.Views;
 
-namespace DataPilot.Wpf.ViewModels;
+namespace DataPilot.Wpf.Features.Painel;
 
-public sealed partial class MainViewModel : ObservableObject, IDisposable
+public sealed partial class PainelViewModel : ObservableObject, IDisposable
 {
     private readonly MonitorPasta _monitor;
     private readonly TimeProvider _relogio;
@@ -53,7 +53,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _mensagemEhErro;
     [ObservableProperty] private bool _temMensagem;
 
-    public MainViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, AberturaSessao abertura, LeitorTasks leitorTasks)
+    public PainelViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, AberturaSessao abertura, LeitorTasks leitorTasks)
     {
         _leitorTasks = leitorTasks;
         _relogio = relogio;

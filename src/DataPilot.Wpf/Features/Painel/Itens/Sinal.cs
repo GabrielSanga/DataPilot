@@ -1,6 +1,6 @@
 using DataPilot.Core.Models;
 
-namespace DataPilot.Wpf.ViewModels;
+namespace DataPilot.Wpf.Features.Painel.Itens;
 
 /// <summary>
 /// Nível visual de um status. Só "precisa de atenção" e "aguardando você" acendem (faixa e texto em destaque);

@@ -4,9 +4,9 @@ using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core.Display;
 using DataPilot.Core.Models;
 using DataPilot.Core.OpenSpec;
-using DataPilot.Wpf.Helpers;
+using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Wpf.ViewModels;
+namespace DataPilot.Wpf.Features.Painel.Itens;
 
 /// <summary>
 /// Entrada da lista de trabalhos, também usada para "Sessões" (<see cref="EhSessoes"/>).
@@ -48,9 +48,9 @@ public sealed partial class DemandaItem : ObservableObject
     public IRelayCommand VincularCommand { get; }
     public IRelayCommand NovaSessaoCommand { get; }
 
-    private readonly MainViewModel _painel;
+    private readonly PainelViewModel _painel;
 
-    internal DemandaItem(string chave, bool sessoes, MainViewModel painel)
+    internal DemandaItem(string chave, bool sessoes, PainelViewModel painel)
     {
         Chave = chave;
         EhSessoes = sessoes;

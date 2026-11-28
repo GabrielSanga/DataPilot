@@ -4,9 +4,9 @@ using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core.Display;
 using DataPilot.Core.Models;
 using DataPilot.Core.OpenSpec;
-using DataPilot.Wpf.Helpers;
+using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Wpf.ViewModels;
+namespace DataPilot.Wpf.Features.Painel.Itens;
 
 /// <summary>Card de um repositório dentro de um trabalho. Chave: a pasta (única dentro do trabalho).</summary>
 public sealed partial class CardItem : ObservableObject
@@ -34,9 +34,9 @@ public sealed partial class CardItem : ObservableObject
     public IRelayCommand TrocarChangeCommand { get; }
     public IRelayCommand RemoverRepositorioCommand { get; }
 
-    private readonly MainViewModel _painel;
+    private readonly PainelViewModel _painel;
 
-    internal CardItem(string pasta, MainViewModel painel)
+    internal CardItem(string pasta, PainelViewModel painel)
     {
         Pasta = pasta;
         _painel = painel;

@@ -4,7 +4,7 @@ using DataPilot.Core.Display;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 
-namespace DataPilot.Wpf.ViewModels;
+namespace DataPilot.Wpf.Features.Painel.Itens;
 
 /// <summary>
 /// Linha de sessão. Todo texto vem limpo e cortado pelo Core; é exibido só como texto simples.
@@ -45,9 +45,9 @@ public sealed partial class SessaoItem : ObservableObject
     public IRelayCommand ExcluirCommand { get; }
     public IRelayCommand VincularCommand { get; }
 
-    private readonly MainViewModel _painel;
+    private readonly PainelViewModel _painel;
 
-    internal SessaoItem(string sessionId, MainViewModel painel)
+    internal SessaoItem(string sessionId, PainelViewModel painel)
     {
         SessionId = sessionId;
         _painel = painel;

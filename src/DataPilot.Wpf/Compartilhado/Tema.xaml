@@ -1,7 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-                    xmlns:local="clr-namespace:DataPilot.Wpf.ViewModels">
+                    xmlns:local="clr-namespace:DataPilot.Wpf.Features.Painel.Itens">
 
     <!-- ===== Cores (decisão 2 do design) ===== -->
     <SolidColorBrush x:Key="Nevoa" Color="#F1F3F5"/>

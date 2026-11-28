@@ -1,6 +1,6 @@
 using System.Windows.Data;
 
-namespace DataPilot.Wpf.Converters;
+namespace DataPilot.Wpf.Compartilhado;
 
 /// <summary>Conversor para habilitar um controle quando todas as condições são verdadeiras.</summary>
 public sealed class TodosVerdadeiros : IMultiValueConverter

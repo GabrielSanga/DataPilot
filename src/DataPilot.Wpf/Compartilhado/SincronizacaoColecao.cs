@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace DataPilot.Wpf.Helpers;
+namespace DataPilot.Wpf.Compartilhado;
 
 /// <summary>Atualiza uma coleção no lugar, por chave, para preservar seleção e rolagem (nada é recriado).</summary>
 public static class SincronizacaoColecao

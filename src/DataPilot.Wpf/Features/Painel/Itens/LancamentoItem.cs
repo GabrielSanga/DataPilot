@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core.Display;
 using DataPilot.Core.Models;
 
-namespace DataPilot.Wpf.ViewModels;
+namespace DataPilot.Wpf.Features.Painel.Itens;
 
 /// <summary>
 /// Linha de um lançamento pendente: uma sessão nova do Codex ainda sem a primeira mensagem. Não é uma sessão:
@@ -24,9 +24,9 @@ public sealed partial class LancamentoItem : ObservableObject
     public IRelayCommand AbrirCommand { get; }
     public IRelayCommand CancelarCommand { get; }
 
-    private readonly MainViewModel _painel;
+    private readonly PainelViewModel _painel;
 
-    internal LancamentoItem(string id, MainViewModel painel)
+    internal LancamentoItem(string id, PainelViewModel painel)
     {
         Id = id;
         _painel = painel;

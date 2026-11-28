@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace DataPilot.Wpf.Views;
+namespace DataPilot.Wpf.Compartilhado;
 
 /// <summary>
 /// Confirmação do próprio painel para ações que removem ou descartam algo. O botão de confirmação leva o nome da
