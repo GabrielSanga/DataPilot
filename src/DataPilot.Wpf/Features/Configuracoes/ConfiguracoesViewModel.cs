@@ -17,10 +17,11 @@ public sealed partial class ConfiguracoesViewModel : DialogoViewModel
     [CustomValidation(typeof(ConfiguracoesViewModel), nameof(ValidarContainer))]
     private string _container;
 
-    public ConfiguracoesViewModel(ConfiguracoesService service, string pastaStatus, EstadoDados estado)
+    public ConfiguracoesViewModel(ConfiguracoesService service, string pastaStatus, string arquivoTrabalhos, EstadoDados estado)
     {
         _service = service;
         PastaStatus = pastaStatus;
+        ArquivoTrabalhos = arquivoTrabalhos;
         _container = estado.Configuracoes.Container;
         PodeSalvar = estado.Disponivel;
         if (!estado.Disponivel)
@@ -28,6 +29,9 @@ public sealed partial class ConfiguracoesViewModel : DialogoViewModel
     }
 
     public string PastaStatus { get; }
+
+    /// <summary>O arquivo de dados em uso, onde ficam os trabalhos.</summary>
+    public string ArquivoTrabalhos { get; }
 
     /// <summary>Falso quando o arquivo de dados está ilegível.</summary>
     public bool PodeSalvar { get; }

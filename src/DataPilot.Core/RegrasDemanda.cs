@@ -19,6 +19,7 @@ public static class RegrasDemanda
     public static bool PodeEditar(Demanda d) => !EhImplicita(d.Id);
     public static bool PodeArquivar(Demanda d) => !EhImplicita(d.Id) && !d.Arquivada;
     public static bool PodeDesarquivar(Demanda d) => d.Arquivada;
+    public static bool PodeDeletar(Demanda d) => !EhImplicita(d.Id);
     public static bool PodeVincularRepositorio(Demanda d) => !d.Arquivada;
     public static bool PodeAbrirNovaSessao(Demanda d) => !d.Arquivada && d.Repositorios.Count > 0;
 }

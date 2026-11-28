@@ -42,11 +42,13 @@ public sealed partial class DemandaItem : ObservableObject
     [ObservableProperty] private bool _podeEditar;
     [ObservableProperty] private bool _podeArquivar;
     [ObservableProperty] private bool _podeDesarquivar;
+    [ObservableProperty] private bool _podeDeletar;
     [ObservableProperty] private bool _podeVincular;
 
     public IRelayCommand EditarCommand { get; }
     public IRelayCommand ArquivarCommand { get; }
     public IRelayCommand DesarquivarCommand { get; }
+    public IRelayCommand DeletarCommand { get; }
     public IRelayCommand VincularCommand { get; }
     public IRelayCommand NovaSessaoCommand { get; }
 
@@ -60,6 +62,7 @@ public sealed partial class DemandaItem : ObservableObject
         EditarCommand = new RelayCommand(() => _painel.EditarDemanda(this));
         ArquivarCommand = new RelayCommand(() => _painel.ArquivarDemanda(this));
         DesarquivarCommand = new RelayCommand(() => _painel.DesarquivarDemanda(this));
+        DeletarCommand = new RelayCommand(() => _painel.DeletarDemanda(this));
         VincularCommand = new RelayCommand(() => _painel.VincularRepositorio(this));
         NovaSessaoCommand = new AsyncRelayCommand(() => _painel.NovaSessaoEmSessoes(this));
     }
@@ -77,6 +80,7 @@ public sealed partial class DemandaItem : ObservableObject
         PodeEditar = RegrasDemanda.PodeEditar(d);
         PodeArquivar = RegrasDemanda.PodeArquivar(d);
         PodeDesarquivar = RegrasDemanda.PodeDesarquivar(d);
+        PodeDeletar = RegrasDemanda.PodeDeletar(d);
         PodeVincular = RegrasDemanda.PodeVincularRepositorio(d);
 
         SincronizacaoColecao.Sincronizar(Cards, v.Cards,

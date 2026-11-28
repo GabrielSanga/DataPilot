@@ -62,6 +62,25 @@ public sealed class DemandaService(ArquivoDeDados arquivo)
 
     public Resultado Desarquivar(string id) => DefinirArquivada(id, false);
 
+    /// <summary>
+    /// Apaga o trabalho do arquivo de dados, com os repositórios, as sessões registradas e os lançamentos dele. As
+    /// conversas dos agentes não são tocadas. A confirmação é de quem chama.
+    /// </summary>
+    public Resultado Deletar(string id)
+    {
+        if (RegrasDemanda.EhImplicita(id)) return Resultado.Falha("\"Sessões\" não pode ser deletada.");
+
+        using var edicao = arquivo.Editar();
+        if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
+
+        var demandas = edicao.Raiz["demandas"]!.AsArray();
+        var removido = false;
+        // Um id repetido no arquivo (editado à mão) também sai, para o trabalho não voltar na próxima leitura.
+        while (edicao.Demanda(id) is { } demanda)
+            removido = demandas.Remove(demanda);
+        return removido ? edicao.Gravar() : Resultado.Falha($"O trabalho {id} não existe.");
+    }
+
     private Resultado DefinirArquivada(string id, bool arquivada)
     {
         using var edicao = arquivo.Editar();
