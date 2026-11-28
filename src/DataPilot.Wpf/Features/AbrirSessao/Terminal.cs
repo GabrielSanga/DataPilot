@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.IO;
 using DataPilot.Core.Display;
 using DataPilot.Core.Models;
-using DataPilot.Core.Sessions;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
@@ -67,5 +66,5 @@ public sealed class Terminal(IProcessos processos)
     }
 
     private ResultadoProcesso Docker(TimeSpan limite, params string[] argumentos)
-        => processos.Executar(Constantes.ExecutavelDocker, argumentos, limite);
+        => processos.Executar(ComandoTerminal.ExecutavelDocker, argumentos, limite);
 }

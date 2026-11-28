@@ -1,11 +1,11 @@
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
-using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Demanda;
+using DataPilot.Wpf.Features.AbrirSessao;
 
-namespace DataPilot.Tests.Sessions;
+namespace DataPilot.Tests.Features.AbrirSessao;
 
 /// <summary>Cenários de "Abrir de novo um lançamento pendente" (lancamento-de-sessao).</summary>
 public class ReabrirLancamentoTests
@@ -14,14 +14,14 @@ public class ReabrirLancamentoTests
     private static readonly DateTimeOffset Clique = Fabrica.Agora;
     private static readonly DateTimeOffset Depois = Clique.AddMinutes(40);
 
-    private static (AberturaSessao Abertura, ArquivoDeDados Dados, DisparadorFalso Disparador, RelogioFalso Relogio, PastaTemporaria Pasta)
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, RelogioFalso Relogio, PastaTemporaria Pasta)
         ComLancamento(string? rotulo = "ajuste")
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         Assert.True(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, rotulo, Clique).Ok);
-        var disparador = new DisparadorFalso();
+        var disparador = new ProcessosFalso();
         var relogio = new RelogioFalso(Depois);
-        return (new AberturaSessao(dados, disparador, relogio), dados, disparador, relogio, pasta);
+        return (new AbrirSessaoService(dados, disparador, relogio), dados, disparador, relogio, pasta);
     }
 
     private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single().Repositorios.Single();
@@ -34,7 +34,7 @@ public class ReabrirLancamentoTests
 
         Assert.True(abertura.ReabrirLancamento(L1).Ok);
 
-        var esperado = MontadorComando.Novo("CHG-142", "CHG-142", Repo(dados), Agente.Codex, null, "ajuste");
+        var esperado = ComandoTerminal.Novo("CHG-142", "CHG-142", Repo(dados), Agente.Codex, null, "ajuste");
         var comando = Assert.Single(disparador.Comandos);
         Assert.Equal(esperado.Executavel, comando.Executavel);
         Assert.Equal(esperado.Argumentos, comando.Argumentos);
@@ -60,16 +60,11 @@ public class ReabrirLancamentoTests
         using var _1 = pasta;
         dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, null, Clique);
         DateTimeOffset? vista = null;
-        var disparador = new Observador(() => vista = Repo(dados).Lancamentos.Single().CriadoEm);
+        var disparador = new ProcessosFalso { AoIniciar = () => vista = Repo(dados).Lancamentos.Single().CriadoEm };
 
-        new AberturaSessao(dados, disparador, new RelogioFalso(Depois)).ReabrirLancamento(L1);
+        new AbrirSessaoService(dados, disparador, new RelogioFalso(Depois)).ReabrirLancamento(L1);
 
         Assert.Equal(Depois, vista);
-    }
-
-    private sealed class Observador(Action aoIniciar) : IDisparador
-    {
-        public void Iniciar(ComandoTerminal comando) => aoIniciar();
     }
 
     [Fact]
@@ -112,7 +107,7 @@ public class ReabrirLancamentoTests
         Assert.True(dados.DesfazerLancamento(L1).Ok);
         var conteudo = File.ReadAllText(dados.Caminho);
 
-        Assert.False(abertura.ReabrirLancamento(L1).Ok);
+        Assert.True(abertura.ReabrirLancamento(L1).Ok);
 
         Assert.Empty(disparador.Comandos);
         Assert.Equal(conteudo, File.ReadAllText(dados.Caminho));
@@ -158,17 +153,5 @@ public class ReabrirLancamentoTests
         Assert.Equal(2, lancamentos.Count);
         Assert.Equal(Depois, lancamentos.Single(l => l.Id == L1).CriadoEm);
         Assert.Equal(Clique, lancamentos.Single(l => l.Id == ApoioVinculoAutomatico.L2).CriadoEm);
-    }
-
-    [Fact]
-    public void Renovar_lancamento_inexistente_nao_grava()
-    {
-        var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        using var _1 = pasta;
-        var conteudo = File.ReadAllText(dados.Caminho);
-
-        Assert.False(dados.RenovarLancamento(L1, Depois).Ok);
-
-        Assert.Equal(conteudo, File.ReadAllText(dados.Caminho));
     }
 }

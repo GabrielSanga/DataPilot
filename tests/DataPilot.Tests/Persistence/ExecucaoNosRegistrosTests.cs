@@ -3,6 +3,7 @@ using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.AbrirSessao;
 
 namespace DataPilot.Tests.Persistence;
 
@@ -61,10 +62,11 @@ public class ExecucaoNosRegistrosTests
         using var _ = pasta;
         var antes = NoRepo(caminho);
 
-        Assert.True(dados.RegistrarSessao("CHG-142", "Faturamento", Agente.Claude, Outro, null, Fabrica.Agora).Ok);
+        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Outro))
+            .Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
         // Muito depois da validade: a limpeza de lançamentos vencidos não toca no registro desconsiderado.
-        Assert.True(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null,
-            Fabrica.Agora.AddDays(30)).Ok);
+        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora.AddDays(30)), () => Guid.Parse(ApoioVinculoAutomatico.L1))
+            .Nova("CHG-142", "Faturamento", Agente.Codex, null).Ok);
 
         var depois = NoRepo(caminho);
         Assert.True(JsonNode.DeepEquals(antes["sessoes"]![0], depois["sessoes"]![0]));
@@ -76,8 +78,8 @@ public class ExecucaoNosRegistrosTests
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
-        Assert.True(dados.RegistrarSessao("CHG-142", "Faturamento", Agente.Claude, Id, null, Fabrica.Agora).Ok);
-        Assert.True(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, null, Fabrica.Agora).Ok);
+        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id)).Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
+        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(L1)).Nova("CHG-142", "Faturamento", Agente.Codex, null).Ok);
 
         var repo = NoRepo(dados.Caminho);
         Assert.Equal("container", (string?)repo["sessoes"]![0]!["execucao"]);

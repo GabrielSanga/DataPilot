@@ -269,7 +269,7 @@ public class VinculoSessaoTests
         Assert.Empty(vinculada.Sessoes.NaoRegistradas);
         Assert.Single(vinculada.Demandas.Single().Cards.Single().Sessoes);
 
-        Assert.True(dados.DesfazerRegistro(IdCodex).Ok);
+        Assert.True(dados.RetirarSessao(IdCodex).Ok);
 
         var depois = VisaoAgrupada.Montar(dados.Carregar().Demandas, [lida], false, false, Relogio);
         Assert.Equal(IdCodex, Assert.Single(depois.Sessoes.NaoRegistradas).Sessao.SessionId);

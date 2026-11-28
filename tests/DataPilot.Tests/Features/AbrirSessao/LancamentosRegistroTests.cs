@@ -1,20 +1,28 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Models;
+using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
+using DataPilot.Tests.Persistence;
+using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Repositorio;
 
-namespace DataPilot.Tests.Persistence;
+namespace DataPilot.Tests.Features.AbrirSessao;
 
 public class LancamentosRegistroTests
 {
     private static JsonObject Raiz(string caminho) => (JsonObject)JsonNode.Parse(File.ReadAllText(caminho))!;
+
+    /// <summary>Uma sessão nova do Codex, que é o que registra um lançamento, com identificador e data escolhidos.</summary>
+    private static Resultado Registrar(ArquivoDeDados dados, string demandaId, string pasta, string id, string? rotulo, DateTimeOffset quando)
+        => new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(quando), () => Guid.Parse(id))
+            .Nova(demandaId, pasta, Agente.Codex, rotulo);
 
     [Fact]
     public void Registrar_grava_id_agente_rotulo_e_data()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
-        Assert.True(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, "ajuste", ApoioVinculoAutomatico.Base).Ok);
+        Assert.True(Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L1, "ajuste", ApoioVinculoAutomatico.Base).Ok);
 
         var l = Assert.Single(dados.Carregar().Demandas.Single().Repositorios.Single().Lancamentos);
         Assert.Equal(new LancamentoPendente(ApoioVinculoAutomatico.L1, Agente.Codex, ApoioVinculoAutomatico.Base, "ajuste"), l);
@@ -25,20 +33,9 @@ public class LancamentosRegistroTests
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
-        dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base);
+        Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base);
         var no = Raiz(dados.Caminho)["demandas"]![0]!["repositorios"]![0]!["lancamentos"]![0]!.AsObject();
         Assert.False(no.ContainsKey("rotulo"));
-    }
-
-    [Theory]
-    [InlineData("x")]
-    [InlineData("aaaaaaaa1111411181 11aaaaaaaaaaaa")]
-    public void Registrar_com_id_invalido_e_recusado(string id)
-    {
-        var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        using var _ = pasta;
-        Assert.False(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, id, null, ApoioVinculoAutomatico.Base).Ok);
-        Assert.Empty(dados.Carregar().Demandas.Single().Repositorios.Single().Lancamentos);
     }
 
     [Fact]
@@ -46,9 +43,9 @@ public class LancamentosRegistroTests
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
-        Assert.False(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, "a;b", ApoioVinculoAutomatico.Base).Ok);
-        Assert.False(dados.RegistrarLancamento("CHG-142", "Estoque", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
-        Assert.False(dados.RegistrarLancamento("Z", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
+        Assert.False(Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L1, "a;b", ApoioVinculoAutomatico.Base).Ok);
+        Assert.False(Registrar(dados, "CHG-142", "Estoque", ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
+        Assert.False(Registrar(dados, "Z", "Faturamento", ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
     }
 
     [Fact]
@@ -56,8 +53,8 @@ public class LancamentosRegistroTests
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
-        Assert.True(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
-        Assert.False(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
+        Assert.True(Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
+        Assert.False(Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
     }
 
     [Fact]
@@ -65,8 +62,8 @@ public class LancamentosRegistroTests
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
-        dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base);
-        dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L2, null, ApoioVinculoAutomatico.Base);
+        Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base);
+        Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L2, null, ApoioVinculoAutomatico.Base);
         Assert.True(dados.DesfazerLancamento(ApoioVinculoAutomatico.L1).Ok);
         Assert.Equal(ApoioVinculoAutomatico.L2, Assert.Single(dados.Carregar().Demandas.Single().Repositorios.Single().Lancamentos).Id);
         Assert.False(dados.DesfazerLancamento(ApoioVinculoAutomatico.L1).Ok);
@@ -78,12 +75,12 @@ public class LancamentosRegistroTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
         var b = ApoioVinculoAutomatico.Base;
-        dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, b);
-        dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L2, null, b.AddHours(24));
+        Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L1, null, b);
+        Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L2, null, b.AddHours(24));
         // Exatamente 24 horas ainda vale.
         Assert.Equal(2, dados.Carregar().Demandas.Single().Repositorios.Single().Lancamentos.Count);
 
-        dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L3, null, b.AddHours(25));
+        Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L3, null, b.AddHours(25));
         var ids = dados.Carregar().Demandas.Single().Repositorios.Single().Lancamentos.Select(l => l.Id).ToList();
         Assert.Equal([ApoioVinculoAutomatico.L2, ApoioVinculoAutomatico.L3], ids);
     }
@@ -95,8 +92,8 @@ public class LancamentosRegistroTests
         using var _ = pasta;
         new RepositorioService(dados).Vincular("CHG-142", "Estoque");
         var b = ApoioVinculoAutomatico.Base;
-        dados.RegistrarLancamento("CHG-142", "Estoque", Agente.Codex, ApoioVinculoAutomatico.L1, null, b);
-        dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L2, null, b.AddHours(30));
+        Registrar(dados, "CHG-142", "Estoque", ApoioVinculoAutomatico.L1, null, b);
+        Registrar(dados, "CHG-142", "Faturamento", ApoioVinculoAutomatico.L2, null, b.AddHours(30));
         var estoque = dados.Carregar().Demandas.Single().Repositorios.Single(r => r.Pasta == "Estoque");
         Assert.Single(estoque.Lancamentos);
     }
@@ -138,7 +135,7 @@ public class LancamentosRegistroTests
         var (dados, pasta, caminho) = DadosPainelTests.Novo(json);
         using var _p = pasta;
         Assert.False(dados.Carregar().Disponivel);
-        Assert.False(dados.RegistrarLancamento("A", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
+        Assert.False(Registrar(dados, "A", "Faturamento", ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base).Ok);
         Assert.Equal(json, File.ReadAllText(caminho));
     }
 
@@ -151,7 +148,7 @@ public class LancamentosRegistroTests
             """;
         var (dados, pasta, caminho) = DadosPainelTests.Novo(json);
         using var _p = pasta;
-        Assert.True(dados.RegistrarLancamento("A", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L2, null, ApoioVinculoAutomatico.Base).Ok);
+        Assert.True(Registrar(dados, "A", "Faturamento", ApoioVinculoAutomatico.L2, null, ApoioVinculoAutomatico.Base).Ok);
 
         var raiz = Raiz(caminho);
         Assert.Equal(1, (int)raiz["extra"]!);

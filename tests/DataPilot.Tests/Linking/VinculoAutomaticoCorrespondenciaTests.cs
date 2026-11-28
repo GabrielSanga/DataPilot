@@ -1,6 +1,7 @@
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.AbrirSessao;
 
 namespace DataPilot.Tests.Linking;
 
@@ -144,7 +145,8 @@ public class VinculoAutomaticoCorrespondenciaTests
         using var _ = pasta;
         dados.RegistrarLancamento("A", "Faturamento", Agente.Codex, L1, null, B);
         var claude = S(S1, null, agente: Agente.Claude);
-        Assert.True(dados.RegistrarRetomada(PedidoVinculo.Criar(claude)!, "Faturamento", B).Ok);
+        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(B))
+            .RetomarNaoRegistrada(PedidoVinculo.Criar(claude)!, "Faturamento").Ok);
 
         var gravados = VinculoAutomatico.Aplicar(dados, dados.Carregar(), [S(S1, B.AddMinutes(5))], new RelogioFalso(Agora));
 

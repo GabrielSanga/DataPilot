@@ -1,19 +1,19 @@
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
-using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.AbrirSessao;
 
-namespace DataPilot.Tests.Sessions;
+namespace DataPilot.Tests.Features.AbrirSessao;
 
-public class AberturaCodexLancamentoTests
+public class AbrirSessaoCodexTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AberturaSessao Abertura, ArquivoDeDados Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        var disparador = new DisparadorFalso();
-        return (new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
+        var disparador = new ProcessosFalso();
+        return (new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
     }
 
     private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single().Repositorios.Single();
@@ -34,15 +34,10 @@ public class AberturaCodexLancamentoTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
         var vistos = -1;
-        var disparador = new Observador(() => vistos = Repo(dados).Lancamentos.Count);
-        new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo))
+        var disparador = new ProcessosFalso { AoIniciar = () => vistos = Repo(dados).Lancamentos.Count };
+        new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo))
             .Nova("CHG-142", "Faturamento", Agente.Codex, null);
         Assert.Equal(1, vistos);
-    }
-
-    private sealed class Observador(Action aoIniciar) : IDisparador
-    {
-        public void Iniciar(ComandoTerminal comando) => aoIniciar();
     }
 
     [Fact]
@@ -81,7 +76,7 @@ public class AberturaCodexLancamentoTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
         var ids = new Queue<Guid>([Guid.Parse(ApoioVinculoAutomatico.L1), Guid.Parse(ApoioVinculoAutomatico.L2)]);
-        var abertura = new AberturaSessao(dados, new DisparadorFalso(), new RelogioFalso(Fabrica.Agora), ids.Dequeue);
+        var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), ids.Dequeue);
         abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null);
         abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null);
         Assert.Equal(2, Repo(dados).Lancamentos.Count);

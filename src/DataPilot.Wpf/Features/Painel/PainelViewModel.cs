@@ -11,9 +11,9 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Monitoring;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
-using DataPilot.Core.Sessions;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
+using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Painel.Itens;
 using DataPilot.Wpf.Views;
 
@@ -26,7 +26,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private readonly Dispatcher _dispatcher;
     private readonly ArquivoDeDados _dados;
     private readonly string _pastaStatus;
-    private readonly AberturaSessao _abertura;
+    private readonly IProcessos _processos;
     private readonly LeitorTasks _leitorTasks;
     private RetratoPasta? _retrato;
     private EstadoDados _estadoDados = EstadoDados.Vazio;
@@ -53,13 +53,13 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _mensagemEhErro;
     [ObservableProperty] private bool _temMensagem;
 
-    public PainelViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, AberturaSessao abertura, LeitorTasks leitorTasks)
+    public PainelViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, LeitorTasks leitorTasks)
     {
         _leitorTasks = leitorTasks;
         _relogio = relogio;
         _dispatcher = dispatcher;
         _dados = dados;
-        _abertura = abertura;
+        _processos = processos;
         _sessoes = new DemandaItem(DemandaItem.ChaveSessoes, true, this);
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
@@ -132,6 +132,8 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     // assíncrono mantém o botão desabilitado até ela terminar.
     private static Task<Resultado> Abrir(Func<Resultado> abertura) => Task.Run(abertura);
 
+    private AbrirSessaoService ServicoDeAbertura => new(_dados, _processos, _relogio);
+
     private static NovaSessaoEscolha? PedirNovaSessao()
     {
         var janela = new NovaSessaoWindow();
@@ -147,7 +149,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         var escolha = PedirNovaSessao();
         if (escolha is null) return;
 
-        var r = await Abrir(() => _abertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.Rotulo));
+        var r = await Abrir(() => ServicoDeAbertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.Rotulo));
         Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
@@ -167,7 +169,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         var escolha = PedirNovaSessao();
         if (escolha is null) return;
 
-        var r = await Abrir(() => _abertura.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.Rotulo));
+        var r = await Abrir(() => ServicoDeAbertura.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.Rotulo));
         Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
@@ -183,7 +185,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
         if (item.Registrada is { } registrada)
         {
-            var r = await Abrir(() => _abertura.Retomar(registrada));
+            var r = await Abrir(() => ServicoDeAbertura.Retomar(registrada));
             if (!r.Ok) MostrarErro(r.Erro);
             return;
         }
@@ -215,7 +217,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
                 + "A retomada pode não encontrar a conversa.", "Retomar"))
             return;
 
-        var r = await Abrir(() => _abertura.RetomarNaoRegistrada(pedido, escolhida));
+        var r = await Abrir(() => ServicoDeAbertura.RetomarNaoRegistrada(pedido, escolhida));
         Recarregar();
         if (!r.Ok) MostrarErro(r.Erro);
     }
@@ -239,10 +241,8 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     internal async Task AbrirLancamento(LancamentoItem item)
     {
         if (!DadosDisponiveis) return;
-        var r = await Abrir(() => _abertura.ReabrirLancamento(item.Id));
-        Recarregar();
-        // Só é erro se o lançamento continua no arquivo, ou seja, se a falha foi ao gravar ou ao iniciar o terminal.
-        if (!r.Ok && LancamentoExiste(item.Id)) MostrarErro(r.Erro);
+        var r = await Abrir(() => ServicoDeAbertura.ReabrirLancamento(item.Id));
+        Concluir(r);
     }
 
     internal void CancelarLancamento(LancamentoItem item)

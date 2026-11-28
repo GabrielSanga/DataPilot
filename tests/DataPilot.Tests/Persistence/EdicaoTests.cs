@@ -78,6 +78,32 @@ public class EdicaoTests
     }
 
     [Fact]
+    public void Retirar_sessoes_remove_o_registro()
+    {
+        var (dados, pasta, _) = Novo(DadosPainelTests.ArquivoDaEtapa3());
+        using var _p = pasta;
+
+        using (var edicao = dados.Editar())
+        {
+            Assert.True(edicao.RetirarSessoes(DadosPainelTests.Id1));
+            Assert.True(edicao.Gravar().Ok);
+        }
+
+        Assert.Empty(dados.Carregar().Demandas.Single().Repositorios.Single(r => r.Pasta == "Faturamento").Sessoes);
+    }
+
+    [Fact]
+    public void Retirar_sessao_desconhecida_devolve_falso()
+    {
+        var (dados, pasta, _) = Novo(DadosPainelTests.ArquivoDaEtapa3());
+        using var _p = pasta;
+
+        using var edicao = dados.Editar();
+
+        Assert.False(edicao.RetirarSessoes(DadosPainelTests.Id3));
+    }
+
+    [Fact]
     public void Gravar_duas_vezes_e_bug()
     {
         var (dados, pasta, _) = Novo();

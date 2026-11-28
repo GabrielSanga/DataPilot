@@ -1,18 +1,18 @@
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
-using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Features.AbrirSessao;
 
-namespace DataPilot.Tests.Sessions;
+namespace DataPilot.Tests.Features.AbrirSessao;
 
-public class AberturaSessaoDemandaTests
+public class AbrirSessaoDemandaTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AberturaSessao Abertura, ArquivoDeDados Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var pasta = new PastaTemporaria();
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
@@ -20,8 +20,8 @@ public class AberturaSessaoDemandaTests
         dados.CriarDemanda("B", "B", null, Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         new RepositorioService(dados).Vincular("B", "Faturamento");
-        var disparador = new DisparadorFalso();
-        return (new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
+        var disparador = new ProcessosFalso();
+        return (new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
     }
 
     [Fact]

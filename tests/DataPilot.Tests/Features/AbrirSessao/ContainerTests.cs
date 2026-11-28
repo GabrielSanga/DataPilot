@@ -2,21 +2,23 @@ using System.Text;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
-using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Features.Repositorio;
+using DataPilot.Wpf.Features.AbrirSessao;
 
-namespace DataPilot.Tests.Sessions;
+namespace DataPilot.Tests.Features.AbrirSessao;
+
+using Configuracoes = Core.Models.Configuracoes;
 
 /// <summary>Comando do container (lancamento-de-sessao) e locais disponíveis nele.</summary>
-public class MontadorComandoContainerTests
+public class ComandoTerminalContainerTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
     private static ComandoTerminal Novo(string pasta, Agente agente = Agente.Claude, Configuracoes? opcoes = null)
-        => MontadorComando.Novo("CHG-142", "Ajuste", new RepositorioCadastrado(pasta, []), agente,
+        => ComandoTerminal.Novo("CHG-142", "Ajuste", new RepositorioCadastrado(pasta, []), agente,
             agente == Agente.Claude ? Id : null, null, opcoes);
 
     private static SessaoRegistrada Registrada()
@@ -48,7 +50,7 @@ public class MontadorComandoContainerTests
     [Fact]
     public void Retomada_do_claude_no_container()
         => Assert.Equal(["--agente", "claude", "--repo", "Faturamento", "--sessao", Id, "--modo", "retomar"],
-            MontadorComando.Retomar(Registrada()).Argumentos.TakeLast(8));
+            ComandoTerminal.Retomar(Registrada()).Argumentos.TakeLast(8));
 
     [Theory]
     [InlineData(@"C:\Fontes", "/workspace")]
@@ -71,7 +73,7 @@ public class MontadorComandoContainerTests
     [InlineData(@"C:\openspec\ERPx")]
     public void Pasta_fora_dos_locais_e_recusada(string pasta)
     {
-        var e = Assert.Throws<EntradaInvalidaException>(() => Novo(pasta));
+        var e = Assert.Throws<ArgumentException>(() => Novo(pasta));
         Assert.Equal(LocaisContainer.MensagemFora, e.Message);
         Assert.DoesNotContain("Windows", e.Message);
     }
@@ -80,7 +82,7 @@ public class MontadorComandoContainerTests
     [InlineData("--privileged")]
     [InlineData("")]
     public void Nome_de_container_invalido_e_recusado(string container)
-        => Assert.Throws<EntradaInvalidaException>(() => Novo("Faturamento", opcoes: Configuracoes.Padrao with { Container = container }));
+        => Assert.Throws<ArgumentException>(() => Novo("Faturamento", opcoes: Configuracoes.Padrao with { Container = container }));
 
     [Theory]
     [InlineData("datapilot-agente", true)]
@@ -114,11 +116,11 @@ public class AberturaContainerTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AberturaSessao Abertura, ArquivoDeDados Dados, DisparadorFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        var disparador = new DisparadorFalso();
-        return (new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id)), dados, disparador, pasta);
+        var disparador = new ProcessosFalso();
+        return (new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id)), dados, disparador, pasta);
     }
 
     private static RepositorioCadastrado Repo(ArquivoDeDados d, string demanda = "CHG-142")
@@ -195,22 +197,8 @@ public class AberturaContainerTests
     }
 }
 
-public class DisparadorContainerTests
+public class FalhaNaVerificacaoTests
 {
-    private static ResultadoProcesso Erro(string erro) => new(1, "", erro);
-
-    private sealed class ExecutorFalso(params Func<ResultadoProcesso>[] respostas) : IExecutorProcesso
-    {
-        private readonly Queue<Func<ResultadoProcesso>> _respostas = new(respostas);
-        public List<(string Executavel, string Argumentos, TimeSpan Limite)> Chamadas { get; } = [];
-
-        public ResultadoProcesso Executar(string executavel, IReadOnlyList<string> argumentos, TimeSpan limite)
-        {
-            Chamadas.Add((executavel, string.Join(' ', argumentos), limite));
-            return _respostas.Dequeue()();
-        }
-    }
-
     [Theory]
     [InlineData(Agente.Claude)]
     [InlineData(Agente.Codex)]
@@ -218,9 +206,9 @@ public class DisparadorContainerTests
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
-        var disparador = new DisparadorContainer(new DisparadorFalso(), new ExecutorFalso(() => Erro("No such container")));
+        var processos = new ProcessosFalso(() => new ResultadoProcesso(1, "", "No such container"));
 
-        var r = new AberturaSessao(dados, disparador, new RelogioFalso(Fabrica.Agora)).Nova("CHG-142", "Faturamento", agente, null);
+        var r = new AbrirSessaoService(dados, processos, new RelogioFalso(Fabrica.Agora)).Nova("CHG-142", "Faturamento", agente, null);
 
         Assert.False(r.Ok);
         var repo = dados.Carregar().Demandas.Single().Repositorios.Single();

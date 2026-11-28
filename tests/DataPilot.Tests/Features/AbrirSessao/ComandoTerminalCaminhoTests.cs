@@ -1,15 +1,15 @@
 using System.Text;
 using DataPilot.Core.Models;
-using DataPilot.Core.Sessions;
+using DataPilot.Wpf.Features.AbrirSessao;
 
-namespace DataPilot.Tests.Sessions;
+namespace DataPilot.Tests.Features.AbrirSessao;
 
-public class MontadorComandoCaminhoTests
+public class ComandoTerminalCaminhoTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
     private static IReadOnlyList<string> Args(string pasta, string? titulo = "Ajuste")
-        => MontadorComando.Novo("CHG-142", titulo, new RepositorioCadastrado(pasta, []), Agente.Claude, Id, null).Argumentos;
+        => ComandoTerminal.Novo("CHG-142", titulo, new RepositorioCadastrado(pasta, []), Agente.Claude, Id, null).Argumentos;
 
     [Fact]
     public void Repositorio_da_raiz_continua_com_repo()
@@ -35,9 +35,9 @@ public class MontadorComandoCaminhoTests
     [Fact]
     public void Titulo_mostra_so_o_nome_da_pasta_sem_ponto_e_virgula()
         => Assert.Equal("Ajuste · código & cia,v2",
-            MontadorComando.Titulo("CHG-142", "Ajuste", Agente.Claude, @"C:\Users\Gabriel Sanga\código & cia;v2", null));
+            ComandoTerminal.Titulo("CHG-142", "Ajuste", Agente.Claude, @"C:\Users\Gabriel Sanga\código & cia;v2", null));
 
     [Fact]
     public void Caminho_invalido_e_recusado()
-        => Assert.Throws<EntradaInvalidaException>(() => Args(@"C:\Projetos\..\Windows"));
+        => Assert.Throws<ArgumentException>(() => Args(@"C:\Projetos\..\Windows"));
 }

@@ -11,9 +11,6 @@ namespace DataPilot.Core.Persistence;
 
 public sealed partial class ArquivoDeDados
 {
-    public Resultado RegistrarSessao(string demandaId, string pasta, Agente agente, string sessionId, string? rotulo, DateTimeOffset criadaEm)
-        => Registrar(demandaId, pasta, agente, sessionId, rotulo, criadaEm, vinculadaEm: null, criarRepositorio: false);
-
     /// <summary>
     /// Vínculo explícito de uma sessão que o painel não abriu. Recebe só o <see cref="PedidoVinculo"/> (agente e
     /// identificador); demanda, pasta e rótulo vêm da escolha do usuário. Grava <c>vinculadaEm</c> (e usa a mesma
@@ -60,14 +57,6 @@ public sealed partial class ArquivoDeDados
         return edicao.Gravar();
     }
 
-    /// <summary>
-    /// "Retomar" numa sessão que o painel não registrou: registra-a em "Sessões" (<c>sem-demanda</c>), no repositório
-    /// escolhido, com <c>vinculadaEm</c>. Só o <see cref="PedidoVinculo"/> (agente e GUID canônico) vem do arquivo de status.
-    /// </summary>
-    public Resultado RegistrarRetomada(PedidoVinculo pedido, string pasta, DateTimeOffset vinculadaEm)
-        => Registrar(RegrasDemanda.IdDemandaImplicita, pasta, pedido.Agente, pedido.SessionId, null, vinculadaEm, vinculadaEm,
-            criarRepositorio: true);
-
     private static bool ContemSessao(JsonObject demanda, string sessionId)
         => demanda["repositorios"] is JsonArray repos
            && repos.OfType<JsonObject>().Any(r => r["sessoes"] is JsonArray ss && ss.OfType<JsonObject>().Any(s => SessaoIgual(s, sessionId)));
@@ -86,31 +75,6 @@ public sealed partial class ArquivoDeDados
             return no;
         }
         return null;
-    }
-
-    private Resultado Registrar(string demandaId, string pasta, Agente agente, string sessionId, string? rotulo,
-        DateTimeOffset criadaEm, DateTimeOffset? vinculadaEm, bool criarRepositorio)
-    {
-        if (!ValidadorEntrada.RepositorioValido(pasta)) return Resultado.Falha(ValidadorEntrada.MensagemRepositorio);
-        if (!ValidadorEntrada.IdentificadorValido(sessionId)) return Resultado.Falha("Identificador de sessão inválido.");
-        if (rotulo is not null && !ValidadorEntrada.RotuloValido(rotulo)) return Resultado.Falha(ValidadorEntrada.MensagemRotulo);
-
-        using var edicao = Editar();
-        if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
-
-        var demanda = edicao.DemandaOuImplicita(demandaId);
-        if (demanda is null) return Resultado.Falha($"O trabalho {demandaId} não existe.");
-        if (vinculadaEm is not null && EstaArquivada(demanda))
-            return Resultado.Falha($"O trabalho {demandaId} está arquivado.");
-        var repo = Repositorio(demanda, pasta);
-        if (repo is null && !criarRepositorio)
-            return Resultado.Falha($"O repositório {pasta} não está vinculado a este trabalho.");
-        if (edicao.SessoesComId(sessionId).Any())
-            return Resultado.Falha("Esta sessão já está registrada.");
-        repo ??= NovoRepositorio(demanda, pasta);
-
-        AdicionarSessao(repo, agente, sessionId, rotulo, criadaEm, vinculadaEm);
-        return edicao.Gravar();
     }
 
     /// <summary>
@@ -156,14 +120,5 @@ public sealed partial class ArquivoDeDados
             resultado.Add(new SessaoExcluida(agente, id!, data));
         }
         return resultado;
-    }
-
-    /// <summary>Remove o registro de uma sessão (também usado para desfazer o registro quando o terminal não abre). Nada do agente nem da pasta de status é tocado.</summary>
-    public Resultado DesfazerRegistro(string sessionId)
-    {
-        using var edicao = Editar();
-        if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
-
-        return edicao.RetirarSessoes(sessionId) ? edicao.Gravar() : Resultado.Falha("Sessão não registrada.");
     }
 }

@@ -1,8 +1,6 @@
 using System.ComponentModel;
-using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
-using ResultadoProcesso = DataPilot.Wpf.Features.AbrirSessao.ResultadoProcesso;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
 
