@@ -7,8 +7,9 @@ using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Features.RemoverSessao;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-namespace DataPilot.Tests.Linking;
+namespace DataPilot.Tests.Features.Painel.PastaDeStatus;
 
 public class VinculoPorLancamentoTests
 {
@@ -36,7 +37,7 @@ public class VinculoPorLancamentoTests
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
         var quando = B.AddMinutes(7);
-        Assert.True(dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, quando).Ok);
+        Assert.True(VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "CHG-142", "Faturamento", L1, quando).Ok);
 
         var repo = Repo(dados);
         Assert.Empty(repo.Lancamentos);
@@ -50,7 +51,7 @@ public class VinculoPorLancamentoTests
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
         var quando = B.AddMinutes(7);
-        dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, quando);
+        VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "CHG-142", "Faturamento", L1, quando);
 
         var no = ((JsonObject)JsonNode.Parse(File.ReadAllText(dados.Caminho))!)["demandas"]![0]!["repositorios"]![0]!["sessoes"]![0]!.AsObject();
         Assert.Equal(["agente", "sessionId", "execucao", "rotulo", "criadaEm", "vinculadaEm"], no.Select(p => p.Key));
@@ -64,7 +65,7 @@ public class VinculoPorLancamentoTests
     {
         var (dados, pasta) = ComLancamento(rotulo: null);
         using var _ = pasta;
-        dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B);
+        VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "CHG-142", "Faturamento", L1, B);
         Assert.Null(Repo(dados).Sessoes.Single().Rotulo);
     }
 
@@ -75,7 +76,7 @@ public class VinculoPorLancamentoTests
         using var _ = pasta;
         new RemoverSessaoService(dados).CancelarLancamento(L1);
         var antes = File.ReadAllText(dados.Caminho);
-        var r = dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B);
+        var r = VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "CHG-142", "Faturamento", L1, B);
         Assert.False(r.Ok);
         Assert.Equal(antes, File.ReadAllText(dados.Caminho));
     }
@@ -86,8 +87,8 @@ public class VinculoPorLancamentoTests
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
         var outra = new ArquivoDeDados(dados.Caminho);
-        Assert.True(dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
-        Assert.False(outra.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
+        Assert.True(VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
+        Assert.False(VinculoAutomatico.VincularPorLancamento(outra, Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
         Assert.Single(Repo(dados).Sessoes);
     }
 
@@ -98,7 +99,7 @@ public class VinculoPorLancamentoTests
         using var _ = pasta;
         new RepositorioService(dados).Vincular("CHG-142", "Estoque");
         dados.RegistrarSessao("CHG-142", "Estoque", Agente.Codex, S1, null, B);
-        Assert.False(dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
+        Assert.False(VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
         var fat = dados.Carregar().Demandas.Single().Repositorios.Single(r => r.Pasta == "Faturamento");
         Assert.Single(fat.Lancamentos);
         Assert.Empty(fat.Sessoes);
@@ -109,7 +110,7 @@ public class VinculoPorLancamentoTests
     {
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
-        Assert.False(dados.VincularPorLancamento(Pedido(S1, Agente.Claude), "CHG-142", "Faturamento", L1, B).Ok);
+        Assert.False(VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1, Agente.Claude), "CHG-142", "Faturamento", L1, B).Ok);
         Assert.Single(Repo(dados).Lancamentos);
         Assert.Empty(Repo(dados).Sessoes);
     }
@@ -120,7 +121,7 @@ public class VinculoPorLancamentoTests
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
         new DemandaService(dados).Arquivar("CHG-142");
-        Assert.False(dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
+        Assert.False(VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
         Assert.Single(Repo(dados).Lancamentos);
     }
 
@@ -129,7 +130,7 @@ public class VinculoPorLancamentoTests
     {
         var (dados, pasta) = ComLancamento("x", "A", "B");
         using var _ = pasta;
-        Assert.False(dados.VincularPorLancamento(Pedido(S1), "B", "Faturamento", L1, B).Ok);
+        Assert.False(VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "B", "Faturamento", L1, B).Ok);
         Assert.Single(Repo(dados, "A").Lancamentos);
     }
 
@@ -139,7 +140,7 @@ public class VinculoPorLancamentoTests
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
         File.WriteAllText(dados.Caminho, "lixo");
-        Assert.False(dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
+        Assert.False(VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "CHG-142", "Faturamento", L1, B).Ok);
         Assert.Equal("lixo", File.ReadAllText(dados.Caminho));
     }
 
@@ -148,7 +149,7 @@ public class VinculoPorLancamentoTests
     {
         var (dados, pasta) = ComLancamento();
         using var _ = pasta;
-        dados.VincularPorLancamento(Pedido(S1), "CHG-142", "Faturamento", L1, B);
+        VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "CHG-142", "Faturamento", L1, B);
         Assert.True(dados.RetirarSessao(S1).Ok);
 
         var lida = ApoioVinculoAutomatico.Codex(S1, B.AddMinutes(1));
@@ -164,7 +165,7 @@ public class VinculoPorLancamentoTests
             """;
         var (dados, pasta, caminho) = DadosPainelTests.Novo(json);
         using var _p = pasta;
-        Assert.True(dados.VincularPorLancamento(Pedido(S1), "A", "Faturamento", L1, B).Ok);
+        Assert.True(VinculoAutomatico.VincularPorLancamento(dados, Pedido(S1), "A", "Faturamento", L1, B).Ok);
         Assert.Equal(1, (int)JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!["repositorios"]![0]!["z"]!);
     }
 }

@@ -2,6 +2,7 @@ using DataPilot.Core.Display;
 using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 namespace DataPilot.Tests.Display;
 

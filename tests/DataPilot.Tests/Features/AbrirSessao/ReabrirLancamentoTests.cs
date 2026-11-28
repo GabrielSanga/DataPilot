@@ -5,6 +5,7 @@ using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.RemoverSessao;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
 

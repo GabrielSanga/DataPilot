@@ -5,6 +5,7 @@ using DataPilot.Core.Persistence;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
 using DataPilot.Wpf.Features.RemoverSessao;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 namespace DataPilot.Tests.Features.RemoverSessao;
 
@@ -69,7 +70,7 @@ public class CancelarLancamentoTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
         dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, "ajuste", Base);
-        Assert.True(dados.VincularPorLancamento(PedidoVinculo.Criar(ApoioVinculoAutomatico.Codex(S1, Base)).Valor!, "CHG-142", "Faturamento", L1, Base.AddMinutes(1)).Ok);
+        Assert.True(VinculoAutomatico.VincularPorLancamento(dados, PedidoVinculo.Criar(ApoioVinculoAutomatico.Codex(S1, Base)).Valor!, "CHG-142", "Faturamento", L1, Base.AddMinutes(1)).Ok);
         var antes = File.ReadAllBytes(dados.Caminho);
 
         Assert.True(new RemoverSessaoService(dados).CancelarLancamento(L1).Ok);

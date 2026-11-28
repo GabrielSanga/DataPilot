@@ -2,8 +2,11 @@ using DataPilot.Core.Linking;
 using DataPilot.Core.Models;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-namespace DataPilot.Tests.Linking;
+namespace DataPilot.Tests.Features.Painel.PastaDeStatus;
+
+using Demanda = Core.Models.Demanda;
 
 public class VinculoAutomaticoCorrespondenciaTests
 {
