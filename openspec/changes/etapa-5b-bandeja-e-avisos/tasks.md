@@ -2,7 +2,7 @@
 
 Tarefas marcadas com **[manual]** são executadas pelo usuário, porque exigem a área de trabalho do Windows ou um agente interativo.
 
-## 1. Core
+## 1. Decisão do que notificar
 
 - [ ] 1.1 Implementar a função pura que, a cada retrato, compara o status exibido de cada sessão com o anterior e decide o que notificar: entrada em "precisa de atenção", 2 minutos em "aguardando você", descarte com o painel em foco, abertura sem notificação, repetição dentro de 2 minutos e sessão que vira inativa; cobrir com testes os cenários de "Notificação de sessão que precisa do usuário" e "Limites das notificações", com relógio controlado, e verificar que passam
 - [ ] 1.2 Montar o texto da notificação (uma sessão ou várias, até três listadas) só com dados do arquivo de dados, e o alvo do clique (demanda ou "Não vinculadas"); cobrir com testes os cenários de "Texto da notificação vem do arquivo de dados" e verificar que passam
