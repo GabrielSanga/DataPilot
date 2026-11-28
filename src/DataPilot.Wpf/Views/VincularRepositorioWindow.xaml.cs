@@ -1,6 +1,6 @@
 using System.Windows;
 using DataPilot.Core.OpenSpec;
-using DataPilot.Wpf.Services;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Views;
 
@@ -48,17 +48,17 @@ public partial class VincularRepositorioWindow : Window
     /// <summary>Abre a escolha de pasta. Devolve false se o usuário cancelou; pasta recusada mostra o erro e mantém a anterior.</summary>
     private bool EscolherPasta()
     {
-        var caminho = InteracaoJanelas.EscolherPasta(_raiz, this);
+        var caminho = Dialogos.EscolherPasta(_raiz, this);
         if (caminho is null) return false;
 
         var r = EscolhaDePasta.Validar(_raiz, caminho);
         if (!r.Ok)
         {
-            ErroPasta.Text = r.Erro!;
+            ErroPasta.Text = r.Erro;
             BotaoEscolher.Focus();
             return true;
         }
-        DefinirPasta(r.Pasta!);
+        DefinirPasta(r.Valor);
         return true;
     }
 

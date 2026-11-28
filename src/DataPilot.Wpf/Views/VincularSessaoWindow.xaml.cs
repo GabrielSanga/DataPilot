@@ -1,6 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
-using DataPilot.Wpf.Services;
+using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Views;
 

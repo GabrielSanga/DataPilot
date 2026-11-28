@@ -1,12 +1,12 @@
 ﻿using System.IO;
 using System.Windows;
+using System.Windows.Threading;
+using DataPilot.Core.Display;
 using DataPilot.Core.Models;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
-using DataPilot.Wpf.Services;
-using DataPilot.Wpf.ViewModels;
-using DataPilot.Wpf.Views;
+using DataPilot.Wpf.Features.Painel;
 
 namespace DataPilot.Wpf;
 
@@ -14,7 +14,7 @@ public partial class App : Application
 {
     #region "Variáveis"
 
-    private MainViewModel? _ViewModel;
+    private PainelViewModel? _ViewModel;
 
     #endregion
 
@@ -33,12 +33,12 @@ public partial class App : Application
         var pasta = caminhoSessoes ?? Constantes.PastaStatusPadrao;
         // Falha (sem permissão, caminho inválido) cai no aviso de pasta indisponível do leitor.
         try { Directory.CreateDirectory(pasta); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
-        var dados = new DadosPainel(caminhoTrabalhos ?? DadosPainel.CaminhoPadrao);
+        var dados = new ArquivoDeDados(caminhoTrabalhos ?? ArquivoDeDados.CaminhoPadrao);
         var abertura = new AberturaSessao(dados, new DisparadorContainer(new DisparadorProcesso(), new ExecutorProcesso()), TimeProvider.System);
         var leitorTasks = new LeitorTasks(caminhoFontes ?? Constantes.RaizFontesPadrao);
 
         // Cria a ViewModel principal
-        _ViewModel = new MainViewModel(pasta, TimeProvider.System, Dispatcher, dados, abertura, new InteracaoJanelas(), leitorTasks);
+        _ViewModel = new PainelViewModel(pasta, TimeProvider.System, Dispatcher, dados, abertura, leitorTasks);
 
         // Cria o WPF principal com a ViewModel
         var janela = new MainWindow { DataContext = _ViewModel };
@@ -48,6 +48,9 @@ public partial class App : Application
 
         // Mostra a janela principal
         janela.Show();
+
+        // Só depois de a janela existir há onde mostrar o erro; uma falha antes disso encerra o app.
+        DispatcherUnhandledException += ErroInesperado;
 
         // Inicia os processos da ViewModel
         _ViewModel.Iniciar();
@@ -62,6 +65,19 @@ public partial class App : Application
     #endregion
 
     #region "Métodos (Private)"
+
+    /// <summary>
+    /// Único lugar que captura o que ninguém esperava (bug ou estado impossível) na thread da tela: o painel continua
+    /// aberto, mostra o erro na faixa e relê os dados.
+    /// </summary>
+    private void ErroInesperado(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        e.Handled = true;
+        _ViewModel!.MostrarErro("Ocorreu um erro inesperado e o painel foi recarregado. Confira a lista e tente de novo. "
+            + $"Detalhe: {TextoExibicao.Limpar(e.Exception.Message)}");
+        // shortcut: se a própria releitura for o que falha, o app encerra como antes; tratar aqui se isso acontecer.
+        _ViewModel.Recarregar();
+    }
 
     private static string? LerParametro(string[] args, string nome)
     {

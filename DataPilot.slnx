@@ -4,6 +4,6 @@
     <Project Path="src/DataPilot.Wpf/DataPilot.Wpf.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/DataPilot.Core.Tests/DataPilot.Core.Tests.csproj" />
+    <Project Path="tests/DataPilot.Tests/DataPilot.Tests.csproj" />
   </Folder>
 </Solution>

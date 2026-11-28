@@ -5,6 +5,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="DataPilot.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="../../assets/aviao.png" Link="Assets/aviao.png" />
   </ItemGroup>
 

@@ -59,12 +59,3 @@ public sealed record EstadoDados(bool Disponivel, IReadOnlyList<Demanda> Demanda
 
     public Configuracoes Configuracoes { get; init; } = Configuracoes.Padrao;
 }
-
-public sealed record ResultadoOperacao(bool Ok, string? Mensagem = null)
-{
-    /// <summary>Identificador gerado pela operação (a criação de um trabalho), quando houver.</summary>
-    public string? Id { get; init; }
-
-    public static ResultadoOperacao Sucesso { get; } = new(true);
-    public static ResultadoOperacao Falha(string mensagem) => new(false, mensagem);
-}
