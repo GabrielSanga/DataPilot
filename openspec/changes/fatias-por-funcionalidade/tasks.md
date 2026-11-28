@@ -127,7 +127,7 @@ Regras de todo grupo:
   - os caminhos de `RegrasExibicao` e `IDisparador` → os novos.
 
   Verificar que `grep -rn "MontadorComando\|DadosPainel\|MainViewModel\|IDisparador" openspec/changes/terminal-embutido openspec/changes/etapa-5b-bandeja-e-avisos` não encontra nada e que `openspec validate` passa para as duas
-- [ ] 7.5 Verificação final:
+- [x] 7.5 Verificação final:
   - `dotnet build` sem avisos novos e `dotnet test` verde;
   - comparar a lista de testes com a do `main`: só podem sair testes de código apagado, e só se o mesmo cenário estiver coberto no novo lugar;
   - `grep -rn "IInteracao\|IDisparador\|IExecutorProcesso\|ResultadoOperacao\|Alterar(\|Func<string, string?>" src` não encontra nada;
