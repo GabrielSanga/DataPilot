@@ -25,7 +25,7 @@ Regras de todo grupo:
 
   O namespace segue a pasta. Verificar que `dotnet build` passa e que o app abre com o tema aplicado
 - [x] 1.6 Criar o handler global em `App.xaml.cs` (`DispatcherUnhandledException`): ele mostra o erro na faixa do painel (`MostrarErro`), chama `Recarregar` e marca `Handled = true`. A mensagem diz o que aconteceu e que o painel foi recarregado, seguindo as regras de texto de `padroes-de-interface`. Verificar com `dotnet build`
-- [ ] 1.7 **[manual]** Pôr uma exceção provisória num command síncrono ("Excluir") e noutro assíncrono ("Retomar") e conferir que a faixa aparece, o painel continua aberto e a lista é recarregada. Depois, retirar a exceção e conferir com `git diff` que ela não ficou no código
+- [x] 1.7 **[manual]** Pôr uma exceção provisória num command síncrono ("Excluir") e noutro assíncrono ("Retomar") e conferir que a faixa aparece, o painel continua aberto e a lista é recarregada. Depois, retirar a exceção e conferir com `git diff` que ela não ficou no código
 - [x] 1.8 Acrescentar ao `docs/arquitetura.md` a seção "Organização por funcionalidade", com a regra de onde cada código mora, o `partial` por funcionalidade, a edição com `using`, o padrão de erro e os dois níveis de validação. Verificar que os nomes citados existem no código
 
 ## 2. Piloto: Configurações
