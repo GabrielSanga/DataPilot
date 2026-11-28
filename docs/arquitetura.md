@@ -88,10 +88,9 @@ Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiáv
 | `Validation` | `ValidadorEntrada`: regras e mensagens de pasta, rótulo, título, change e identificadores. |
 | `Monitoring` | `MonitorPasta` e `LeitorPasta` leem a pasta de status; `ValidadorStatus` valida cada arquivo. |
 | `Persistence` | `ArquivoDeDados` (partial por assunto) e a `Edicao`: leem e gravam o `demandas.json` como árvore JSON, preservando campos desconhecidos. Só carrega sessões e lançamentos com `execucao` igual a `container`; os demais continuam no arquivo. |
-| `Linking` | `VinculoAutomatico` liga sessões a lançamentos pendentes; `PedidoVinculo` e `RegrasVinculo` cuidam do vínculo manual. |
+| `Linking` | `VinculoAutomatico` liga sessões a lançamentos pendentes; `PedidoVinculo` (só agente e identificador cruzam do arquivo de status) e `RegrasVinculo`. |
 | `Display` | `VisaoAgrupada` monta a visão; `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `TextoExibicao` são regras de tela. |
 | `OpenSpec` | Progresso das changes (`LocalizadorTasks`, `LeitorTasks`, `ContadorTarefas`) e validação da pasta escolhida (`EscolhaDePasta`). |
-| `Sessions` | `AberturaSessao` abre e retoma sessões; `MontadorComando` monta o comando do `docker exec`; `DisparadorContainer` confere e inicia o container antes de o `DisparadorProcesso` (`Disparo.cs`) abrir o terminal. |
 
 ## WPF (`src/DataPilot.Wpf`): liga tela e Core
 
@@ -101,8 +100,10 @@ Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiáv
 | `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
 | `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs` (inclusive o Ctrl+N), `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `PainelViewModel.Repositorio.cs`, `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
+| `Features/AbrirSessao` | Abrir e retomar sessões: `PainelViewModel.AbrirSessao.cs`, `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) é a única interface, trocada por um falso nos testes. |
+| `Features/VincularSessao` | Vincular uma sessão a um trabalho: `PainelViewModel.VincularSessao.cs`, `VincularSessaoWindow`, `VincularSessaoViewModel` e `VincularSessaoService`. |
+| `Features/RemoverSessao` | Excluir uma sessão e cancelar um lançamento: `PainelViewModel.RemoverSessao.cs` (com as confirmações) e `RemoverSessaoService`. |
 | `Compartilhado` | `Dialogos` (perguntas e diálogos), `DialogoViewModel`, `ConfirmacaoWindow`, `SincronizacaoColecao`, `TodosVerdadeiros` e o tema (`Tema.xaml`). |
-| `Views` | Diálogos que ainda não foram para a pasta da funcionalidade. Os que gravam ainda recebem do painel o callback `aplicar`. |
 
 ## Container (`docker/`)
 

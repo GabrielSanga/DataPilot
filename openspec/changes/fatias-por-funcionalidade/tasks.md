@@ -96,7 +96,7 @@ Regras de todo grupo:
   - com o Docker parado, conferir a mensagem na faixa.
 
   Comparar com o `main`
-- [ ] 5.9 Atualizar o mapa de pastas do `docs/arquitetura.md` com `AbrirSessao`, `VincularSessao` e `RemoverSessao`. Verificar que os caminhos citados existem
+- [x] 5.9 Atualizar o mapa de pastas do `docs/arquitetura.md` com `AbrirSessao`, `VincularSessao` e `RemoverSessao`. Verificar que os caminhos citados existem
 
 ## 6. Painel
 
