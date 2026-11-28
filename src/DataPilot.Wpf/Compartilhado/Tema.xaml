@@ -406,6 +406,8 @@
         <Setter Property="Padding" Value="7,5"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <!-- O erro de campo aparece num texto abaixo dele, sem o contorno que o WPF desenharia por cima. -->
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">

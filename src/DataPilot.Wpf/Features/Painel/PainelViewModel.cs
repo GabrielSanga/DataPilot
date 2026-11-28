@@ -75,15 +75,8 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
 
     public void AbrirConfiguracoes()
-    {
-        var estado = _dados.Carregar();
-        var semSalvar = estado.Disponivel ? null : $"Não é possível salvar: o arquivo de dados está ilegível ({TextoExibicao.Limpar(estado.Erro ?? "")}).";
-        Dialogos.Mostrar(new ConfiguracoesWindow(_pastaStatus, estado.Configuracoes, semSalvar, c =>
-        {
-            var r = new ConfiguracoesService(_dados).Salvar(c);
-            return r.Ok ? null : r.Erro;
-        }));
-    }
+        => Dialogos.Mostrar(new ConfiguracoesWindow(
+            new ConfiguracoesViewModel(new ConfiguracoesService(_dados), _pastaStatus, _dados.Carregar())));
 
     // -------------------- DEMANDA -------------------------- \\
 
