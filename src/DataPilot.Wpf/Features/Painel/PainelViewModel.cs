@@ -92,11 +92,8 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeVincularRepositorio(demanda)) return;
 
-        var vinculou = Dialogos.Mostrar(new VincularRepositorioWindow(_leitorTasks.Raiz, null, null, (pasta, change) =>
-        {
-            var r = new RepositorioService(_dados).Vincular(demanda.Id, pasta, change);
-            return r.Ok ? null : r.Erro;
-        }));
+        var vinculou = Dialogos.Mostrar(new VincularRepositorioWindow(
+            new VincularRepositorioViewModel(new RepositorioService(_dados), _leitorTasks.Raiz, demanda.Id)));
         if (vinculou) Recarregar();
     }
 
@@ -121,11 +118,8 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         if (!DadosDisponiveis) return;
         var demanda = _estadoDados.Demandas.FirstOrDefault(d => string.Equals(d.Id, card.DemandaId, StringComparison.OrdinalIgnoreCase));
         var atual = demanda?.Repositorios.FirstOrDefault(r => string.Equals(r.Pasta, card.Pasta, StringComparison.OrdinalIgnoreCase))?.OpenspecChange;
-        var trocou = Dialogos.Mostrar(new VincularRepositorioWindow(_leitorTasks.Raiz, card.Pasta, atual, (pasta, change) =>
-        {
-            var r = new RepositorioService(_dados).TrocarChange(card.DemandaId, pasta, change);
-            return r.Ok ? null : r.Erro;
-        }));
+        var trocou = Dialogos.Mostrar(new VincularRepositorioWindow(new VincularRepositorioViewModel(
+            new RepositorioService(_dados), _leitorTasks.Raiz, card.DemandaId, card.Pasta, atual)));
         if (trocou) Recarregar();
     }
 

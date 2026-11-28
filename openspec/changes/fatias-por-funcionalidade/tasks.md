@@ -56,7 +56,7 @@ Regras de todo grupo:
 
 - [x] 4.1 Criar `Features/Repositorio/RepositorioService` com `Vincular`, `TrocarChange` e `Remover`, movendo o `partial` de repositórios do `ArquivoDeDados` e revalidando a pasta e a change. Mover `ChangeNoRepositorioTests` e os testes de repositório de `DadosPainelTests` chamando o Service. Verificar que passam com as mesmas asserções e que o `partial` de repositórios não existe mais
 - [x] 4.2 Mover `ChangesDoRepositorio` e os testes dele para `Features/Repositorio`. Verificar com `dotnet test`
-- [ ] 4.3 Criar `VincularRepositorioViewModel` com a lógica que hoje está no code-behind:
+- [x] 4.3 Criar `VincularRepositorioViewModel` com a lógica que hoje está no code-behind:
   - escolher a pasta por `Dialogos.EscolherPasta` e `EscolhaDePasta.Validar`, com o erro junto do campo;
   - listar as changes, com "Nenhuma" e a change atual mantida;
   - o `Salvar` pelo roteiro.
