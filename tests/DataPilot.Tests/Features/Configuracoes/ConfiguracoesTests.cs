@@ -1,8 +1,12 @@
 using System.Text.Json.Nodes;
 using DataPilot.Core.Models;
 using DataPilot.Tests.Helpers;
+using DataPilot.Tests.Persistence;
+using DataPilot.Wpf.Features.Configuracoes;
 
-namespace DataPilot.Tests.Persistence;
+namespace DataPilot.Tests.Features.Configuracoes;
+
+using Configuracoes = Core.Models.Configuracoes;
 
 public class ConfiguracoesTests
 {
@@ -40,7 +44,7 @@ public class ConfiguracoesTests
         var (dados, pasta, caminho) = DadosPainelTests.Novo("{ não é json");
         using var _ = pasta;
         Assert.Equal(Configuracoes.Padrao, dados.Carregar().Configuracoes);
-        Assert.False(dados.SalvarConfiguracoes(Configuracoes.Padrao).Ok);
+        Assert.False(new ConfiguracoesService(dados).Salvar(Configuracoes.Padrao).Ok);
         Assert.Equal("{ não é json", File.ReadAllText(caminho));
     }
 
@@ -52,7 +56,7 @@ public class ConfiguracoesTests
         using var _ = pasta;
         var novas = new Configuracoes("agente_1");
 
-        Assert.True(dados.SalvarConfiguracoes(novas).Ok);
+        Assert.True(new ConfiguracoesService(dados).Salvar(novas).Ok);
 
         Assert.Equal(novas, dados.Carregar().Configuracoes);
         var raiz = JsonNode.Parse(File.ReadAllText(caminho))!.AsObject();
@@ -67,7 +71,7 @@ public class ConfiguracoesTests
     {
         var (dados, pasta, caminho) = DadosPainelTests.Novo();
         using var _ = pasta;
-        Assert.False(dados.SalvarConfiguracoes(new Configuracoes(container)).Ok);
+        Assert.False(new ConfiguracoesService(dados).Salvar(new Configuracoes(container)).Ok);
         Assert.False(File.Exists(caminho));
     }
 }

@@ -104,6 +104,13 @@ public sealed partial class ArquivoDeDados(string caminho)
         return null;
     }
 
+    /// <summary>Container ausente ou inválido vale o padrão.</summary>
+    private static Configuracoes ExtrairConfiguracoes(JsonObject raiz)
+    {
+        var container = raiz["configuracoes"] is JsonObject c ? Texto(c, "container") : null;
+        return ValidadorEntrada.ContainerValido(container) ? new Configuracoes(container!) : Configuracoes.Padrao;
+    }
+
     private static List<Demanda> Extrair(JsonObject raiz)
     {
         var resultado = new List<Demanda>();

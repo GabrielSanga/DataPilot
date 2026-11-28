@@ -5,6 +5,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Tests.Helpers;
+using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Core.Validation;
 
 namespace DataPilot.Tests.Sessions;
@@ -141,7 +142,7 @@ public class AberturaContainerTests
         Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null).Ok);
         Assert.Single(Repo(dados).Lancamentos);
 
-        dados.SalvarConfiguracoes(new Configuracoes("agente_1"));
+        new ConfiguracoesService(dados).Salvar(new Configuracoes("agente_1"));
         Assert.True(abertura.ReabrirLancamento(Id).Ok);
         Assert.Equal("agente_1", disparador.Comandos[1].Container);
     }
@@ -152,7 +153,7 @@ public class AberturaContainerTests
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
         Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
-        dados.SalvarConfiguracoes(new Configuracoes("outro"));
+        new ConfiguracoesService(dados).Salvar(new Configuracoes("outro"));
 
         Assert.True(abertura.Retomar(Repo(dados).Sessoes.Single()).Ok);
 

@@ -14,6 +14,7 @@ using DataPilot.Core.Persistence;
 using DataPilot.Core.Sessions;
 using DataPilot.Core.Validation;
 using DataPilot.Wpf.Compartilhado;
+using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Wpf.Features.Painel.Itens;
 using DataPilot.Wpf.Views;
 
@@ -79,7 +80,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         var semSalvar = estado.Disponivel ? null : $"Não é possível salvar: o arquivo de dados está ilegível ({TextoExibicao.Limpar(estado.Erro ?? "")}).";
         Dialogos.Mostrar(new ConfiguracoesWindow(_pastaStatus, estado.Configuracoes, semSalvar, c =>
         {
-            var r = _dados.SalvarConfiguracoes(c);
+            var r = new ConfiguracoesService(_dados).Salvar(c);
             return r.Ok ? null : r.Erro;
         }));
     }
