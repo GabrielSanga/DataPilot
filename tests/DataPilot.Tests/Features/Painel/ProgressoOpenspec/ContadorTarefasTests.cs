@@ -1,6 +1,7 @@
 using DataPilot.Core.OpenSpec;
+using DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
-namespace DataPilot.Tests.OpenSpec;
+namespace DataPilot.Tests.Features.Painel.ProgressoOpenspec;
 
 public sealed class ContadorTarefasTests
 {

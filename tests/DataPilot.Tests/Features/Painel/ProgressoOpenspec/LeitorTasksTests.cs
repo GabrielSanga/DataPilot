@@ -4,8 +4,9 @@ using DataPilot.Core.Models;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Persistence;
+using DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
-namespace DataPilot.Tests.OpenSpec;
+namespace DataPilot.Tests.Features.Painel.ProgressoOpenspec;
 
 public sealed class LeitorTasksTests : IDisposable
 {

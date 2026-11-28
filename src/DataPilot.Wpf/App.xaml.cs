@@ -8,6 +8,7 @@ using DataPilot.Core.Persistence;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Painel;
+using DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
 namespace DataPilot.Wpf;
 

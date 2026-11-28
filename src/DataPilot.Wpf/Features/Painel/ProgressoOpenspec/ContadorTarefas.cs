@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace DataPilot.Core.OpenSpec;
+namespace DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
 /// <summary>Tarefas concluídas e total de um <c>tasks.md</c>.</summary>
 public sealed record ContagemTarefas(int Concluidas, int Total);

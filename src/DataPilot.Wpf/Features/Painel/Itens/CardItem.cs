@@ -6,6 +6,7 @@ using DataPilot.Core.Models;
 using DataPilot.Core.OpenSpec;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Painel.Visao;
+using DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
 namespace DataPilot.Wpf.Features.Painel.Itens;
 
