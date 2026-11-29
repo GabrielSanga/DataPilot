@@ -17,7 +17,7 @@ public class RegistroDeSessaoTests
 
     private static PedidoVinculo Pedido(string id, Agente agente = Agente.Claude) => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
 
-    private static AbrirSessaoService Servico(ArquivoDeDados dados, string id = Id1, bool terminalFalha = false) => new(dados, new ProcessosFalso { Falhar = terminalFalha }, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(id));
+    private static AbrirSessaoService Servico(ArquivoDeDados dados, string id = Id1, bool terminalFalha = false) => new(dados, new ProcessosFalso(), new TerminaisFalso { Falhar = terminalFalha }, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(id));
 
     // ---------- Registro de sessões ----------
 

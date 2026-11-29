@@ -14,6 +14,16 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Versão exata: atualizar exige a revisão descrita em docs/desenvolvimento.md. -->
+    <PackageReference Include="CI.Microsoft.Terminal.Wpf" Version="[1.25.260303002]" />
+    <PackageReference Include="EasyWindowsTerminalControl" Version="[1.0.38]" />
+    <PackageReference Include="Microsoft.Windows.Console.ConPTY" Version="[1.25.261109001]" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <!-- O pacote do controle não traz o OpenConsole.exe, e o conpty.dll só o acha na própria pasta. -->
+  <ItemGroup>
+    <None Include="$(PkgMicrosoft_Windows_Console_ConPTY)\build\native\runtimes\x64\OpenConsole.exe" Link="runtimes\win-x64\native\OpenConsole.exe" Condition="'$(RuntimeIdentifier)' == ''" CopyToOutputDirectory="Always" Visible="false" />
+    <None Include="$(PkgMicrosoft_Windows_Console_ConPTY)\build\native\runtimes\x64\OpenConsole.exe" Link="OpenConsole.exe" Condition="'$(RuntimeIdentifier)' != ''" CopyToOutputDirectory="Always" Visible="false" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -22,6 +32,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <AssemblyName>DataPilot</AssemblyName>
     <ApplicationIcon>../../assets/datapilot.ico</ApplicationIcon>
   </PropertyGroup>

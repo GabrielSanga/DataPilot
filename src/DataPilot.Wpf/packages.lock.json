@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "CI.Microsoft.Terminal.Wpf": {
+        "type": "Direct",
+        "requested": "[1.25.260303002, 1.25.260303002]",
+        "resolved": "1.25.260303002",
+        "contentHash": "lz6dPTjumMvFKUdTvYa1WdlFHe3gTziWZuY4PC/1vThduVIOPMH89+bIrSs2/C5V1gdPuXwVWZV9+0Rn0BRa0Q=="
+      },
+      "CommunityToolkit.Mvvm": {
+        "type": "Direct",
+        "requested": "[8.4.2, )",
+        "resolved": "8.4.2",
+        "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
+      },
+      "EasyWindowsTerminalControl": {
+        "type": "Direct",
+        "requested": "[1.0.38, 1.0.38]",
+        "resolved": "1.0.38",
+        "contentHash": "Z6CKc8sKvgLC97YyyyZxC1lpVJG38plWupz1gmaeD4a4/NeFE9C5Nna8RePkwWNJnY3cFMhOSfbGgODFfsw29Q==",
+        "dependencies": {
+          "CI.Microsoft.Terminal.Wpf": "1.25.260303002",
+          "Microsoft.Windows.Console.ConPTY": "1.24.260710001"
+        }
+      },
+      "Microsoft.Windows.Console.ConPTY": {
+        "type": "Direct",
+        "requested": "[1.25.261109001, 1.25.261109001]",
+        "resolved": "1.25.261109001",
+        "contentHash": "FH1MRt/Tp3fbu+9qKs02YPZC5I7x5gx/1MmARdiHHAmkjklDdpIDgfwW1A3d70LbeIgx5KgMcLjzipwbquKViw=="
+      },
+      "datapilot.core": {
+        "type": "Project"
+      }
+    },
+    "net10.0-windows7.0/win-x64": {
+      "CI.Microsoft.Terminal.Wpf": {
+        "type": "Direct",
+        "requested": "[1.25.260303002, 1.25.260303002]",
+        "resolved": "1.25.260303002",
+        "contentHash": "lz6dPTjumMvFKUdTvYa1WdlFHe3gTziWZuY4PC/1vThduVIOPMH89+bIrSs2/C5V1gdPuXwVWZV9+0Rn0BRa0Q=="
+      },
+      "Microsoft.Windows.Console.ConPTY": {
+        "type": "Direct",
+        "requested": "[1.25.261109001, 1.25.261109001]",
+        "resolved": "1.25.261109001",
+        "contentHash": "FH1MRt/Tp3fbu+9qKs02YPZC5I7x5gx/1MmARdiHHAmkjklDdpIDgfwW1A3d70LbeIgx5KgMcLjzipwbquKViw=="
+      }
+    }
+  }
+}

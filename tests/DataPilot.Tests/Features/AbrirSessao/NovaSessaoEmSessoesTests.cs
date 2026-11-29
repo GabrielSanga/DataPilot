@@ -11,12 +11,12 @@ public class NovaSessaoEmSessoesTests
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
     private const string IdOutro = "11111111-2222-3333-4444-555555555555";
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var pasta = new PastaTemporaria();
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
-        var disparador = new ProcessosFalso();
-        var abertura = new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo));
+        var disparador = new TerminaisFalso();
+        var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo));
         return (abertura, dados, disparador, pasta);
     }
 
@@ -33,7 +33,7 @@ public class NovaSessaoEmSessoesTests
         Assert.Equal("Estoque", repo.Pasta);
         Assert.Equal(IdFixo, Assert.Single(repo.Sessoes).SessionId);
         var comando = Assert.Single(disparador.Comandos);
-        Assert.Equal("Claude · Estoque · teste", comando.Argumentos[4]);
+        Assert.Equal("Claude · Estoque · teste", comando.Titulo);
     }
 
     [Fact]
@@ -66,8 +66,9 @@ public class NovaSessaoEmSessoesTests
 
         var s = dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes.Single();
         Assert.Equal(IdOutro, s.SessionId);
-        var args = Assert.Single(disparador.Comandos).Argumentos;
-        Assert.Equal("Codex · Faturamento", args[4]);
+        var comando = Assert.Single(disparador.Comandos);
+        var args = comando.Argumentos;
+        Assert.Equal("Codex · Faturamento", comando.Titulo);
         Assert.Equal(["--repo", "Faturamento", "--sessao", IdOutro, "--modo", "retomar"], args.TakeLast(6));
     }
 
@@ -76,7 +77,7 @@ public class NovaSessaoEmSessoesTests
     {
         var (_, dados, _, pasta) = Novo();
         using var _p = pasta;
-        var abertura = new AbrirSessaoService(dados, new ProcessosFalso { Falhar = true }, new RelogioFalso(Fabrica.Agora));
+        var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso { Falhar = true }, new RelogioFalso(Fabrica.Agora));
         var pedido = PedidoVinculo.Criar(new Sessao(Agente.Claude, IdOutro, "/workspace/F", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
         Assert.False(abertura.RetomarNaoRegistrada(pedido, "F").Ok);
         Assert.Empty(dados.Carregar().Demandas.SelectMany(d => d.Repositorios).SelectMany(r => r.Sessoes));

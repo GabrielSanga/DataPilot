@@ -6,7 +6,7 @@
 
 ## Resumo e status
 
-O Painel de Demandas é um app desktop em WPF (.NET) que organiza sessões do Claude Code e do Codex por **demanda**, mostra o status de cada sessão e o progresso do OpenSpec, e abre ou retoma as sessões em abas do Windows Terminal. Os agentes rodam num container Docker isolado.
+O Painel de Demandas é um app desktop em WPF (.NET) que organiza sessões do Claude Code e do Codex por **demanda**, mostra o status de cada sessão e o progresso do OpenSpec, e abre ou retoma as sessões em terminais dentro do próprio painel. Os agentes rodam num container Docker isolado.
 
 **Status atual:** painel construído; os agentes rodam só no container.
 
@@ -30,12 +30,11 @@ Dores atuais:
 1. Agrupar sessões por demanda, com uma demanda podendo envolver vários repositórios.
 2. Mostrar o status de cada sessão (ativa, executando, aguardando você, precisa de atenção, encerrada, inativa) para Claude Code e Codex.
 3. Mostrar o progresso da change do OpenSpec de cada demanda (tarefas concluídas / total).
-4. Abrir uma nova sessão ou retomar uma existente com um clique, numa aba do Windows Terminal já no repositório certo, rodando no container.
+4. Abrir uma nova sessão ou retomar uma existente com um clique, num terminal do próprio painel, já no repositório certo, rodando no container.
 5. Avisar com notificação do Windows quando uma sessão precisar de atenção.
 
 ### Fora do escopo do MVP
 
-- Terminal embutido dentro do painel.
 - Banco de dados, serviço em segundo plano ou API.
 - Custo e tokens por sessão, histórico, relatórios.
 - Acesso web ou pelo celular.
@@ -55,7 +54,7 @@ Dores atuais:
 |---|---|---|
 | Unidade principal | Demanda (pode ter vários repositórios) | É como o trabalho acontece; nenhuma ferramenta pronta organiza assim |
 | Interface | App desktop WPF (.NET 8) | Stack do usuário; Windows; MVVM com CommunityToolkit.Mvvm |
-| Papel do painel | Painel + lançador; terminal externo (Windows Terminal) | Embutir terminal (ConPTY + xterm.js) consumiria a maior parte do esforço |
+| Papel do painel | Painel + lançador, com o terminal dentro dele (ConPTY) | No começo o terminal era externo (Windows Terminal), por esforço; virou embutido para não voltar a procurar entre abas soltas |
 | Agentes | Claude Code e Codex | Os dois têm hooks com payload parecido (`session_id`, `cwd`, `hook_event_name`) |
 | Status | Hooks gravam arquivos; o painel lê | Confiável e simples; não depende de interpretar a tela do terminal |
 | Persistência | Arquivos JSON (um por sessão + `demandas.json`) | Sem banco, sem serviço, sem concorrência entre sessões |
@@ -109,13 +108,13 @@ O painel só lê o que os agentes escrevem; os agentes rodam isolados.
         | Abrir                                                         |
         v                                                               |
   +------------------+              docker exec                +------------------+
-  | Windows Terminal |---------------------------------------->| abrir.sh         |
-  | uma aba por      |                                         | valida e inicia  |
-  | sessao           |                                         | o agente         |
+  | Terminal do      |---------------------------------------->| abrir.sh         |
+  | painel: uma aba  |                                         | valida e inicia  |
+  | por sessao       |                                         | o agente         |
   +------------------+                                         +------------------+
 ```
 
-O painel lê a pasta de status e o `tasks.md`, mas monta comandos só a partir do `demandas.json`. O único caminho do painel até os agentes é a aba do Windows Terminal com `docker exec`, que chama o `abrir.sh`.
+O painel lê a pasta de status e o `tasks.md`, mas monta comandos só a partir do `demandas.json`. O único caminho do painel até os agentes é o terminal do painel com `docker exec`, que chama o `abrir.sh`.
 
 ## Modelo de dados e contratos
 
@@ -183,7 +182,7 @@ O progresso vem de `<raiz>\<pasta>\openspec\changes\<openspecChange>\tasks.md`: 
 
 ## Interface
 
-O painel é uma janela WPF que organiza e lança; os agentes rodam em abas de uma janela própria do Windows Terminal.
+O painel é uma janela WPF que organiza e lança; os agentes rodam em terminais dentro dela, em abas ao lado do detalhe do trabalho.
 
 ### Janela do painel
 
@@ -196,12 +195,12 @@ O painel é uma janela WPF que organiza e lança; os agentes rodam em abas de um
 ### Botão "Abrir" / "Nova sessão"
 
 ```
-wt -w painel nt --title "CHG-142 · Faturamento" --suppressApplicationTitle docker exec --interactive --tty datapilot-agente /opt/painel/abrir.sh --agente claude --repo Faturamento --sessao <guid> --modo retomar
+docker exec --interactive --tty datapilot-agente /opt/painel/abrir.sh --agente claude --repo Faturamento --sessao <guid> --modo retomar
 ```
 
-- `-w painel` junta todas as abas dos agentes numa janela separada dos terminais do dia a dia.
-- O painel monta a linha apenas com valores do `demandas.json`, passados como argumentos separados (`ProcessStartInfo.ArgumentList`), nunca concatenando texto vindo de arquivos de status.
-- **Limitação:** o Windows Terminal não permite focar uma aba já aberta. Se a sessão estiver ativa, o painel avisa "já aberta no terminal" e pede confirmação antes de abrir outra aba.
+- O painel inicia o `docker` direto num pseudoconsole, sem shell, e mostra o terminal numa aba com o título da sessão (por exemplo, "CHG-142 · Faturamento").
+- O painel monta a linha apenas com valores do `demandas.json`, nunca com texto vindo de arquivos de status; nenhum argumento pode ter espaço nem aspas.
+- **Uma aba por sessão:** retomar uma sessão cujo terminal está em execução no painel mostra a aba dela, sem abrir outra.
 
 **Stack sugerida:** .NET 8, WPF, CommunityToolkit.Mvvm, System.Text.Json, `FileSystemWatcher` com releitura periódica a cada 5 s como garantia, um pacote de notificações/ícone de bandeja para WPF (ex.: Hardcodet.NotifyIcon.Wpf).
 
@@ -254,7 +253,7 @@ O painel roda no Windows, com acesso aos servidores da empresa. Nada escrito pel
 ```
 Leia o docs/PRD.md e o docs/arquitetura.md. Eles descrevem o DataPilot, um app WPF (.NET) que organiza
 sessões do Claude Code e do Codex por demanda, lê status gravado por hooks e abre as
-sessões no Windows Terminal, dentro de um container Docker.
+sessões em terminais dentro do painel, rodando num container Docker.
 
 Antes de escrever código:
 1. Siga os contratos da seção "Modelo de dados e contratos" sem mudar nomes de campos.

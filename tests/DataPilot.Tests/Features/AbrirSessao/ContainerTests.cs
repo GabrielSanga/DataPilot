@@ -24,11 +24,12 @@ public class ComandoTerminalContainerTests
     public void Claude_novo_no_container()
     {
         var c = Novo("Faturamento");
-        Assert.Equal("wt.exe", c.Executavel);
+        Assert.Equal("docker", c.Executavel);
         Assert.Equal("datapilot-agente", c.Container);
-        Assert.Equal(["-w", "painel", "nt", "--title"], c.Argumentos.Take(4));
-        Assert.Equal(["--suppressApplicationTitle", "docker", "exec", "--interactive", "--tty", "datapilot-agente",
-            "/opt/painel/abrir.sh", "--agente", "claude", "--repo", "Faturamento", "--sessao", Id, "--modo", "novo"], c.Argumentos.Skip(5));
+        Assert.Equal(Id, c.SessaoId);
+        Assert.Equal(["exec", "--interactive", "--tty", "datapilot-agente",
+            "/opt/painel/abrir.sh", "--agente", "claude", "--repo", "Faturamento", "--sessao", Id, "--modo", "novo"], c.Argumentos);
+        Assert.Equal($"docker exec --interactive --tty datapilot-agente /opt/painel/abrir.sh --agente claude --repo Faturamento --sessao {Id} --modo novo", c.LinhaDeComando);
     }
 
     [Fact]
@@ -103,11 +104,11 @@ public class AberturaContainerTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        var disparador = new ProcessosFalso();
-        return (new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id)), dados, disparador, pasta);
+        var disparador = new TerminaisFalso();
+        return (new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id)), dados, disparador, pasta);
     }
 
     private static RepositorioCadastrado Repo(ArquivoDeDados d, string demanda = "CHG-142") => d.Carregar().Demandas.Single(x => x.Id == demanda).Repositorios.Single();
@@ -194,7 +195,7 @@ public class FalhaNaVerificacaoTests
         using var _ = pasta;
         var processos = new ProcessosFalso(() => new ResultadoProcesso(1, "", "No such container"));
 
-        var r = new AbrirSessaoService(dados, processos, new RelogioFalso(Fabrica.Agora)).Nova("CHG-142", "Faturamento", agente, null);
+        var r = new AbrirSessaoService(dados, processos, new TerminaisFalso(), new RelogioFalso(Fabrica.Agora)).Nova("CHG-142", "Faturamento", agente, null);
 
         Assert.False(r.Ok);
         var repo = dados.Carregar().Demandas.Single().Repositorios.Single();

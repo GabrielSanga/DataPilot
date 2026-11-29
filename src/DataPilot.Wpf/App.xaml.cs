@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
 using DataPilot.Core;
@@ -21,6 +22,9 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Sem as alças herdadas (entrada, saída e erro), o docker do terminal usa o pseudoconsole mesmo com a saída do painel redirecionada.
+        foreach (var alca in new[] { -10, -11, -12 }) SetStdHandle(alca, IntPtr.Zero);
+
         base.OnStartup(e);
 
         // Capturando parâmetros recebidos
@@ -63,6 +67,9 @@ public partial class App : Application
     #endregion
 
     #region "Métodos (Private)"
+
+    [DllImport("kernel32.dll")]
+    private static extern bool SetStdHandle(int alca, IntPtr valor);
 
     private static string? LerParametro(string[] args, string nome)
     {

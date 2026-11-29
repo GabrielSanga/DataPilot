@@ -9,7 +9,7 @@ namespace DataPilot.Wpf.Features.Painel;
 
 public sealed partial class PainelViewModel
 {
-    private AbrirSessaoService ServicoDeAbertura => new(_dados, _processos, _relogio);
+    private AbrirSessaoService ServicoDeAbertura => new(_dados, _processos, this, _relogio);
 
     internal async Task NovaSessao(CardItem card)
     {
@@ -40,6 +40,12 @@ public sealed partial class PainelViewModel
     internal async Task Retomar(SessaoItem item)
     {
         if (!DadosDisponiveis) return;
+        // Uma aba por sessão: com o terminal aberto, não há o que verificar nem iniciar.
+        if ((item.Registrada?.SessionId ?? item.Lida?.SessionId) is { } id && Abas.EmExecucaoDaSessao(id) is { } aberta)
+        {
+            Abas.Selecionar(aberta);
+            return;
+        }
 
         if (item.Registrada is { } registrada)
             Concluir(await Task.Run(() => ServicoDeAbertura.Retomar(registrada)));

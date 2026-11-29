@@ -77,7 +77,7 @@ A edição é curta e síncrona: dentro dela não há `await`, Docker nem diálo
 1. O diálogo valida o formato do campo.
 2. Quem grava aplica a regra de negócio e chama de novo a mesma função de formato (`ValidadorEntrada`) antes de gravar ou montar o comando.
 
-Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiável, editável à mão) e a guarda do comando do terminal, que impede `;` nos argumentos.
+Ficam fora dos dois níveis a leitura defensiva dos arquivos (dado não confiável, editável à mão) e a guarda do comando do terminal, que recusa argumento com espaço ou aspas.
 
 ## Core (`src/DataPilot.Core`): regras puras
 
@@ -117,9 +117,10 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 | `Features/Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao`. |
 | `Features/Painel/ProgressoOpenspec` | Progresso das changes: `LocalizadorTasks`, `LeitorTasks` e `ContadorTarefas`. |
 | `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
-| `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs` (inclusive o Ctrl+N), `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
+| `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs` (inclusive o comando do Ctrl+N), `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `PainelViewModel.Repositorio.cs`, `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
-| `Features/AbrirSessao` | Abrir e retomar sessões: `PainelViewModel.AbrirSessao.cs`, `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) é a única interface, trocada por um falso nos testes. |
+| `Features/AbrirSessao` | Abrir e retomar sessões: `PainelViewModel.AbrirSessao.cs`, `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
+| `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras das abas, sem controle WPF), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar), `Colagem` (marca o texto colado para o agente) e `PainelViewModel.Terminais.cs` (abrir, fechar e confirmar). |
 | `Features/VincularSessao` | Vincular uma sessão a um trabalho: `PainelViewModel.VincularSessao.cs`, `VincularSessaoWindow`, `VincularSessaoViewModel` e `VincularSessaoService`. |
 | `Features/RemoverSessao` | Excluir uma sessão e cancelar um lançamento: `PainelViewModel.RemoverSessao.cs` (com as confirmações) e `RemoverSessaoService`. |
 

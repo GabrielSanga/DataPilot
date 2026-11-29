@@ -4,13 +4,18 @@ namespace DataPilot.Wpf.Features.AbrirSessao;
 
 using Configuracoes = Core.Configuracoes;
 
-public sealed record ComandoTerminal(string Executavel, IReadOnlyList<string> Argumentos, string Container)
+public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argumentos, string Container, string? SessaoId)
 {
-    public const string ExecutavelTerminal = "wt.exe";
-    public const string JanelaTerminal = "painel";
     public const string ExecutavelDocker = "docker";
     public const string ScriptAbrirContainer = "/opt/painel/abrir.sh";
     public const int TamanhoMaximoTituloNaAba = 40;
+
+    public IReadOnlyList<string> Argumentos { get; } = SemEspacoNemAspas(Argumentos);
+
+    public string Executavel => ExecutavelDocker;
+
+    // Juntar com espaço só é seguro porque nenhum argumento tem espaço nem aspas.
+    public string LinhaDeComando => string.Join(' ', [Executavel, .. Argumentos]);
 
     public static ComandoTerminal Novo(string demandaId, string? tituloDemanda, RepositorioCadastrado repo, Agente agente, string? sessionId, string? rotulo, Configuracoes? opcoes = null)
     {
@@ -23,7 +28,7 @@ public sealed record ComandoTerminal(string Executavel, IReadOnlyList<string> Ar
 
     public static ComandoTerminal Retomar(SessaoRegistrada sessao, Configuracoes? opcoes = null) => Montar(sessao.DemandaId, sessao.DemandaTitulo, sessao.Agente, sessao.Pasta, sessao.SessionId, "retomar", sessao.Rotulo, opcoes);
 
-    public static string Titulo(string demandaId, string? tituloDemanda, Agente agente, string pasta, string? rotulo)
+    public static string ComporTitulo(string demandaId, string? tituloDemanda, Agente agente, string pasta, string? rotulo)
     {
         var prefixo = RegrasDemanda.EhImplicita(demandaId) ? Agentes.Nome(agente) : TituloNaAba(tituloDemanda);
         var titulo = $"{prefixo} · {TextoExibicao.NomePasta(pasta).Replace(';', ',')}";
@@ -58,21 +63,26 @@ public sealed record ComandoTerminal(string Executavel, IReadOnlyList<string> Ar
 
         var args = new List<string>
         {
-            "-w", JanelaTerminal, "nt",
-            "--title", Titulo(demandaId, tituloDemanda, agente, pasta, rotulo), "--suppressApplicationTitle",
-            ExecutavelDocker, "exec", "--interactive", "--tty", opcoes.Container, ScriptAbrirContainer,
+            "exec", "--interactive", "--tty", opcoes.Container, ScriptAbrirContainer,
             "--agente", Agentes.NoArquivo(agente),
         };
         if (ValidadorEntrada.PastaValida(pasta)) args.AddRange(["--repo", pasta]);
         else
         {
             var destino = LocaisContainer.Traduzir(pasta) ?? throw new ArgumentException(LocaisContainer.MensagemFora);
-            // Em Base64 porque o Windows Terminal reinterpreta a linha (";" separa comandos).
+            // Em Base64 porque é o contrato do abrir.sh para --caminho.
             args.AddRange(["--caminho", Base64(destino)]);
         }
         if (sessionId is not null) args.AddRange(["--sessao", sessionId]);
         args.AddRange(["--modo", modo]);
-        return new ComandoTerminal(ExecutavelTerminal, args, opcoes.Container);
+        return new ComandoTerminal(ComporTitulo(demandaId, tituloDemanda, agente, pasta, rotulo), args, opcoes.Container, sessionId);
+    }
+
+    private static IReadOnlyList<string> SemEspacoNemAspas(IReadOnlyList<string> argumentos)
+    {
+        if (argumentos.FirstOrDefault(a => a.Any(c => char.IsWhiteSpace(c) || c == '"')) is { } recusado)
+            throw new ArgumentException($"Argumento do terminal com espaço ou aspas: {TextoExibicao.Limpar(recusado)}");
+        return argumentos;
     }
 
     private static string Base64(string texto) => Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(texto));

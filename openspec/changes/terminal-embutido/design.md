@@ -159,15 +159,22 @@ O F8 e o "Ir para a próxima", que `padroes-de-interface` e `lista-de-sessoes` a
 
 O `KeyBinding` do Ctrl+N vem para esse mesmo ponto, para obedecer à mesma condição. Dentro do terminal, Tab e as setas ficam com o agente (`InputCapture` do controle).
 
-**Validar primeiro** (tarefa 4.4, logo que o terminal estiver na janela): se essas teclas chegam ao WPF quando o foco está na janela nativa do terminal. Se Ctrl+Tab e Ctrl+Shift+Tab não chegarem, a alternativa é reconhecer essas duas teclas no fluxo de entrada do terminal (`InterceptInputToTermApp`), na sequência do modo de entrada Win32, e tratá-las sem repassá-las ao agente.
+**Verificado** (tarefa 4.4): vale o caminho do `OnPreviewKeyDown`. Com o foco na janela nativa do terminal, Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+N e Ctrl+F chegam a ele, e marcar a tecla como tratada impede que ela chegue ao agente. Para saber se o foco está num terminal, vale a origem do evento estar dentro da `AreaTerminais`, porque o WPF não aponta elemento com foco enquanto a janela nativa o tem. Conferido num programa de teste que manda as teclas à janela nativa e lê o que chega ao container. A alternativa de reconhecer as teclas no fluxo de entrada do terminal não foi necessária.
 
 ### 9. Copiar e colar com o que o controle oferece, completado onde faltar
 
-Primeiro, verificar na tarefa 4.5 o que o `TerminalControl` já faz: seleção com o mouse e o botão direito para copiar ou colar.
+Verificado na tarefa 4.5, no app (o usuário viu que copiar funciona e colar não) e num programa de teste que manda mouse e teclas à janela nativa e confere o que chega ao container:
 
-O que faltar para cumprir o spec fica no `TerminalView`:
-- Ctrl+C com texto selecionado copia para a área de transferência. Sem seleção, a tecla segue para o agente.
-- Ctrl+V cola o texto da área de transferência pelo mesmo caminho que o controle usa no botão direito.
+| Comportamento do requisito | O que o controle já faz | O que o painel completa |
+|---|---|---|
+| Selecionar com o mouse e copiar com Ctrl+C | Seleciona; o botão direito copia a seleção. O Ctrl+C vai para o agente mesmo com seleção. | O `TerminalView` trata o Ctrl+C: com `GetSelectedText()` não vazio, copia e marca a tecla como tratada. |
+| Sem seleção, Ctrl+C vai para o agente | Faz. | Nada: sem seleção, a tecla segue. |
+| Colar com Ctrl+V | Não cola: manda a tecla ao agente. | O `TerminalView` trata o Ctrl+V e entrega o texto a `ITerminalConnection.WriteInput`, o mesmo caminho do botão direito. Sem texto na área de transferência, a tecla segue. |
+| Colar com o botão direito, como uma colagem | Cola o texto cru, sem as marcas de colagem (modo 2004), e cada quebra de linha chega como Enter. | `Colagem` acompanha na saída se o programa ligou o modo 2004 e, no fluxo de entrada, põe o texto colado entre as marcas, sem os caracteres ESC. Vale para o botão direito e o Ctrl+V. |
+
+Para isso, além dos pontos da biblioteca citados nas decisões anteriores, o painel usa `InterceptInputToTermApp`, `InterceptOutputToUITerminal`, `ITerminalConnection.WriteInput` e `TerminalControl.GetSelectedText`. Uma atualização das dependências precisa conferir também esses.
+
+A entrada é tratada como colagem quando tem mais de um caractere e não começa por ESC, porque as teclas chegam como sequências iniciadas por ESC.
 
 ### 10. Alças padrão limpas na inicialização
 

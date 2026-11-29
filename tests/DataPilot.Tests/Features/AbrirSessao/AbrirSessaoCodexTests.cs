@@ -9,11 +9,11 @@ public class AbrirSessaoCodexTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        var disparador = new ProcessosFalso();
-        return (new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
+        var disparador = new TerminaisFalso();
+        return (new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
     }
 
     private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single().Repositorios.Single();
@@ -34,8 +34,8 @@ public class AbrirSessaoCodexTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
         var vistos = -1;
-        var disparador = new ProcessosFalso { AoIniciar = () => vistos = Repo(dados).Lancamentos.Count };
-        new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)).Nova("CHG-142", "Faturamento", Agente.Codex, null);
+        var disparador = new TerminaisFalso { AoAbrir = () => vistos = Repo(dados).Lancamentos.Count };
+        new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)).Nova("CHG-142", "Faturamento", Agente.Codex, null);
         Assert.Equal(1, vistos);
     }
 
@@ -75,7 +75,7 @@ public class AbrirSessaoCodexTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
         var ids = new Queue<Guid>([Guid.Parse(ApoioVinculoAutomatico.L1), Guid.Parse(ApoioVinculoAutomatico.L2)]);
-        var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), ids.Dequeue);
+        var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso(), new RelogioFalso(Fabrica.Agora), ids.Dequeue);
         abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null);
         abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null);
         Assert.Equal(2, Repo(dados).Lancamentos.Count);

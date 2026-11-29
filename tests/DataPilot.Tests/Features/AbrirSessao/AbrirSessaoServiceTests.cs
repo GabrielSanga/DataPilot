@@ -10,14 +10,14 @@ public class AbrirSessaoServiceTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, PastaTemporaria Pasta) Novo(bool cadastrar = true)
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, PastaTemporaria Pasta) Novo(bool cadastrar = true)
     {
         var pasta = new PastaTemporaria();
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
         dados.CriarDemanda("CHG-142", "Ajuste NF-e", null, Fabrica.Agora);
         if (cadastrar) new RepositorioService(dados).Vincular("CHG-142", "Faturamento");
-        var disparador = new ProcessosFalso();
-        var abertura = new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo));
+        var disparador = new TerminaisFalso();
+        var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo));
         return (abertura, dados, disparador, pasta);
     }
 
@@ -59,7 +59,7 @@ public class AbrirSessaoServiceTests
         disparador.Falhar = true;
         var r = abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null);
         Assert.False(r.Ok);
-        Assert.Contains("wt.exe", r.Erro);
+        Assert.Contains("Não foi possível abrir o terminal", r.Erro);
         Assert.Empty(dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes);
     }
 

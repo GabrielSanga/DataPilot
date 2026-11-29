@@ -32,7 +32,7 @@ public class ComandoTerminalCaminhoTests
     }
 
     [Fact]
-    public void Titulo_mostra_so_o_nome_da_pasta_sem_ponto_e_virgula() => Assert.Equal("Ajuste · código & cia,v2", ComandoTerminal.Titulo("CHG-142", "Ajuste", Agente.Claude, @"C:\Users\Gabriel Sanga\código & cia;v2", null));
+    public void Titulo_mostra_so_o_nome_da_pasta_sem_ponto_e_virgula() => Assert.Equal("Ajuste · código & cia,v2", ComandoTerminal.ComporTitulo("CHG-142", "Ajuste", Agente.Claude, @"C:\Users\Gabriel Sanga\código & cia;v2", null));
 
     [Fact]
     public void Caminho_invalido_e_recusado() => Assert.Throws<ArgumentException>(() => Args(@"C:\Projetos\..\Windows"));

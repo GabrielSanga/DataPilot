@@ -8,8 +8,6 @@ public sealed record ResultadoProcesso(int Codigo, string Saida, string Erro);
 public interface IProcessos
 {
     ResultadoProcesso Executar(string executavel, IReadOnlyList<string> argumentos, TimeSpan limite);
-
-    void Iniciar(string executavel, IReadOnlyList<string> argumentos);
 }
 
 public sealed class Processos : IProcessos
@@ -30,11 +28,6 @@ public sealed class Processos : IProcessos
             throw new TimeoutException();
         }
         return new ResultadoProcesso(processo.ExitCode, saida.GetAwaiter().GetResult(), erro.GetAwaiter().GetResult());
-    }
-
-    public void Iniciar(string executavel, IReadOnlyList<string> argumentos)
-    {
-        using var processo = Process.Start(Preparar(executavel, argumentos)) ?? throw new Win32Exception($"Não foi possível iniciar {executavel}.");
     }
 
     private static ProcessStartInfo Preparar(string executavel, IReadOnlyList<string> argumentos)

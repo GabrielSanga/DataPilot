@@ -260,6 +260,21 @@
         <Setter Property="Padding" Value="0"/>
     </Style>
 
+    <!-- Aba da faixa de terminais: a marcada (Tag verdadeira) ganha a linha embaixo e o texto em negrito. -->
+    <Style x:Key="MolduraAba" TargetType="Border">
+        <Setter Property="BorderThickness" Value="0,0,0,3"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Padding" Value="0,0,4,2"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource Grafite}"/>
+                <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+                <Setter Property="AutomationProperties.ItemStatus" Value="selecionada"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Botão sobre o alerta: herda a cor do texto do alerta, sem fundo próprio. -->
     <Style x:Key="BotaoNoAlerta" TargetType="Button">
         <!-- O estilo do tema do WPF vale por baixo do nosso e fixa a cor do texto; a do alerta é pedida de forma explícita. -->

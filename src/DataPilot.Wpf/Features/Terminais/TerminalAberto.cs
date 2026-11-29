@@ -1,0 +1,29 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using DataPilot.Wpf.Features.AbrirSessao;
+
+namespace DataPilot.Wpf.Features.Terminais;
+
+public enum EstadoTerminal { Iniciando, EmExecucao, Encerrado, NaoIniciou }
+
+public sealed partial class TerminalAberto(ComandoTerminal comando) : ObservableObject
+{
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Encerrada))]
+    private EstadoTerminal _estado;
+
+    [ObservableProperty] private bool _selecionado;
+
+    public string Titulo => comando.Titulo;
+    public string? SessaoId => comando.SessaoId;
+    public string LinhaDeComando => comando.LinhaDeComando;
+
+    /// <summary>Há (ou está para haver) um processo que fechar a aba encerraria.</summary>
+    public bool Ativo => Estado is EstadoTerminal.Iniciando or EstadoTerminal.EmExecucao;
+
+    public bool Encerrada => Estado == EstadoTerminal.Encerrado;
+
+    /// <summary>A tela, que é quem conhece o processo, encerra ao ouvir.</summary>
+    public event EventHandler? EncerramentoPedido;
+
+    public void Encerrar() => EncerramentoPedido?.Invoke(this, EventArgs.Empty);
+}

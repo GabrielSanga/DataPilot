@@ -88,7 +88,11 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     partial void OnDemandaSelecionadaChanged(DemandaItem? value) => AtualizarProgresso();
 
-    private void SelecionarPorChave(string chave) => DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == chave);
+    private void SelecionarPorChave(string chave)
+    {
+        DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == chave);
+        Abas.MostrarTrabalho();
+    }
 
     private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
 
