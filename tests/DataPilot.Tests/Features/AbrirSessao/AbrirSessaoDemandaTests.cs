@@ -12,7 +12,7 @@ public class AbrirSessaoDemandaTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var pasta = new PastaTemporaria();
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
@@ -20,8 +20,8 @@ public class AbrirSessaoDemandaTests
         dados.CriarDemanda("B", "B", null, Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         new RepositorioService(dados).Vincular("B", "Faturamento");
-        var disparador = new ProcessosFalso();
-        return (new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
+        var disparador = new TerminaisFalso();
+        return (new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class AbrirSessaoDemandaTests
         var s = demandas.Single(d => d.Id == "B").Repositorios.Single().Sessoes.Single();
         Assert.Equal(IdFixo, s.SessionId);
         Assert.Equal("B", s.DemandaId);
-        Assert.Equal("B · Faturamento", Assert.Single(disparador.Comandos).Argumentos[4]);
+        Assert.Equal("B · Faturamento", Assert.Single(disparador.Comandos).Titulo);
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public class AbrirSessaoDemandaTests
         var (abertura, _, disparador, pasta) = Novo();
         using var _ = pasta;
         abertura.Nova("A", "Faturamento", Agente.Claude, "implementação");
-        Assert.Equal("A · Faturamento · implementação", Assert.Single(disparador.Comandos).Argumentos[4]);
+        Assert.Equal("A · Faturamento · implementação", Assert.Single(disparador.Comandos).Titulo);
     }
 
     [Fact]
@@ -81,8 +81,9 @@ public class AbrirSessaoDemandaTests
 
         var sessao = dados.Carregar().Demandas.Single(d => d.Id == "C").Repositorios.Single().Sessoes.Single();
         Assert.True(abertura.Retomar(sessao).Ok);
-        var args = disparador.Comandos.Last().Argumentos;
-        Assert.Equal("Meu trabalho · Faturamento", args[4]);
+        var comando = disparador.Comandos.Last();
+        var args = comando.Argumentos;
+        Assert.Equal("Meu trabalho · Faturamento", comando.Titulo);
         Assert.Equal(["--repo", "Faturamento", "--sessao", IdFixo, "--modo", "retomar"], args.TakeLast(6));
     }
 }

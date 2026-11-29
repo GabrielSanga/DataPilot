@@ -29,7 +29,7 @@ O DataPilot é um painel para Windows que organiza as sessões do **Claude Code*
 - **Trabalhos em vez de abas soltas.** Cada trabalho reúne os repositórios envolvidos e as sessões de IA de cada um.
 - **Status sempre atualizado.** Uma cor por sessão mostra se ela precisa de atenção, aguarda você, está executando, está ativa ou já encerrou.
 - **O que importa primeiro.** O topo da janela conta as sessões que dependem de você.
-- **Abrir e retomar com um clique.** Cada sessão abre numa aba do Windows Terminal, já no repositório certo e com um título que diz de onde ela é.
+- **Abrir e retomar com um clique.** Cada sessão abre num terminal dentro do próprio painel, numa aba ao lado do trabalho, já no repositório certo e com um título que diz de onde ela é.
 - **Progresso do OpenSpec por repositório.** O card de cada repositório mostra a change em andamento e quantas tarefas já foram concluídas.
 - **Sessões avulsas no mesmo lugar.** Conversas iniciadas fora de um trabalho também aparecem, prontas para retomar ou organizar.
 
@@ -91,7 +91,7 @@ Os diálogos são diretos: pedem só o que é necessário e mostram o erro junto
 
 ## Requisitos
 
-- Windows 10 ou 11, com o Windows Terminal
+- Windows 10 ou 11 (x64)
 - Docker Desktop com WSL2: o ambiente já traz o Claude Code e o Codex
 
 A preparação do ambiente está em [docs/instalacao-container.md](docs/instalacao-container.md). A compilação, os dados de exemplo e os roteiros de verificação estão em [docs/desenvolvimento.md](docs/desenvolvimento.md). O mapa do código está em [docs/arquitetura.md](docs/arquitetura.md).

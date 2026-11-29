@@ -1,0 +1,172 @@
+using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.Terminais;
+
+namespace DataPilot.Tests.Features.Terminais;
+
+public class AbasDeTerminalTests
+{
+    private const string Sessao = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
+
+    private static ComandoTerminal Comando(string titulo, string? sessaoId = null) => new(titulo, ["exec"], "datapilot-agente", sessaoId);
+
+    private static AbasDeTerminal Com(params ComandoTerminal[] comandos)
+    {
+        var abas = new AbasDeTerminal();
+        foreach (var comando in comandos) abas.Abrir(comando);
+        return abas;
+    }
+
+    private static string[] Titulos(AbasDeTerminal abas) => [.. abas.Terminais.Select(t => t.Titulo)];
+
+    [Fact]
+    public void Sem_terminais_so_ha_a_aba_trabalho()
+    {
+        var abas = new AbasDeTerminal();
+        Assert.Empty(abas.Terminais);
+        Assert.True(abas.MostrandoTrabalho);
+        abas.Seguinte();
+        abas.Anterior();
+        Assert.True(abas.MostrandoTrabalho);
+    }
+
+    [Fact]
+    public void Abrir_acrescenta_a_aba_no_fim_e_a_mostra()
+    {
+        var abas = Com(Comando("A"), Comando("B"));
+        Assert.Equal(["A", "B"], Titulos(abas));
+        Assert.Same(abas.Terminais[1], abas.Selecionado);
+        Assert.False(abas.MostrandoTrabalho);
+        Assert.Equal([false, true], abas.Terminais.Select(t => t.Selecionado));
+    }
+
+    [Fact]
+    public void Mostrar_trabalho_mantem_os_terminais_abertos()
+    {
+        var abas = Com(Comando("A"));
+        abas.MostrarTrabalho();
+        Assert.True(abas.MostrandoTrabalho);
+        Assert.False(Assert.Single(abas.Terminais).Selecionado);
+    }
+
+    [Fact]
+    public void Sessao_em_execucao_e_localizada_sem_diferenciar_maiusculas()
+    {
+        var abas = Com(Comando("A", Sessao), Comando("B"));
+        Assert.Same(abas.Terminais[0], abas.EmExecucaoDaSessao(Sessao.ToUpperInvariant()));
+        abas.Terminais[0].Estado = EstadoTerminal.EmExecucao;
+        Assert.Same(abas.Terminais[0], abas.EmExecucaoDaSessao(Sessao));
+        abas.Selecionar(abas.Terminais[0]);
+        Assert.Same(abas.Terminais[0], abas.Selecionado);
+        Assert.Equal(2, abas.Terminais.Count);
+    }
+
+    [Fact]
+    public void Abrir_sessao_que_ja_esta_em_execucao_so_mostra_a_aba()
+    {
+        var abas = Com(Comando("A", Sessao), Comando("B"));
+        abas.Abrir(Comando("de novo", Sessao));
+        Assert.Equal(["A", "B"], Titulos(abas));
+        Assert.Same(abas.Terminais[0], abas.Selecionado);
+    }
+
+    [Theory]
+    [InlineData(EstadoTerminal.Encerrado)]
+    [InlineData(EstadoTerminal.NaoIniciou)]
+    public void Retomar_sessao_com_a_aba_parada_ocupa_o_lugar_dela(EstadoTerminal estado)
+    {
+        var abas = Com(Comando("A"), Comando("velha", Sessao), Comando("C"));
+        var velha = abas.Terminais[1];
+        velha.Estado = estado;
+        var encerramentos = 0;
+        velha.EncerramentoPedido += (_, _) => encerramentos++;
+        Assert.Null(abas.EmExecucaoDaSessao(Sessao));
+
+        abas.Abrir(Comando("nova", Sessao));
+
+        Assert.Equal(["A", "nova", "C"], Titulos(abas));
+        Assert.Same(abas.Terminais[1], abas.Selecionado);
+        Assert.False(velha.Selecionado);
+        Assert.Equal(1, encerramentos);
+    }
+
+    [Fact]
+    public void Duas_sessoes_novas_do_codex_ganham_duas_abas()
+    {
+        var abas = Com(Comando("Codex · App"));
+        abas.Terminais[0].Estado = EstadoTerminal.Encerrado;
+        abas.Abrir(Comando("Codex · App"));
+        Assert.Equal(2, abas.Terminais.Count);
+    }
+
+    [Theory]
+    [InlineData(0, null)]
+    [InlineData(1, "A")]
+    [InlineData(2, "B")]
+    public void Fechar_a_aba_a_mostra_mostra_a_da_esquerda(int posicao, string? esperado)
+    {
+        var abas = Com(Comando("A"), Comando("B"), Comando("C"));
+        var fechada = abas.Terminais[posicao];
+        var pediu = false;
+        fechada.EncerramentoPedido += (_, _) => pediu = true;
+        abas.Selecionar(fechada);
+
+        abas.Fechar(fechada);
+
+        Assert.True(pediu);
+        Assert.DoesNotContain(fechada, abas.Terminais);
+        Assert.Equal(esperado, abas.Selecionado?.Titulo);
+    }
+
+    [Fact]
+    public void Fechar_outra_aba_nao_muda_a_que_esta_a_mostra()
+    {
+        var abas = Com(Comando("A"), Comando("B"));
+        abas.Fechar(abas.Terminais[0]);
+        Assert.Equal("B", abas.Selecionado?.Titulo);
+    }
+
+    [Fact]
+    public void Fechar_aba_que_ja_saiu_nao_faz_nada()
+    {
+        var abas = Com(Comando("A"), Comando("B"));
+        var fechada = abas.Terminais[0];
+        abas.Fechar(fechada);
+        abas.Fechar(fechada);
+        abas.Selecionar(fechada);
+        Assert.Equal(["B"], Titulos(abas));
+        Assert.Equal("B", abas.Selecionado?.Titulo);
+    }
+
+    [Fact]
+    public void Seguinte_e_anterior_dao_a_volta_passando_por_trabalho()
+    {
+        var abas = Com(Comando("A"), Comando("B"));
+        abas.MostrarTrabalho();
+        string[] Percorrer(Action passo) => [.. Enumerable.Range(0, 3).Select(_ => { passo(); return abas.Selecionado?.Titulo ?? "Trabalho"; })];
+
+        Assert.Equal(["A", "B", "Trabalho"], Percorrer(abas.Seguinte));
+        Assert.Equal(["B", "A", "Trabalho"], Percorrer(abas.Anterior));
+    }
+
+    [Fact]
+    public void Conta_so_os_terminais_em_execucao()
+    {
+        var abas = Com(Comando("A"), Comando("B"), Comando("C"), Comando("D"));
+        abas.Terminais[1].Estado = EstadoTerminal.EmExecucao;
+        abas.Terminais[2].Estado = EstadoTerminal.Encerrado;
+        abas.Terminais[3].Estado = EstadoTerminal.NaoIniciou;
+        Assert.Equal(2, abas.QuantidadeEmExecucao);
+        Assert.True(abas.Terminais[2].Encerrada);
+        Assert.False(abas.Terminais[3].Encerrada);
+    }
+
+    [Fact]
+    public void Encerrar_todos_avisa_cada_terminal()
+    {
+        var abas = Com(Comando("A"), Comando("B"));
+        var avisados = new List<string>();
+        foreach (var terminal in abas.Terminais) terminal.EncerramentoPedido += (t, _) => avisados.Add(((TerminalAberto)t!).Titulo);
+        abas.EncerrarTodos();
+        Assert.Equal(["A", "B"], avisados);
+    }
+}

@@ -266,9 +266,9 @@ public class DadosPainelTests
         Assert.False(new DemandaService(dados).Desarquivar("A").Ok);
         Assert.False(new RepositorioService(dados).Vincular("A", "X").Ok);
         Assert.False(new RepositorioService(dados).Remover("A", "X").Ok);
-        Assert.False(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).Nova("A", "X", Agente.Claude, null).Ok);
+        Assert.False(new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).Nova("A", "X", Agente.Claude, null).Ok);
         Assert.False(new RemoverSessaoService(dados).Excluir(Agente.Claude, Id1, Fabrica.Agora).Ok);
-        Assert.False(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).RetomarNaoRegistrada(Pedido(Id1), "X").Ok);
+        Assert.False(new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).RetomarNaoRegistrada(Pedido(Id1), "X").Ok);
 
         Assert.Equal(bytes, File.ReadAllBytes(caminho));
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(caminho)!));
@@ -291,7 +291,7 @@ public class DadosPainelTests
         Assert.True(new DemandaService(dados).Arquivar("CHG-2").Ok);
         Assert.True(new DemandaService(dados).Desarquivar("CHG-2").Ok);
         // O terminal não abre: grava o registro e depois o desfaz.
-        Assert.False(new AbrirSessaoService(dados, new ProcessosFalso { Falhar = true }, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id2)).Nova("CHG-1", "A", Agente.Claude, null).Ok);
+        Assert.False(new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso { Falhar = true }, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id2)).Nova("CHG-1", "A", Agente.Claude, null).Ok);
         Assert.True(new RepositorioService(dados).Remover("CHG-2", "B").Ok);
 
         var raiz = JsonNode.Parse(Texto(caminho))!;
@@ -330,7 +330,7 @@ public class DadosPainelTests
         using var _p = pasta;
         dados.CriarDemanda("A", "Implementação", null, Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "X");
-        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).Nova("A", "X", Agente.Claude, "implementação").Ok);
+        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).Nova("A", "X", Agente.Claude, "implementação").Ok);
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(caminho)!));
         var bytes = File.ReadAllBytes(caminho);
         Assert.NotEqual(0xEF, bytes[0]);

@@ -6,16 +6,17 @@ namespace DataPilot.Tests.Features.AbrirSessao;
 
 public class TerminalTests
 {
-    private static readonly ComandoTerminal NoContainer = new("wt.exe", ["nt"], "datapilot-agente");
+    private static readonly ComandoTerminal NoContainer = new("Ajuste · App", ["exec"], "datapilot-agente", null);
 
     private static ResultadoProcesso Ok(string saida = "") => new(0, saida, "");
     private static ResultadoProcesso Erro(string erro) => new(1, "", erro);
 
     private static string Falha(ProcessosFalso processos)
     {
-        var r = new Terminal(processos).Abrir(NoContainer);
+        var terminais = new TerminaisFalso();
+        var r = new Terminal(processos, terminais).Abrir(NoContainer);
         Assert.False(r.Ok);
-        Assert.Empty(processos.Comandos);
+        Assert.Empty(terminais.Comandos);
         return r.Erro!;
     }
 
@@ -23,8 +24,9 @@ public class TerminalTests
     public void Container_em_execucao_abre_direto()
     {
         var processos = new ProcessosFalso(() => Ok("true\n"));
-        Assert.True(new Terminal(processos).Abrir(NoContainer).Ok);
-        Assert.Single(processos.Comandos);
+        var terminais = new TerminaisFalso();
+        Assert.True(new Terminal(processos, terminais).Abrir(NoContainer).Ok);
+        Assert.Same(NoContainer, Assert.Single(terminais.Comandos));
         Assert.Equal(("docker", "inspect --type container --format {{.State.Running}} datapilot-agente", TimeSpan.FromSeconds(10)), Assert.Single(processos.Chamadas));
     }
 
@@ -32,8 +34,9 @@ public class TerminalTests
     public void Container_parado_e_iniciado()
     {
         var processos = new ProcessosFalso(() => Ok("false\n"), () => Ok());
-        Assert.True(new Terminal(processos).Abrir(NoContainer).Ok);
-        Assert.Single(processos.Comandos);
+        var terminais = new TerminaisFalso();
+        Assert.True(new Terminal(processos, terminais).Abrir(NoContainer).Ok);
+        Assert.Same(NoContainer, Assert.Single(terminais.Comandos));
         Assert.Equal(("docker", "start datapilot-agente", TimeSpan.FromSeconds(20)), processos.Chamadas[1]);
     }
 
@@ -68,18 +71,13 @@ public class TerminalTests
         Assert.DoesNotContain("Windows", mensagem);
     }
 
-    private sealed class SoOInicioReal : IProcessos
-    {
-        public ResultadoProcesso Executar(string executavel, IReadOnlyList<string> argumentos, TimeSpan limite) => Ok("true");
-        public void Iniciar(string executavel, IReadOnlyList<string> argumentos) => new Processos().Iniciar(executavel, argumentos);
-    }
-
     [Fact]
-    public void Executavel_inexistente_falha_com_mensagem()
+    public void Falha_ao_criar_o_terminal_vira_mensagem()
     {
-        var r = new Terminal(new SoOInicioReal()).Abrir(new ComandoTerminal("datapilot-inexistente-xyz.exe", ["a"], "datapilot-agente"));
+        var r = new Terminal(new ProcessosFalso(), new TerminaisFalso { Falhar = true }).Abrir(NoContainer);
         Assert.False(r.Ok);
-        Assert.Contains("datapilot-inexistente-xyz.exe", r.Erro);
+        Assert.Contains("Não foi possível abrir o terminal", r.Erro);
+        Assert.Contains("terminal recusado", r.Erro);
     }
 
     [Fact]

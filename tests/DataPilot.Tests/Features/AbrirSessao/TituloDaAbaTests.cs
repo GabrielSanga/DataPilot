@@ -6,12 +6,12 @@ namespace DataPilot.Tests.Features.AbrirSessao;
 public class TituloDaAbaTests
 {
     [Fact]
-    public void Ponto_e_virgula_no_titulo_vira_virgula() => Assert.Equal("Fase 1, ajustes · App", ComandoTerminal.Titulo("t1", "Fase 1; ajustes", Agente.Claude, "App", null));
+    public void Ponto_e_virgula_no_titulo_vira_virgula() => Assert.Equal("Fase 1, ajustes · App", ComandoTerminal.ComporTitulo("t1", "Fase 1; ajustes", Agente.Claude, "App", null));
 
     [Fact]
     public void Titulo_com_mais_de_40_caracteres_e_cortado()
     {
-        var titulo = ComandoTerminal.Titulo("t1", new string('x', 60), Agente.Claude, "App", "r");
+        var titulo = ComandoTerminal.ComporTitulo("t1", new string('x', 60), Agente.Claude, "App", "r");
         Assert.Equal(new string('x', 40) + " · App · r", titulo);
     }
 
@@ -20,7 +20,7 @@ public class TituloDaAbaTests
     {
         var repo = new RepositorioCadastrado("App", []);
         var c = ComandoTerminal.Novo("t1", "a;b", repo, Agente.Claude, "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10", null);
-        Assert.DoesNotContain(";", c.Argumentos[4]);
+        Assert.DoesNotContain(";", c.Titulo);
     }
 
     [Fact]
@@ -36,6 +36,6 @@ public class TituloDaAbaTests
     {
         var repo = new RepositorioCadastrado("App", []);
         var c = ComandoTerminal.Novo("sem-demanda", null, repo, Agente.Codex, null, null);
-        Assert.Equal("Codex · App", c.Argumentos[4]);
+        Assert.Equal("Codex · App", c.Titulo);
     }
 }

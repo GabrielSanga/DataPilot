@@ -43,6 +43,48 @@ Logo após gerar, a janela deve mostrar:
 - Ocultas até marcar **Mostrar antigas** (dentro de **Sessões**): `ex-antiga-encerrada` (7 dias) e `ex-antiga-inativa` (4 dias).
 - Passar o mouse sobre uma linha mostra o status, a pasta completa e o identificador.
 
+## Dependências do terminal
+
+O terminal dentro do painel usa três pacotes, com versão exata no `DataPilot.Wpf.csproj` e hash fixado no `packages.lock.json`:
+
+| Pacote | Versão | Por que é confiável |
+|---|---|---|
+| `Microsoft.Windows.Console.ConPTY` | `1.25.261109001` | Publicado pela Microsoft (dono verificado e prefixo reservado no NuGet). Pacote, `conpty.dll` e `OpenConsole.exe` assinados pela Microsoft. |
+| `CI.Microsoft.Terminal.Wpf` | `1.25.260303002` | Repacote de uma conta não verificada (`CI2NugetRepackageTeam`), sem scripts de build. O que importa é que os dois binários têm assinatura Authenticode válida da Microsoft (Windows Terminal 1.25 Preview, commit `9ae724a` do `microsoft/terminal`). |
+| `EasyWindowsTerminalControl` | `1.0.38` | Mantenedor individual (`MitchCapper`), licença MIT, DLL **sem assinatura**. A confiança vem da revisão do código no commit público `0741a4b`, apontado pelo pacote: sem rede, registro, carga dinâmica ou conteúdo em Base64; os P/Invoke são só de ConPTY e processo; a única escrita em arquivo é um log opcional, desligado. |
+
+O app e os testes são só **x64**, porque a DLL do controle é marcada como AMD64. O `OpenConsole.exe` é copiado pelo `.csproj` para a pasta do `conpty.dll`; sem ele, o terminal cai no console do Windows, mais antigo.
+
+### Como atualizar
+
+Troque a versão no `.csproj`, rode `dotnet restore --force-evaluate`, repita as três conferências abaixo e só então versione o `packages.lock.json` novo.
+
+1. **Assinatura dos binários da Microsoft** (PowerShell, com as versões novas nos caminhos). Os quatro têm de aparecer como `Valid` e `Microsoft Corporation`:
+
+   ```powershell
+   $p = "$env:USERPROFILE\.nuget\packages"
+   $conpty = "$p\microsoft.windows.console.conpty\1.25.261109001"
+   $wpf = "$p\ci.microsoft.terminal.wpf\1.25.260303002"
+   Get-AuthenticodeSignature "$conpty\runtimes\win-x64\native\conpty.dll", "$conpty\build\native\runtimes\x64\OpenConsole.exe", "$wpf\lib\net8.0-windows7.0\Microsoft.Terminal.Wpf.dll", "$wpf\runtimes\win-x64\native\Microsoft.Terminal.Control.dll" |
+     Format-List @{n='Arquivo';e={Split-Path $_.Path -Leaf}}, Status, @{n='Assinante';e={$_.SignerCertificate.Subject}}
+   ```
+
+2. **Diferença do código do `EasyWindowsTerminalControl`** entre o commit revisado e o da versão nova (campo `repository` do `.nuspec` do pacote). Leia a diferença inteira:
+
+   ```powershell
+   git clone https://github.com/MitchCapper/EasyWindowsTerminalControl
+   git -C EasyWindowsTerminalControl diff 0741a4b <commit novo>
+   ```
+
+3. **Varredura de referências** na DLL do controle. Na 1.0.38 saem só os atributos `Assembly*`, `System.IO`, `conpty.dll`, `KERNEL32.dll`, a própria DLL e o endereço do repositório; qualquer nome de rede, registro, carga dinâmica ou Base64 que apareça precisa ser explicado:
+
+   ```powershell
+   $dll = "$env:USERPROFILE\.nuget\packages\easywindowsterminalcontrol\1.0.38\lib\net10.0-windows7.0\EasyWindowsTerminalControl.dll"
+   $bytes = [IO.File]::ReadAllBytes($dll)
+   $texto = [Text.Encoding]::UTF8.GetString($bytes) + [Text.Encoding]::Unicode.GetString($bytes)
+   [regex]::Matches($texto, 'System\.Net[\w.]*|System\.IO[\w.]*|\w*Registry\w*|Assembly\w*|LoadFrom\w*|LoadFile\w*|LoadLibrary\w*|FromBase64\w*|\w*Socket\w*|HttpClient|WebClient|https?://[^\s\x00"<]+|\w+\.dll') | ForEach-Object Value | Sort-Object -Unique
+   ```
+
 ## Trabalhos, Sessões, abrir e retomar
 
 ### Organização da tela
@@ -74,7 +116,7 @@ Cada linha e cada bloco mostra só a ação principal; o resto fica no menu "Mai
 | Trabalho | Vincular repositório | Editar, Arquivar ou Desarquivar |
 | Sessões | Nova sessão | (sem menu) |
 
-Atalhos: **Ctrl+N** (novo trabalho), **Ctrl+F** (filtro). O foco do teclado sempre aparece como um contorno grafite de 2 px. Os diálogos não têm texto de ajuda permanente: **Enter** aciona o botão principal (que leva o nome da ação) e **Esc** cancela; uma restrição violada aparece como erro junto do campo, sem fechar o diálogo nem apagar o que foi digitado. As confirmações (excluir sessão, remover repositório, arquivar com sessão em andamento, abrir outra aba de uma sessão possivelmente aberta) são do próprio painel, têm o botão nomeado pela ação e **Cancelar** como padrão, então Enter não confirma uma exclusão.
+Atalhos: **Ctrl+N** (novo trabalho), **Ctrl+F** (filtro) e **Ctrl+Tab** / **Ctrl+Shift+Tab** (aba seguinte e anterior). Com o foco num terminal, só os de trocar de aba ficam com o painel; o resto vai para o agente. O foco do teclado sempre aparece como um contorno grafite de 2 px. Os diálogos não têm texto de ajuda permanente: **Enter** aciona o botão principal (que leva o nome da ação) e **Esc** cancela; uma restrição violada aparece como erro junto do campo, sem fechar o diálogo nem apagar o que foi digitado. As confirmações (excluir sessão, remover repositório, arquivar com sessão em andamento, fechar um terminal em execução, fechar o painel com terminais em execução) são do próprio painel, têm o botão nomeado pela ação e **Cancelar** como padrão, então Enter não confirma uma exclusão.
 
 Com o **alto contraste** do Windows ligado, a janela e os diálogos passam a usar as cores do sistema e cada sessão mostra o nome do status em texto. Os títulos e as contagens usam a fonte Bahnschrift (que acompanha o Windows 10); sem ela, o texto cai para a Segoe UI.
 
@@ -84,13 +126,14 @@ Com o **alto contraste** do Windows ligado, a janela e os diálogos passam a usa
 - **Arquivar** e **Desarquivar** (menu do trabalho). Arquivar um trabalho com sessão em andamento pede confirmação. **Mostrar arquivados** (pé da lista) exibe os arquivados; eles não oferecem "Nova sessão" nem "Vincular repositório", mas "Retomar" continua disponível. **Sessões** não pode ser editada nem arquivada.
 - **Vincular repositório** (topo do trabalho): abre a escolha de pasta do Windows, já em `C:\Fontes`, e aceita só pastas dentro de `C:\Fontes` ou `C:\openspec\ERP`, que o container enxerga. Uma pasta **direta** de `C:\Fontes` com nome `[A-Za-z0-9_.-]` é gravada só pelo nome, como antes; outra pasta desses locais é gravada pelo caminho completo (até 260 caracteres, sem atalho nem junção). Uma pasta recusada mostra o erro e nada é vinculado (**Escolher pasta…** tenta de novo; cancelar a escolha fecha o diálogo). Escolhida a pasta, o diálogo lista as **changes ativas** do repositório (`openspec\changes`, sem `archive`) e **Nenhuma**; a escolhida fica gravada no repositório. O mesmo repositório pode estar em vários trabalhos, cada um com as próprias sessões e a própria change. **Remover repositório** (menu do repositório) pede confirmação quando há sessões registradas no trabalho e não afeta o mesmo repositório em outros trabalhos.
 - **Trocar change** (menu do repositório): a mesma lista de changes, para o repositório já vinculado; só o repositório é alterado.
-- **Nova sessão** (cabeçalho do repositório): o diálogo pede só o agente (Claude ou Codex) e um rótulo opcional (até 40 caracteres, sem `;`) e abre uma aba do Windows Terminal que chama o `abrir.sh` no container, pelo `docker exec`. Todas as abas ficam na janela `painel`. O título da aba é `título do trabalho · repositório [· rótulo]`: o título entra com até 40 caracteres e cada `;` vira `,` (o Windows Terminal trata `;` como separador de comandos). Para sessões de **Sessões**, o nome do agente ocupa o lugar do título. A sessão nova do Claude fica registrada no repositório desse trabalho.
-- **Retomar** (linha da sessão). Pede confirmação se a sessão não estiver encerrada, inativa nem sem status.
+- **Nova sessão** (cabeçalho do repositório): o diálogo pede só o agente (Claude ou Codex) e um rótulo opcional (até 40 caracteres, sem `;`) e abre, numa aba do painel, um terminal que chama o `abrir.sh` no container, pelo `docker exec`. O título da aba é `título do trabalho · repositório [· rótulo]`: o título entra com até 40 caracteres e cada `;` vira `,`. Para sessões de **Sessões**, o nome do agente ocupa o lugar do título. A sessão nova do Claude fica registrada no repositório desse trabalho.
+- **Retomar** (linha da sessão): abre a conversa num terminal do painel. Se o terminal dessa sessão já estiver em execução, só mostra a aba dele, sem verificar o Docker nem abrir outro processo; uma aba encerrada da mesma sessão dá lugar ao terminal novo.
+- **Abas de terminal** (à direita da lista): a aba fixa **Trabalho** mostra o detalhe, e cada terminal ganha uma aba. Clicar num item da lista volta para **Trabalho**. Os terminais ocultos continuam rodando. Quando o processo termina, a aba fica marcada como **encerrada**, com a última saída visível, até ser fechada. Fechar a aba de um terminal em execução, ou o painel com terminais em execução, pede confirmação e encerra o processo. Sem o processo pronto em 15 segundos, a aba diz que o terminal não iniciou. No terminal, **Ctrl+C** copia o texto selecionado (sem seleção, vai para o agente), **Ctrl+V** cola e o botão direito copia a seleção ou cola.
 - **Excluir** (lixeira na linha de toda sessão): depois de confirmar, tira a sessão do painel de vez. O registro sai de `demandas.json` e o identificador entra na lista `excluidas`; ela não aparece mais em lugar nenhum nem é vinculada sozinha. A conversa e a pasta de status não são tocadas. Não há "desfazer" na tela: para trazer a sessão de volta, apague o item de `excluidas` no arquivo.
 
 Sessões registradas aparecem sempre no seu trabalho, sem esconder as antigas; as que não têm arquivo de status aparecem com o indicador cinza (sem status; ficam por último e fora do alerta do topo).
 
-O comando é montado só com dados do arquivo de dados ou da escolha na tela, nunca com valores lidos de arquivos de status, com uma única exceção: o identificador e o agente de uma sessão que você retoma ou vincula a partir de **Sessões** (ver abaixo). O comando é iniciado como lista de argumentos, sem shell. Requer o Windows Terminal (`wt.exe`) e o ambiente do container.
+O comando é montado só com dados do arquivo de dados ou da escolha na tela, nunca com valores lidos de arquivos de status, com uma única exceção: o identificador e o agente de uma sessão que você retoma ou vincula a partir de **Sessões** (ver abaixo). O `docker` é iniciado direto num pseudoconsole, sem shell, e nenhum argumento pode ter espaço nem aspas. Requer o ambiente do container.
 
 ### Sessões
 

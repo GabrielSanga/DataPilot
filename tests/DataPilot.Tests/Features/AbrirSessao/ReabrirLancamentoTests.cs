@@ -14,13 +14,13 @@ public class ReabrirLancamentoTests
     private static readonly DateTimeOffset Clique = Fabrica.Agora;
     private static readonly DateTimeOffset Depois = Clique.AddMinutes(40);
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, RelogioFalso Relogio, PastaTemporaria Pasta) ComLancamento(string? rotulo = "ajuste")
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, RelogioFalso Relogio, PastaTemporaria Pasta) ComLancamento(string? rotulo = "ajuste")
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         Assert.True(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, rotulo, Clique).Ok);
-        var disparador = new ProcessosFalso();
+        var disparador = new TerminaisFalso();
         var relogio = new RelogioFalso(Depois);
-        return (new AbrirSessaoService(dados, disparador, relogio), dados, disparador, relogio, pasta);
+        return (new AbrirSessaoService(dados, new ProcessosFalso(), disparador, relogio), dados, disparador, relogio, pasta);
     }
 
     private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single().Repositorios.Single();
@@ -59,9 +59,9 @@ public class ReabrirLancamentoTests
         using var _1 = pasta;
         dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, null, Clique);
         DateTimeOffset? vista = null;
-        var disparador = new ProcessosFalso { AoIniciar = () => vista = Repo(dados).Lancamentos.Single().CriadoEm };
+        var disparador = new TerminaisFalso { AoAbrir = () => vista = Repo(dados).Lancamentos.Single().CriadoEm };
 
-        new AbrirSessaoService(dados, disparador, new RelogioFalso(Depois)).ReabrirLancamento(L1);
+        new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Depois)).ReabrirLancamento(L1);
 
         Assert.Equal(Depois, vista);
     }

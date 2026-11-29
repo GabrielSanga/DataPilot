@@ -1,0 +1,7 @@
+<UserControl x:Class="DataPilot.Wpf.Features.Terminais.TerminalView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:term="clr-namespace:EasyWindowsTerminalControl;assembly=EasyWindowsTerminalControl" Focusable="False">
+    <Grid>
+        <term:EasyTerminalControl x:Name="Controle"/>
+        <!-- Troca, e não sobreposição: nada do WPF pode ficar sobre a janela nativa do terminal. -->
+        <TextBlock x:Name="Falha" Visibility="Collapsed" Margin="22,18" TextWrapping="Wrap" Foreground="{DynamicResource Grafite}" AutomationProperties.LiveSetting="Assertive" Text="O terminal não iniciou. Confira se o Docker Desktop está aberto, feche esta aba e tente de novo."/>
+    </Grid>
+</UserControl>

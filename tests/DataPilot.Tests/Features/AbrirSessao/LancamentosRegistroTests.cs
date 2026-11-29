@@ -12,7 +12,7 @@ public class LancamentosRegistroTests
 {
     private static JsonObject Raiz(string caminho) => (JsonObject)JsonNode.Parse(File.ReadAllText(caminho))!;
 
-    private static Resultado Registrar(ArquivoDeDados dados, string demandaId, string pasta, string id, string? rotulo, DateTimeOffset quando) => new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(quando), () => Guid.Parse(id)).Nova(demandaId, pasta, Agente.Codex, rotulo);
+    private static Resultado Registrar(ArquivoDeDados dados, string demandaId, string pasta, string id, string? rotulo, DateTimeOffset quando) => new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso(), new RelogioFalso(quando), () => Guid.Parse(id)).Nova(demandaId, pasta, Agente.Codex, rotulo);
 
     [Fact]
     public void Registrar_grava_id_agente_rotulo_e_data()

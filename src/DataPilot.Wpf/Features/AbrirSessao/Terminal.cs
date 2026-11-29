@@ -4,7 +4,7 @@ using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
-public sealed class Terminal(IProcessos processos)
+public sealed class Terminal(IProcessos processos, ITerminais terminais)
 {
     public static readonly TimeSpan LimiteVerificacao = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan LimiteInicio = TimeSpan.FromSeconds(20);
@@ -18,13 +18,13 @@ public sealed class Terminal(IProcessos processos)
         if (!preparado.Ok) return preparado;
         try
         {
-            processos.Iniciar(comando.Executavel, comando.Argumentos);
+            terminais.Abrir(comando);
             return Resultado.Sucesso;
         }
-        catch (Exception e) when (e is Win32Exception or InvalidOperationException or PlatformNotSupportedException)
+        catch (Exception e) // qualquer falha aqui precisa voltar ao serviço, que desfaz o registro
         {
             return Resultado.Falha(
-                $"Não foi possível iniciar {comando.Executavel}. O Windows Terminal está instalado? ({e.Message})");
+                $"Não foi possível abrir o terminal no painel. ({e.Message})");
         }
     }
 

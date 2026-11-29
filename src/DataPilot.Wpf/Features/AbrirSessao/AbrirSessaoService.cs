@@ -6,9 +6,9 @@ using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
-public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos processos, TimeProvider relogio, Func<Guid>? gerarGuid = null)
+public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos processos, ITerminais terminais, TimeProvider relogio, Func<Guid>? gerarGuid = null)
 {
-    private readonly Terminal _terminal = new(processos);
+    private readonly Terminal _terminal = new(processos, terminais);
     private readonly Func<Guid> _gerarGuid = gerarGuid ?? Guid.NewGuid;
 
     public Resultado Nova(string demandaId, string pasta, Agente agente, string? rotulo) => RegistrarEAbrir(demandaId, pasta, agente, rotulo, emSessoes: false);
