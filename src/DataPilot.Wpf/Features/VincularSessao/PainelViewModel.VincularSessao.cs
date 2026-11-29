@@ -15,16 +15,13 @@ public sealed partial class PainelViewModel
     {
         if (!DadosDisponiveis) return;
 
-        // Uma sessão já registrada em "Sessões" (sem arquivo de status) vincula pelos dados do registro: só o agente
-        // e o identificador do arquivo de dados viram o pedido; a pasta serve só para sugerir o repositório.
         Agente agente;
         string sessionId, cwd;
         Resultado<PedidoVinculo> pedido;
         if (item.Lida is { } lida)
             (agente, sessionId, cwd, pedido) = (lida.Agente, lida.SessionId, lida.Cwd, PedidoVinculo.Criar(lida));
         else if (item.Registrada is { } registrada)
-            (agente, sessionId, cwd, pedido) = (registrada.Agente, registrada.SessionId,
-                Path.Combine(_leitorTasks.Raiz, registrada.Pasta), PedidoVinculo.Criar(registrada));
+            (agente, sessionId, cwd, pedido) = (registrada.Agente, registrada.SessionId, Path.Combine(_leitorTasks.Raiz, registrada.Pasta), PedidoVinculo.Criar(registrada));
         else return;
 
         if (!pedido.Ok)

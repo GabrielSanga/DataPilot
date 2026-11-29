@@ -8,7 +8,6 @@ namespace DataPilot.Wpf.Features.Demanda;
 
 public sealed class DemandaService(ArquivoDeDados arquivo)
 {
-    /// <summary>Cria o trabalho só com o título e devolve o identificador gerado.</summary>
     public Resultado<string> Criar(string titulo, DateTimeOffset criadaEm, Func<Guid>? gerarGuid = null)
     {
         if (!ValidadorEntrada.TituloValido(titulo)) return Resultado<string>.Falha(ValidadorEntrada.MensagemTitulo);
@@ -18,9 +17,7 @@ public sealed class DemandaService(ArquivoDeDados arquivo)
         if (!edicao.Ok) return Resultado<string>.Falha(edicao.Erro);
 
         var demandas = edicao.Raiz["demandas"]!.AsArray();
-        var existentes = demandas.OfType<JsonObject>()
-            .Select(d => Texto(d, "id")).OfType<string>()
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var existentes = demandas.OfType<JsonObject>().Select(d => Texto(d, "id")).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
         existentes.Add(RegrasDemanda.IdDemandaImplicita);
 
         string? id = null;
@@ -55,17 +52,10 @@ public sealed class DemandaService(ArquivoDeDados arquivo)
         return edicao.Gravar();
     }
 
-    public Resultado Arquivar(string id)
-        => RegrasDemanda.EhImplicita(id)
-            ? Resultado.Falha("\"Sessões\" não pode ser arquivada.")
-            : DefinirArquivada(id, true);
+    public Resultado Arquivar(string id) => RegrasDemanda.EhImplicita(id) ? Resultado.Falha("\"Sessões\" não pode ser arquivada.") : DefinirArquivada(id, true);
 
     public Resultado Desarquivar(string id) => DefinirArquivada(id, false);
 
-    /// <summary>
-    /// Apaga o trabalho do arquivo de dados, com os repositórios, as sessões registradas e os lançamentos dele. As
-    /// conversas dos agentes não são tocadas. A confirmação é de quem chama.
-    /// </summary>
     public Resultado Deletar(string id)
     {
         if (RegrasDemanda.EhImplicita(id)) return Resultado.Falha("\"Sessões\" não pode ser deletada.");

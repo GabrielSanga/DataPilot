@@ -5,39 +5,29 @@ using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Wpf.Features.Painel.Itens;
 
-/// <summary>
-/// Linha de sessão. Todo texto vem limpo e cortado pelo Core; é exibido só como texto simples.
-/// Sessões de um trabalho têm "Retomar" e "Excluir"; as de "Sessões" também mostram o repositório e têm o menu
-/// "Vincular a um trabalho". O status aparece como indicador colorido; o nome dele fica na dica e no nome acessível.
-/// </summary>
 public sealed partial class SessaoItem : ObservableObject
 {
     public string SessionId { get; }
 
     [ObservableProperty] private string _agente = "";
     [ObservableProperty] private string _pasta = "";
-    /// <summary>Rótulo da sessão; em branco quando não há.</summary>
     [ObservableProperty] private string _rotulo = "";
     [ObservableProperty] private string _dica = "";
     [ObservableProperty] private string _statusTexto = "";
     [ObservableProperty] private string _tempo = "";
     [ObservableProperty] private NivelSinal _nivel;
 
-    /// <summary>A linha está em "Sessões": mostra o repositório e o menu "Vincular a um trabalho".</summary>
     [ObservableProperty] private bool _emSessoes;
     [ObservableProperty] private bool _podeRetomar;
     [ObservableProperty] private bool _podeVincular;
-    /// <summary>O motivo de "Retomar" e "Vincular" estarem indisponíveis, mostrado em texto na própria linha.</summary>
     [ObservableProperty] private string _motivo = "";
     [ObservableProperty] private bool _mostrarMotivo;
 
     public StatusExibido Status { get; private set; }
     public SessaoRegistrada? Registrada { get; private set; }
 
-    /// <summary>Sessão lida da pasta de status, quando há; nunca vai a um comando.</summary>
     public Sessao? Lida { get; private set; }
 
-    /// <summary>Agente da sessão, do registro ou da leitura.</summary>
     public Agente AgenteDaSessao { get; private set; }
 
     public IRelayCommand RetomarCommand { get; }
@@ -55,7 +45,6 @@ public sealed partial class SessaoItem : ObservableObject
         VincularCommand = new RelayCommand(() => _painel.VincularSessao(this));
     }
 
-    /// <summary>Sessão registrada, com ou sem arquivo de status. <paramref name="emSessoes"/>: a linha está em "Sessões".</summary>
     public void Atualizar(SessaoNaVisao v, bool emSessoes)
     {
         var r = v.Registrada;
@@ -69,11 +58,9 @@ public sealed partial class SessaoItem : ObservableObject
         MostrarMotivo = false;
         Aplicar(v.Status, v.Tempo, TextoExibicao.NomePasta(r.Pasta), r.Agente);
         Rotulo = r.Rotulo is null ? "" : TextoExibicao.Limpar(r.Rotulo);
-        Dica = $"Status: {StatusTexto}\n" + (v.Lida is null ? "" : $"{TextoExibicao.Limpar(v.Lida.Cwd)}\n")
-            + $"Sessão: {TextoExibicao.Limpar(r.SessionId)}\nRetomar abre em: {r.Pasta}";
+        Dica = $"Status: {StatusTexto}\n" + (v.Lida is null ? "" : $"{TextoExibicao.Limpar(v.Lida.Cwd)}\n") + $"Sessão: {TextoExibicao.Limpar(r.SessionId)}\nRetomar abre em: {r.Pasta}";
     }
 
-    /// <summary>Sessão da pasta de status que o painel não registrou: aparece em "Sessões" com "Retomar", "Excluir" e vínculo.</summary>
     public void AtualizarNaoRegistrada(SessaoExibida e)
     {
         Registrada = null;

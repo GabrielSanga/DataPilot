@@ -9,7 +9,6 @@ using Configuracoes = Core.Configuracoes;
 
 public sealed class ConfiguracoesService(ArquivoDeDados arquivo)
 {
-    /// <summary>Grava a seção <c>configuracoes</c> só com o container, preservando o resto do arquivo.</summary>
     public Resultado Salvar(Configuracoes configuracoes)
     {
         if (!ValidadorEntrada.ContainerValido(configuracoes.Container))

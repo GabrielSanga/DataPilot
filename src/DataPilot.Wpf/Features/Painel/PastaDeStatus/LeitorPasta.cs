@@ -4,24 +4,18 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-/// <summary>Retrato completo da pasta de status em um instante.</summary>
 public sealed record RetratoPasta(bool Disponivel, IReadOnlyList<Sessao> Sessoes)
 {
     public static readonly RetratoPasta Indisponivel = new(false, []);
 }
 
-/// <summary>
-/// Lê a pasta de status somente para leitura: só .json, no máximo 500 arquivos mais recentes,
-/// até 16 KB por arquivo, abrindo sem bloquear escrita ou exclusão e ignorando atalhos.
-/// </summary>
 public sealed class LeitorPasta
 {
     public const int TamanhoMaximoArquivo = 16 * 1024;
     private const int MaximoArquivos = 500;
 
     private readonly string _pasta;
-    private readonly Dictionary<string, (DateTime Modificado, DateTime? Criado, long Tamanho, Sessao? Sessao)> _cache =
-        new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (DateTime Modificado, DateTime? Criado, long Tamanho, Sessao? Sessao)> _cache = new(StringComparer.OrdinalIgnoreCase);
 
     public LeitorPasta(string pasta) => _pasta = pasta;
 
@@ -78,11 +72,7 @@ public sealed class LeitorPasta
                 // Removido ou inacessível durante a enumeração.
             }
         }
-        return candidatos
-            .OrderByDescending(c => c.Modificado)
-            .Take(MaximoArquivos)
-            .Select(c => c.Arquivo)
-            .ToList();
+        return candidatos.OrderByDescending(c => c.Modificado).Take(MaximoArquivos).Select(c => c.Arquivo).ToList();
     }
 
     private Sessao? LerArquivo(FileInfo arq)
@@ -111,16 +101,10 @@ public sealed class LeitorPasta
         }
     }
 
-    /// <summary>
-    /// A montagem do container não preserva a data de criação na troca do arquivo; o hook guarda o início da sessão no
-    /// marcador <c>&lt;id&gt;.criado</c>. Só a data dele é consultada, nunca o conteúdo. Sem marcador, não há data.
-    /// </summary>
     private static DateTime? DataDeInicio(FileInfo arq)
     {
         var marcador = new FileInfo(Path.ChangeExtension(arq.FullName, ".criado"));
-        return marcador.Exists && (marcador.Attributes & FileAttributes.ReparsePoint) == 0
-            ? marcador.CreationTimeUtc
-            : null;
+        return marcador.Exists && (marcador.Attributes & FileAttributes.ReparsePoint) == 0 ? marcador.CreationTimeUtc : null;
     }
 
     private static Sessao? LerEValidar(FileInfo arq)

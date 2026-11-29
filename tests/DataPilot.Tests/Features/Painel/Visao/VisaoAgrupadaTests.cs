@@ -18,28 +18,22 @@ public class VisaoAgrupadaTests
 
     private static readonly RelogioFalso Relogio = new(Fabrica.Agora);
 
-    private static SessaoRegistrada Reg(string id, string pasta, string demanda, Agente agente = Agente.Claude, string? rotulo = null, TimeSpan? criada = null)
-        => new(agente, id, pasta, rotulo, Fabrica.Agora - (criada ?? TimeSpan.FromDays(1)), demanda);
+    private static SessaoRegistrada Reg(string id, string pasta, string demanda, Agente agente = Agente.Claude, string? rotulo = null, TimeSpan? criada = null) => new(agente, id, pasta, rotulo, Fabrica.Agora - (criada ?? TimeSpan.FromDays(1)), demanda);
 
-    private static Demanda Dem(string id, bool arquivada = false, params RepositorioCadastrado[] repos)
-        => new(id, id.ToUpperInvariant(), null, null, arquivada, repos);
+    private static Demanda Dem(string id, bool arquivada = false, params RepositorioCadastrado[] repos) => new(id, id.ToUpperInvariant(), null, null, arquivada, repos);
 
     private static RepositorioCadastrado Repo(string pasta, params SessaoRegistrada[] sessoes) => new(pasta, sessoes);
 
-    private static Sessao Lida(string id, StatusGravado status, TimeSpan idade, Agente agente = Agente.Claude)
-        => Fabrica.Sessao(status, idade, id, agente);
+    private static Sessao Lida(string id, StatusGravado status, TimeSpan idade, Agente agente = Agente.Claude) => Fabrica.Sessao(status, idade, id, agente);
 
-    private static Visao Montar(Demanda[] demandas, Sessao[] lidas, bool arquivadas = false, bool antigas = false)
-        => VisaoAgrupada.Montar(demandas, lidas, arquivadas, antigas, Relogio);
+    private static Visao Montar(Demanda[] demandas, Sessao[] lidas, bool arquivadas = false, bool antigas = false) => VisaoAgrupada.Montar(demandas, lidas, arquivadas, antigas, Relogio);
 
     // ---------- Tela agrupada por demanda ----------
 
     [Fact]
     public void Demanda_com_dois_repositorios_e_os_dois_agentes_mostra_dois_cards()
     {
-        var d = Dem("chg-1", false,
-            Repo("Faturamento", Reg(IdA, "Faturamento", "chg-1")),
-            Repo("Estoque", Reg(IdB, "Estoque", "chg-1", Agente.Codex)));
+        var d = Dem("chg-1", false, Repo("Faturamento", Reg(IdA, "Faturamento", "chg-1")), Repo("Estoque", Reg(IdB, "Estoque", "chg-1", Agente.Codex)));
         var v = Montar([d], [Lida(IdA, StatusGravado.Executando, TimeSpan.FromMinutes(1)),
                              Lida(IdB, StatusGravado.Ativa, TimeSpan.FromMinutes(1), Agente.Codex)]);
 
@@ -115,8 +109,7 @@ public class VisaoAgrupadaTests
     [Fact]
     public void Sem_status_vem_depois_das_demais_no_card()
     {
-        var d = Dem("a", false, Repo("X",
-            Reg(IdA, "X", "a"), Reg(IdB, "X", "a"), Reg(IdC, "X", "a")));
+        var d = Dem("a", false, Repo("X", Reg(IdA, "X", "a"), Reg(IdB, "X", "a"), Reg(IdC, "X", "a")));
         var v = Montar([d], [Lida(IdB, StatusGravado.Encerrada, TimeSpan.FromDays(10)), Lida(IdC, StatusGravado.Atencao, TimeSpan.FromHours(1))]);
         Assert.Equal([IdC, IdB, IdA], v.Demandas.Single().Cards.Single().Sessoes.Select(s => s.Registrada.SessionId));
     }
@@ -221,8 +214,7 @@ public class VisaoAgrupadaTests
         var executando = Dem("exec", false, Repo("X", Reg(IdB, "X", "exec")));
         var atencao = Dem("atencao", false, Repo("X", Reg(IdC, "X", "atencao")));
         var executando2 = Dem("exec-nova", false, Repo("X", Reg(IdD, "X", "exec-nova")));
-        var v = Montar([calma, executando, atencao, executando2],
-        [
+        var v = Montar([calma, executando, atencao, executando2], [
             Lida(IdA, StatusGravado.Encerrada, TimeSpan.FromHours(1)),
             Lida(IdB, StatusGravado.Executando, TimeSpan.FromMinutes(10)),
             Lida(IdC, StatusGravado.Atencao, TimeSpan.FromHours(3)),
@@ -259,10 +251,8 @@ public class VisaoAgrupadaTests
     [Fact]
     public void Sessoes_do_card_em_ordem_de_urgencia_e_depois_mais_recente()
     {
-        var d = Dem("a", false, Repo("X",
-            Reg(IdA, "X", "a"), Reg(IdB, "X", "a"), Reg(IdC, "X", "a"), Reg(IdD, "X", "a"), Reg(IdE, "X", "a")));
-        var v = Montar([d],
-        [
+        var d = Dem("a", false, Repo("X", Reg(IdA, "X", "a"), Reg(IdB, "X", "a"), Reg(IdC, "X", "a"), Reg(IdD, "X", "a"), Reg(IdE, "X", "a")));
+        var v = Montar([d], [
             Lida(IdA, StatusGravado.Encerrada, TimeSpan.FromHours(1)),
             Lida(IdB, StatusGravado.Aguardando, TimeSpan.FromHours(3)),
             Lida(IdC, StatusGravado.Aguardando, TimeSpan.FromHours(1)),
@@ -322,8 +312,7 @@ public class VisaoAgrupadaTests
     public void Resumo_do_cabecalho_conta_demandas_listadas_e_nao_vinculadas_visiveis()
     {
         var d = Dem("a", false, Repo("X", Reg(IdA, "X", "a"), Reg(IdB, "X", "a")));
-        var v = Montar([d],
-        [
+        var v = Montar([d], [
             Lida(IdA, StatusGravado.Atencao, TimeSpan.FromMinutes(1)),
             Lida(IdB, StatusGravado.Executando, TimeSpan.FromMinutes(1)),
             Lida(IdC, StatusGravado.Executando, TimeSpan.FromMinutes(1)),
@@ -392,6 +381,5 @@ public class VisaoAgrupadaTests
     }
 
     [Fact]
-    public void Demanda_sem_repositorios_nao_oferece_nova_sessao()
-        => Assert.False(RegrasDemanda.PodeAbrirNovaSessao(Dem("a")));
+    public void Demanda_sem_repositorios_nao_oferece_nova_sessao() => Assert.False(RegrasDemanda.PodeAbrirNovaSessao(Dem("a")));
 }

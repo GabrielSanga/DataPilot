@@ -12,8 +12,7 @@ public sealed partial class PainelViewModel
     internal void ExcluirSessao(SessaoItem item)
     {
         if (!DadosDisponiveis) return;
-        if (!Dialogos.Confirmar("Excluir esta sessão?",
-                "A conversa não é apagada, mas a sessão some do painel e não volta a aparecer.", "Excluir sessão"))
+        if (!Dialogos.Confirmar("Excluir esta sessão?", "A conversa não é apagada, mas a sessão some do painel e não volta a aparecer.", "Excluir sessão"))
             return;
 
         Concluir(ServicoDeRemocao.Excluir(item.AgenteDaSessao, item.SessionId, _relogio.GetUtcNow()));

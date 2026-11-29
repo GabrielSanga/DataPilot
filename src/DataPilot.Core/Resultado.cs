@@ -2,10 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace DataPilot.Core;
 
-/// <summary>
-/// Operação que pode falhar de um jeito que o usuário precisa ver (validação, regra, ambiente): a falha vem sempre
-/// com a mensagem pronta. Bug ou estado impossível vira exceção, não resultado.
-/// </summary>
 public sealed class Resultado
 {
     private Resultado(string? erro) => Erro = erro;
@@ -24,7 +20,6 @@ public sealed class Resultado
     }
 }
 
-/// <summary>Como <see cref="Resultado"/>, com o valor produzido quando dá certo.</summary>
 public sealed class Resultado<T>
 {
     private Resultado(T? valor, string? erro) => (Valor, Erro) = (valor, erro);

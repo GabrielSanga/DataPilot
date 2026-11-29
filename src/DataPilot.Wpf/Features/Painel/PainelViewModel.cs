@@ -95,19 +95,16 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         _estadoDados = _dados.Carregar();
         DadosDisponiveis = _estadoDados.Disponivel;
-        AvisoDados = _estadoDados.Disponivel ? ""
-            : $"Dados do painel indisponíveis: {TextoExibicao.Limpar(_dados.Caminho)} ({TextoExibicao.Limpar(_estadoDados.Erro ?? "")}). "
+        AvisoDados = _estadoDados.Disponivel ? "" : $"Dados do painel indisponíveis: {TextoExibicao.Limpar(_dados.Caminho)} ({TextoExibicao.Limpar(_estadoDados.Erro ?? "")}). "
               + "O arquivo não foi alterado; criar e alterar trabalhos, abrir e retomar estão desabilitados.";
     }
 
-    /// <summary>Relê o arquivo de dados e monta a tela de novo.</summary>
     internal void Recarregar()
     {
         RecarregarDados();
         Aplicar();
     }
 
-    /// <summary>Relê a tela depois de uma operação e, se ela foi recusada, mostra o motivo.</summary>
     private void Concluir(Resultado resultado)
     {
         Recarregar();
@@ -158,15 +155,10 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         AplicarAlerta(visao.ResumoCabecalho, _retrato.Disponivel);
         SemDemandas = visao.Demandas.Count == 0;
 
-        // Tudo é atualizado no lugar, por chave: o item selecionado e a rolagem não se perdem
-        // quando um status muda ou quando a ordem dos trabalhos muda.
         var linhas = visao.Demandas.Select(d => (Chave: Chave(d.Demanda.Id), Dado: (DemandaNaVisao?)d)).ToList();
         linhas.Add((DemandaItem.ChaveSessoes, null));
 
-        SincronizacaoColecao.Sincronizar(Demandas, linhas,
-            d => d.Chave, l => l.Chave,
-            l => l.Dado is null ? _sessoes : new DemandaItem(l.Chave, false, this),
-            (item, l) =>
+        SincronizacaoColecao.Sincronizar(Demandas, linhas, d => d.Chave, l => l.Chave, l => l.Dado is null ? _sessoes : new DemandaItem(l.Chave, false, this), (item, l) =>
             {
                 if (l.Dado is { } d) item.Atualizar(d);
                 else item.AtualizarSessoes(visao.Sessoes);
@@ -197,7 +189,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         ContagemExecutando = resumo.Executando > 0 ? resumo.TextoExecutando : "";
     }
 
-    /// <summary>Progresso das changes do trabalho selecionado, relido a cada montagem e troca de seleção.</summary>
     private void AtualizarProgresso()
     {
         if (DemandaSelecionada is not { Demanda: { } demanda } item) return;

@@ -27,7 +27,6 @@ public class DadosPainelTests
         return (new ArquivoDeDados(caminho), pasta, caminho);
     }
 
-    /// <summary>Só a demanda sem-demanda, sem <c>criadaEm</c> nem <c>openspecChange</c>, como a gravada pela Etapa 3.</summary>
     internal static string ArquivoDaEtapa3() => $$"""
         {"demandas":[{"id":"sem-demanda","titulo":"Sem demanda","arquivada":false,"repositorios":[
           {"nome":"Faturamento","pasta":"Faturamento","sessoes":[
@@ -35,8 +34,7 @@ public class DadosPainelTests
           {"nome":"Estoque","pasta":"Estoque","sessoes":[]}]}]}
         """;
 
-    private static Demanda Demanda(ArquivoDeDados dados, string id)
-        => dados.Carregar().Demandas.Single(d => d.Id == id);
+    private static Demanda Demanda(ArquivoDeDados dados, string id) => dados.Carregar().Demandas.Single(d => d.Id == id);
 
     private static string Texto(string caminho) => File.ReadAllText(caminho);
 
@@ -236,8 +234,7 @@ public class DadosPainelTests
         Assert.Equal([Id1], dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes.Select(s => s.SessionId));
     }
 
-    private static PedidoVinculo Pedido(string id)
-        => PedidoVinculo.Criar(new Sessao(Agente.Claude, id, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
+    private static PedidoVinculo Pedido(string id) => PedidoVinculo.Criar(new Sessao(Agente.Claude, id, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
 
     // ---------- Arquivo ilegível e gravação segura ----------
 

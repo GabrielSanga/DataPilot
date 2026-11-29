@@ -8,7 +8,6 @@ namespace DataPilot.Wpf.Features.Configuracoes;
 
 using Configuracoes = Core.Configuracoes;
 
-/// <summary>Pasta de status (só leitura) e nome do container.</summary>
 public sealed partial class ConfiguracoesViewModel : DialogoViewModel
 {
     private readonly ConfiguracoesService _service;
@@ -30,16 +29,11 @@ public sealed partial class ConfiguracoesViewModel : DialogoViewModel
 
     public string PastaStatus { get; }
 
-    /// <summary>O arquivo de dados em uso, onde ficam os trabalhos.</summary>
     public string ArquivoTrabalhos { get; }
 
-    /// <summary>Falso quando o arquivo de dados está ilegível.</summary>
     public bool PodeSalvar { get; }
 
-    public static ValidationResult? ValidarContainer(string container)
-        => ValidadorEntrada.ContainerValido(container.Trim())
-            ? ValidationResult.Success
-            : new ValidationResult(ValidadorEntrada.MensagemContainer);
+    public static ValidationResult? ValidarContainer(string container) => ValidadorEntrada.ContainerValido(container.Trim()) ? ValidationResult.Success : new ValidationResult(ValidadorEntrada.MensagemContainer);
 
     [RelayCommand(CanExecute = nameof(PodeSalvar))]
     private void Salvar()

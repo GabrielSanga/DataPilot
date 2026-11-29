@@ -35,8 +35,7 @@ public class AbrirSessaoCodexTests
         using var _ = pasta;
         var vistos = -1;
         var disparador = new ProcessosFalso { AoIniciar = () => vistos = Repo(dados).Lancamentos.Count };
-        new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo))
-            .Nova("CHG-142", "Faturamento", Agente.Codex, null);
+        new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)).Nova("CHG-142", "Faturamento", Agente.Codex, null);
         Assert.Equal(1, vistos);
     }
 

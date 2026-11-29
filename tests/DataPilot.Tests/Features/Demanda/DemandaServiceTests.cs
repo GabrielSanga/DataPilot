@@ -11,8 +11,7 @@ namespace DataPilot.Tests.Features.Demanda;
 
 public class DemandaServiceTests
 {
-    private static DataPilot.Core.Demanda Demanda(ArquivoDeDados dados, string id)
-        => dados.Carregar().Demandas.Single(d => d.Id == id);
+    private static DataPilot.Core.Demanda Demanda(ArquivoDeDados dados, string id) => dados.Carregar().Demandas.Single(d => d.Id == id);
 
     private static string Texto(string caminho) => File.ReadAllText(caminho);
 

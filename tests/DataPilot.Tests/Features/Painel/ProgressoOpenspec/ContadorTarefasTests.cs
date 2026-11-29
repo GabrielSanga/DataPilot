@@ -21,14 +21,11 @@ public sealed class ContadorTarefasTests
     [Fact]
     public void Ignora_linhas_parecidas_que_nao_casam()
     {
-        var texto = string.Join("\n",
-            "# Tasks", "- [] sem espaco", "- [xx] duas letras", "-[ ] sem espaco apos o traco",
-            "* [ ] asterisco", "texto - [ ] no meio", "- [y] outra letra", "1. [ ] numerada", "- [ ]sem espaco depois");
+        var texto = string.Join("\n", "# Tasks", "- [] sem espaco", "- [xx] duas letras", "-[ ] sem espaco apos o traco", "* [ ] asterisco", "texto - [ ] no meio", "- [y] outra letra", "1. [ ] numerada", "- [ ]sem espaco depois");
         // A última casa: a regra só exige a caixa após "- ".
         Assert.Equal(new ContagemTarefas(0, 1), ContadorTarefas.Contar(texto));
     }
 
     [Fact]
-    public void Arquivo_sem_tarefas()
-        => Assert.Equal(new ContagemTarefas(0, 0), ContadorTarefas.Contar("# Tasks\n\nnada aqui\n"));
+    public void Arquivo_sem_tarefas() => Assert.Equal(new ContagemTarefas(0, 0), ContadorTarefas.Contar("# Tasks\n\nnada aqui\n"));
 }

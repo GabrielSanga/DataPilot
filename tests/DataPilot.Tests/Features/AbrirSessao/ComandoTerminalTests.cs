@@ -9,8 +9,7 @@ public class ComandoTerminalTests
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
     private static readonly RepositorioCadastrado Repo = new("Faturamento", []);
 
-    private static string[] Prefixo(string titulo) =>
-    [
+    private static string[] Prefixo(string titulo) => [
         "-w", "painel", "nt", "--title", titulo, "--suppressApplicationTitle",
         "docker", "exec", "--interactive", "--tty", "datapilot-agente", "/opt/painel/abrir.sh",
     ];
@@ -95,14 +94,11 @@ public class ComandoTerminalTests
     }
 
     [Fact]
-    public void Agente_invalido_e_recusado()
-        => Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, (Agente)7, Id, null));
+    public void Agente_invalido_e_recusado() => Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, (Agente)7, Id, null));
 
     [Fact]
-    public void Claude_novo_sem_identificador_e_recusado()
-        => Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Claude, null, null));
+    public void Claude_novo_sem_identificador_e_recusado() => Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Claude, null, null));
 
     [Fact]
-    public void Codex_novo_com_identificador_e_recusado()
-        => Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Codex, Id, null));
+    public void Codex_novo_com_identificador_e_recusado() => Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Codex, Id, null));
 }

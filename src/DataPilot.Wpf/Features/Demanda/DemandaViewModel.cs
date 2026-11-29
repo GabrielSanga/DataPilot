@@ -8,7 +8,6 @@ namespace DataPilot.Wpf.Features.Demanda;
 
 using Demanda = Core.Demanda;
 
-/// <summary>Criar (sem trabalho atual) ou editar um trabalho, só pelo título.</summary>
 public sealed partial class DemandaViewModel : DialogoViewModel
 {
     private readonly DemandaService _service;
@@ -31,13 +30,9 @@ public sealed partial class DemandaViewModel : DialogoViewModel
 
     public string Acao => _atual is null ? "Criar trabalho" : "Salvar trabalho";
 
-    /// <summary>Identificador do trabalho criado por este diálogo; nulo até criar, e sempre nulo na edição.</summary>
     public string? IdCriado { get; private set; }
 
-    public static ValidationResult? ValidarTitulo(string titulo)
-        => ValidadorEntrada.TituloValido(titulo.Trim())
-            ? ValidationResult.Success
-            : new ValidationResult(ValidadorEntrada.MensagemTitulo);
+    public static ValidationResult? ValidarTitulo(string titulo) => ValidadorEntrada.TituloValido(titulo.Trim()) ? ValidationResult.Success : new ValidationResult(ValidadorEntrada.MensagemTitulo);
 
     [RelayCommand]
     private void Salvar()

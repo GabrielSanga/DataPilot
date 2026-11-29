@@ -2,10 +2,6 @@ using System.IO;
 
 namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-/// <summary>
-/// Produz retratos completos da pasta: por aviso do sistema de arquivos (com pequena espera para agrupar
-/// eventos) e por releitura periódica. As releituras nunca se sobrepõem.
-/// </summary>
 public sealed class MonitorPasta : IDisposable
 {
     private static readonly TimeSpan IntervaloReleitura = TimeSpan.FromSeconds(5);
@@ -30,7 +26,6 @@ public sealed class MonitorPasta : IDisposable
 
     public string Pasta => _leitor.Pasta;
 
-    /// <summary>Disparado em thread de segundo plano a cada leitura concluída.</summary>
     public event Action<RetratoPasta>? RetratoAtualizado;
 
     public void Iniciar()

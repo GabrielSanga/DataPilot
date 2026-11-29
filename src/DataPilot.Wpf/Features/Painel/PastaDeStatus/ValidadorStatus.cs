@@ -6,7 +6,6 @@ using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
-/// <summary>Valida o conteúdo (não confiável) de um arquivo de status.</summary>
 public static partial class ValidadorStatus
 {
     [GeneratedRegex(@"^[A-Za-z0-9_-]{1,100}$")]

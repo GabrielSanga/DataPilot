@@ -26,8 +26,7 @@ public class ConfiguracoesViewModelTests
         vm.SalvarCommand.Execute(null);
 
         Assert.True(vm.HasErrors);
-        Assert.Equal(ValidadorEntrada.MensagemContainer,
-            Assert.Single(vm.GetErrors(nameof(vm.Container))).ErrorMessage);
+        Assert.Equal(ValidadorEntrada.MensagemContainer, Assert.Single(vm.GetErrors(nameof(vm.Container))).ErrorMessage);
         Assert.Equal("--privileged", vm.Container);
         Assert.False(concluiu());
         Assert.False(File.Exists(caminho));

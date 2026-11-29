@@ -2,7 +2,6 @@ using System.Text;
 
 namespace DataPilot.Core;
 
-/// <summary>Limpeza de texto vindo dos arquivos e extração do nome da pasta.</summary>
 public static class TextoExibicao
 {
     private const int MaximoTexto = 260;
@@ -26,12 +25,9 @@ public static class TextoExibicao
     private static bool IsFormatoOuSeparador(Rune r)
     {
         var cat = Rune.GetUnicodeCategory(r);
-        return cat is System.Globalization.UnicodeCategory.Format
-            or System.Globalization.UnicodeCategory.LineSeparator
-            or System.Globalization.UnicodeCategory.ParagraphSeparator;
+        return cat is System.Globalization.UnicodeCategory.Format or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator;
     }
 
-    /// <summary>Último segmento do caminho, já limpo. Pasta vazia ou raiz resulta no próprio texto limpo.</summary>
     public static string NomePasta(string? cwd)
     {
         var limpo = Limpar(cwd);

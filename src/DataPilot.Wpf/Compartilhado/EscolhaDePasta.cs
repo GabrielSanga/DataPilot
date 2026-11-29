@@ -3,11 +3,6 @@ using System.IO;
 
 namespace DataPilot.Wpf.Compartilhado;
 
-/// <summary>
-/// Valida a pasta escolhida para um repositório. Uma pasta direta da raiz dos fontes, com nome que siga a regra de
-/// pasta, devolve só o nome (como sempre foi gravado); outra pasta dentro dos <see cref="LocaisContainer"/> devolve o
-/// caminho completo; as demais são recusadas.
-/// </summary>
 public static class EscolhaDePasta
 {
     private static readonly char[] Separadores = [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar];
@@ -15,10 +10,8 @@ public static class EscolhaDePasta
     public const string MensagemAtalho = "A pasta escolhida é um atalho ou junção, ou não pode ser lida; escolha a pasta de destino.";
     public const string MensagemInexistente = "A pasta escolhida não existe.";
 
-    public static Resultado<string> Validar(string raiz, string? caminhoEscolhido)
-        => Validar(raiz, caminhoEscolhido, LeituraSegura.Tipo);
+    public static Resultado<string> Validar(string raiz, string? caminhoEscolhido) => Validar(raiz, caminhoEscolhido, LeituraSegura.Tipo);
 
-    /// <summary>A consulta ao disco entra por parâmetro para os testes não criarem pastas em <c>C:\Fontes</c>.</summary>
     internal static Resultado<string> Validar(string raiz, string? caminhoEscolhido, Func<string, LeituraSegura.TipoEntrada> tipo)
     {
         if (string.IsNullOrWhiteSpace(caminhoEscolhido)) return Resultado<string>.Falha(ValidadorEntrada.MensagemRepositorio);
@@ -49,15 +42,11 @@ public static class EscolhaDePasta
         };
     }
 
-    /// <summary>Pastas diretas da raiz dos fontes com nome válido e que não são atalhos nem junções, em ordem.</summary>
     public static IReadOnlyList<string> PastasDaRaiz(string raiz)
     {
         try
         {
-            return LeituraSegura.Subpastas(raiz)
-                .Where(ValidadorEntrada.PastaValida)
-                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            return LeituraSegura.Subpastas(raiz).Where(ValidadorEntrada.PastaValida).OrderBy(n => n, StringComparer.OrdinalIgnoreCase).ToList();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

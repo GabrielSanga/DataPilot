@@ -28,14 +28,11 @@ public class CaminhoRepositorioTests
     [InlineData(@"C:\Pro*jetos")]
     [InlineData("C:\\Projetos\nX")]
     [InlineData(@"C:\Projetos\a:b")]
-    public void Recusa_caminho_que_nao_e_completo_ou_normalizado(string? caminho)
-        => Assert.False(ValidadorEntrada.CaminhoValido(caminho));
+    public void Recusa_caminho_que_nao_e_completo_ou_normalizado(string? caminho) => Assert.False(ValidadorEntrada.CaminhoValido(caminho));
 
     [Fact]
-    public void Recusa_caminho_acima_de_260_caracteres()
-        => Assert.False(ValidadorEntrada.CaminhoValido(@"C:\" + new string('a', 258)));
+    public void Recusa_caminho_acima_de_260_caracteres() => Assert.False(ValidadorEntrada.CaminhoValido(@"C:\" + new string('a', 258)));
 
     [Fact]
-    public void Nome_da_raiz_continua_valendo_como_repositorio()
-        => Assert.True(ValidadorEntrada.RepositorioValido("Faturamento"));
+    public void Nome_da_raiz_continua_valendo_como_repositorio() => Assert.True(ValidadorEntrada.RepositorioValido("Faturamento"));
 }

@@ -10,20 +10,15 @@ namespace DataPilot.Tests.Features.AbrirSessao;
 
 using Configuracoes = DataPilot.Core.Configuracoes;
 
-/// <summary>Comando do container (lancamento-de-sessao) e locais disponíveis nele.</summary>
 public class ComandoTerminalContainerTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static ComandoTerminal Novo(string pasta, Agente agente = Agente.Claude, Configuracoes? opcoes = null)
-        => ComandoTerminal.Novo("CHG-142", "Ajuste", new RepositorioCadastrado(pasta, []), agente,
-            agente == Agente.Claude ? Id : null, null, opcoes);
+    private static ComandoTerminal Novo(string pasta, Agente agente = Agente.Claude, Configuracoes? opcoes = null) => ComandoTerminal.Novo("CHG-142", "Ajuste", new RepositorioCadastrado(pasta, []), agente, agente == Agente.Claude ? Id : null, null, opcoes);
 
-    private static SessaoRegistrada Registrada()
-        => new(Agente.Claude, Id, "Faturamento", null, Fabrica.Agora, "CHG-142", "Ajuste");
+    private static SessaoRegistrada Registrada() => new(Agente.Claude, Id, "Faturamento", null, Fabrica.Agora, "CHG-142", "Ajuste");
 
-    private static string Caminho(ComandoTerminal c)
-        => Encoding.UTF8.GetString(Convert.FromBase64String(c.Argumentos[c.Argumentos.ToList().IndexOf("--caminho") + 1]));
+    private static string Caminho(ComandoTerminal c) => Encoding.UTF8.GetString(Convert.FromBase64String(c.Argumentos[c.Argumentos.ToList().IndexOf("--caminho") + 1]));
 
     [Fact]
     public void Claude_novo_no_container()
@@ -33,8 +28,7 @@ public class ComandoTerminalContainerTests
         Assert.Equal("datapilot-agente", c.Container);
         Assert.Equal(["-w", "painel", "nt", "--title"], c.Argumentos.Take(4));
         Assert.Equal(["--suppressApplicationTitle", "docker", "exec", "--interactive", "--tty", "datapilot-agente",
-            "/opt/painel/abrir.sh", "--agente", "claude", "--repo", "Faturamento", "--sessao", Id, "--modo", "novo"],
-            c.Argumentos.Skip(5));
+            "/opt/painel/abrir.sh", "--agente", "claude", "--repo", "Faturamento", "--sessao", Id, "--modo", "novo"], c.Argumentos.Skip(5));
     }
 
     [Fact]
@@ -46,9 +40,7 @@ public class ComandoTerminalContainerTests
     }
 
     [Fact]
-    public void Retomada_do_claude_no_container()
-        => Assert.Equal(["--agente", "claude", "--repo", "Faturamento", "--sessao", Id, "--modo", "retomar"],
-            ComandoTerminal.Retomar(Registrada()).Argumentos.TakeLast(8));
+    public void Retomada_do_claude_no_container() => Assert.Equal(["--agente", "claude", "--repo", "Faturamento", "--sessao", Id, "--modo", "retomar"], ComandoTerminal.Retomar(Registrada()).Argumentos.TakeLast(8));
 
     [Theory]
     [InlineData(@"C:\Fontes", "/workspace")]
@@ -79,8 +71,7 @@ public class ComandoTerminalContainerTests
     [Theory]
     [InlineData("--privileged")]
     [InlineData("")]
-    public void Nome_de_container_invalido_e_recusado(string container)
-        => Assert.Throws<ArgumentException>(() => Novo("Faturamento", opcoes: Configuracoes.Padrao with { Container = container }));
+    public void Nome_de_container_invalido_e_recusado(string container) => Assert.Throws<ArgumentException>(() => Novo("Faturamento", opcoes: Configuracoes.Padrao with { Container = container }));
 
     [Theory]
     [InlineData("datapilot-agente", true)]
@@ -105,11 +96,9 @@ public class ComandoTerminalContainerTests
     [InlineData("/workspace/Grupo/Faturamento/", @"C:\Fontes\Grupo\Faturamento", true)]
     [InlineData("/workspace/Outro", @"C:\openspec\ERP\Faturamento", false)]
     [InlineData("/workspace/Faturamento", @"D:\Projetos\Faturamento", false)]
-    public void Sessao_do_container_e_associada_ao_repositorio(string cwd, string repositorio, bool coincide)
-        => Assert.Equal(coincide, RegrasVinculo.PastaCoincide(cwd, repositorio));
+    public void Sessao_do_container_e_associada_ao_repositorio(string cwd, string repositorio, bool coincide) => Assert.Equal(coincide, RegrasVinculo.PastaCoincide(cwd, repositorio));
 }
 
-/// <summary>Cenários de abertura e de registro das sessões no container.</summary>
 public class AberturaContainerTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
@@ -121,8 +110,7 @@ public class AberturaContainerTests
         return (new AbrirSessaoService(dados, disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id)), dados, disparador, pasta);
     }
 
-    private static RepositorioCadastrado Repo(ArquivoDeDados d, string demanda = "CHG-142")
-        => d.Carregar().Demandas.Single(x => x.Id == demanda).Repositorios.Single();
+    private static RepositorioCadastrado Repo(ArquivoDeDados d, string demanda = "CHG-142") => d.Carregar().Demandas.Single(x => x.Id == demanda).Repositorios.Single();
 
     [Fact]
     public void Claude_novo_abre_e_registra_no_container()

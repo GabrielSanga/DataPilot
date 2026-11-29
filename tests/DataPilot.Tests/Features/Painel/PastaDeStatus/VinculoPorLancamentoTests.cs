@@ -24,11 +24,9 @@ public class VinculoPorLancamentoTests
         return (dados, pasta);
     }
 
-    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex)
-        => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Outra", StatusGravado.Ativa, B)).Valor!;
+    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex) => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Outra", StatusGravado.Ativa, B)).Valor!;
 
-    private static RepositorioCadastrado Repo(ArquivoDeDados d, string demanda = "CHG-142")
-        => d.Carregar().Demandas.Single(x => x.Id == demanda).Repositorios.Single();
+    private static RepositorioCadastrado Repo(ArquivoDeDados d, string demanda = "CHG-142") => d.Carregar().Demandas.Single(x => x.Id == demanda).Repositorios.Single();
 
     [Fact]
     public void Vincula_registra_a_sessao_com_rotulo_e_remove_o_lancamento_na_mesma_gravacao()

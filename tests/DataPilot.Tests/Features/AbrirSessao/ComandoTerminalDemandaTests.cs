@@ -37,9 +37,7 @@ public class ComandoTerminalDemandaTests
     [InlineData("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
     public void Identificador_de_trabalho_invalido_e_recusado(string demandaId)
     {
-        Assert.Throws<ArgumentException>(() =>
-            ComandoTerminal.Novo(demandaId, "Ajuste NF-e", new RepositorioCadastrado("App", []), Agente.Claude, Id, null));
-        Assert.Throws<ArgumentException>(() =>
-            ComandoTerminal.Retomar(new SessaoRegistrada(Agente.Claude, Id, "App", null, Fabrica.Agora, demandaId, "Ajuste NF-e")));
+        Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo(demandaId, "Ajuste NF-e", new RepositorioCadastrado("App", []), Agente.Claude, Id, null));
+        Assert.Throws<ArgumentException>(() => ComandoTerminal.Retomar(new SessaoRegistrada(Agente.Claude, Id, "App", null, Fabrica.Agora, demandaId, "Ajuste NF-e")));
     }
 }

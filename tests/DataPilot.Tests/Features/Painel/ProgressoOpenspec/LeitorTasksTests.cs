@@ -17,17 +17,14 @@ public sealed class LeitorTasksTests : IDisposable
 
     private string Tasks(string repo, string conteudo, string change = "ajuste", bool arquivada = false, string data = "2026-11-20")
     {
-        var dir = arquivada
-            ? Pasta(repo, "openspec", "changes", "archive", $"{data}-{change}")
-            : Pasta(repo, "openspec", "changes", change);
+        var dir = arquivada ? Pasta(repo, "openspec", "changes", "archive", $"{data}-{change}") : Pasta(repo, "openspec", "changes", change);
         Directory.CreateDirectory(dir);
         var arq = Path.Combine(dir, "tasks.md");
         File.WriteAllText(arq, conteudo, new UTF8Encoding(false));
         return arq;
     }
 
-    private static string Linhas(int marcadas, int pendentes)
-        => string.Join("\n", Enumerable.Repeat("- [x] a", marcadas).Concat(Enumerable.Repeat("- [ ] b", pendentes))) + "\n";
+    private static string Linhas(int marcadas, int pendentes) => string.Join("\n", Enumerable.Repeat("- [x] a", marcadas).Concat(Enumerable.Repeat("- [ ] b", pendentes))) + "\n";
 
     private ProgressoRepositorio Ler(string repo, string change = "ajuste") => new LeitorTasks(_raiz.Caminho).Ler(repo, change);
 
@@ -267,9 +264,7 @@ public sealed class LeitorTasksTests : IDisposable
 
     // ---------- progresso por repositório e exibição ----------
 
-    private IReadOnlyDictionary<string, ProgressoRepositorio> Montar(params (string Pasta, string? Change)[] repos)
-        => new LeitorTasks(_raiz.Caminho).LerRepositorios(
-            repos.Select(r => new RepositorioCadastrado(r.Pasta, [], [], r.Change)));
+    private IReadOnlyDictionary<string, ProgressoRepositorio> Montar(params (string Pasta, string? Change)[] repos) => new LeitorTasks(_raiz.Caminho).LerRepositorios(repos.Select(r => new RepositorioCadastrado(r.Pasta, [], [], r.Change)));
 
     [Fact]
     public void Cada_repositorio_mostra_o_progresso_da_propria_change_sem_soma()
@@ -327,8 +322,7 @@ public sealed class LeitorTasksTests : IDisposable
     public void Repositorio_herda_a_change_da_demanda_gravada_por_versao_anterior()
     {
         Tasks("F", Linhas(2, 1));
-        var (dados, pasta, _) = DadosPainelTests.Novo(
-            """{"demandas":[{"id":"A","titulo":"A","openspecChange":"ajuste","repositorios":[{"pasta":"F"}]}]}""");
+        var (dados, pasta, _) = DadosPainelTests.Novo("""{"demandas":[{"id":"A","titulo":"A","openspecChange":"ajuste","repositorios":[{"pasta":"F"}]}]}""");
         using var _p = pasta;
         var repo = dados.Carregar().Demandas.Single().Repositorios.Single();
         var p = new LeitorTasks(_raiz.Caminho).LerRepositorios([repo]);

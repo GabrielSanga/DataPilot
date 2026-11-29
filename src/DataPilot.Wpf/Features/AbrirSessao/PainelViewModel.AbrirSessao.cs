@@ -7,8 +7,6 @@ using DataPilot.Wpf.Features.Painel.Visao;
 // Parte do PainelViewModel: o namespace é o do painel, mesmo o arquivo ficando na pasta da funcionalidade.
 namespace DataPilot.Wpf.Features.Painel;
 
-// A verificação do container pode levar segundos: a abertura roda fora da thread de interface (Task.Run), e o comando
-// assíncrono do item mantém o botão desabilitado até ela terminar.
 public sealed partial class PainelViewModel
 {
     private AbrirSessaoService ServicoDeAbertura => new(_dados, _processos, _relogio);

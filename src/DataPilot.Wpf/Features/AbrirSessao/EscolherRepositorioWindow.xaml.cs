@@ -2,7 +2,6 @@ using System.Windows;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
-/// <summary>Escolha do repositório entre as pastas diretas da raiz dos fontes, para retomar uma sessão que o painel não registrou.</summary>
 public partial class EscolherRepositorioWindow : Window
 {
     public string? Escolhido { get; private set; }
@@ -11,8 +10,7 @@ public partial class EscolherRepositorioWindow : Window
     {
         InitializeComponent();
         CampoRepositorio.ItemsSource = pastas;
-        CampoRepositorio.SelectedItem = pastas.FirstOrDefault(p => string.Equals(p, sugerida, StringComparison.OrdinalIgnoreCase))
-            ?? pastas.FirstOrDefault();
+        CampoRepositorio.SelectedItem = pastas.FirstOrDefault(p => string.Equals(p, sugerida, StringComparison.OrdinalIgnoreCase)) ?? pastas.FirstOrDefault();
         Loaded += (_, _) => CampoRepositorio.Focus();
     }
 
