@@ -13,7 +13,6 @@ Hoje cada sessão aberta pelo painel vira uma aba numa janela separada do Window
 - **Teclado.** Com o foco num terminal, as teclas vão para o agente, inclusive Ctrl+C, Ctrl+N, Ctrl+F e Esc. Ctrl+Tab e Ctrl+Shift+Tab continuam com o painel e trocam de aba. Copiar e colar funcionam no terminal.
 - **Comando.** O painel passa a iniciar `docker exec --interactive --tty …` direto num pseudoconsole, sem `wt.exe` e sem shell. Os argumentos e o `abrir.sh` não mudam.
 - **Dependências.** Entram, com versão exata, `EasyWindowsTerminalControl` (controle WPF, mantenedor individual, licença MIT), `CI.Microsoft.Terminal.Wpf` (repacote dos binários do Windows Terminal assinados pela Microsoft) e `Microsoft.Windows.Console.ConPTY` (pacote oficial da Microsoft, que traz o `OpenConsole.exe`). O app passa a ser só x64.
-- **Prova de conceito removida.** A janela separada de terminais e o interceptador do `wt.exe`, usados na prova, saem do código.
 
 ## Capabilities
 
@@ -33,7 +32,6 @@ Hoje cada sessão aberta pelo painel vira uma aba numa janela separada do Window
   - nova fatia `Features/Terminais`: estado das abas no `PainelViewModel`, a área de terminais e o controle de cada terminal;
   - `Features/Painel/MainWindow.xaml(.cs)`: faixa de abas no lugar do detalhe, atalhos e confirmação ao fechar;
   - `App.xaml.cs`: limpa as alças padrão de entrada e saída herdadas, para o terminal não herdar uma saída redirecionada;
-  - removidos: `TerminaisWindow.xaml(.cs)` e `ProcessosComTerminalEmbutido.cs`, da prova de conceito.
 - **Projeto:** `DataPilot.Wpf.csproj` com os três pacotes em versão exata, o `OpenConsole.exe` copiado para junto do `conpty.dll` (com e sem RuntimeIdentifier) e `PlatformTarget` x64. Os testes passam a rodar em x64.
 - **Testes:** ajustados os de `ComandoTerminal`, `Terminal`, `AbrirSessaoService`, título da aba e container, que hoje conferem os argumentos do `wt.exe`. Entram testes para a regra de uma aba por sessão e para a falha ao abrir o terminal.
 - **Documentação:** README, `docs/PRD.md` (o terminal embutido sai de "Fora do escopo") e `docs/desenvolvimento.md` deixam de citar o Windows Terminal.

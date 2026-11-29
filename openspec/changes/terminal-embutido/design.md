@@ -159,11 +159,11 @@ O F8 e o "Ir para a próxima", que `padroes-de-interface` e `lista-de-sessoes` a
 
 O `KeyBinding` do Ctrl+N vem para esse mesmo ponto, para obedecer à mesma condição. Dentro do terminal, Tab e as setas ficam com o agente (`InputCapture` do controle).
 
-**Validar primeiro** (tarefa 1.1): se essas teclas chegam ao WPF quando o foco está na janela nativa do terminal. Se Ctrl+Tab e Ctrl+Shift+Tab não chegarem, a alternativa é reconhecer essas duas teclas no fluxo de entrada do terminal (`InterceptInputToTermApp`), na sequência do modo de entrada Win32, e tratá-las sem repassá-las ao agente.
+**Validar primeiro** (tarefa 4.4, logo que o terminal estiver na janela): se essas teclas chegam ao WPF quando o foco está na janela nativa do terminal. Se Ctrl+Tab e Ctrl+Shift+Tab não chegarem, a alternativa é reconhecer essas duas teclas no fluxo de entrada do terminal (`InterceptInputToTermApp`), na sequência do modo de entrada Win32, e tratá-las sem repassá-las ao agente.
 
 ### 9. Copiar e colar com o que o controle oferece, completado onde faltar
 
-Primeiro, verificar na tarefa 1.2 o que o `TerminalControl` já faz: seleção com o mouse e o botão direito para copiar ou colar.
+Primeiro, verificar na tarefa 4.5 o que o `TerminalControl` já faz: seleção com o mouse e o botão direito para copiar ou colar.
 
 O que faltar para cumprir o spec fica no `TerminalView`:
 - Ctrl+C com texto selecionado copia para a área de transferência. Sem seleção, a tecla segue para o agente.
@@ -177,16 +177,16 @@ O painel é WinExe e não escreve no console, então nada se perde.
 
 Alternativa considerada: uma fábrica de processo própria, com `STARTF_USESTDHANDLES`. Exigiria iniciar o `TermPTY` pelo painel, o que foi rejeitado na decisão 7.
 
-### 11. A prova de conceito sai
+### 11. A prova de conceito já saiu
 
-Saem `TerminaisWindow.xaml(.cs)` e `ProcessosComTerminalEmbutido.cs`, e o `App` volta a usar `new Processos()`. O item do `OpenConsole.exe` no `.csproj` é refeito como na decisão 3.
+A janela separada e o interceptador do `wt.exe` foram removidos antes da change, e o `App` voltou a usar `new Processos()`. O que a prova ensinou está no Contexto. O item do `OpenConsole.exe` no `.csproj` é criado do zero como na decisão 3.
 
 ## Risks / Trade-offs
 
 - **API beta de pacotes não oficiais pode mudar ou parar de ser atualizada.** → Versões exatas e lock file. O desenho usa só quatro pontos públicos da biblioteca. O código dela é pequeno o bastante para entrar no repositório se for preciso.
 - **O motor do Windows Terminal é atualizado raramente nesse repacote.** Houve duas versões em cerca de um ano, então uma correção da Microsoft no renderizador pode demorar a chegar. → Acompanhar as versões. Os binários continuam conferidos pela assinatura da Microsoft a cada atualização. O conteúdo exibido vem dos agentes no container do próprio usuário.
-- **Ctrl+Tab e Ctrl+Shift+Tab podem não chegar ao WPF com o foco no terminal.** → É a tarefa 1.1, antes da interface. A alternativa da decisão 8 está pronta.
-- **Copiar e colar pode não existir no controle.** → É a tarefa 1.2. Se faltar, entra a complementação da decisão 9.
+- **Ctrl+Tab e Ctrl+Shift+Tab podem não chegar ao WPF com o foco no terminal.** → É a tarefa 4.4, antes de implementar os atalhos. A alternativa da decisão 8 está pronta.
+- **Copiar e colar pode não existir no controle.** → É a tarefa 4.5. Se faltar, entra a complementação da decisão 9.
 - **Falha de início sem mensagem própria da biblioteca.** A exceção fica no `Task.Run` interno do controle. → O tempo limite de 15 segundos sem `TermReady` mostra a mensagem. Como a verificação do ambiente roda antes, a falha de início é rara.
 - **Fechar o painel encerra todos os agentes.** → É o que foi decidido sem tmux. Por isso há confirmação com a contagem. A conversa pode ser retomada.
 - **"Session Terminated", em inglês, aparece no terminal ao fim do processo.** → O título da aba diz "encerrada", em português. Tirar o texto exigiria alterar a biblioteca.
