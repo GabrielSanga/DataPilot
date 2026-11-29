@@ -51,8 +51,7 @@ public class ChangesDoRepositorioTests : IDisposable
     }
 
     [Fact]
-    public void Pasta_invalida_devolve_lista_vazia()
-        => Assert.Empty(ChangesDoRepositorio.Listar(_raiz.Caminho, ".."));
+    public void Pasta_invalida_devolve_lista_vazia() => Assert.Empty(ChangesDoRepositorio.Listar(_raiz.Caminho, ".."));
 
     [Fact]
     public void Limita_a_200_changes()

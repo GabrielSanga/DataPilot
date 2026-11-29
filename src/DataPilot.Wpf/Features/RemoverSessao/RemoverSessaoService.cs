@@ -8,11 +8,6 @@ namespace DataPilot.Wpf.Features.RemoverSessao;
 
 public sealed class RemoverSessaoService(ArquivoDeDados arquivo)
 {
-    /// <summary>
-    /// Exclui a sessão do painel numa única gravação: remove o registro, se houver, e acrescenta o agente, o
-    /// identificador e a data à lista <c>excluidas</c>. Nada do agente nem da pasta de status é tocado. Excluir de novo
-    /// uma sessão já excluída não duplica o item.
-    /// </summary>
     public Resultado Excluir(Agente agente, string sessionId, DateTimeOffset excluidaEm)
     {
         // O agente vem de um tipo já lido; fora do enum é bug, e gravá-lo viraria "codex" no arquivo.
@@ -25,9 +20,7 @@ public sealed class RemoverSessaoService(ArquivoDeDados arquivo)
         edicao.RetirarSessoes(sessionId);
 
         if (edicao.Raiz["excluidas"] is not JsonArray lista) edicao.Raiz["excluidas"] = lista = new JsonArray();
-        var jaExcluida = lista.OfType<JsonObject>().Any(e =>
-            string.Equals(Texto(e, "sessionId"), sessionId, StringComparison.OrdinalIgnoreCase)
-            && Texto(e, "agente") == Agentes.NoArquivo(agente));
+        var jaExcluida = lista.OfType<JsonObject>().Any(e => string.Equals(Texto(e, "sessionId"), sessionId, StringComparison.OrdinalIgnoreCase) && Texto(e, "agente") == Agentes.NoArquivo(agente));
         if (!jaExcluida)
             lista.Add(new JsonObject
             {
@@ -38,10 +31,6 @@ public sealed class RemoverSessaoService(ArquivoDeDados arquivo)
         return edicao.Gravar();
     }
 
-    /// <summary>
-    /// Cancela o lançamento pendente. Se ele não existe mais, porque o vínculo automático o consumiu entre a tela e o
-    /// clique, não há o que fazer e nada é gravado.
-    /// </summary>
     public Resultado CancelarLancamento(string lancamentoId)
     {
         using var edicao = arquivo.Editar();

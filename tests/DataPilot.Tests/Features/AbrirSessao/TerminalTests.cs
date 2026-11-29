@@ -25,8 +25,7 @@ public class TerminalTests
         var processos = new ProcessosFalso(() => Ok("true\n"));
         Assert.True(new Terminal(processos).Abrir(NoContainer).Ok);
         Assert.Single(processos.Comandos);
-        Assert.Equal(("docker", "inspect --type container --format {{.State.Running}} datapilot-agente", TimeSpan.FromSeconds(10)),
-            Assert.Single(processos.Chamadas));
+        Assert.Equal(("docker", "inspect --type container --format {{.State.Running}} datapilot-agente", TimeSpan.FromSeconds(10)), Assert.Single(processos.Chamadas));
     }
 
     [Fact]
@@ -39,8 +38,7 @@ public class TerminalTests
     }
 
     [Fact]
-    public void Container_que_nao_inicia()
-        => Assert.Contains("Não foi possível iniciar o container", Falha(new(() => Ok("false"), () => Erro("porta em uso"))));
+    public void Container_que_nao_inicia() => Assert.Contains("Não foi possível iniciar o container", Falha(new(() => Ok("false"), () => Erro("porta em uso"))));
 
     [Theory]
     [InlineData("Error response from daemon: No such container: datapilot-agente")]
@@ -53,8 +51,7 @@ public class TerminalTests
     }
 
     [Fact]
-    public void Docker_parado_orienta_a_abrir_o_docker_desktop()
-        => Assert.Contains("Abra o Docker Desktop", Falha(new(() => Erro("failed to connect to the docker API"))));
+    public void Docker_parado_orienta_a_abrir_o_docker_desktop() => Assert.Contains("Abra o Docker Desktop", Falha(new(() => Erro("failed to connect to the docker API"))));
 
     [Fact]
     public void Tempo_limite_orienta_a_abrir_o_docker_desktop()
@@ -71,7 +68,6 @@ public class TerminalTests
         Assert.DoesNotContain("Windows", mensagem);
     }
 
-    /// <summary>O container responde, mas o início é o de verdade.</summary>
     private sealed class SoOInicioReal : IProcessos
     {
         public ResultadoProcesso Executar(string executavel, IReadOnlyList<string> argumentos, TimeSpan limite) => Ok("true");
@@ -81,8 +77,7 @@ public class TerminalTests
     [Fact]
     public void Executavel_inexistente_falha_com_mensagem()
     {
-        var r = new Terminal(new SoOInicioReal())
-            .Abrir(new ComandoTerminal("datapilot-inexistente-xyz.exe", ["a"], "datapilot-agente"));
+        var r = new Terminal(new SoOInicioReal()).Abrir(new ComandoTerminal("datapilot-inexistente-xyz.exe", ["a"], "datapilot-agente"));
         Assert.False(r.Ok);
         Assert.Contains("datapilot-inexistente-xyz.exe", r.Erro);
     }

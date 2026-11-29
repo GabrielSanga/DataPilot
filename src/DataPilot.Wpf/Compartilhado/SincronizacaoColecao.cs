@@ -2,16 +2,9 @@ using System.Collections.ObjectModel;
 
 namespace DataPilot.Wpf.Compartilhado;
 
-/// <summary>Atualiza uma coleção no lugar, por chave, para preservar seleção e rolagem (nada é recriado).</summary>
 public static class SincronizacaoColecao
 {
-    public static void Sincronizar<TItem, TDado>(
-        ObservableCollection<TItem> colecao,
-        IReadOnlyList<TDado> dados,
-        Func<TItem, string> chaveItem,
-        Func<TDado, string> chaveDado,
-        Func<TDado, TItem> criar,
-        Action<TItem, TDado> atualizar)
+    public static void Sincronizar<TItem, TDado>(ObservableCollection<TItem> colecao, IReadOnlyList<TDado> dados, Func<TItem, string> chaveItem, Func<TDado, string> chaveDado, Func<TDado, TItem> criar, Action<TItem, TDado> atualizar)
     {
         var chaves = dados.Select(chaveDado).ToHashSet();
         for (var i = colecao.Count - 1; i >= 0; i--)

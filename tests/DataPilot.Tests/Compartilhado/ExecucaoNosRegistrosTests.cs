@@ -8,15 +8,13 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Compartilhado;
 
-/// <summary>Cenários de "Ambiente de execução nos registros" (dados-do-painel).</summary>
 public class ExecucaoNosRegistrosTests
 {
     private const string Id = DadosPainelTests.Id1;
     private const string L1 = DadosPainelTests.Id2;
     private const string Outro = "11111111-2222-3333-4444-555555555555";
 
-    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) Com(string sessao, string lancamento)
-        => DadosPainelTests.Novo($$"""
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) Com(string sessao, string lancamento) => DadosPainelTests.Novo($$"""
             {"demandas":[{"id":"CHG-142","titulo":"Ajuste","arquivada":false,"repositorios":[
               {"pasta":"Faturamento",
                "sessoes":[{"agente":"claude","sessionId":"{{Id}}"{{sessao}}}],
@@ -25,11 +23,9 @@ public class ExecucaoNosRegistrosTests
 
     private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single(x => x.Id == "CHG-142").Repositorios.Single();
 
-    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex)
-        => PedidoVinculo.Criar(Fabrica.Sessao(StatusGravado.Ativa, TimeSpan.Zero, id, agente)).Valor!;
+    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex) => PedidoVinculo.Criar(Fabrica.Sessao(StatusGravado.Ativa, TimeSpan.Zero, id, agente)).Valor!;
 
-    private static JsonObject NoRepo(string caminho)
-        => JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!["repositorios"]![0]!.AsObject();
+    private static JsonObject NoRepo(string caminho) => JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!["repositorios"]![0]!.AsObject();
 
     [Fact]
     public void Registros_do_container_sao_lidos()
@@ -63,11 +59,9 @@ public class ExecucaoNosRegistrosTests
         using var _ = pasta;
         var antes = NoRepo(caminho);
 
-        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Outro))
-            .Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
+        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Outro)).Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
         // Muito depois da validade: a limpeza de lançamentos vencidos não toca no registro desconsiderado.
-        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora.AddDays(30)), () => Guid.Parse(ApoioVinculoAutomatico.L1))
-            .Nova("CHG-142", "Faturamento", Agente.Codex, null).Ok);
+        Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new RelogioFalso(Fabrica.Agora.AddDays(30)), () => Guid.Parse(ApoioVinculoAutomatico.L1)).Nova("CHG-142", "Faturamento", Agente.Codex, null).Ok);
 
         var depois = NoRepo(caminho);
         Assert.True(JsonNode.DeepEquals(antes["sessoes"]![0], depois["sessoes"]![0]));

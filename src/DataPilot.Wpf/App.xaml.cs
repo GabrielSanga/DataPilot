@@ -64,30 +64,24 @@ public partial class App : Application
 
     #region "Métodos (Private)"
 
-    /// <summary>
-    /// Único lugar que captura o que ninguém esperava (bug ou estado impossível) na thread da tela: o painel continua
-    /// aberto, mostra o erro no diálogo ativo (ou na faixa do painel) e relê os dados.
-    /// </summary>
+    private static string? LerParametro(string[] args, string nome)
+    {
+        for (var i = 0; i < args.Length - 1; i++)
+            if (string.Equals(args[i], nome, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(args[i + 1]))
+                return args[i + 1];
+        return null;
+    }
+
     private void ErroInesperado(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         e.Handled = true;
-        var mensagem = "Ocorreu um erro inesperado e o painel foi recarregado. Confira a lista e tente de novo. "
-            + $"Detalhe: {TextoExibicao.Limpar(e.Exception.Message)}";
+        var mensagem = "Ocorreu um erro inesperado e o painel foi recarregado. Confira a lista e tente de novo. " + $"Detalhe: {TextoExibicao.Limpar(e.Exception.Message)}";
         if (Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)?.DataContext is DialogoViewModel dialogo)
             dialogo.ErroGeral = mensagem;
         else
             _ViewModel!.MostrarErro(mensagem);
         // shortcut: se a própria releitura for o que falha, o app encerra como antes; tratar aqui se isso acontecer.
         _ViewModel!.Recarregar();
-    }
-
-    private static string? LerParametro(string[] args, string nome)
-    {
-        for (var i = 0; i < args.Length - 1; i++)
-            if (string.Equals(args[i], nome, StringComparison.OrdinalIgnoreCase)
-                && !string.IsNullOrWhiteSpace(args[i + 1]))
-                return args[i + 1];
-        return null;
     }
 
     #endregion

@@ -2,10 +2,6 @@ using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.Painel.Visao;
 
-/// <summary>
-/// Resumo estruturado do cabeçalho: contagens por status e os textos com plural correto. A tela monta as partes
-/// (alerta, "aguardando você", "executando") a partir daqui.
-/// </summary>
 public sealed record ResumoCabecalho(int PrecisaAtencao, int Aguardando, int Executando)
 {
     public const string TextoNada = "Nada precisa de você agora";
@@ -14,13 +10,8 @@ public sealed record ResumoCabecalho(int PrecisaAtencao, int Aguardando, int Exe
     public string TextoAguardando => $"{Aguardando} aguardando você";
     public string TextoExecutando => $"{Executando} executando";
 
-    /// <summary>Status destacado no topo: atenção antes de aguardando; null quando nada precisa do usuário.</summary>
-    public StatusExibido? StatusDestacado
-        => PrecisaAtencao > 0 ? StatusExibido.PrecisaAtencao
-         : Aguardando > 0 ? StatusExibido.Aguardando
-         : null;
+    public StatusExibido? StatusDestacado => PrecisaAtencao > 0 ? StatusExibido.PrecisaAtencao : Aguardando > 0 ? StatusExibido.Aguardando : null;
 
-    /// <summary>Texto do alerta: "2 precisam de atenção", "1 aguardando você" ou "Nada precisa de você agora".</summary>
     public string TextoAlerta => StatusDestacado switch
     {
         StatusExibido.PrecisaAtencao => TextoPrecisaAtencao,
@@ -28,7 +19,6 @@ public sealed record ResumoCabecalho(int PrecisaAtencao, int Aguardando, int Exe
         _ => TextoNada,
     };
 
-    /// <summary>Contagens não nulas em uma frase, separadas por vírgula; "Nada precisa de você agora" se não houver.</summary>
     public string Texto
     {
         get

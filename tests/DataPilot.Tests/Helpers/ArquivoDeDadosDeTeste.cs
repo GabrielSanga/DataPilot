@@ -7,7 +7,6 @@ namespace DataPilot.Tests.Helpers;
 
 public static class ArquivoDeDadosDeTeste
 {
-    /// <summary>Cria um trabalho com identificador escolhido, para montar cenários (o painel gera o identificador).</summary>
     public static Resultado CriarDemanda(this ArquivoDeDados dados, string id, string titulo, string? change, DateTimeOffset criadaEm)
     {
         using var edicao = dados.Editar();
@@ -24,16 +23,9 @@ public static class ArquivoDeDadosDeTeste
         return edicao.Gravar();
     }
 
-    /// <summary>Grava uma sessão num repositório já vinculado (ou em "Sessões"), para montar cenários.</summary>
-    public static Resultado RegistrarSessao(this ArquivoDeDados dados, string demandaId, string pasta, Agente agente,
-        string sessionId, string? rotulo, DateTimeOffset criadaEm)
-        => dados.NoRepositorio(demandaId, pasta, repo =>
-            ArquivoDeDados.Edicao.AdicionarSessao(repo, agente, sessionId, rotulo, criadaEm, vinculadaEm: null));
+    public static Resultado RegistrarSessao(this ArquivoDeDados dados, string demandaId, string pasta, Agente agente, string sessionId, string? rotulo, DateTimeOffset criadaEm) => dados.NoRepositorio(demandaId, pasta, repo => ArquivoDeDados.Edicao.AdicionarSessao(repo, agente, sessionId, rotulo, criadaEm, vinculadaEm: null));
 
-    /// <summary>Grava um lançamento pendente num repositório já vinculado, para montar cenários.</summary>
-    public static Resultado RegistrarLancamento(this ArquivoDeDados dados, string demandaId, string pasta, Agente agente,
-        string lancamentoId, string? rotulo, DateTimeOffset criadoEm)
-        => dados.NoRepositorio(demandaId, pasta, repo =>
+    public static Resultado RegistrarLancamento(this ArquivoDeDados dados, string demandaId, string pasta, Agente agente, string lancamentoId, string? rotulo, DateTimeOffset criadoEm) => dados.NoRepositorio(demandaId, pasta, repo =>
         {
             if (repo["lancamentos"] is not JsonArray lista) repo["lancamentos"] = lista = new JsonArray();
             var novo = new JsonObject
@@ -47,7 +39,6 @@ public static class ArquivoDeDadosDeTeste
             lista.Add(novo);
         });
 
-    /// <summary>Tira o registro de uma sessão, para montar cenários.</summary>
     public static Resultado RetirarSessao(this ArquivoDeDados dados, string sessionId)
     {
         using var edicao = dados.Editar();

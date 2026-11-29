@@ -6,8 +6,7 @@ namespace DataPilot.Tests.Compartilhado;
 
 public class EdicaoTests
 {
-    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) Novo(string? conteudo = null)
-        => DadosPainelTests.Novo(conteudo);
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) Novo(string? conteudo = null) => DadosPainelTests.Novo(conteudo);
 
     [Fact]
     public void Arquivo_ilegivel_nao_e_gravado()

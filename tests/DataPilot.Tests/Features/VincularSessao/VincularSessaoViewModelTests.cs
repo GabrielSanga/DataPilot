@@ -7,7 +7,6 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.VincularSessao;
 
-/// <summary>A pasta da sessão coincide com o repositório, para o aviso (que é uma janela) não aparecer.</summary>
 public class VincularSessaoViewModelTests
 {
     private const string Cwd = "/workspace/Faturamento";

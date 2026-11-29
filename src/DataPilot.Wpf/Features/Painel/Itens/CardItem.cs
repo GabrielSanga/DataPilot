@@ -10,11 +10,9 @@ namespace DataPilot.Wpf.Features.Painel.Itens;
 
 using Demanda = Core.Demanda;
 
-/// <summary>Card de um repositório dentro de um trabalho. Chave: a pasta (única dentro do trabalho).</summary>
 public sealed partial class CardItem : ObservableObject
 {
     public string Pasta { get; }
-    /// <summary>O que o cabeçalho mostra: o nome da pasta, mesmo quando o repositório é um caminho completo.</summary>
     public string NomePasta => TextoExibicao.NomePasta(Pasta);
     public string DemandaId { get; private set; } = "";
     public ObservableCollection<SessaoItem> Sessoes { get; } = [];
@@ -22,10 +20,8 @@ public sealed partial class CardItem : ObservableObject
 
     [ObservableProperty] private bool _vazio;
 
-    /// <summary>Change do OpenSpec deste repositório, própria ou herdada; vazio quando não há.</summary>
     [ObservableProperty] private string _change = "";
     [ObservableProperty] private bool _temChange;
-    /// <summary>Progresso da change ("4 de 6") ou a indicação que o substitui; vazio quando não há o que mostrar.</summary>
     [ObservableProperty] private string _progressoTexto = "";
     [ObservableProperty] private bool _temProgresso;
     [ObservableProperty] private bool _temBarra;
@@ -56,17 +52,10 @@ public sealed partial class CardItem : ObservableObject
         Change = repo?.OpenspecChange is null ? "" : TextoExibicao.Limpar(repo.OpenspecChange);
         TemChange = Change.Length > 0;
         if (!TemChange) AplicarProgresso(null);
-        SincronizacaoColecao.Sincronizar(Sessoes, card.Sessoes,
-            s => s.SessionId, s => s.Registrada.SessionId,
-            s => new SessaoItem(s.Registrada.SessionId, _painel),
-            (item, dado) => item.Atualizar(dado, emSessoes: false));
-        SincronizacaoColecao.Sincronizar(Lancamentos, card.Lancamentos,
-            l => l.Id, l => l.Lancamento.Id,
-            l => new LancamentoItem(l.Lancamento.Id, _painel),
-            (item, dado) => item.Atualizar(dado, card.Pasta, emSessoes: false));
+        SincronizacaoColecao.Sincronizar(Sessoes, card.Sessoes, s => s.SessionId, s => s.Registrada.SessionId, s => new SessaoItem(s.Registrada.SessionId, _painel), (item, dado) => item.Atualizar(dado, emSessoes: false));
+        SincronizacaoColecao.Sincronizar(Lancamentos, card.Lancamentos, l => l.Id, l => l.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Id, _painel), (item, dado) => item.Atualizar(dado, card.Pasta, emSessoes: false));
     }
 
-    /// <summary>Mostra o progresso da change deste repositório. Texto vem do Core, exibido como texto simples.</summary>
     public void AplicarProgresso(ProgressoRepositorio? p)
     {
         ProgressoTexto = p?.Texto ?? "";

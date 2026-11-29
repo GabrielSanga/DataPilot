@@ -5,7 +5,6 @@ namespace DataPilot.Wpf.Features.Repositorio;
 
 public sealed class RepositorioService(ArquivoDeDados arquivo)
 {
-    /// <summary>Vincula o repositório à demanda; <paramref name="openspecChange"/> é a change escolhida (ou nenhuma).</summary>
     public Resultado Vincular(string demandaId, string pasta, string? openspecChange = null)
     {
         if (!ValidadorEntrada.RepositorioValido(pasta))
@@ -27,10 +26,6 @@ public sealed class RepositorioService(ArquivoDeDados arquivo)
         return edicao.Gravar();
     }
 
-    /// <summary>
-    /// Grava a change do repositório (ou a remove, com <c>null</c>). Só o repositório é gravado: o campo antigo da
-    /// demanda é preservado, mas o repositório passa a ter a própria change (vazia, quando "Nenhuma").
-    /// </summary>
     public Resultado TrocarChange(string demandaId, string pasta, string? openspecChange)
     {
         if (!string.IsNullOrEmpty(openspecChange) && !ValidadorEntrada.OpenspecChangeValido(openspecChange))
@@ -54,7 +49,6 @@ public sealed class RepositorioService(ArquivoDeDados arquivo)
         return edicao.Gravar();
     }
 
-    /// <summary>Remove o repositório e as sessões registradas nele, só nessa demanda. A confirmação é de quem chama.</summary>
     public Resultado Remover(string demandaId, string pasta)
     {
         using var edicao = arquivo.Editar();
@@ -66,7 +60,6 @@ public sealed class RepositorioService(ArquivoDeDados arquivo)
         var removido = false;
         while (ArquivoDeDados.Edicao.Repositorio(demanda, pasta) is { } repo)
             removido = demanda["repositorios"]!.AsArray().Remove(repo);
-        return removido ? edicao.Gravar()
-            : Resultado.Falha($"O repositório {pasta} não está vinculado a este trabalho.");
+        return removido ? edicao.Gravar() : Resultado.Falha($"O repositório {pasta} não está vinculado a este trabalho.");
     }
 }

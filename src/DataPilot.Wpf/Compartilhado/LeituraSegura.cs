@@ -4,10 +4,6 @@ using System.IO;
 
 namespace DataPilot.Wpf.Compartilhado;
 
-/// <summary>
-/// Único lugar que conhece as regras de leitura de pastas que pertencem ao usuário <c>ia</c>: nunca seguir atalho ou
-/// junção, ler com limite de bytes, sem bloquear quem escreve, e só aceitar UTF-8 estrito.
-/// </summary>
 public static class LeituraSegura
 {
     private static readonly UTF8Encoding Utf8Estrito = new(false, true);
@@ -31,11 +27,6 @@ public static class LeituraSegura
         }
     }
 
-    /// <summary>
-    /// Lê o arquivo sem bloquear escrita nem exclusão, sem o BOM e em UTF-8 estrito. Null quando passa de
-    /// <paramref name="limite"/> bytes, não é UTF-8 válido ou <paramref name="conferirAberto"/> recusa o arquivo aberto.
-    /// Falhas de E/S sobem para quem chama.
-    /// </summary>
     public static string? LerTexto(string caminho, int limite, Func<SafeFileHandle, bool>? conferirAberto = null)
     {
         var buffer = new byte[limite + 1];
@@ -59,9 +50,5 @@ public static class LeituraSegura
         catch (DecoderFallbackException) { return null; }
     }
 
-    /// <summary>Nomes das subpastas diretas que não são atalho nem junção. Falhas de E/S sobem para quem chama.</summary>
-    public static IEnumerable<string> Subpastas(string pasta)
-        => new DirectoryInfo(pasta).EnumerateDirectories()
-            .Where(d => (d.Attributes & FileAttributes.ReparsePoint) == 0)
-            .Select(d => d.Name);
+    public static IEnumerable<string> Subpastas(string pasta) => new DirectoryInfo(pasta).EnumerateDirectories().Where(d => (d.Attributes & FileAttributes.ReparsePoint) == 0).Select(d => d.Name);
 }

@@ -297,8 +297,5 @@ public class LeitorPastaTests
         Assert.Equal(antes, Retrato(p.Caminho));
     }
 
-    private static string[] Retrato(string pasta) =>
-        Directory.EnumerateFileSystemEntries(pasta).OrderBy(x => x)
-            .Select(f => $"{Path.GetFileName(f)}|{new FileInfo(f).Length}|{File.GetLastWriteTimeUtc(f).Ticks}|{File.ReadAllText(f)}")
-            .ToArray();
+    private static string[] Retrato(string pasta) => Directory.EnumerateFileSystemEntries(pasta).OrderBy(x => x).Select(f => $"{Path.GetFileName(f)}|{new FileInfo(f).Length}|{File.GetLastWriteTimeUtc(f).Ticks}|{File.ReadAllText(f)}").ToArray();
 }

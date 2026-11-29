@@ -8,11 +8,6 @@ using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Compartilhado;
 
-/// <summary>
-/// Arquivo de dados do painel (<c>demandas.json</c>). Lê como árvore JSON, altera só os nós que conhece
-/// e grava a árvore inteira, de modo que campos desconhecidos são preservados. Cada operação relê o arquivo
-/// e grava por temporário e troca. Arquivo ilegível nunca é sobrescrito.
-/// </summary>
 public sealed partial class ArquivoDeDados(string caminho)
 {
     private static readonly JsonSerializerOptions Gravacao = new()
@@ -24,8 +19,6 @@ public sealed partial class ArquivoDeDados(string caminho)
 
     public string Caminho { get; } = caminho;
 
-    // A abertura roda fora da thread de interface (a verificação do container demora); a trava impede que duas
-    // operações do painel releiam e regravem o arquivo ao mesmo tempo.
     private readonly Lock _trava = new();
 
     public static string CaminhoPadrao => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Painel", "demandas.json");
@@ -33,21 +26,11 @@ public sealed partial class ArquivoDeDados(string caminho)
     // ---------- leitura ----------
     private readonly record struct Leitura(JsonObject Raiz, string? Erro);
 
-    private void Substituir(JsonObject raiz)
+    public EstadoDados Carregar()
     {
-        var pasta = Path.GetDirectoryName(Path.GetFullPath(Caminho))!;
-        Directory.CreateDirectory(pasta);
-        var temporario = Path.Combine(pasta, Path.GetFileName(Caminho) + "." + Guid.NewGuid().ToString("N") + ".tmp");
-        try
-        {
-            File.WriteAllText(temporario, raiz.ToJsonString(Gravacao), new UTF8Encoding(false));
-            if (File.Exists(Caminho)) File.Replace(temporario, Caminho, null);
-            else File.Move(temporario, Caminho);
-        }
-        finally
-        {
-            try { if (File.Exists(temporario)) File.Delete(temporario); } catch { }
-        }
+        using var _ = _trava.EnterScope();
+        var leitura = Ler();
+        return leitura.Erro is not null ? new EstadoDados(false, [], leitura.Erro) : Projetar(leitura.Raiz);
     }
 
     private Leitura Ler()
@@ -66,17 +49,6 @@ public sealed partial class ArquivoDeDados(string caminho)
             return Ilegivel(e is JsonException or ArgumentException ? "o conteúdo não é JSON válido" : e.Message);
         }
     }
-
-    public EstadoDados Carregar()
-    {
-        using var _ = _trava.EnterScope();
-        var leitura = Ler();
-        return leitura.Erro is not null ? new EstadoDados(false, [], leitura.Erro) : Projetar(leitura.Raiz);
-    }
-
-    /// <summary>A árvore já lida, com a leitura tolerante: o que não serve é ignorado.</summary>
-    private static EstadoDados Projetar(JsonObject raiz)
-        => new(true, Extrair(raiz), null) { Excluidas = ExtrairExcluidas(raiz), Configuracoes = ExtrairConfiguracoes(raiz) };
 
     private static Leitura Ilegivel(string motivo) => new(NovaRaiz(), motivo);
 
@@ -105,28 +77,7 @@ public sealed partial class ArquivoDeDados(string caminho)
         return null;
     }
 
-    /// <summary>Container ausente ou inválido vale o padrão.</summary>
-    private static Configuracoes ExtrairConfiguracoes(JsonObject raiz)
-    {
-        var container = raiz["configuracoes"] is JsonObject c ? Texto(c, "container") : null;
-        return ValidadorEntrada.ContainerValido(container) ? new Configuracoes(container!) : Configuracoes.Padrao;
-    }
-
-    private static List<SessaoExcluida> ExtrairExcluidas(JsonObject raiz)
-    {
-        var resultado = new List<SessaoExcluida>();
-        if (raiz["excluidas"] is not JsonArray lista) return resultado;
-        foreach (var e in lista.OfType<JsonObject>())
-        {
-            if (!Agentes.TentarLer(Texto(e, "agente"), out var agente)) continue;
-            var id = Texto(e, "sessionId");
-            if (!ValidadorEntrada.IdentificadorExclusaoValido(id)) continue;
-            var data = DateTimeOffset.TryParse(Texto(e, "excluidaEm"), CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out var d) ? d : DateTimeOffset.MinValue;
-            resultado.Add(new SessaoExcluida(agente, id!, data));
-        }
-        return resultado;
-    }
+    private static EstadoDados Projetar(JsonObject raiz) => new(true, Extrair(raiz), null) { Excluidas = ExtrairExcluidas(raiz), Configuracoes = ExtrairConfiguracoes(raiz) };
 
     private static List<Demanda> Extrair(JsonObject raiz)
     {
@@ -200,5 +151,43 @@ public sealed partial class ArquivoDeDados(string caminho)
             resultado.Add(new Demanda(id, tituloDemanda, openspecDemanda, criadaEm, arquivada, repositorios));
         }
         return resultado;
+    }
+
+    private static List<SessaoExcluida> ExtrairExcluidas(JsonObject raiz)
+    {
+        var resultado = new List<SessaoExcluida>();
+        if (raiz["excluidas"] is not JsonArray lista) return resultado;
+        foreach (var e in lista.OfType<JsonObject>())
+        {
+            if (!Agentes.TentarLer(Texto(e, "agente"), out var agente)) continue;
+            var id = Texto(e, "sessionId");
+            if (!ValidadorEntrada.IdentificadorExclusaoValido(id)) continue;
+            var data = DateTimeOffset.TryParse(Texto(e, "excluidaEm"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : DateTimeOffset.MinValue;
+            resultado.Add(new SessaoExcluida(agente, id!, data));
+        }
+        return resultado;
+    }
+
+    private static Configuracoes ExtrairConfiguracoes(JsonObject raiz)
+    {
+        var container = raiz["configuracoes"] is JsonObject c ? Texto(c, "container") : null;
+        return ValidadorEntrada.ContainerValido(container) ? new Configuracoes(container!) : Configuracoes.Padrao;
+    }
+
+    private void Substituir(JsonObject raiz)
+    {
+        var pasta = Path.GetDirectoryName(Path.GetFullPath(Caminho))!;
+        Directory.CreateDirectory(pasta);
+        var temporario = Path.Combine(pasta, Path.GetFileName(Caminho) + "." + Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            File.WriteAllText(temporario, raiz.ToJsonString(Gravacao), new UTF8Encoding(false));
+            if (File.Exists(Caminho)) File.Replace(temporario, Caminho, null);
+            else File.Move(temporario, Caminho);
+        }
+        finally
+        {
+            try { if (File.Exists(temporario)) File.Delete(temporario); } catch { }
+        }
     }
 }

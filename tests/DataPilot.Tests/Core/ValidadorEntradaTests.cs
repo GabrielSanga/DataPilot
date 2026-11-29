@@ -63,8 +63,7 @@ public class ValidadorEntradaTests
     public void Rotulo_com_41_caracteres_e_invalido() => Assert.False(ValidadorEntrada.RotuloValido(new string('a', 41)));
 
     [Fact]
-    public void Rotulo_com_separador_de_linha_unicode_e_invalido()
-        => Assert.False(ValidadorEntrada.RotuloValido("sep" + (char)0x2028 + "linha"));
+    public void Rotulo_com_separador_de_linha_unicode_e_invalido() => Assert.False(ValidadorEntrada.RotuloValido("sep" + (char)0x2028 + "linha"));
 
     // ---------- Demanda ----------
 
@@ -103,8 +102,7 @@ public class ValidadorEntradaTests
     }
 
     [Fact]
-    public void Titulo_aceita_acentos_espacos_e_ponto_e_virgula()
-        => Assert.True(ValidadorEntrada.TituloValido("Ajuste NF-e; emissão"));
+    public void Titulo_aceita_acentos_espacos_e_ponto_e_virgula() => Assert.True(ValidadorEntrada.TituloValido("Ajuste NF-e; emissão"));
 
     [Theory]
     [InlineData(null)]
@@ -115,8 +113,7 @@ public class ValidadorEntradaTests
     public void Titulo_invalido(string? titulo) => Assert.False(ValidadorEntrada.TituloValido(titulo));
 
     [Fact]
-    public void Titulo_com_separador_de_linha_unicode_e_invalido()
-        => Assert.False(ValidadorEntrada.TituloValido("sep" + (char)0x2028 + "linha"));
+    public void Titulo_com_separador_de_linha_unicode_e_invalido() => Assert.False(ValidadorEntrada.TituloValido("sep" + (char)0x2028 + "linha"));
 
     [Theory]
     [InlineData("etapa-4a-demandas", true)]
@@ -125,6 +122,5 @@ public class ValidadorEntradaTests
     [InlineData("a;b", false)]
     [InlineData("", false)]
     [InlineData(null, false)]
-    public void OpenspecChange_segue_a_regra_de_caracteres_do_id(string? nome, bool esperado)
-        => Assert.Equal(esperado, ValidadorEntrada.OpenspecChangeValido(nome));
+    public void OpenspecChange_segue_a_regra_de_caracteres_do_id(string? nome, bool esperado) => Assert.Equal(esperado, ValidadorEntrada.OpenspecChangeValido(nome));
 }

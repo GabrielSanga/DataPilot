@@ -10,8 +10,7 @@ public class ResumoEstruturadoTests
     [InlineData(1, "1 precisa de atenção")]
     [InlineData(2, "2 precisam de atenção")]
     [InlineData(10, "10 precisam de atenção")]
-    public void PluralDoAlertaDeAtencao(int n, string esperado)
-        => Assert.Equal(esperado, new ResumoCabecalho(n, 0, 0).TextoAlerta);
+    public void PluralDoAlertaDeAtencao(int n, string esperado) => Assert.Equal(esperado, new ResumoCabecalho(n, 0, 0).TextoAlerta);
 
     [Fact]
     public void ContagensVaoParaOAlertaNaOrdemDeUrgencia()
@@ -45,8 +44,7 @@ public class ResumoEstruturadoTests
     public void ResumoNaoMudaQuaisSessoesEntram()
     {
         var relogio = new RelogioFalso(Fabrica.Agora);
-        var v = RegrasExibicao.Montar(
-        [
+        var v = RegrasExibicao.Montar([
             Fabrica.Sessao(StatusGravado.Atencao, TimeSpan.FromMinutes(1), "a"),
             Fabrica.Sessao(StatusGravado.Atencao, TimeSpan.FromMinutes(2), "b"),
             Fabrica.Sessao(StatusGravado.Executando, TimeSpan.FromDays(5), "antiga"),
@@ -59,6 +57,5 @@ public class ResumoEstruturadoTests
     [InlineData(1, 1, "1 repositório, 1 sessão")]
     [InlineData(2, 3, "2 repositórios, 3 sessões")]
     [InlineData(0, 0, "nenhum repositório, nenhuma sessão")]
-    public void TextoDaDemanda(int repositorios, int sessoes, string esperado)
-        => Assert.Equal(esperado, VisaoAgrupada.TextoResumo(repositorios, sessoes));
+    public void TextoDaDemanda(int repositorios, int sessoes, string esperado) => Assert.Equal(esperado, VisaoAgrupada.TextoResumo(repositorios, sessoes));
 }

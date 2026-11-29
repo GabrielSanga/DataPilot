@@ -9,8 +9,7 @@ namespace DataPilot.Tests.Features.Repositorio;
 
 public class ChangeNoRepositorioTests
 {
-    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) Novo(string? json = null)
-        => DadosPainelTests.Novo(json);
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) Novo(string? json = null) => DadosPainelTests.Novo(json);
 
     [Fact]
     public void Change_escolhida_fica_no_repositorio_e_nao_na_demanda()
@@ -68,8 +67,7 @@ public class ChangeNoRepositorioTests
     [Fact]
     public void Arquivo_com_a_change_na_demanda_vale_para_os_repositorios()
     {
-        var (dados, pasta, _) = Novo(
-            """{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X"},{"pasta":"Y"}]}]}""");
+        var (dados, pasta, _) = Novo("""{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X"},{"pasta":"Y"}]}]}""");
         using var _p = pasta;
         var d = dados.Carregar().Demandas.Single();
         Assert.All(d.Repositorios, r => Assert.Equal("antiga", r.OpenspecChange));
@@ -78,8 +76,7 @@ public class ChangeNoRepositorioTests
     [Fact]
     public void Repositorio_com_change_propria_usa_a_propria()
     {
-        var (dados, pasta, _) = Novo(
-            """{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X","openspecChange":"propria"},{"pasta":"Y"}]}]}""");
+        var (dados, pasta, _) = Novo("""{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X","openspecChange":"propria"},{"pasta":"Y"}]}]}""");
         using var _p = pasta;
         var repos = dados.Carregar().Demandas.Single().Repositorios;
         Assert.Equal("propria", repos[0].OpenspecChange);
@@ -89,8 +86,7 @@ public class ChangeNoRepositorioTests
     [Fact]
     public void Change_invalida_no_repositorio_e_tratada_como_ausente()
     {
-        var (dados, pasta, _) = Novo(
-            """{"demandas":[{"id":"A","titulo":"A","repositorios":[{"pasta":"X","openspecChange":"a b"}]}]}""");
+        var (dados, pasta, _) = Novo("""{"demandas":[{"id":"A","titulo":"A","repositorios":[{"pasta":"X","openspecChange":"a b"}]}]}""");
         using var _p = pasta;
         Assert.Null(dados.Carregar().Demandas.Single().Repositorios.Single().OpenspecChange);
     }
@@ -98,8 +94,7 @@ public class ChangeNoRepositorioTests
     [Fact]
     public void Nenhuma_vence_a_change_antiga_da_demanda()
     {
-        var (dados, pasta, _) = Novo(
-            """{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X"}]}]}""");
+        var (dados, pasta, _) = Novo("""{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X"}]}]}""");
         using var _p = pasta;
         Assert.True(new RepositorioService(dados).TrocarChange("A", "X", null).Ok);
         Assert.Null(dados.Carregar().Demandas.Single().Repositorios.Single().OpenspecChange);
@@ -108,8 +103,7 @@ public class ChangeNoRepositorioTests
     [Fact]
     public void Gravar_preserva_a_change_antiga_da_demanda()
     {
-        var (dados, pasta, caminho) = Novo(
-            """{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X"}]}]}""");
+        var (dados, pasta, caminho) = Novo("""{"demandas":[{"id":"A","titulo":"A","openspecChange":"antiga","repositorios":[{"pasta":"X"}]}]}""");
         using var _p = pasta;
         new RepositorioService(dados).TrocarChange("A", "X", "nova");
         Assert.Equal("antiga", (string?)JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!["openspecChange"]);

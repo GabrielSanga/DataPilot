@@ -5,10 +5,6 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.Repositorio;
 
-/// <summary>
-/// "Vincular repositório" (<c>pastaFixa</c> nula: a pasta vem da escolha de pasta do Windows, e só passa a que o
-/// container enxerga) e "Trocar change" (pasta já conhecida). Lista as changes ativas do repositório e "Nenhuma".
-/// </summary>
 public sealed partial class VincularRepositorioViewModel : DialogoViewModel
 {
     private const string Nenhuma = "Nenhuma";
@@ -26,8 +22,7 @@ public sealed partial class VincularRepositorioViewModel : DialogoViewModel
     [ObservableProperty] private IReadOnlyList<string> _changes = [];
     [ObservableProperty] private string? _changeEscolhida;
 
-    public VincularRepositorioViewModel(RepositorioService service, string raiz, string demandaId,
-        string? pastaFixa = null, string? changeAtual = null)
+    public VincularRepositorioViewModel(RepositorioService service, string raiz, string demandaId, string? pastaFixa = null, string? changeAtual = null)
     {
         _service = service;
         _raiz = raiz;
@@ -37,20 +32,17 @@ public sealed partial class VincularRepositorioViewModel : DialogoViewModel
         if (pastaFixa is not null) DefinirPasta(pastaFixa);
     }
 
-    /// <summary>Falso em "Trocar change", em que a pasta já é conhecida.</summary>
     public bool PodeEscolher { get; }
 
     public string TituloJanela => PodeEscolher ? "Vincular repositório" : "Trocar change";
 
     public string Acao => PodeEscolher ? "Vincular" : "Trocar change";
 
-    /// <summary>Uma pasta foi escolhida, aceita ou recusada: a janela ajusta o foco.</summary>
     public event Action? PastaEscolhida;
 
-    /// <summary>
-    /// Abre a escolha de pasta. Falso se o usuário cancelou; pasta recusada mostra o erro e mantém a anterior.
-    /// <paramref name="dono"/> é a janela do diálogo: no <c>Loaded</c> ela ainda não é a janela ativa.
-    /// </summary>
+    [RelayCommand]
+    private void Escolher(Window dono) => EscolherPasta(dono);
+
     public bool EscolherPasta(Window dono)
     {
         var caminho = Dialogos.EscolherPasta(_raiz, dono);
@@ -63,9 +55,6 @@ public sealed partial class VincularRepositorioViewModel : DialogoViewModel
         return true;
     }
 
-    [RelayCommand]
-    private void Escolher(Window dono) => EscolherPasta(dono);
-
     private void DefinirPasta(string pasta)
     {
         Pasta = pasta;
@@ -77,9 +66,7 @@ public sealed partial class VincularRepositorioViewModel : DialogoViewModel
         if (_changeAtual is not null && !opcoes.Contains(_changeAtual, StringComparer.OrdinalIgnoreCase)) opcoes.Insert(0, _changeAtual);
         opcoes.Add(Nenhuma);
         Changes = opcoes;
-        ChangeEscolhida = _changeAtual is null
-            ? Nenhuma
-            : opcoes.First(o => string.Equals(o, _changeAtual, StringComparison.OrdinalIgnoreCase));
+        ChangeEscolhida = _changeAtual is null ? Nenhuma : opcoes.First(o => string.Equals(o, _changeAtual, StringComparison.OrdinalIgnoreCase));
     }
 
     private bool TemPasta => Pasta is not null;
@@ -89,9 +76,7 @@ public sealed partial class VincularRepositorioViewModel : DialogoViewModel
     {
         ErroGeral = "";
         var change = ChangeEscolhida is null or Nenhuma ? null : ChangeEscolhida;
-        var r = PodeEscolher
-            ? _service.Vincular(_demandaId, Pasta!, change)
-            : _service.TrocarChange(_demandaId, Pasta!, change);
+        var r = PodeEscolher ? _service.Vincular(_demandaId, Pasta!, change) : _service.TrocarChange(_demandaId, Pasta!, change);
         if (!r.Ok)
         {
             ErroGeral = r.Erro;

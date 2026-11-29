@@ -31,8 +31,7 @@ public sealed partial class PainelViewModel
     internal void ArquivarDemanda(DemandaItem item)
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
-        if (item.TemSessaoEmAndamento
-            && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem sessões em andamento.", "Arquivar"))
+        if (item.TemSessaoEmAndamento && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem sessões em andamento.", "Arquivar"))
             return;
         Concluir(ServicoDeDemanda.Arquivar(demanda.Id));
     }
@@ -46,9 +45,7 @@ public sealed partial class PainelViewModel
     internal void DeletarDemanda(DemandaItem item)
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeDeletar(demanda)) return;
-        if (!Dialogos.Confirmar($"Deletar o trabalho {item.Titulo}?",
-                "O trabalho é apagado do arquivo de dados, com os repositórios e as sessões registradas nele. "
-                + "As conversas não são apagadas.", "Deletar trabalho"))
+        if (!Dialogos.Confirmar($"Deletar o trabalho {item.Titulo}?", "O trabalho é apagado do arquivo de dados, com os repositórios e as sessões registradas nele. " + "As conversas não são apagadas.", "Deletar trabalho"))
             return;
 
         var r = ServicoDeDemanda.Deletar(demanda.Id);

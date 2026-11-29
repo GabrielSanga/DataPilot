@@ -3,17 +3,11 @@ using DataPilot.Wpf.Features.AbrirSessao;
 
 namespace DataPilot.Tests.Helpers;
 
-/// <summary>Um processo que o painel mandou iniciar.</summary>
 public sealed record Iniciado(string Executavel, IReadOnlyList<string> Argumentos)
 {
-    /// <summary>O container do <c>docker exec</c> deste comando.</summary>
     public string Container => Argumentos[Argumentos.ToList().IndexOf("--tty") + 1];
 }
 
-/// <summary>
-/// Nenhum processo de verdade: <see cref="Executar"/> devolve as respostas roteirizadas (sem roteiro, o container está
-/// em execução) e <see cref="Iniciar"/> só registra a chamada.
-/// </summary>
 public sealed class ProcessosFalso(params Func<ResultadoProcesso>[] respostas) : IProcessos
 {
     private readonly Queue<Func<ResultadoProcesso>> _respostas = new(respostas);

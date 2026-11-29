@@ -6,8 +6,7 @@ namespace DataPilot.Tests.Features.AbrirSessao;
 public class TituloDaAbaTests
 {
     [Fact]
-    public void Ponto_e_virgula_no_titulo_vira_virgula()
-        => Assert.Equal("Fase 1, ajustes · App", ComandoTerminal.Titulo("t1", "Fase 1; ajustes", Agente.Claude, "App", null));
+    public void Ponto_e_virgula_no_titulo_vira_virgula() => Assert.Equal("Fase 1, ajustes · App", ComandoTerminal.Titulo("t1", "Fase 1; ajustes", Agente.Claude, "App", null));
 
     [Fact]
     public void Titulo_com_mais_de_40_caracteres_e_cortado()

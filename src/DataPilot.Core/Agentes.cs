@@ -1,6 +1,5 @@
 namespace DataPilot.Core;
 
-/// <summary>Conversões do agente: o texto do arquivo e do comando (minúsculo) e o nome na tela.</summary>
 public static class Agentes
 {
     public static string NoArquivo(Agente agente) => agente == Agente.Claude ? "claude" : "codex";

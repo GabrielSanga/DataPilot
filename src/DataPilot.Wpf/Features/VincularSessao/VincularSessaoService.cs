@@ -5,29 +5,12 @@ using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Features.VincularSessao;
 
-/// <summary>Trabalho oferecido no diálogo de vínculo, com os repositórios dele e o que coincide com a pasta da sessão (se houver).</summary>
 public sealed record OpcaoDemandaVinculo(string Id, string Texto, IReadOnlyList<string> Repositorios, string? RepositorioSugerido);
 
 public sealed class VincularSessaoService(ArquivoDeDados arquivo)
 {
-    /// <summary>Os trabalhos que podem receber a sessão: nem arquivados nem "Sessões".</summary>
-    public IReadOnlyList<OpcaoDemandaVinculo> Opcoes(string pastaDeTrabalho)
-        => arquivo.Carregar().Demandas
-            .Where(d => !d.Arquivada && !RegrasDemanda.EhImplicita(d.Id))
-            .Select(d => new OpcaoDemandaVinculo(
-                d.Id,
-                TextoExibicao.Limpar(d.Titulo),
-                d.Repositorios.Select(r => r.Pasta).ToList(),
-                d.Repositorios.Select(r => r.Pasta).FirstOrDefault(p => RegrasVinculo.PastaCoincide(pastaDeTrabalho, p))))
-            .ToList();
+    public IReadOnlyList<OpcaoDemandaVinculo> Opcoes(string pastaDeTrabalho) => arquivo.Carregar().Demandas.Where(d => !d.Arquivada && !RegrasDemanda.EhImplicita(d.Id)).Select(d => new OpcaoDemandaVinculo(d.Id, TextoExibicao.Limpar(d.Titulo), d.Repositorios.Select(r => r.Pasta).ToList(), d.Repositorios.Select(r => r.Pasta).FirstOrDefault(p => RegrasVinculo.PastaCoincide(pastaDeTrabalho, p)))).ToList();
 
-    /// <summary>
-    /// Vínculo explícito de uma sessão que o painel não abriu. Recebe só o <see cref="PedidoVinculo"/> (agente e
-    /// identificador); demanda, pasta e rótulo vêm da escolha do usuário. Grava <c>vinculadaEm</c> (e usa a mesma
-    /// data em <c>criadaEm</c>) e vincula o repositório à demanda quando faltar. Demanda arquivada não recebe vínculo.
-    /// Uma sessão já registrada em "Sessões" (<c>sem-demanda</c>) é movida para a demanda escolhida, com o repositório
-    /// e o rótulo escolhidos (sem rótulo escolhido, mantém o que tinha).
-    /// </summary>
     public Resultado Vincular(PedidoVinculo pedido, string demandaId, string pasta, string? rotulo, DateTimeOffset vinculadaEm)
     {
         if (!ValidadorEntrada.RepositorioValido(pasta)) return Resultado.Falha(ValidadorEntrada.MensagemRepositorio);
@@ -65,15 +48,13 @@ public sealed class VincularSessaoService(ArquivoDeDados arquivo)
         return edicao.Gravar();
     }
 
-    /// <summary>Tira o nó da sessão da demanda e o devolve inteiro, para preservar campos desconhecidos; nulo se ela não está ali.</summary>
     private static JsonObject? Retirar(JsonObject demanda, string sessionId)
     {
         if (demanda["repositorios"] is not JsonArray repos) return null;
         foreach (var repo in repos.OfType<JsonObject>())
         {
             if (repo["sessoes"] is not JsonArray lista) continue;
-            var no = lista.OfType<JsonObject>().FirstOrDefault(
-                s => string.Equals(Texto(s, "sessionId"), sessionId, StringComparison.OrdinalIgnoreCase));
+            var no = lista.OfType<JsonObject>().FirstOrDefault(s => string.Equals(Texto(s, "sessionId"), sessionId, StringComparison.OrdinalIgnoreCase));
             if (no is null) continue;
             lista.Remove(no);
             return no;

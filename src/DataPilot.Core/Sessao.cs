@@ -25,7 +25,6 @@ namespace DataPilot.Core;
         Ativa = 3,
         Inativa = 4,
         Encerrada = 5,
-        /// <summary>Sessão registrada sem arquivo de status. Último na ordem e fora do resumo do cabeçalho.</summary>
         SemStatus = 6,
     }
 

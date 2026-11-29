@@ -17,14 +17,11 @@ public class LancamentoNaVisaoTests
 
     private static readonly RelogioFalso Relogio = new(Fabrica.Agora);
 
-    private static LancamentoPendente Lanc(string id, TimeSpan idade, string? rotulo = null, Agente agente = Agente.Codex)
-        => new(id, agente, Fabrica.Agora - idade, rotulo);
+    private static LancamentoPendente Lanc(string id, TimeSpan idade, string? rotulo = null, Agente agente = Agente.Codex) => new(id, agente, Fabrica.Agora - idade, rotulo);
 
-    private static Demanda Dem(string id, bool arquivada, IReadOnlyList<SessaoRegistrada> sessoes, params LancamentoPendente[] lancamentos)
-        => new(id, id, null, null, arquivada, [new RepositorioCadastrado("Faturamento", sessoes, lancamentos)]);
+    private static Demanda Dem(string id, bool arquivada, IReadOnlyList<SessaoRegistrada> sessoes, params LancamentoPendente[] lancamentos) => new(id, id, null, null, arquivada, [new RepositorioCadastrado("Faturamento", sessoes, lancamentos)]);
 
-    private static Visao Montar(Demanda[] demandas, Sessao[]? lidas = null, bool arquivadas = false)
-        => VisaoAgrupada.Montar(demandas, lidas ?? [], arquivadas, false, Relogio);
+    private static Visao Montar(Demanda[] demandas, Sessao[]? lidas = null, bool arquivadas = false) => VisaoAgrupada.Montar(demandas, lidas ?? [], arquivadas, false, Relogio);
 
     // ---------- Lançamento pendente no card ----------
 

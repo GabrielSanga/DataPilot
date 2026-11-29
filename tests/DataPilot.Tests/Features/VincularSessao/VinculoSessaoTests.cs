@@ -20,14 +20,10 @@ public class VinculoSessaoTests
 
     private static readonly RelogioFalso Relogio = new(Fabrica.Agora);
 
-    private static Sessao Lida(string id, Agente agente = Agente.Codex, string cwd = "/workspace/Faturamento",
-        StatusGravado status = StatusGravado.Ativa, TimeSpan? idade = null)
-        => new(agente, id, cwd, status, Fabrica.Agora - (idade ?? TimeSpan.FromMinutes(1)));
+    private static Sessao Lida(string id, Agente agente = Agente.Codex, string cwd = "/workspace/Faturamento", StatusGravado status = StatusGravado.Ativa, TimeSpan? idade = null) => new(agente, id, cwd, status, Fabrica.Agora - (idade ?? TimeSpan.FromMinutes(1)));
 
-    private static PedidoVinculo Pedido(string id = IdCodex, Agente agente = Agente.Codex)
-        => PedidoVinculo.Criar(Lida(id, agente)).Valor!;
+    private static PedidoVinculo Pedido(string id = IdCodex, Agente agente = Agente.Codex) => PedidoVinculo.Criar(Lida(id, agente)).Valor!;
 
-    /// <summary>Arquivo com a demanda CHG-142 (repositório Faturamento) e CHG-150 (arquivada).</summary>
     private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) ComDemanda()
     {
         var (dados, pasta, caminho) = DadosPainelTests.Novo();
@@ -72,8 +68,7 @@ public class VinculoSessaoTests
         Assert.Equal((Agente.Codex, IdCodex), (pedido!.Agente, pedido.SessionId));
     }
 
-    private static SessaoRegistrada Registrada(string id)
-        => new(Agente.Codex, id, "Faturamento", null, DateTimeOffset.UtcNow, "sem-demanda");
+    private static SessaoRegistrada Registrada(string id) => new(Agente.Codex, id, "Faturamento", null, DateTimeOffset.UtcNow, "sem-demanda");
 
     // ---------- Vincular sessão não vinculada / Rastro do vínculo ----------
 
@@ -219,8 +214,7 @@ public class VinculoSessaoTests
     {
         var (dados, pasta, caminho) = ComDemanda();
         using var _p = pasta;
-        var lida = new Sessao(Agente.Codex, IdCodex, "/workspace/" + TextoReconhecivel, StatusGravado.Atencao,
-            new DateTimeOffset(2001, 2, 3, 4, 5, 6, TimeSpan.Zero));
+        var lida = new Sessao(Agente.Codex, IdCodex, "/workspace/" + TextoReconhecivel, StatusGravado.Atencao, new DateTimeOffset(2001, 2, 3, 4, 5, 6, TimeSpan.Zero));
 
         var r = new VincularSessaoService(dados).Vincular(PedidoVinculo.Criar(lida).Valor!, "CHG-142", "Faturamento", null, Fabrica.Agora);
 
@@ -281,17 +275,14 @@ public class VinculoSessaoTests
 
     // ---------- Sem sugestões no card: não vinculadas ficam só na entrada própria ----------
 
-    private static Demanda Dem(string id, bool arquivada, params string[] pastas)
-        => new(id, id, null, null, arquivada, pastas.Select(p => new RepositorioCadastrado(p, [])).ToList());
+    private static Demanda Dem(string id, bool arquivada, params string[] pastas) => new(id, id, null, null, arquivada, pastas.Select(p => new RepositorioCadastrado(p, [])).ToList());
 
-    private static Visao Montar(Demanda[] demandas, Sessao[] lidas, bool antigas = false)
-        => VisaoAgrupada.Montar(demandas, lidas, true, antigas, Relogio);
+    private static Visao Montar(Demanda[] demandas, Sessao[] lidas, bool antigas = false) => VisaoAgrupada.Montar(demandas, lidas, true, antigas, Relogio);
 
     [Fact]
     public void Sessao_nao_vinculada_de_mesma_pasta_nao_aparece_em_nenhum_card()
     {
-        var v = Montar([Dem("CHG-142", false, "Faturamento", "Estoque"), Dem("CHG-150", false, "Faturamento")],
-            [Lida(IdCodex, cwd: "/workspace/Faturamento")]);
+        var v = Montar([Dem("CHG-142", false, "Faturamento", "Estoque"), Dem("CHG-150", false, "Faturamento")], [Lida(IdCodex, cwd: "/workspace/Faturamento")]);
 
         Assert.All(v.Demandas.SelectMany(d => d.Cards), c => Assert.Empty(c.Sessoes));
         Assert.Equal(IdCodex, Assert.Single(v.Sessoes.NaoRegistradas).Sessao.SessionId);
@@ -315,33 +306,28 @@ public class VinculoSessaoTests
     [InlineData("/workspace/faturamento")]
     [InlineData("/workspace/FATURAMENTO/")]
     [InlineData("/openspec/ERP/Faturamento")]
-    public void Coincidencia_ignora_maiusculas_e_barra_final(string cwd)
-        => Assert.True(RegrasVinculo.PastaCoincide(cwd, "Faturamento"));
+    public void Coincidencia_ignora_maiusculas_e_barra_final(string cwd) => Assert.True(RegrasVinculo.PastaCoincide(cwd, "Faturamento"));
 
     [Theory]
     [InlineData("/workspace/Faturamento2")]
     [InlineData("/workspace/Faturamento/Outra")]
     [InlineData("/workspace/Fatura")]
-    public void Pasta_de_nome_diferente_nao_coincide(string cwd)
-        => Assert.False(RegrasVinculo.PastaCoincide(cwd, "Faturamento"));
+    public void Pasta_de_nome_diferente_nao_coincide(string cwd) => Assert.False(RegrasVinculo.PastaCoincide(cwd, "Faturamento"));
 
     [Theory]
     [InlineData("/openspec/ERP/Faturamento", true)]
     [InlineData("/openspec/erp/FATURAMENTO/", true)]
     [InlineData("/workspace/Faturamento", false)]
     [InlineData("/openspec/ERP/Faturamento/src", false)]
-    public void Repositorio_por_caminho_completo_coincide_pelo_caminho_no_container(string cwd, bool coincide)
-        => Assert.Equal(coincide, RegrasVinculo.PastaCoincide(cwd, @"C:\openspec\ERP\Faturamento"));
+    public void Repositorio_por_caminho_completo_coincide_pelo_caminho_no_container(string cwd, bool coincide) => Assert.Equal(coincide, RegrasVinculo.PastaCoincide(cwd, @"C:\openspec\ERP\Faturamento"));
 
     // ---------- Aviso de pasta divergente ----------
 
     [Fact]
-    public void Repositorio_diferente_da_pasta_informada_avisa()
-        => Assert.True(RegrasVinculo.AvisarPastaDivergente("/workspace/Faturamento", "Estoque"));
+    public void Repositorio_diferente_da_pasta_informada_avisa() => Assert.True(RegrasVinculo.AvisarPastaDivergente("/workspace/Faturamento", "Estoque"));
 
     [Theory]
     [InlineData("/workspace/Faturamento")]
     [InlineData("/workspace/faturamento/")]
-    public void Repositorio_igual_a_pasta_informada_nao_avisa(string cwd)
-        => Assert.False(RegrasVinculo.AvisarPastaDivergente(cwd, "Faturamento"));
+    public void Repositorio_igual_a_pasta_informada_nao_avisa(string cwd) => Assert.False(RegrasVinculo.AvisarPastaDivergente(cwd, "Faturamento"));
 }

@@ -9,19 +9,15 @@ using static DataPilot.Tests.Compartilhado.DadosPainelTests;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
 
-/// <summary>O que a abertura e a retomada gravam no arquivo de dados.</summary>
 public class RegistroDeSessaoTests
 {
-    private static DataPilot.Core.Demanda Demanda(ArquivoDeDados dados, string id)
-        => dados.Carregar().Demandas.Single(d => d.Id == id);
+    private static DataPilot.Core.Demanda Demanda(ArquivoDeDados dados, string id) => dados.Carregar().Demandas.Single(d => d.Id == id);
 
     private static string Texto(string caminho) => File.ReadAllText(caminho);
 
-    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Claude)
-        => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
+    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Claude) => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
 
-    private static AbrirSessaoService Servico(ArquivoDeDados dados, string id = Id1, bool terminalFalha = false)
-        => new(dados, new ProcessosFalso { Falhar = terminalFalha }, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(id));
+    private static AbrirSessaoService Servico(ArquivoDeDados dados, string id = Id1, bool terminalFalha = false) => new(dados, new ProcessosFalso { Falhar = terminalFalha }, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(id));
 
     // ---------- Registro de sessões ----------
 

@@ -7,8 +7,7 @@ namespace DataPilot.Tests.Features.Painel.Visao;
 public class RegrasExibicaoTests
 {
     private static readonly RelogioFalso Relogio = new(Fabrica.Agora);
-    private static StatusExibido Exibido(StatusGravado s, TimeSpan idade) =>
-        RegrasExibicao.StatusExibido(Fabrica.Sessao(s, idade), Relogio);
+    private static StatusExibido Exibido(StatusGravado s, TimeSpan idade) => RegrasExibicao.StatusExibido(Fabrica.Sessao(s, idade), Relogio);
 
     [Fact] public void ExecutandoHa20Min_Inativa() => Assert.Equal(StatusExibido.Inativa, Exibido(StatusGravado.Executando, TimeSpan.FromMinutes(20)));
     [Fact] public void ExecutandoHa10Min_Executando() => Assert.Equal(StatusExibido.Executando, Exibido(StatusGravado.Executando, TimeSpan.FromMinutes(10)));
@@ -69,8 +68,7 @@ public class RegrasExibicaoTests
     [Fact]
     public void Resumo_OmiteContagensZero()
     {
-        var v = RegrasExibicao.Montar(
-        [
+        var v = RegrasExibicao.Montar([
             Fabrica.Sessao(StatusGravado.Atencao, TimeSpan.FromMinutes(1), "a"),
             Fabrica.Sessao(StatusGravado.Executando, TimeSpan.FromMinutes(1), "b"),
             Fabrica.Sessao(StatusGravado.Executando, TimeSpan.FromMinutes(2), "c"),
@@ -88,8 +86,7 @@ public class RegrasExibicaoTests
     [Fact]
     public void Resumo_NadaPrecisaDoUsuario()
     {
-        var v = RegrasExibicao.Montar(
-        [
+        var v = RegrasExibicao.Montar([
             Fabrica.Sessao(StatusGravado.Ativa, TimeSpan.FromMinutes(1), "a"),
             Fabrica.Sessao(StatusGravado.Encerrada, TimeSpan.FromHours(1), "b"),
         ], false, Relogio);
@@ -106,8 +103,7 @@ public class RegrasExibicaoTests
     }
 
     [Fact]
-    public void EncerradaOntem_Aparece() =>
-        Assert.Single(RegrasExibicao.Montar([Fabrica.Sessao(StatusGravado.Encerrada, TimeSpan.FromDays(1))], false, Relogio));
+    public void EncerradaOntem_Aparece() => Assert.Single(RegrasExibicao.Montar([Fabrica.Sessao(StatusGravado.Encerrada, TimeSpan.FromDays(1))], false, Relogio));
 
     [Fact]
     public void LimiteExatoDe3Dias_AindaAparece_UmSegundoAlemSome()
@@ -125,8 +121,7 @@ public class RegrasExibicaoTests
     }
 
     [Fact]
-    public void AguardandoHa4Dias_Inativa_EOculta() =>
-        Assert.Empty(RegrasExibicao.Montar([Fabrica.Sessao(StatusGravado.Aguardando, TimeSpan.FromDays(4))], false, Relogio));
+    public void AguardandoHa4Dias_Inativa_EOculta() => Assert.Empty(RegrasExibicao.Montar([Fabrica.Sessao(StatusGravado.Aguardando, TimeSpan.FromDays(4))], false, Relogio));
 
     [Fact]
     public void SessoesOcultasNaoEntramNoResumo()
@@ -145,8 +140,7 @@ public class RegrasExibicaoTests
     [InlineData(5 * 3600, "5 h")]
     [InlineData(86400, "1 d")]
     [InlineData(7 * 86400, "7 d")]
-    public void TempoDecorrido(int segundos, string esperado) =>
-        Assert.Equal(esperado, RegrasExibicao.TempoDecorrido(TimeSpan.FromSeconds(segundos)));
+    public void TempoDecorrido(int segundos, string esperado) => Assert.Equal(esperado, RegrasExibicao.TempoDecorrido(TimeSpan.FromSeconds(segundos)));
 
     [Theory]
     [InlineData(StatusExibido.PrecisaAtencao, "precisa de atenção")]
@@ -162,6 +156,5 @@ public class RegrasExibicaoTests
     [InlineData(StatusExibido.Inativa, false)]
     [InlineData(StatusExibido.Encerrada, false)]
     [InlineData(StatusExibido.SemStatus, false)]
-    public void Confirmacao_conforme_o_status(StatusExibido status, bool esperado)
-        => Assert.Equal(esperado, RegrasExibicao.ExigeConfirmacao(status));
+    public void Confirmacao_conforme_o_status(StatusExibido status, bool esperado) => Assert.Equal(esperado, RegrasExibicao.ExigeConfirmacao(status));
 }

@@ -6,10 +6,8 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
-/// <summary>Pergunta o agente e o rótulo da sessão nova. Só devolve a escolha: quem abre a sessão é o painel.</summary>
 public sealed partial class NovaSessaoViewModel : DialogoViewModel
 {
-    /// <summary>Falso é o Claude, a escolha inicial.</summary>
     [ObservableProperty] private bool _codex;
 
     [ObservableProperty]
@@ -18,13 +16,9 @@ public sealed partial class NovaSessaoViewModel : DialogoViewModel
 
     public Agente Agente => Codex ? Agente.Codex : Agente.Claude;
 
-    /// <summary>O rótulo sem espaços nas pontas; nulo quando ficou em branco.</summary>
     public string? RotuloEscolhido => string.IsNullOrWhiteSpace(Rotulo) ? null : Rotulo.Trim();
 
-    public static ValidationResult? ValidarRotulo(string rotulo)
-        => string.IsNullOrWhiteSpace(rotulo) || ValidadorEntrada.RotuloValido(rotulo.Trim())
-            ? ValidationResult.Success
-            : new ValidationResult(ValidadorEntrada.MensagemRotulo);
+    public static ValidationResult? ValidarRotulo(string rotulo) => string.IsNullOrWhiteSpace(rotulo) || ValidadorEntrada.RotuloValido(rotulo.Trim()) ? ValidationResult.Success : new ValidationResult(ValidadorEntrada.MensagemRotulo);
 
     [RelayCommand]
     private void Confirmar()

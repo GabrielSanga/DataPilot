@@ -2,10 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
 
-/// <summary>Tarefas concluídas e total de um <c>tasks.md</c>.</summary>
 public sealed record ContagemTarefas(int Concluidas, int Total);
 
-/// <summary>Conta as tarefas de um texto de <c>tasks.md</c>. O resultado são só dois números.</summary>
 public static partial class ContadorTarefas
 {
     // Mesma regra do PRD e do CLI do OpenSpec: caixa no início da linha, marcada com x ou X.

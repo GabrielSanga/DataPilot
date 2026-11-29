@@ -7,19 +7,16 @@ using Demanda = DataPilot.Core.Demanda;
 
 public class FiltroDemandasTests
 {
-    private static Demanda Dem(string id, string titulo, params (string Pasta, string? Change)[] repos)
-        => new(id, titulo, null, null, false, repos.Select(r => new RepositorioCadastrado(r.Pasta, [], [], r.Change)).ToList());
+    private static Demanda Dem(string id, string titulo, params (string Pasta, string? Change)[] repos) => new(id, titulo, null, null, false, repos.Select(r => new RepositorioCadastrado(r.Pasta, [], [], r.Change)).ToList());
 
     private static readonly Demanda Chg142 = Dem("CHG-142", "Ajuste NF-e", ("Faturamento", "ajuste-nfe"), ("Estoque", null));
     private static readonly Demanda Chg150 = Dem("CHG-150", "Relatório mensal", ("Relatorios", null));
     private static readonly Demanda Chg160 = Dem("CHG-160", "Migração", ("Faturamento", null));
 
-    private static string[] Ids(string? filtro)
-        => new[] { Chg142, Chg150, Chg160 }.Where(d => FiltroDemandas.Casa(d, filtro)).Select(d => d.Id).ToArray();
+    private static string[] Ids(string? filtro) => new[] { Chg142, Chg150, Chg160 }.Where(d => FiltroDemandas.Casa(d, filtro)).Select(d => d.Id).ToArray();
 
     [Fact]
-    public void PeloRepositorio_MostraSoQuemTemEle()
-        => Assert.Equal(["CHG-142"], Ids("estoque"));
+    public void PeloRepositorio_MostraSoQuemTemEle() => Assert.Equal(["CHG-142"], Ids("estoque"));
 
     [Fact]
     public void RepositorioEmDoisTrabalhos() => Assert.Equal(["CHG-142", "CHG-160"], Ids("faturamento"));
@@ -43,8 +40,7 @@ public class FiltroDemandasTests
     [InlineData("")]
     [InlineData("   ")]
     [InlineData(null)]
-    public void FiltroVazio_MostraTudo(string? filtro)
-        => Assert.Equal(["CHG-142", "CHG-150", "CHG-160"], Ids(filtro));
+    public void FiltroVazio_MostraTudo(string? filtro) => Assert.Equal(["CHG-142", "CHG-150", "CHG-160"], Ids(filtro));
 
     [Fact]
     public void SemResultado_NaoMostraNenhum() => Assert.Equal([], Ids("nada-disso"));

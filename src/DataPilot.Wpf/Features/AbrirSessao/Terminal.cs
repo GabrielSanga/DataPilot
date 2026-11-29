@@ -4,10 +4,6 @@ using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
-/// <summary>
-/// Abre o terminal do comando. Antes, confere se o Docker responde e se o container existe, e o inicia se estiver
-/// parado: sem isso a aba abriria só para mostrar o erro, e o registro ficaria para trás.
-/// </summary>
 public sealed class Terminal(IProcessos processos)
 {
     public static readonly TimeSpan LimiteVerificacao = TimeSpan.FromSeconds(10);
@@ -41,16 +37,13 @@ public sealed class Terminal(IProcessos processos)
             if (estado.Codigo != 0)
             {
                 // "No such object" ou "No such container", conforme a versão do Docker.
-                var inexistente = estado.Erro.Contains("no such object", StringComparison.OrdinalIgnoreCase)
-                    || estado.Erro.Contains("no such container", StringComparison.OrdinalIgnoreCase);
+                var inexistente = estado.Erro.Contains("no such object", StringComparison.OrdinalIgnoreCase) || estado.Erro.Contains("no such container", StringComparison.OrdinalIgnoreCase);
                 return Resultado.Falha(inexistente ? $"O container {container} não existe. {Alternativa}" : SemResposta);
             }
             if (estado.Saida.Trim() == "true") return Resultado.Sucesso;
 
             var inicio = Docker(LimiteInicio, "start", container);
-            return inicio.Codigo == 0
-                ? Resultado.Sucesso
-                : Resultado.Falha(
+            return inicio.Codigo == 0 ? Resultado.Sucesso : Resultado.Falha(
                     $"Não foi possível iniciar o container {container} ({TextoExibicao.Limpar(inicio.Erro.Trim())}). {Alternativa}");
         }
         catch (TimeoutException)
@@ -64,6 +57,5 @@ public sealed class Terminal(IProcessos processos)
         }
     }
 
-    private ResultadoProcesso Docker(TimeSpan limite, params string[] argumentos)
-        => processos.Executar(ComandoTerminal.ExecutavelDocker, argumentos, limite);
+    private ResultadoProcesso Docker(TimeSpan limite, params string[] argumentos) => processos.Executar(ComandoTerminal.ExecutavelDocker, argumentos, limite);
 }

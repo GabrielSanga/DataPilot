@@ -4,16 +4,6 @@ namespace DataPilot.Wpf.Features.AbrirSessao;
 
 using Configuracoes = Core.Configuracoes;
 
-/// <summary>
-/// Comando a iniciar: executável e lista de argumentos já separados, nunca por shell. <see cref="Container"/> é o
-/// container que precisa estar de pé antes.
-/// <para>
-/// <see cref="Novo"/> e <see cref="Retomar"/> montam, como funções puras, <c>wt</c> + <c>docker exec</c> + <c>abrir.sh</c>.
-/// Só aceitam tipos do arquivo de dados do painel (nunca <see cref="Sessao"/>, que vem da pasta de status) e guardam
-/// cada valor: o <c>wt</c> trata <c>;</c> como separador de comandos. Quem chama já validou, então um valor fora do
-/// padrão aqui é bug (<see cref="ArgumentException"/>).
-/// </para>
-/// </summary>
 public sealed record ComandoTerminal(string Executavel, IReadOnlyList<string> Argumentos, string Container)
 {
     public const string ExecutavelTerminal = "wt.exe";
@@ -31,23 +21,15 @@ public sealed record ComandoTerminal(string Executavel, IReadOnlyList<string> Ar
         return Montar(demandaId, tituloDemanda, agente, repo.Pasta, sessionId, "novo", rotulo, opcoes);
     }
 
-    public static ComandoTerminal Retomar(SessaoRegistrada sessao, Configuracoes? opcoes = null)
-        => Montar(sessao.DemandaId, sessao.DemandaTitulo, sessao.Agente, sessao.Pasta, sessao.SessionId, "retomar", sessao.Rotulo, opcoes);
+    public static ComandoTerminal Retomar(SessaoRegistrada sessao, Configuracoes? opcoes = null) => Montar(sessao.DemandaId, sessao.DemandaTitulo, sessao.Agente, sessao.Pasta, sessao.SessionId, "retomar", sessao.Rotulo, opcoes);
 
-    /// <summary>
-    /// <c>título · pasta [· rótulo]</c>. O título do trabalho entra com até 40 caracteres e cada <c>;</c> trocado por
-    /// <c>,</c>; em "Sessões" (<c>sem-demanda</c>) o nome do agente ocupa o lugar do título.
-    /// </summary>
     public static string Titulo(string demandaId, string? tituloDemanda, Agente agente, string pasta, string? rotulo)
     {
-        var prefixo = RegrasDemanda.EhImplicita(demandaId)
-            ? Agentes.Nome(agente)
-            : TituloNaAba(tituloDemanda);
+        var prefixo = RegrasDemanda.EhImplicita(demandaId) ? Agentes.Nome(agente) : TituloNaAba(tituloDemanda);
         var titulo = $"{prefixo} · {TextoExibicao.NomePasta(pasta).Replace(';', ',')}";
         return rotulo is null ? titulo : $"{titulo} · {rotulo}";
     }
 
-    /// <summary>Título do trabalho como aparece na aba: até 40 caracteres, sem <c>;</c>.</summary>
     public static string TituloNaAba(string? titulo)
     {
         var texto = (titulo ?? "").Replace(';', ',');

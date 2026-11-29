@@ -15,16 +15,13 @@ public enum EstadoRepositorio
     Ilegivel,
 }
 
-/// <summary>Progresso da change de um repositório de um trabalho.</summary>
 public sealed record ProgressoRepositorio(string Pasta, EstadoRepositorio Estado, bool Arquivada, int Concluidas, int Total)
 {
     public static ProgressoRepositorio NaoEncontrada(string pasta) => new(pasta, EstadoRepositorio.NaoEncontrada, false, 0, 0);
     public static ProgressoRepositorio Ilegivel(string pasta, bool arquivada = false) => new(pasta, EstadoRepositorio.Ilegivel, arquivada, 0, 0);
 
-    /// <summary>Valor de 0 a 1 para a barra.</summary>
     public double Fracao => Total == 0 ? 0 : (double)Concluidas / Total;
 
-    /// <summary>Texto do card, abaixo do nome da change.</summary>
     public string Texto => Estado switch
     {
         EstadoRepositorio.Lido => $"{Concluidas} de {Total}" + (Arquivada ? " · arquivada" : ""),
@@ -34,11 +31,6 @@ public sealed record ProgressoRepositorio(string Pasta, EstadoRepositorio Estado
     };
 }
 
-/// <summary>
-/// Lê o <c>tasks.md</c> de uma pasta controlada pelo usuário <c>ia</c> só para contar: sem atalhos nem junções em
-/// nenhum trecho do caminho, conferindo o arquivo aberto, até 256 KB, sem bloquear quem escreve, UTF-8 estrito e
-/// nunca gravando. A raiz é do painel e não é verificada.
-/// </summary>
 public sealed class LeitorTasks
 {
     public const int TamanhoMaximo = 256 * 1024;
@@ -51,7 +43,6 @@ public sealed class LeitorTasks
 
     public string Raiz => _raiz;
 
-    /// <summary>Lê o progresso de cada repositório com change (a própria ou a herdada); sem change, nada é lido.</summary>
     public IReadOnlyDictionary<string, ProgressoRepositorio> LerRepositorios(IEnumerable<RepositorioCadastrado> repositorios)
     {
         var resultado = new Dictionary<string, ProgressoRepositorio>(StringComparer.OrdinalIgnoreCase);
@@ -93,9 +84,7 @@ public sealed class LeitorTasks
             if (tipo == LeituraSegura.TipoEntrada.Inexistente)
             {
                 // Change ativa sem tasks.md ainda: não há tarefas. Qualquer outro trecho sumido é ilegível.
-                return i == local.Trechos.Count - 1
-                    ? new ProgressoRepositorio(pasta, EstadoRepositorio.SemTarefas, arquivada, 0, 0)
-                    : ProgressoRepositorio.Ilegivel(pasta, arquivada);
+                return i == local.Trechos.Count - 1 ? new ProgressoRepositorio(pasta, EstadoRepositorio.SemTarefas, arquivada, 0, 0) : ProgressoRepositorio.Ilegivel(pasta, arquivada);
             }
         }
 
@@ -121,12 +110,9 @@ public sealed class LeitorTasks
     private static ProgressoRepositorio Montar(string pasta, bool arquivada, ContagemTarefas? contagem)
     {
         if (contagem is null) return ProgressoRepositorio.Ilegivel(pasta, arquivada);
-        return contagem.Total == 0
-            ? new ProgressoRepositorio(pasta, EstadoRepositorio.SemTarefas, arquivada, 0, 0)
-            : new ProgressoRepositorio(pasta, EstadoRepositorio.Lido, arquivada, contagem.Concluidas, contagem.Total);
+        return contagem.Total == 0 ? new ProgressoRepositorio(pasta, EstadoRepositorio.SemTarefas, arquivada, 0, 0) : new ProgressoRepositorio(pasta, EstadoRepositorio.Lido, arquivada, contagem.Concluidas, contagem.Total);
     }
 
-    /// <summary>Lê, conferindo o arquivo aberto, e conta. Null quando é ilegível.</summary>
     private ContagemTarefas? LerEContar(string caminho, IReadOnlyList<string> trechos)
     {
         try
@@ -173,6 +159,5 @@ public sealed class LeitorTasks
     private static extern uint GetFinalPathNameByHandleW(SafeFileHandle file, StringBuilder caminho, uint tamanho, uint flags);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern SafeFileHandle CreateFileW(string nome, uint acesso, uint compartilhamento, IntPtr seguranca,
-        uint disposicao, uint flags, IntPtr modelo);
+    private static extern SafeFileHandle CreateFileW(string nome, uint acesso, uint compartilhamento, IntPtr seguranca, uint disposicao, uint flags, IntPtr modelo);
 }

@@ -21,8 +21,7 @@ public class EscolhaDePastaTests
         Assert.Equal(nome, r.Valor);
     }
 
-    private static Resultado<string> ComoPasta(string caminho, LeituraSegura.TipoEntrada tipo = LeituraSegura.TipoEntrada.Normal)
-        => EscolhaDePasta.Validar(Raiz, caminho, _ => tipo);
+    private static Resultado<string> ComoPasta(string caminho, LeituraSegura.TipoEntrada tipo = LeituraSegura.TipoEntrada.Normal) => EscolhaDePasta.Validar(Raiz, caminho, _ => tipo);
 
     [Theory]
     [InlineData(@"C:\Fontes\Grupo\Faturamento")]
@@ -97,6 +96,5 @@ public class EscolhaDePastaTests
     }
 
     [Fact]
-    public void PastasDaRaiz_de_raiz_inexistente_devolve_vazio()
-        => Assert.Empty(EscolhaDePasta.PastasDaRaiz(Path.Combine(Path.GetTempPath(), "datapilot-" + Guid.NewGuid().ToString("N"))));
+    public void PastasDaRaiz_de_raiz_inexistente_devolve_vazio() => Assert.Empty(EscolhaDePasta.PastasDaRaiz(Path.Combine(Path.GetTempPath(), "datapilot-" + Guid.NewGuid().ToString("N"))));
 }

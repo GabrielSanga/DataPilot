@@ -13,11 +13,9 @@ public class VincularRepositorioViewModelTests : IDisposable
 
     private void Change(string nome) => Directory.CreateDirectory(Path.Combine(_raiz.Caminho, "F", "openspec", "changes", nome));
 
-    private VincularRepositorioViewModel Trocar(ArquivoDeDados dados, string? atual)
-        => new(new RepositorioService(dados), _raiz.Caminho, "A", "F", atual);
+    private VincularRepositorioViewModel Trocar(ArquivoDeDados dados, string? atual) => new(new RepositorioService(dados), _raiz.Caminho, "A", "F", atual);
 
-    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) ComRepositorio()
-        => DadosPainelTests.Novo("""{"demandas":[{"id":"A","titulo":"A","repositorios":[{"pasta":"F"}]}]}""");
+    private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) ComRepositorio() => DadosPainelTests.Novo("""{"demandas":[{"id":"A","titulo":"A","repositorios":[{"pasta":"F"}]}]}""");
 
     [Fact]
     public void Change_atual_fora_da_lista_entra_no_topo_e_nenhuma_fica_no_fim()

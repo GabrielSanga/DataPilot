@@ -67,8 +67,7 @@ public class ValidadorStatusTests
     public void PastaDeTrabalhoDoWindows_OuSemBarraInicial_Descartada(string cwd) => Assert.False(Ler(Fabrica.Json(cwd: cwd), "s1", out _));
 
     [Fact]
-    public void PastaDeTrabalhoQueNaoETexto_Descartada()
-        => Assert.False(Ler(Fabrica.Json().Replace("\"/workspace/App\"", "7"), "s1", out _));
+    public void PastaDeTrabalhoQueNaoETexto_Descartada() => Assert.False(Ler(Fabrica.Json().Replace("\"/workspace/App\"", "7"), "s1", out _));
 
     [Fact]
     public void CampoAdicional_Ignorado() => Assert.True(Ler(Fabrica.Json(extra: ",\"novo\":{\"a\":1}"), "s1", out _));

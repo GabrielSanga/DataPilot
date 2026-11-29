@@ -6,7 +6,6 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Wpf.Features.VincularSessao;
 
-/// <summary>"Vincular a um trabalho": escolhe o trabalho, o repositório e um rótulo para uma sessão.</summary>
 public sealed partial class VincularSessaoViewModel : DialogoViewModel
 {
     private readonly VincularSessaoService _service;
@@ -25,8 +24,7 @@ public sealed partial class VincularSessaoViewModel : DialogoViewModel
     [CustomValidation(typeof(VincularSessaoViewModel), nameof(ValidarRotulo))]
     private string _rotulo = "";
 
-    public VincularSessaoViewModel(VincularSessaoService service, TimeProvider relogio, PedidoVinculo pedido,
-        string pastaDeTrabalho, string descricao, IReadOnlyList<OpcaoDemandaVinculo> demandas)
+    public VincularSessaoViewModel(VincularSessaoService service, TimeProvider relogio, PedidoVinculo pedido, string pastaDeTrabalho, string descricao, IReadOnlyList<OpcaoDemandaVinculo> demandas)
     {
         _service = service;
         _relogio = relogio;
@@ -51,15 +49,9 @@ public sealed partial class VincularSessaoViewModel : DialogoViewModel
         ErroGeral = "";
     }
 
-    public static ValidationResult? ValidarRepositorio(string repositorio)
-        => ValidadorEntrada.RepositorioValido(repositorio.Trim())
-            ? ValidationResult.Success
-            : new ValidationResult(ValidadorEntrada.MensagemRepositorio);
+    public static ValidationResult? ValidarRepositorio(string repositorio) => ValidadorEntrada.RepositorioValido(repositorio.Trim()) ? ValidationResult.Success : new ValidationResult(ValidadorEntrada.MensagemRepositorio);
 
-    public static ValidationResult? ValidarRotulo(string rotulo)
-        => string.IsNullOrWhiteSpace(rotulo) || ValidadorEntrada.RotuloValido(rotulo.Trim())
-            ? ValidationResult.Success
-            : new ValidationResult(ValidadorEntrada.MensagemRotulo);
+    public static ValidationResult? ValidarRotulo(string rotulo) => string.IsNullOrWhiteSpace(rotulo) || ValidadorEntrada.RotuloValido(rotulo.Trim()) ? ValidationResult.Success : new ValidationResult(ValidadorEntrada.MensagemRotulo);
 
     [RelayCommand]
     private void Salvar()
@@ -71,8 +63,7 @@ public sealed partial class VincularSessaoViewModel : DialogoViewModel
 
         var repositorio = Repositorio.Trim();
         // Sem a confirmação, o diálogo continua aberto.
-        if (RegrasVinculo.AvisarPastaDivergente(_pastaDeTrabalho, repositorio)
-            && !Dialogos.Confirmar("Vincular mesmo assim?",
+        if (RegrasVinculo.AvisarPastaDivergente(_pastaDeTrabalho, repositorio) && !Dialogos.Confirmar("Vincular mesmo assim?",
                 $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(_pastaDeTrabalho)}\", mas o repositório escolhido é \"{repositorio}\". "
                 + "Ao retomar, o agente pode não encontrar a conversa.", "Vincular"))
             return;

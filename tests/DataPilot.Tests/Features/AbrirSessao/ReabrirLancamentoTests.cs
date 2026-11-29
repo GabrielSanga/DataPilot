@@ -8,15 +8,13 @@ using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
 
-/// <summary>Cenários de "Abrir de novo um lançamento pendente" (lancamento-de-sessao).</summary>
 public class ReabrirLancamentoTests
 {
     private const string L1 = ApoioVinculoAutomatico.L1;
     private static readonly DateTimeOffset Clique = Fabrica.Agora;
     private static readonly DateTimeOffset Depois = Clique.AddMinutes(40);
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, RelogioFalso Relogio, PastaTemporaria Pasta)
-        ComLancamento(string? rotulo = "ajuste")
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, ProcessosFalso Disparador, RelogioFalso Relogio, PastaTemporaria Pasta) ComLancamento(string? rotulo = "ajuste")
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         Assert.True(dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, rotulo, Clique).Ok);

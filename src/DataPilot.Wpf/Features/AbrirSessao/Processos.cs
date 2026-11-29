@@ -5,20 +5,13 @@ namespace DataPilot.Wpf.Features.AbrirSessao;
 
 public sealed record ResultadoProcesso(int Codigo, string Saida, string Erro);
 
-/// <summary>Os processos que a abertura de sessão usa. Existe para os testes não dependerem do Docker nem abrirem janela.</summary>
 public interface IProcessos
 {
-    /// <summary>Processo curto: espera terminar e devolve a saída.</summary>
-    /// <exception cref="Win32Exception">O executável não existe ou não pode ser iniciado.</exception>
-    /// <exception cref="TimeoutException">O processo não terminou dentro do limite.</exception>
     ResultadoProcesso Executar(string executavel, IReadOnlyList<string> argumentos, TimeSpan limite);
 
-    /// <summary>Dispara o processo e não espera por ele.</summary>
-    /// <exception cref="Win32Exception">O executável não existe ou não pode ser iniciado.</exception>
     void Iniciar(string executavel, IReadOnlyList<string> argumentos);
 }
 
-/// <summary>Processos reais: <see cref="ProcessStartInfo.ArgumentList"/> e <c>UseShellExecute = false</c>, sem shell.</summary>
 public sealed class Processos : IProcessos
 {
     public ResultadoProcesso Executar(string executavel, IReadOnlyList<string> argumentos, TimeSpan limite)
@@ -41,8 +34,7 @@ public sealed class Processos : IProcessos
 
     public void Iniciar(string executavel, IReadOnlyList<string> argumentos)
     {
-        using var processo = Process.Start(Preparar(executavel, argumentos))
-            ?? throw new Win32Exception($"Não foi possível iniciar {executavel}.");
+        using var processo = Process.Start(Preparar(executavel, argumentos)) ?? throw new Win32Exception($"Não foi possível iniciar {executavel}.");
     }
 
     private static ProcessStartInfo Preparar(string executavel, IReadOnlyList<string> argumentos)
