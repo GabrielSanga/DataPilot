@@ -144,6 +144,11 @@ Cada `TerminalAberto` é mostrado por um `TerminalView` (UserControl com o `Easy
 - **Foco.** Ao ficar visível e selecionado, o terminal recebe o foco.
 - **Fechar.** Fechar uma aba ou o painel chama `TerminalAberto.Encerrar()`. O `TerminalView` responde com `ConPTYTerm.StopExternalTermOnly()`.
 - **Fechar a janela.** O `MainWindow.Closing` pede a confirmação ao `PainelViewModel` quando há terminal em execução. Confirmada, encerra todos.
+- **Liberar a memória.** A biblioteca não libera nada sozinha, e o painel completa:
+  - depois do fim do processo, fecha a entrada (`CloseStdinToApp`) e o pseudoconsole (`ITerminalConnection.Close`). Sem isso, a leitura da saída espera o `OpenConsole.exe` e ele espera o pseudoconsole fechar, e os dois ficam vivos. Com o pseudoconsole fechado, a biblioteca escreve "Session Terminated" ao fim da saída;
+  - ao sair da tela uma aba fechada, desliga o controle do `TermPTY` (`DisconnectConPTYTerm`) e descarta o `HwndHost` do terminal, porque o WPF não destrói a janela nativa sozinho.
+
+  Medido abrindo e fechando 50 terminais em 10 rodadas: a memória privada fica estável depois da primeira (de 160 a 175 MB, contra 182 a 461 MB antes), não sobra `OpenConsole.exe` e as janelas voltam ao número inicial. Sobram cerca de 6 alças e menos de um objeto de janela por terminal fechado, que a biblioteca segura (o tratador de fechamento do console que ela registra e nunca remove). A última saída do processo continua na tela depois do fechamento do pseudoconsole.
 
 Alternativas consideradas:
 - Iniciar o `TermPTY` pelo painel para observar a falha de início. Rejeitada pela perda de saída.

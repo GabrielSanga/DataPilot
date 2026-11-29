@@ -3,7 +3,7 @@
 Regras de todo grupo:
 - O grupo só termina com `dotnet build` sem avisos novos, `dotnet test` verde e o app abrindo com `--dados`, `--pasta-status` e `--raiz-fontes` apontando para cópias de teste.
 - Tarefas marcadas com **[manual]** são feitas pelo usuário, na área de trabalho do Windows, com o container `datapilot-agente` rodando.
-- A prova de conceito já saiu do código. Do fim da tarefa 2.2 até a tarefa 4.3, as ações que abrem sessão não abrem terminal, porque a tela ainda não implementa `ITerminais`. O restante do app continua funcionando.
+- A prova de conceito já saiu do código.
 
 ## 1. Projeto e dependências
 

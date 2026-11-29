@@ -1,8 +1,11 @@
 using System.ComponentModel;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
 using EasyWindowsTerminalControl;
 using Microsoft.Terminal.Wpf;
@@ -16,6 +19,8 @@ public partial class TerminalView : UserControl
 
     private readonly Colagem _colagem = new();
     private TerminalAberto? _terminal;
+    // Guardado à parte: ao sair da tela, o controle se desliga dele, mas um início atrasado ainda precisa ser encerrado.
+    private TermPTY? _termo;
     private DispatcherTimer? _limite;
     private bool _desistiu;
 
@@ -27,6 +32,13 @@ public partial class TerminalView : UserControl
             if (_terminal is null && e.NewValue is TerminalAberto terminal) Ligar(terminal);
         };
         IsVisibleChanged += (_, _) => Focar();
+        // O WPF não destrói a janela nativa ao tirá-la da tela, e a biblioteca nunca solta o TermPTY, que segura o controle: sem isto, cada aba fechada fica na memória.
+        Unloaded += (_, _) =>
+        {
+            if (!_desistiu) return;
+            Controle.DisconnectConPTYTerm();
+            Descartar(Controle);
+        };
     }
 
     // O controle não copia nem cola pelo teclado. Marcar a tecla como tratada impede que ela chegue ao agente.
@@ -43,10 +55,11 @@ public partial class TerminalView : UserControl
                 e.Handled = true;
                 Clipboard.SetText(selecao);
             }
-            else if (Clipboard.ContainsText())
+            // Antes do início ainda não há console para receber a colagem; a biblioteca falharia.
+            else if (_terminal?.Estado == EstadoTerminal.EmExecucao && Clipboard.ContainsText())
             {
                 e.Handled = true;
-                ((ITerminalConnection)Controle.ConPTYTerm).WriteInput(Clipboard.GetText());
+                ((ITerminalConnection)_termo!).WriteInput(Clipboard.GetText());
             }
         }
         catch (ExternalException) { } // área de transferência ocupada por outro programa: basta repetir o atalho
@@ -56,10 +69,11 @@ public partial class TerminalView : UserControl
     {
         _terminal = terminal;
         Controle.StartupCommandLine = terminal.LinhaDeComando;
-        Controle.ConPTYTerm.TermReady += TermoPronto;
+        _termo = Controle.ConPTYTerm;
+        _termo.TermReady += TermoPronto;
         // O botão direito (do controle) e o Ctrl+V passam por aqui antes de chegar ao agente.
-        Controle.ConPTYTerm.InterceptOutputToUITerminal = (ref Span<char> saida) => _colagem.Observar(saida);
-        Controle.ConPTYTerm.InterceptInputToTermApp = (ref Span<char> entrada) => entrada = _colagem.Preparar(entrada.ToString()).ToCharArray();
+        _termo.InterceptOutputToUITerminal = (ref Span<char> saida) => _colagem.Observar(saida);
+        _termo.InterceptInputToTermApp = (ref Span<char> entrada) => entrada = _colagem.Preparar(entrada.ToString()).ToCharArray();
         terminal.EncerramentoPedido += (_, _) => Encerrar();
         _limite = new DispatcherTimer(LimiteDeInicio, DispatcherPriority.Normal, (_, _) => NaoIniciou(), Dispatcher);
     }
@@ -67,13 +81,25 @@ public partial class TerminalView : UserControl
     // Chega fora da thread da interface.
     private void TermoPronto(object? sender, EventArgs e)
     {
-        var processo = ((TermPTY)sender!).Process;
+        var termo = (TermPTY)sender!;
+        termo.TermReady -= TermoPronto;
+        var processo = termo.Process;
         Dispatcher.BeginInvoke(Iniciado);
         Task.Run(() =>
         {
             // Esperar um processo que já saiu pode lançar; nos dois casos ele terminou.
             try { processo.WaitForExit(); }
             catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or ArgumentException) { }
+            // A biblioteca só fecha o pseudoconsole quando a leitura da saída acaba, e ela só acaba com ele fechado: sem isto, o OpenConsole.exe fica vivo.
+            // A entrada ela também não fecha sozinha.
+            try
+            {
+                termo.CloseStdinToApp();
+                ((ITerminalConnection)termo).Close();
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or ObjectDisposedException or IOException) { }
+            termo.InterceptInputToTermApp = null;
+            termo.InterceptOutputToUITerminal = null;
             Dispatcher.BeginInvoke(Encerrado);
         });
     }
@@ -116,8 +142,18 @@ public partial class TerminalView : UserControl
 
     private void Matar()
     {
-        try { Controle.ConPTYTerm.StopExternalTermOnly(); }
+        try { _termo?.StopExternalTermOnly(); }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException or ArgumentException) { } // já terminou
+    }
+
+    private static void Descartar(DependencyObject elemento)
+    {
+        if (elemento is HwndHost janela)
+        {
+            janela.Dispose();
+            return;
+        }
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(elemento); i++) Descartar(VisualTreeHelper.GetChild(elemento, i));
     }
 
     // Depois do layout: no instante em que a aba aparece, a janela nativa ainda pode não aceitar o foco.
