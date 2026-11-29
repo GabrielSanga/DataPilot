@@ -52,16 +52,19 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         _leitorTasks = leitorTasks;
         _relogio = relogio;
-        _dispatcher = dispatcher;
         _dados = dados;
         _processos = processos;
         _sessoes = new DemandaItem(DemandaItem.ChaveSessoes, true, this);
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
+
+        _dispatcher = dispatcher;
         _pastaStatus = pasta;
-        _monitor = new MonitorPasta(pasta);
-        Aviso = $"Pasta de status indisponível: {TextoExibicao.Limpar(pasta)}";
+        _monitor = new MonitorPasta(_pastaStatus);
         _monitor.RetratoAtualizado += r => _dispatcher.BeginInvoke(() => Receber(r));
+
+        Aviso = $"Pasta de status indisponível: {TextoExibicao.Limpar(_pastaStatus)}";
+
         RecarregarDados();
     }
 
