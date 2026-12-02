@@ -294,10 +294,11 @@ else
         rodar_abrir --agente codex --caminho "$(b64 "$local")" --modo novo
         conferir "--caminho $local: agente iniciado na pasta" test "$codigo $(cat "$FAKE_LOG.info" 2>/dev/null)" = "0 $local $(id -u)"
     done
+    mcp_tfs='-c mcp_servers.tfs.url="http://mcp-tfs:8000/mcp"'
     rodar_abrir --agente codex --repo "$repo" --modo novo
-    conferir 'codex novo: sem argumentos' test -e "$FAKE_LOG" -a -z "$chamadas"
+    conferir 'codex novo: so o servidor MCP do TFS' test "$chamadas" = "$mcp_tfs"
     rodar_abrir --agente codex --repo "$repo" --sessao "$id" --modo retomar
-    conferir 'codex retomar: resume' test "$chamadas" = "resume $id"
+    conferir 'codex retomar: servidor MCP do TFS e resume' test "$chamadas" = "$mcp_tfs resume $id"
 
     export FAKE_CODIGO=0 FAKE_CODIGO2=0 FAKE_ATRASO=
     rodar_abrir --agente claude --repo "$repo" --sessao "$id" --modo retomar
@@ -319,7 +320,7 @@ else
 
     FAKE_CODIGO=1 FAKE_ATRASO=
     rodar_abrir --agente codex --repo "$repo" --sessao "$id" --modo retomar
-    conferir 'codex retomar falha: sem segunda chamada' test "$codigo,$chamadas" = "1,resume $id"
+    conferir 'codex retomar falha: sem segunda chamada' test "$codigo,$chamadas" = "1,$mcp_tfs resume $id"
 fi
 
 printf '\nCasos: %s   Falhas: %s\n' "$total" "$falhas"

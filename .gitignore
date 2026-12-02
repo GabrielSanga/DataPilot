@@ -426,3 +426,8 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# DataPilot: configuracao local do mcp-tfs, fora do git. O docker/.env ja cai no "*.env" acima.
+docker/segredos/*
+!docker/segredos/.gitkeep
+docker/proxy/local/tfs.conf

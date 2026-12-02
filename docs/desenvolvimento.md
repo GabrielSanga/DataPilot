@@ -85,6 +85,22 @@ Troque a versão no `.csproj`, rode `dotnet restore --force-evaluate`, repita as
    [regex]::Matches($texto, 'System\.Net[\w.]*|System\.IO[\w.]*|\w*Registry\w*|Assembly\w*|LoadFrom\w*|LoadFile\w*|LoadLibrary\w*|FromBase64\w*|\w*Socket\w*|HttpClient|WebClient|https?://[^\s\x00"<]+|\w+\.dll') | ForEach-Object Value | Sort-Object -Unique
    ```
 
+## MCP do TFS
+
+O código fica em `docker/mcp-tfs` (organização em [arquitetura.md](arquitetura.md)). Não precisa de Python no Windows: os testes rodam no estágio `teste` da imagem, e a construção falha se algum teste falhar.
+
+```powershell
+docker build --target teste docker\mcp-tfs
+```
+
+As dependências diretas ficam em `requirements.in` e `requirements-teste.in`. Os `requirements*.txt` travam versão e hash de tudo, e a imagem só instala com `--require-hashes`. Depois de mudar um `.in`, gere os dois de novo num container:
+
+```powershell
+docker run --rm -v "${PWD}\docker\mcp-tfs:/w" -w /w python:3.12-slim sh -c "pip install -q pip-tools && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements.txt requirements.in && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements-teste.txt requirements-teste.in"
+```
+
+O SDK do MCP está na versão 2.x, em que o antigo `FastMCP` se chama `MCPServer`.
+
 ## Trabalhos, Sessões, abrir e retomar
 
 ### Organização da tela

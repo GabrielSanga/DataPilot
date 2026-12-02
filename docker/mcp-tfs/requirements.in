@@ -1,0 +1,6 @@
+# Dependencias diretas do servidor. Depois de mudar, gere o requirements.txt (veja docs/desenvolvimento.md).
+mcp
+requests
+requests_ntlm>=1.2
+# Base de fusos para o zoneinfo, caso a imagem nao traga a do sistema.
+tzdata

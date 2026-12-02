@@ -21,7 +21,7 @@ Dores atuais:
 - **Organização:** muitos terminais soltos, sem saber qual pertence a qual demanda. Uma demanda que toca dois módulos vira pedaços separados.
 - **Status:** difícil ver quais sessões estão executando, esperando input ou paradas.
 - **Retomada:** para voltar a uma sessão é preciso procurar no `/resume` ou usar `claude --continue`.
-- **Segurança:** o usuário principal do Windows tem acesso a servidores importantes da empresa. Os agentes devem rodar isolados, alcançando só o TFS e as APIs necessárias.
+- **Segurança:** o usuário principal do Windows tem acesso a servidores importantes da empresa. Os agentes devem rodar isolados, alcançando só as APIs necessárias. O TFS é lido só por um servidor MCP do ambiente, somente leitura, que é o único com a credencial e a rota até ele.
 
 ## Objetivos, não-objetivos e critérios de sucesso
 

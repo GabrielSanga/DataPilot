@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tfs": {
+      "type": "http",
+      "url": "http://mcp-tfs:8000/mcp"
+    }
+  }
+}

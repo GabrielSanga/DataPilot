@@ -59,6 +59,16 @@ docker exec datapilot-agente claude --version
 docker exec datapilot-agente codex --version
 ```
 
+Quem já tinha o ambiente de uma versão anterior precisa recriá-lo uma vez, porque a rede interna ganhou uma faixa de endereços fixa. Use `down` **sem** `-v`, para não apagar o login e as conversas:
+
+```powershell
+docker compose -f docker\compose.yml down
+```
+
+```powershell
+docker compose -f docker\compose.yml up -d --build
+```
+
 Para usar outra pasta no lugar de `C:\Fontes`, defina `RAIZ_FONTES` antes de subir (e abra o painel com `--raiz-fontes` na mesma pasta). Nesse caso, só os repositórios diretos dessa pasta e os de `C:\openspec\ERP` abrem no container.
 
 ## 4. Login dos agentes
@@ -113,6 +123,22 @@ docker exec datapilot-agente curl --max-time 10 https://example.com
 docker exec datapilot-agente ls /var/run/docker.sock
 ```
 
+Se o acesso ao TFS estiver configurado (veja "TFS somente leitura, pelo MCP"), estes dois também devem falhar. O primeiro é recusado pelo proxy mesmo com o `tfs.conf`; troque o endereço pelo do seu TFS. O segundo mostra que a senha não existe no container do agente:
+
+```powershell
+docker exec datapilot-agente curl --max-time 10 -f http://192.168.100.214:8080/tfs/
+```
+
+```powershell
+docker exec datapilot-agente ls /run/segredos
+```
+
+E este deve mostrar `tfs` como `Connected`, provando que o agente alcança o MCP:
+
+```powershell
+docker exec datapilot-agente claude mcp list
+```
+
 Para rodar a verificação automatizada dos scripts do container (leva cerca de um minuto; a última linha deve terminar com `Falhas: 0`):
 
 ```powershell
@@ -137,12 +163,51 @@ Para liberar um destino, acrescente o domínio numa linha `acl liberados dstdoma
 docker compose -f docker\compose.yml restart proxy
 ```
 
-### TFS com acesso somente leitura
+### TFS somente leitura, pelo MCP
 
-1. No TFS, crie um PAT só com o escopo de leitura de código (**Code: Read**). O proxy libera o servidor inteiro: quem impede a escrita é o PAT.
-2. Em `squid.conf`, tire o `#` da linha do exemplo do TFS e troque o domínio. Se o TFS usar outra porta (como 8080), acrescente-a na linha `acl portas_liberadas port`.
-3. Reinicie o proxy.
-4. Use o PAT dentro do container, nunca uma credencial do Windows.
+O agente **nunca** alcança o TFS: nem pelo proxy, nem direto. Quem lê o TFS é o container `datapilot-mcp-tfs`, um servidor MCP com cinco funções de leitura (listar changesets, ver changeset, diff, ler arquivo e histórico). Só ele tem a senha, e o proxy libera o TFS só para o IP dele. O Claude Code e o Codex já vêm configurados para usar esse servidor. Sem a configuração abaixo, o resto do ambiente funciona igual, e as funções respondem que o TFS não está configurado.
+
+1. Peça à TI um usuário de serviço do AD num grupo do TFS **só com leitura**, com senha longa e aleatória e sem logon interativo. Não use a sua credencial.
+2. Crie o arquivo `docker\.env` (fica fora do git), sem aspas nos valores:
+
+   ```
+   TFS_URL=http://192.168.100.214:8080/tfs
+   TFS_COLECAO=Projects
+   TFS_USUARIO=DOMINIO\usuario
+   ```
+
+3. Grave a senha em `docker\segredos\tfs_senha` (fica fora do git, e só o `mcp-tfs` monta essa pasta). O comando pede a senha sem mostrá-la:
+
+   ```powershell
+   [Net.NetworkCredential]::new("", (Read-Host "Senha do usuario de servico" -AsSecureString)).Password | Set-Content -NoNewline -Encoding utf8 docker\segredos\tfs_senha
+   ```
+
+4. Copie a regra do proxy e, se o seu TFS tiver outro endereço ou porta, troque-os no arquivo copiado:
+
+   ```powershell
+   Copy-Item docker\proxy\local\tfs.conf.exemplo docker\proxy\local\tfs.conf
+   ```
+
+5. Suba o ambiente de novo, reinicie o proxy para ele ler a regra e confira o log do MCP (não deve aparecer "Acesso ao TFS não configurado"):
+
+   ```powershell
+   docker compose -f docker\compose.yml up -d --build
+   ```
+
+   ```powershell
+   docker compose -f docker\compose.yml restart proxy
+   ```
+
+   ```powershell
+   docker compose -f docker\compose.yml logs mcp-tfs
+   ```
+
+O log do `mcp-tfs` tem uma linha por chamada de função (hora, função, parâmetros e resultado), sem o conteúdo dos arquivos e sem a senha. Depois de uma senha recusada, o MCP para de tentar por 5 minutos, para não bloquear a conta no AD.
+
+Duas consequências dessa configuração:
+
+- O Claude Code passa a usar só os servidores MCP definidos pelo ambiente (`/etc/claude-code/managed-mcp.json`): `claude mcp add` é recusado no container.
+- No Codex, o servidor é passado pelo `abrir.sh`. Ele existe nas sessões abertas pelo painel, não num `codex` aberto à mão com `docker exec`.
 
 ## Parar e iniciar
 
@@ -158,7 +223,15 @@ Mude `CLAUDE_CODE_VERSION` ou `CODEX_VERSION` em [docker/Dockerfile](../docker/D
 docker compose -f docker\compose.yml up -d --build
 ```
 
-Depois, confira o log do proxy: os domínios usados podem mudar entre versões.
+Depois, confira o log do proxy: os domínios usados podem mudar entre versões. Confira também que o MCP do TFS continua registrado nos dois agentes: `tfs` deve aparecer como `Connected` no Claude e `enabled` no Codex.
+
+```powershell
+docker exec datapilot-agente claude mcp list
+```
+
+```powershell
+docker exec datapilot-agente codex -c 'mcp_servers.tfs.url="http://mcp-tfs:8000/mcp"' mcp list
+```
 
 ## Remover a instalação antiga do modo Windows (opcional)
 

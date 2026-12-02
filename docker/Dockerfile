@@ -17,13 +17,14 @@ RUN apt-get update \
 # Na montagem do Windows os arquivos aparecem com outro dono, e o git recusaria os repositorios.
 RUN git config --system --add safe.directory '*'
 
-# Scripts do painel: dono root, so leitura e execucao para o usuario dos agentes.
+# Scripts do painel: dono root, configuração do MCP, so leitura e execucao para o usuario dos agentes.
 COPY entrypoint.sh painel/abrir.sh painel/hook.mjs painel/codex-hooks.json /opt/painel/
 COPY painel/claude-managed-settings.json /etc/claude-code/managed-settings.json
+COPY painel/claude-managed-mcp.json /etc/claude-code/managed-mcp.json
 RUN chown -R root:root /opt/painel /etc/claude-code \
  && chmod 0755 /opt/painel /etc/claude-code \
  && chmod 0555 /opt/painel/* \
- && chmod 0444 /etc/claude-code/managed-settings.json \
+ && chmod 0444 /etc/claude-code/managed-settings.json /etc/claude-code/managed-mcp.json \
  && install -d -o node -g node /home/node/.claude /home/node/.codex
 
 USER node

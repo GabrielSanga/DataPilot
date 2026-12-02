@@ -128,10 +128,14 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 | Caminho | O que é |
 |---|---|
-| `Dockerfile`, `compose.yml`, `entrypoint.sh` | Imagem do agente (CLIs fixados por versão) e os serviços `agente` e `proxy`, com a rede interna e as montagens. |
-| `proxy/squid.conf` | Destinos liberados. |
+| `Dockerfile`, `compose.yml`, `entrypoint.sh` | Imagem do agente (CLIs fixados por versão) e os serviços `agente`, `proxy` e `mcp-tfs`, com a rede interna (faixa fixa; o `mcp-tfs` tem IP fixo) e as montagens. |
+| `proxy/squid.conf` | Destinos liberados. Inclui as regras locais de `proxy/local/` e recusa ao `mcp-tfs` qualquer destino que elas não liberem. |
+| `proxy/local/` | Regras locais do proxy. O `tfs.conf` (fora do git, a partir do `tfs.conf.exemplo`) libera o TFS só para o IP do `mcp-tfs`. |
+| `mcp-tfs/` | Servidor MCP de leitura do TFS, em Python e em camadas: `tools` (funções MCP, validação dos parâmetros e registro das chamadas), `services` (regras: período, SL, diff, decodificação, limites), `tfs` (o único que fala HTTP, com NTLM pelo proxy) e `models`. Testes no estágio `teste` do Dockerfile. |
+| `segredos/` | Senha do usuário de serviço do TFS (`tfs_senha`, fora do git), montada só no `mcp-tfs`. |
 | `painel/abrir.sh`, `painel/hook.mjs` | Abertura e retomada das sessões e hook de status. O hook também cria o marcador `<id>.criado`, a única fonte da data de início da sessão, porque a montagem não preserva a data de criação do arquivo substituído. |
 | `painel/claude-managed-settings.json`, `painel/codex-hooks.json` | Configuração dos hooks. |
+| `painel/claude-managed-mcp.json` | Servidor MCP do TFS para o Claude Code, em `/etc/claude-code` (com controle exclusivo dos servidores MCP). O Codex recebe o mesmo servidor pelo `abrir.sh` (`-c mcp_servers.tfs.url=...`). |
 | `testes/verificar.sh` | Verificação dos scripts, dentro do container. |
 
 ## Um ciclo de leitura
