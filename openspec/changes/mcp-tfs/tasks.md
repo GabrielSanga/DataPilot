@@ -7,14 +7,14 @@ Regras de todo grupo:
 
 ## 1. Spikes de viabilidade
 
-- [ ] 1.1 **[manual]** Confirmar com a TI o usuário de serviço: pertence a um grupo do TFS só com leitura, tem senha longa e aleatória e não pode fazer logon interativo. Verificar com o `Invoke-RestMethod` de changesets na coleção `Projects` usando esse usuário (e não a credencial pessoal), que deve devolver um changeset
-- [ ] 1.2 **[manual]** Testar o NTLM passando pelo Squid:
+- [x] 1.1 **[manual]** Confirmar com a TI o usuário de serviço: pertence a um grupo do TFS só com leitura, tem senha longa e aleatória e não pode fazer logon interativo. Verificar com o `Invoke-RestMethod` de changesets na coleção `Projects` usando esse usuário (e não a credencial pessoal), que deve devolver um changeset
+- [x] 1.2 **[manual]** Testar o NTLM passando pelo Squid:
   - criar um `tfs.conf` provisório no proxy liberando um IP fixo de teste para `192.168.100.214:8080`;
   - subir um container temporário nesse IP, na rede `interna`;
   - rodar `curl --ntlm -u 'DATAVALE\usuario' -x http://proxy:3128 "<TFS_URL>/Projects/_apis/tfvc/changesets?$top=1&api-version=1.0"`.
 
   Verificar que volta 200, e não 401 em ciclo, e que o mesmo `curl` a partir do `datapilot-agente` é recusado com `TCP_DENIED` no log do proxy. Se o 200 não vier, aplicar o plano B do design (rede própria com saída direta para o `mcp-tfs`) e registrar o desvio no `design.md`
-- [ ] 1.3 **[manual]** No mesmo container temporário, conferir na `api-version=1.0`:
+- [x] 1.3 **[manual]** No mesmo container temporário, conferir na `api-version=1.0`:
   - o pedido que devolve os bytes de um arquivo numa versão de changeset (`Accept: application/octet-stream` ou o parâmetro de download);
   - que pedir a versão `id - 1` de um arquivo devolve a versão anterior ao changeset `id`;
   - que `changesets/{id}/changes` traz o caminho de origem numa renomeação.
@@ -107,16 +107,16 @@ Regras de todo grupo:
   - `touch /etc/claude-code/managed-mcp.json` como `node` falha.
 
   Se o arquivo tiver controle exclusivo dos servidores MCP, registrar isso na documentação de instalação
-- [ ] 6.2 No `abrir.sh`, passar `-c 'mcp_servers.tfs.url="http://mcp-tfs:8000/mcp"'` ao Codex ao abrir e ao retomar. Ajustar no `docker/testes/verificar.sh` os casos "codex novo: sem argumentos" e "codex retomar: resume" para os argumentos novos. Verificar que o `verificar.sh` termina com `Falhas: 0` e que, numa sessão do Codex 0.172.0 aberta pelo painel, o servidor `tfs` aparece com as cinco funções
+- [x] 6.2 No `abrir.sh`, passar `-c 'mcp_servers.tfs.url="http://mcp-tfs:8000/mcp"'` ao Codex ao abrir e ao retomar. Ajustar no `docker/testes/verificar.sh` os casos "codex novo: sem argumentos" e "codex retomar: resume" para os argumentos novos. Verificar que o `verificar.sh` termina com `Falhas: 0` e que, numa sessão do Codex 0.172.0 aberta pelo painel, o servidor `tfs` aparece com as cinco funções
 - [x] 6.3 Atualizar a linha de `painel/` na tabela do container em `docs/arquitetura.md` e a seção de atualização dos agentes em `docs/instalacao-container.md`: ao mudar a versão do Claude Code ou do Codex, conferir de novo o registro do MCP. Verificar que os dois documentos citam o `managed-mcp.json` e o `-c` do `abrir.sh`
 
 ## 7. Verificação integrada
 
-- [ ] 7.1 **[manual]** Numa sessão do Claude Code aberta pelo painel, pedir "busque o changeset da SL <número real> de hoje e compare com a versão anterior". Verificar que o agente usa `listar_changesets` com a SL e depois `diff_changeset`, e que o diff confere com o "Compare with Previous Version" do Visual Studio para o mesmo changeset
-- [ ] 7.2 **[manual]** Repetir a 7.1 numa sessão do Codex, e pedir também o histórico de um arquivo do changeset e um trecho dele com `ler_arquivo`. Verificar que os resultados batem com o Source Control Explorer
-- [ ] 7.3 **[manual]** Rodar a seção "Conferir o isolamento" da documentação. Verificar que:
+- [x] 7.1 **[manual]** Numa sessão do Claude Code aberta pelo painel, pedir "busque o changeset da SL <número real> de hoje e compare com a versão anterior". Verificar que o agente usa `listar_changesets` com a SL e depois `diff_changeset`, e que o diff confere com o "Compare with Previous Version" do Visual Studio para o mesmo changeset
+- [x] 7.2 **[manual]** Repetir a 7.1 numa sessão do Codex, e pedir também o histórico de um arquivo do changeset e um trecho dele com `ler_arquivo`. Verificar que os resultados batem com o Source Control Explorer
+- [x] 7.3 **[manual]** Rodar a seção "Conferir o isolamento" da documentação. Verificar que:
   - o TFS é recusado a partir do agente, pelo proxy e direto;
   - a senha não aparece no container do agente;
   - `docker logs` do `mcp-tfs` não mostra senha nem conteúdo de arquivos;
   - o proxy registra só o IP do MCP nas requisições ao TFS
-- [ ] 7.4 **[manual]** Com o `tfs.conf` e a senha removidos, rodar `docker compose up -d`. Verificar que o agente e o proxy sobem normalmente, que o painel abre sessões e que as funções do MCP respondem que o acesso ao TFS não está configurado
+- [x] 7.4 **[manual]** Com o `tfs.conf` e a senha removidos, rodar `docker compose up -d`. Verificar que o agente e o proxy sobem normalmente, que o painel abre sessões e que as funções do MCP respondem que o acesso ao TFS não está configurado
