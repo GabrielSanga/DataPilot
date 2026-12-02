@@ -1,7 +1,7 @@
 name: datapilot
 
 services:
-# Agente do DataPilot: executa Claude Code e Codex, acessando o mundo externo apenas via proxy.
+# ----------------------> Agente do DataPilot: executa Claude Code e Codex.
   agente:
     build: .
     image: datapilot-agente
@@ -18,8 +18,9 @@ services:
       HTTPS_PROXY: http://proxy:3128
       http_proxy: http://proxy:3128
       https_proxy: http://proxy:3128
-      NO_PROXY: localhost,127.0.0.1
-      no_proxy: localhost,127.0.0.1
+      # MCPs ficam na rede interna
+      NO_PROXY: localhost,127.0.0.1,mcp-tfs
+      no_proxy: localhost,127.0.0.1,mcp-tfs
     # Pastas visiveis para o agente
     volumes:
       # Workspace
@@ -44,21 +45,62 @@ services:
     security_opt:
       - no-new-privileges:true
 
-# Proxy Squid para acesso externo.
+# ----------------------> Proxy Squid para acesso externo.
   proxy:
     image: ubuntu/squid:6.6-24.04_edge
     restart: unless-stopped
     environment:
       TZ: ${TZ:-America/Sao_Paulo}
     volumes:
+      # Regras publicas
       - ./proxy/squid.conf:/etc/squid/squid.conf:ro
+      # Regras locais
+      - ./proxy/local:/etc/squid/local:ro
     networks:
       - interna
       - externa
 
+# ----------------------> Servidor MCP de leitura do TFS.
+  mcp-tfs:
+    build: ./mcp-tfs
+    image: datapilot-mcp-tfs
+    container_name: datapilot-mcp-tfs
+    init: true
+    restart: unless-stopped
+    depends_on:
+      - proxy
+    # Configurações de acesso no docker/.env
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      TFS_URL: ${TFS_URL:-}
+      TFS_COLECAO: ${TFS_COLECAO:-}
+      TFS_USUARIO: ${TFS_USUARIO:-}
+    # A senha fica em docker/segredos/tfs_senha (fora do git) e só este container a monta.
+    volumes:
+      - type: bind
+        source: ./segredos
+        target: /run/segredos
+        read_only: true
+    # IP fixo para o proxy liberar o acesso ao TFS somente a ele.
+    networks:
+      interna:
+        ipv4_address: 172.30.10.10
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
 networks:
   interna:
     internal: true
+    # A faixa dinâmica (.128 a .255) não inclui o IP fixo do mcp-tfs.
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+          ip_range: 172.30.10.128/25
   externa:
 
 volumes:

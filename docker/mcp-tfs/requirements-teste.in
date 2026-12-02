@@ -1,0 +1,3 @@
+# Dependencias so dos testes, travadas junto com as do servidor.
+-c requirements.txt
+pytest

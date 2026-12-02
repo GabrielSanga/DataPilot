@@ -71,11 +71,14 @@ validar
 
 command -v "$agente" >/dev/null || recusar 4 "Comando nao encontrado: $agente"
 
+# Servidor MCP de leitura do TFS para o Codex. Vem daqui, e nao do config.toml do usuario, que o agente pode alterar. O Claude recebe o mesmo servidor por /etc/claude-code/managed-mcp.json.
+mcp_tfs=(-c 'mcp_servers.tfs.url="http://mcp-tfs:8000/mcp"')
+
 # "exec" entrega o terminal e os sinais ao agente.
 case $agente-$modo in
     claude-novo) exec claude --session-id "$sessao" ;;
-    codex-novo) exec codex ;;
-    codex-retomar) exec codex resume "$sessao" ;;
+    codex-novo) exec codex "${mcp_tfs[@]}" ;;
+    codex-retomar) exec codex "${mcp_tfs[@]}" resume "$sessao" ;;
 esac
 
 # Retomada do Claude: sem "exec", porque pode haver uma segunda tentativa. O Claude so grava a

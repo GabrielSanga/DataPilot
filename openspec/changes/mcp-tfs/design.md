@@ -40,7 +40,7 @@ A motivação está em proposal.md, e os comportamentos estão nas specs `acesso
 
 ### 1. Servidor MCP em Python, transporte HTTP, num container próprio
 
-O servidor usa o SDK oficial do MCP para Python (FastMCP), com transporte *streamable HTTP* na porta 8000, caminho `/mcp`, sem estado entre chamadas. Ele atende todas as sessões ao mesmo tempo.
+O servidor usa o SDK oficial do MCP para Python, versão 2.x, em que o antigo `FastMCP` se chama `MCPServer`. O transporte é *streamable HTTP* na porta 8000, caminho `/mcp`, sem estado entre chamadas, e atende todas as sessões ao mesmo tempo. A proteção contra DNS rebinding aceita só o Host `mcp-tfs`: um pedido feito pelo IP recebe 421. O SDK roda as funções síncronas numa thread, e uma trava no cliente serializa as requisições ao TFS, porque a sessão NTLM não é segura entre threads.
 
 Alternativas consideradas:
 - **stdio, com o agente iniciando o processo.** Rejeitada: o processo rodaria no container do agente, e a senha teria de estar lá.
@@ -166,10 +166,11 @@ O projeto é dividido em quatro camadas, para que cada arquivo tenha um papel s�
 docker/mcp-tfs/
   Dockerfile, requirements*.in, requirements*.txt
   mcp_tfs/
-    servidor.py          monta tudo: le a configuracao, cria o cliente, os services e o FastMCP
+    servidor.py          monta tudo: le a configuracao, cria o cliente, os services e o MCPServer
     configuracao.py      variaveis do TFS e arquivo da senha
     tools/
       parametros.py      tipos anotados que validam caminho, numero, data e limites
+      registro.py        falha conhecida -> ToolError; uma linha de registro por chamada
       changesets.py      listar_changesets, ver_changeset, historico_arquivo
       arquivos.py        diff_changeset, ler_arquivo
     services/
@@ -177,18 +178,20 @@ docker/mcp-tfs/
       diff.py            versao anterior (id - 1), difflib, continuacao
       arquivos.py        leitura por intervalo de linhas, continuacao
       texto.py           decodificacao e deteccao de binario
+      limites.py         tetos de resposta, de arquivo, de periodo e de varredura
+      erros.py           PedidoInvalido: regra recusada, com a mensagem ao agente
     tfs/
       client.py          a unica parte que fala HTTP
       erros.py           ErroTfs e derivados (autenticacao, nao encontrado, sem resposta)
     models/
-      changeset.py       Changeset, Mudanca, TipoMudanca
-      diff.py            DiffArquivo, ResultadoDiff, Continuacao
-  tests/                 espelha services/ e tfs/; tools/ so no teste das funcoes registradas
+      changeset.py       Changeset, ListaChangesets, Mudanca, DetalheChangeset
+      diff.py            DiffArquivo, ResultadoDiff, TrechoArquivo
+  tests/                 falsos.py (cliente e sessao falsos); espelha services/ e tfs/; tools/ pelas chamadas ao servidor
 ```
 
 Regras:
 - **Dependências só para baixo**: `tools` usa `services`; `services` usa `tfs`; todos usam `models`. Os `services` não conhecem o MCP, e o `tfs` não conhece os `services`. Um teste lê os `import` de cada pacote e falha se essa regra for quebrada.
-- **Validação na entrada.** Os parâmetros das funções usam os tipos de `tools/parametros.py` (`Annotated` com `Field` e validadores do Pydantic). O FastMCP valida antes de chamar a função, e a entrada inválida nunca chega ao `service`.
+- **Validação na entrada.** Os parâmetros das funções usam os tipos de `tools/parametros.py` (`Annotated` com `Field` e validadores do Pydantic). O `MCPServer` valida antes de chamar a função, e a entrada inválida nunca chega ao `service`. O `ServidorRegistrado` (subclasse do `MCPServer` em `tools/registro.py`) sobrescreve `call_tool` para registrar também as chamadas recusadas na validação.
 - **Erros.** O `tfs/client.py` levanta exceções de `tfs/erros.py`, e só o `tools` as converte em mensagem ao agente.
 - **Saída.** Os `models` definem o formato das respostas. Como as respostas são montadas campo a campo, nenhum campo do TFS fora do modelo passa adiante, e isso garante que nenhuma URL chegue ao agente.
 - **Injeção simples.** O `servidor.py` cria o cliente e passa para os `services` pelo construtor, sem framework de injeção. Nos testes, os `services` recebem um cliente falso.
@@ -199,8 +202,8 @@ O Pydantic não é dependência nova: já vem com o SDK do MCP. Alternativa cons
 ## Risks / Trade-offs
 
 - **[NTLM pode não atravessar o Squid em HTTP puro]** → O NTLM exige a mesma conexão do começo ao fim do aperto de mão, e o Squid fixa a conexão por padrão. É a primeira tarefa da implementação, antes de qualquer função. Se falhar, plano B: o `mcp-tfs` ganha uma rede própria com saída direta, as dependências ficam travadas por hash e o desvio é registrado neste design.
-- **[Versões fixadas do Claude Code e do Codex podem não aceitar a forma de registro escolhida]** → Verificar `managed-mcp.json` com tipo `http` no Claude Code 2.1.332 e `-c mcp_servers.<nome>.url` no Codex 0.172.0 logo no começo. Se o `managed-mcp.json` tiver controle exclusivo (o usuário não pode acrescentar outros servidores MCP), isso é aceito e registrado na documentação.
-- **[Forma de baixar o conteúdo bruto de um item na `api-version=1.0`]** → Conferir no spike inicial qual pedido devolve os bytes do arquivo (`Accept: application/octet-stream` ou o parâmetro de download) para uma versão de changeset.
+- **[Versões fixadas do Claude Code e do Codex podem não aceitar a forma de registro escolhida]** → Verificar `managed-mcp.json` com tipo `http` no Claude Code 2.1.332 e `-c mcp_servers.<nome>.url` no Codex 0.172.0 logo no começo. Confirmado na implementação: os dois funcionam, e o `managed-mcp.json` tem controle exclusivo (`claude mcp add` é recusado no container). Isso foi aceito e registrado na documentação de instalação.
+- **[Forma de baixar o conteúdo bruto de um item na `api-version=1.0`]** → Conferir no spike inicial qual pedido devolve os bytes do arquivo para uma versão de changeset. Enquanto isso, o cliente pede com `Accept: application/octet-stream` e manda a versão com os nomes da 1.0 (`versionType`, `version`) e das versões novas (`versionDescriptor.*`); o spike 1.3 decide quais ficam (comentário `shortcut:` em `services/arquivos.py`).
 - **[Todos os projetos legíveis]** → Decisão do usuário. Tudo o que o usuário de serviço lê pode chegar ao provedor do modelo, inclusive o histórico de arquivos com segredos antigos. O MCP não filtra.
 - **[TFS em HTTP]** → O NTLM não expõe a senha, mas a troca pode ser capturada e atacada fora da rede. O usuário de serviço deve ter uma senha longa e aleatória. O conteúdo dos arquivos já trafega sem criptografia hoje, no Visual Studio de cada dev.
 - **[Senha do usuário de serviço expira]** → As funções respondem com a mensagem de falha de autenticação, e a documentação pede à TI uma política de troca da senha.
