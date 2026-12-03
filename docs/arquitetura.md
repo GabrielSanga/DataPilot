@@ -85,7 +85,7 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 
 | Arquivo | O que tem |
 |---|---|
-| `Sessao.cs` | A sessão lida de um arquivo de status e os enums de agente e status. |
+| `Sessao.cs` | A sessão lida de um arquivo de status (agente, identificador, pasta de trabalho e data de início) e o enum de agente. |
 | `Demanda.cs` | Os registros do arquivo de dados (`Demanda`, repositório, sessão, lançamento, excluída) e o `EstadoDados`. |
 | `Resultado.cs` | `Resultado` e `Resultado<T>`. |
 | `Constantes.cs`, `Configuracoes.cs` | Os caminhos padrão, o container padrão e a configuração do nome do container. |
@@ -112,7 +112,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 | Pasta | O que tem |
 |---|---|
-| `Features/Painel` | A tela principal e o ciclo de leitura: `MainWindow` e `PainelViewModel` (estado da tela, faixa, filtro e seleção); em `Itens`, os `*Item` (que expõem a visão) e `Sinal`. |
+| `Features/Painel` | A tela principal e o ciclo de leitura: `MainWindow` e `PainelViewModel` (estado da tela, faixa, filtro e seleção); em `Itens`, os `*Item` (que expõem a visão). |
 | `Features/Painel/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
 | `Features/Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao`. |
 | `Features/Painel/ProgressoOpenspec` | Progresso das changes: `LocalizadorTasks`, `LeitorTasks` e `ContadorTarefas`. |
@@ -133,7 +133,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 | `proxy/local/` | Regras locais do proxy. O `tfs.conf` (fora do git, a partir do `tfs.conf.exemplo`) libera o TFS só para o IP do `mcp-tfs`. |
 | `mcp-tfs/` | Servidor MCP de leitura do TFS, em Python e em camadas: `tools` (funções MCP, validação dos parâmetros e registro das chamadas), `services` (regras: período, SL, diff, decodificação, limites), `tfs` (o único que fala HTTP, com NTLM pelo proxy) e `models`. Testes no estágio `teste` do Dockerfile. |
 | `segredos/` | Senha do usuário de serviço do TFS (`tfs_senha`, fora do git), montada só no `mcp-tfs`. |
-| `painel/abrir.sh`, `painel/hook.mjs` | Abertura e retomada das sessões e hook de status. O hook também cria o marcador `<id>.criado`, a única fonte da data de início da sessão, porque a montagem não preserva a data de criação do arquivo substituído. |
+| `painel/abrir.sh`, `painel/hook.mjs` | Abertura e retomada das sessões e o hook do `SessionStart`, que cria `<id>.json` uma vez só, sem regravar; a data de criação desse arquivo é a data de início da sessão. |
 | `painel/claude-managed-settings.json`, `painel/codex-hooks.json` | Configuração dos hooks. |
 | `painel/claude-managed-mcp.json` | Servidor MCP do TFS para o Claude Code, em `/etc/claude-code` (com controle exclusivo dos servidores MCP). O Codex recebe o mesmo servidor pelo `abrir.sh` (`-c mcp_servers.tfs.url=...`). |
 | `testes/verificar.sh` | Verificação dos scripts, dentro do container. |
@@ -142,8 +142,8 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 1. `MonitorPasta` relê a pasta de status (`LeitorPasta` + `ValidadorStatus`), por aviso do sistema de arquivos ou a cada 5 segundos, e entrega um retrato ao `PainelViewModel.Receber`, na thread da tela.
 2. O view model recarrega o `demandas.json` (`ArquivoDeDados.Carregar`).
-3. `VinculoAutomatico.Aplicar` liga sessões novas a lançamentos pendentes e grava cada vínculo.
-4. `VisaoAgrupada.Montar` combina trabalhos, sessões registradas e sessões lidas, e `RegrasExibicao` calcula status e ordem.
+3. `VinculoAutomatico.Aplicar` liga sessões novas a lançamentos pendentes, grava cada vínculo e devolve os pares, com os quais a aba aberta pelo lançamento passa a ser a da sessão (`AbasDeTerminal.TrocarSessao`).
+4. `VisaoAgrupada.Montar` combina trabalhos, sessões registradas e sessões lidas, com as sessões que têm aba em execução (`AbasDeTerminal.SessoesEmExecucao`), e `RegrasExibicao` calcula a ordem (início mais recente primeiro) e o que fica oculto. Abrir, encerrar ou fechar uma aba (`AbasDeTerminal.Mudou`) refaz este passo.
 5. Os itens de tela são atualizados no lugar a partir da visão, e o progresso das changes do trabalho selecionado é relido (`LeitorTasks`).
 
 Os passos 1 e 3 ficam em `Features/Painel/PastaDeStatus`, o 4 em `Features/Painel/Visao` e a leitura do progresso em `Features/Painel/ProgressoOpenspec`.

@@ -13,9 +13,8 @@ public sealed partial class SessaoItem : ObservableObject
     [ObservableProperty] private string _pasta = "";
     [ObservableProperty] private string _rotulo = "";
     [ObservableProperty] private string _dica = "";
-    [ObservableProperty] private string _statusTexto = "";
     [ObservableProperty] private string _tempo = "";
-    [ObservableProperty] private NivelSinal _nivel;
+    [ObservableProperty] private bool _terminalAberto;
 
     [ObservableProperty] private bool _emSessoes;
     [ObservableProperty] private bool _podeRetomar;
@@ -23,7 +22,6 @@ public sealed partial class SessaoItem : ObservableObject
     [ObservableProperty] private string _motivo = "";
     [ObservableProperty] private bool _mostrarMotivo;
 
-    public StatusExibido Status { get; private set; }
     public SessaoRegistrada? Registrada { get; private set; }
 
     public Sessao? Lida { get; private set; }
@@ -56,9 +54,9 @@ public sealed partial class SessaoItem : ObservableObject
         PodeVincular = true;
         Motivo = "";
         MostrarMotivo = false;
-        Aplicar(v.Status, v.Tempo, TextoExibicao.NomePasta(r.Pasta), r.Agente);
+        Aplicar(v.TerminalAberto, v.Tempo, TextoExibicao.NomePasta(r.Pasta), r.Agente);
         Rotulo = r.Rotulo is null ? "" : TextoExibicao.Limpar(r.Rotulo);
-        Dica = $"Status: {StatusTexto}\n" + (v.Lida is null ? "" : $"{TextoExibicao.Limpar(v.Lida.Cwd)}\n") + $"Sessão: {TextoExibicao.Limpar(r.SessionId)}\nRetomar abre em: {r.Pasta}";
+        Dica = PrefixoDica() + (v.Lida is null ? "" : $"{TextoExibicao.Limpar(v.Lida.Cwd)}\n") + $"Sessão: {TextoExibicao.Limpar(r.SessionId)}\nRetomar abre em: {r.Pasta}";
     }
 
     public void AtualizarNaoRegistrada(SessaoExibida e)
@@ -73,19 +71,18 @@ public sealed partial class SessaoItem : ObservableObject
         PodeVincular = pode;
         Motivo = pode ? "" : RegrasVinculo.MotivoIdentificadorInvalido;
         MostrarMotivo = !pode;
-        Aplicar(e.Status, e.Tempo, TextoExibicao.NomePasta(s.Cwd), s.Agente);
+        Aplicar(e.TerminalAberto, e.Tempo, TextoExibicao.NomePasta(s.Cwd), s.Agente);
         Rotulo = "";
-        Dica = $"Status: {StatusTexto}\n{TextoExibicao.Limpar(s.Cwd)}\nSessão: {TextoExibicao.Limpar(s.SessionId)}"
-            + (pode ? "" : $"\n{Motivo}");
+        Dica = PrefixoDica() + $"{TextoExibicao.Limpar(s.Cwd)}\nSessão: {TextoExibicao.Limpar(s.SessionId)}" + (pode ? "" : $"\n{Motivo}");
     }
 
-    private void Aplicar(StatusExibido status, string tempo, string pasta, Agente agente)
+    private string PrefixoDica() => TerminalAberto ? "Terminal aberto\n" : "";
+
+    private void Aplicar(bool terminalAberto, string tempo, string pasta, Agente agente)
     {
-        Status = status;
+        TerminalAberto = terminalAberto;
         Agente = Agentes.Nome(agente);
         Pasta = pasta;
-        StatusTexto = RegrasExibicao.Texto(status);
         Tempo = tempo.Length == 0 ? "—" : tempo;
-        Nivel = Sinal.De(status);
     }
 }

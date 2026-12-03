@@ -23,7 +23,7 @@ public class ExecucaoNosRegistrosTests
 
     private static RepositorioCadastrado Repo(ArquivoDeDados d) => d.Carregar().Demandas.Single(x => x.Id == "CHG-142").Repositorios.Single();
 
-    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex) => PedidoVinculo.Criar(Fabrica.Sessao(StatusGravado.Ativa, TimeSpan.Zero, id, agente)).Valor!;
+    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Codex) => PedidoVinculo.Criar(Fabrica.Sessao(TimeSpan.Zero, id, agente)).Valor!;
 
     private static JsonObject NoRepo(string caminho) => JsonNode.Parse(File.ReadAllText(caminho))!["demandas"]![0]!["repositorios"]![0]!.AsObject();
 

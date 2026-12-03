@@ -7,94 +7,38 @@ Mostra numa única janela todas as sessões do Claude Code e do Codex e o estado
 ## Requirements
 
 ### Requirement: Lista de sessões
-A janela SHALL mostrar cada sessão conhecida com o agente, o nome da pasta (último segmento da pasta de trabalho), o status exibido e o tempo decorrido desde a última atualização. Sessões registradas SHALL aparecer no card do seu repositório, dentro da sua demanda; as demais SHALL aparecer em "Não vinculadas". A pasta de trabalho completa e o identificador da sessão SHALL estar disponíveis para consulta na própria linha.
+A janela SHALL mostrar cada sessão conhecida com o agente, o nome da pasta (último segmento da pasta de trabalho), o indicador de terminal aberto e o tempo decorrido desde o início da sessão. O início SHALL ser a data de criação do registro no arquivo de dados, para sessões registradas, ou a data de criação do arquivo de status, para as demais. Sessões registradas SHALL aparecer no card do seu repositório, dentro da sua demanda; as demais SHALL aparecer em "Não vinculadas". A pasta de trabalho completa e o identificador da sessão SHALL estar disponíveis para consulta na própria linha.
 
 #### Scenario: Sessão do Claude em andamento
-- **WHEN** existe uma sessão do Claude com pasta de trabalho `/workspace/Faturamento` e status `executando` atualizado há 2 minutos
-- **THEN** a linha dela mostra agente Claude, pasta `Faturamento`, status "executando" e a indicação de 2 minutos
+- **WHEN** existe uma sessão do Claude com pasta de trabalho `/workspace/Faturamento`, iniciada há 2 minutos e com a aba em execução no painel
+- **THEN** a linha dela mostra agente Claude, pasta `Faturamento`, o indicador verde e a indicação de 2 minutos
 
 #### Scenario: Sessões dos dois agentes
 - **WHEN** uma demanda tem sessões do Claude e do Codex registradas
 - **THEN** todas aparecem na mesma demanda, cada uma identificada pelo seu agente
 
-### Requirement: Status exibido com regra de inatividade
-O status exibido SHALL ser o status gravado, exceto: `ativa` ou `executando` sem atualização há mais de 15 minutos SHALL ser exibido como "inativa"; `aguardando` ou `atencao` sem atualização há mais de 8 horas SHALL ser exibido como "inativa". `encerrada` SHALL ser exibido sempre como "encerrada". A regra vale igualmente para os dois agentes.
-
-#### Scenario: Sessão executando sem eventos há 20 minutos
-- **WHEN** uma sessão tem status `executando` e a última atualização foi há 20 minutos
-- **THEN** ela é exibida como "inativa"
-
-#### Scenario: Sessão executando com evento recente
-- **WHEN** uma sessão tem status `executando` e a última atualização foi há 10 minutos
-- **THEN** ela é exibida como "executando"
-
-#### Scenario: Sessão aguardando há 2 horas
-- **WHEN** uma sessão tem status `aguardando` e a última atualização foi há 2 horas
-- **THEN** ela é exibida como "aguardando você"
-
-#### Scenario: Sessão do Codex cuja aba foi fechada
-- **WHEN** uma sessão do Codex ficou com status `aguardando` e a última atualização foi há 9 horas
-- **THEN** ela é exibida como "inativa"
-
-#### Scenario: Pedido de atenção antigo
-- **WHEN** uma sessão tem status `atencao` e a última atualização foi há 9 horas
-- **THEN** ela é exibida como "inativa"
-
-#### Scenario: Sessão passa a inativa com o painel aberto
-- **WHEN** uma sessão `executando` completa 15 minutos sem atualização enquanto o painel está aberto
-- **THEN** o status exibido muda para "inativa" sem ação do usuário
-
-#### Scenario: Atualização com data no futuro
-- **WHEN** o instante de atualização de uma sessão é posterior à hora atual da máquina
-- **THEN** a sessão é tratada como atualizada agora
-
-### Requirement: Cores por status
-Cada status exibido SHALL ter uma cor no indicador da linha: vermelho para "precisa de atenção", azul para "executando", amarelo para "aguardando você", verde para "ativa" e cinza para "encerrada" e "inativa". O nome do status SHALL estar na dica da linha e no nome acessível do indicador, e SHALL aparecer em texto quando o alto contraste do Windows estiver ligado.
-
-#### Scenario: Sessão pedindo permissão
-- **WHEN** uma sessão é exibida como "precisa de atenção"
-- **THEN** o indicador dela é vermelho e a dica e o nome acessível trazem "precisa de atenção"
-
-#### Scenario: Sessão inativa
-- **WHEN** uma sessão é exibida como "inativa"
-- **THEN** o indicador dela é cinza e a dica e o nome acessível trazem "inativa"
-
-### Requirement: Ordem por urgência
-As sessões de um card de repositório e as de "Não vinculadas" SHALL ser ordenadas pelo status exibido, nesta ordem: precisa de atenção, aguardando você, executando, ativa, inativa, encerrada, sem status. Dentro do mesmo status, a sessão atualizada mais recentemente SHALL vir primeiro.
-
-#### Scenario: Sessão pede atenção
-- **WHEN** uma sessão que estava "executando" passa a "precisa de atenção"
-- **THEN** ela passa para o topo do seu card, acima das sessões nos demais status
-
-#### Scenario: Duas sessões no mesmo status
-- **WHEN** duas sessões do mesmo card estão "aguardando você"
-- **THEN** a atualizada mais recentemente aparece acima da outra
-
-### Requirement: Resumo no cabeçalho
-O cabeçalho SHALL mostrar quantas sessões estão em "precisa de atenção", "aguardando você" e "executando", omitindo os status com contagem zero.
-
-#### Scenario: Sessões em vários status
-- **WHEN** há uma sessão em "precisa de atenção" e duas em "executando"
-- **THEN** o cabeçalho mostra "1 precisa de atenção" e "2 executando"
-
-#### Scenario: Nenhuma sessão pede o usuário
-- **WHEN** não há sessões em "precisa de atenção", "aguardando você" nem "executando"
-- **THEN** o cabeçalho indica que nada precisa do usuário
+#### Scenario: Início com data no futuro
+- **WHEN** a data de início de uma sessão é posterior à hora atual da máquina
+- **THEN** o tempo decorrido é indicado como "agora"
 
 ### Requirement: Sessões antigas ocultas por padrão
-Em "Não vinculadas", sessões exibidas como "encerrada" ou "inativa" cuja última atualização tenha mais de 3 dias SHALL ficar ocultas, a menos que o usuário ative a opção de mostrar sessões antigas. Sessões ocultas SHALL NOT entrar no resumo do cabeçalho nem na contagem de "Não vinculadas".
+Em "Não vinculadas", sessões cuja data de início tenha mais de 3 dias SHALL ficar ocultas, a menos que o usuário ative a opção de mostrar sessões antigas ou que a sessão tenha terminal aberto. Sessões ocultas SHALL NOT entrar na contagem de "Não vinculadas".
 
 #### Scenario: Sessão encerrada há uma semana
-- **WHEN** uma sessão não vinculada foi encerrada há 7 dias e a opção de mostrar antigas está desativada
+- **WHEN** uma sessão não vinculada foi encerrada há 7 dias, não tem terminal aberto e a opção de mostrar antigas está desativada
 - **THEN** ela não aparece em "Não vinculadas"
 
 #### Scenario: Usuário pede para ver as antigas
 - **WHEN** o usuário ativa a opção de mostrar sessões antigas
-- **THEN** as sessões não vinculadas encerradas ou inativas há mais de 3 dias passam a aparecer
+- **THEN** as sessões não vinculadas iniciadas há mais de 3 dias passam a aparecer
 
 #### Scenario: Sessão encerrada ontem
-- **WHEN** uma sessão não vinculada foi encerrada há 1 dia
+- **WHEN** uma sessão não vinculada foi iniciada e encerrada há 1 dia
 - **THEN** ela aparece em "Não vinculadas", mesmo com a opção de mostrar antigas desativada
+
+#### Scenario: Sessão antiga retomada
+- **WHEN** uma sessão não vinculada começou há 7 dias e está com a aba em execução no painel
+- **THEN** ela aparece em "Não vinculadas", com o indicador verde
 
 ### Requirement: Texto dos arquivos exibido como texto simples
 Os valores vindos dos arquivos de status SHALL ser exibidos como texto simples, sem caracteres de controle e limitados a 260 caracteres, com indicação de corte quando excederem.
@@ -182,19 +126,8 @@ A janela SHALL ter duas áreas: a lista, com os trabalhos e a entrada "Sessões"
 - **WHEN** o arquivo de dados não tem trabalhos
 - **THEN** a janela orienta o usuário a criar um trabalho ou a usar "Sessões"
 
-### Requirement: Resumo e ordem das demandas
-Cada demanda da lista SHALL mostrar a quantidade de repositórios, a quantidade de sessões e o status exibido mais urgente entre suas sessões. A lista SHALL ser ordenada pelo status mais urgente de cada demanda e, em caso de empate, pela atualização mais recente; demandas sem sessões com status SHALL vir depois, e as arquivadas por último.
-
-#### Scenario: Demanda com sessão pedindo atenção
-- **WHEN** uma demanda tem duas sessões, uma "executando" e outra "precisa de atenção"
-- **THEN** o resumo dela indica "precisa de atenção" e ela aparece acima das demandas cujo status mais urgente é menos urgente
-
-#### Scenario: Demanda sem sessões
-- **WHEN** uma demanda tem um repositório e nenhuma sessão
-- **THEN** o resumo indica 1 repositório e 0 sessões, sem status
-
 ### Requirement: Sessões registradas sempre visíveis na demanda
-Toda sessão registrada SHALL aparecer no card do seu repositório, independentemente da idade. Uma sessão registrada que não tenha arquivo de status SHALL ser exibida como "sem status", em cinza, depois das demais, e SHALL oferecer a ação de retomar.
+Toda sessão registrada SHALL aparecer no card do seu repositório, independentemente da idade e de existir arquivo de status para ela, e SHALL oferecer a ação de retomar.
 
 #### Scenario: Sessão encerrada há uma semana
 - **WHEN** uma sessão registrada foi encerrada há 7 dias
@@ -202,17 +135,17 @@ Toda sessão registrada SHALL aparecer no card do seu repositório, independente
 
 #### Scenario: Sessão sem arquivo de status
 - **WHEN** uma sessão está registrada no arquivo de dados e não existe arquivo de status para ela
-- **THEN** ela aparece no card do repositório como "sem status" e pode ser retomada
+- **THEN** ela aparece no card do repositório, com o tempo contado do registro, e pode ser retomada
 
 ### Requirement: Seleção preservada nas atualizações
-A demanda selecionada e a posição da lista SHALL ser mantidas quando a tela é atualizada por mudança de status, por releitura periódica ou por alteração de outra demanda.
+A demanda selecionada e a posição da lista SHALL ser mantidas quando a tela é atualizada por abertura ou fechamento de terminal, por releitura periódica ou por alteração de outra demanda.
 
 #### Scenario: Status muda com uma demanda selecionada
-- **WHEN** o status de uma sessão muda enquanto o usuário está com uma demanda selecionada
-- **THEN** a mesma demanda continua selecionada e a tela mostra o novo status
+- **WHEN** a aba de uma sessão é fechada enquanto o usuário está com uma demanda selecionada
+- **THEN** a mesma demanda continua selecionada e a linha da sessão mostra o indicador cinza
 
 #### Scenario: Demanda selecionada muda de posição
-- **WHEN** a ordem das demandas muda porque outra demanda ficou mais urgente
+- **WHEN** a ordem das demandas muda porque outra demanda ganhou uma sessão mais recente
 - **THEN** a demanda que estava selecionada continua selecionada
 
 ### Requirement: Lançamento pendente no card
@@ -243,45 +176,15 @@ O card de um repositório SHALL mostrar, depois das sessões registradas, uma li
 - **THEN** a mesma demanda continua selecionada
 
 ### Requirement: Lançamento pendente fora das contagens
-Os lançamentos pendentes SHALL NOT entrar na quantidade de sessões de uma demanda, no status mais urgente dela, na ordem da lista de demandas nem no resumo do cabeçalho.
+Os lançamentos pendentes SHALL NOT entrar na quantidade de sessões de uma demanda nem na ordem da lista de demandas.
 
 #### Scenario: Demanda só com lançamento pendente
 - **WHEN** uma demanda tem um repositório, nenhuma sessão registrada e um lançamento pendente
-- **THEN** o resumo dela indica 1 repositório e 0 sessões, sem status
+- **THEN** o resumo dela indica 1 repositório e 0 sessões
 
 #### Scenario: Ordem das demandas depois de um clique
 - **WHEN** o usuário abre uma sessão nova do Codex numa demanda e ainda não enviou mensagem
 - **THEN** a posição dessa demanda na lista não muda
-
-### Requirement: Alerta do que precisa do usuário
-O topo da janela SHALL destacar em vermelho a quantidade de sessões em "precisa de atenção". Sem nenhuma nesse status e com sessões em "aguardando você", SHALL destacar em amarelo a quantidade delas. Sem nenhuma das duas, SHALL indicar sem destaque que nada precisa do usuário. O destaque SHALL usar o mesmo conjunto de sessões do resumo do cabeçalho.
-
-#### Scenario: Sessões pedindo atenção
-- **WHEN** duas sessões estão em "precisa de atenção" e quatro em "aguardando você"
-- **THEN** o topo mostra em vermelho "2 precisam de atenção", com "Ir para a próxima"
-
-#### Scenario: Só sessões aguardando
-- **WHEN** nenhuma sessão está em "precisa de atenção" e uma está em "aguardando você"
-- **THEN** o topo mostra em amarelo "1 aguardando você", com "Ir para a próxima"
-
-#### Scenario: Nada precisa do usuário
-- **WHEN** nenhuma sessão está em "precisa de atenção" nem em "aguardando você"
-- **THEN** o topo mostra "Nada precisa de você agora", sem destaque e sem "Ir para a próxima"
-
-### Requirement: Ir para a próxima sessão que precisa do usuário
-"Ir para a próxima", e a tecla F8, SHALL selecionar o próximo item da lista, depois do selecionado e voltando ao início, que tenha sessão no status destacado no topo. Uma sessão de "Sessões" nesse status SHALL levar a "Sessões". Sessões excluídas SHALL NOT contar. Sem sessão no status destacado, a ação SHALL NOT estar disponível.
-
-#### Scenario: Duas demandas pedindo atenção
-- **WHEN** dois trabalhos têm sessões em "precisa de atenção", o primeiro está selecionado e o usuário aciona "Ir para a próxima"
-- **THEN** o segundo trabalho passa a ser o selecionado
-
-#### Scenario: Fim da lista
-- **WHEN** o último item com sessão em "precisa de atenção" está selecionado e o usuário pressiona F8
-- **THEN** o primeiro item da lista com sessão nesse status passa a ser o selecionado
-
-#### Scenario: Sessão não vinculada pedindo atenção
-- **WHEN** a única sessão em "precisa de atenção" está em "Sessões"
-- **THEN** "Ir para a próxima" seleciona "Sessões"
 
 ### Requirement: Filtro de demandas
 Um campo acima da lista SHALL filtrar os trabalhos exibidos pelo texto digitado, comparando com o título, os nomes dos repositórios e as changes deles, sem diferenciar maiúsculas nem acentos. "Sessões" SHALL continuar visível. Ctrl+F SHALL levar o foco ao campo e Esc, no campo, SHALL limpar o filtro. Filtrar SHALL NOT mudar o item selecionado.
@@ -308,17 +211,6 @@ Com nenhuma demanda selecionada, a área da demanda SHALL mostrar só a orienta�
 #### Scenario: Painel recém-aberto
 - **WHEN** o painel abre e nenhuma demanda está selecionada
 - **THEN** a área da demanda mostra só a orientação, sem botões, barra de progresso ou o texto de demanda sem repositórios
-
-### Requirement: Destaque das sessões que precisam do usuário
-As linhas de sessões em "precisa de atenção" e "aguardando você" SHALL ter uma faixa na cor do status junto à borda esquerda. As linhas nos demais status SHALL ter só o indicador, sem faixa. Um item da lista com sessão em um desses dois status SHALL ter a mesma faixa, na cor do status mais urgente.
-
-#### Scenario: Card com sessões em vários status
-- **WHEN** um card tem uma sessão "precisa de atenção", uma "aguardando você" e uma "executando"
-- **THEN** as duas primeiras têm faixa vermelha e amarela, e a terceira tem só o indicador azul, sem faixa
-
-#### Scenario: Demanda pedindo atenção na lista
-- **WHEN** um trabalho tem uma sessão em "precisa de atenção"
-- **THEN** o item dele na lista tem a faixa vermelha
 
 ### Requirement: Ação principal e menu de ações
 Sessões SHALL mostrar "Retomar" e "Excluir"; as de "Sessões" SHALL ter, no menu "Mais ações", "Vincular a um trabalho", e as de um trabalho SHALL NOT ter menu. Lançamento pendente SHALL mostrar "Abrir" e, no menu, "Cancelar"; repositório, "Nova sessão" e, no menu, "Trocar change" e "Remover repositório"; trabalho, "Vincular repositório" e, no menu, "Editar" e "Arquivar" ou "Desarquivar".
@@ -359,7 +251,7 @@ A lista SHALL ter, no fim, a entrada "Sessões", com a quantidade e as linhas da
 - **THEN** "Sessões" indica zero sessões e orienta a usar "Nova sessão"
 
 ### Requirement: Linha da sessão
-A linha de uma sessão SHALL mostrar, nesta ordem, um indicador redondo na cor do status, o agente, o rótulo, o tempo decorrido e as ações. Sem rótulo, o lugar dele SHALL ficar em branco.
+A linha de uma sessão SHALL mostrar, nesta ordem, o indicador redondo de terminal aberto, o agente, o rótulo, o tempo decorrido e as ações. Sem rótulo, o lugar dele SHALL ficar em branco.
 
 #### Scenario: Sessão sem rótulo
 - **WHEN** a lista mostra uma sessão sem rótulo
@@ -368,3 +260,59 @@ A linha de uma sessão SHALL mostrar, nesta ordem, um indicador redondo na cor d
 #### Scenario: Sessão com rótulo
 - **WHEN** a lista mostra uma sessão com o rótulo "implementação"
 - **THEN** a linha mostra o indicador, o agente, "implementação", o tempo e as ações
+
+### Requirement: Indicador de terminal aberto
+A linha de uma sessão SHALL ter o indicador verde enquanto uma aba de terminal deste painel estiver em execução para ela, e neutro, em cinza, nos demais casos. A linha de um lançamento pendente SHALL seguir a mesma regra para a aba aberta por ele. Com o indicador verde, "terminal aberto" SHALL estar na dica da linha e no nome acessível do indicador.
+
+#### Scenario: Sessão aberta pelo painel
+- **WHEN** o usuário aciona "Retomar" numa sessão e a aba dela entra em execução
+- **THEN** o indicador da linha fica verde, e a dica e o nome acessível trazem "terminal aberto"
+
+#### Scenario: Aba fechada
+- **WHEN** o usuário fecha a aba de uma sessão
+- **THEN** o indicador da linha volta a ser cinza
+
+#### Scenario: Processo do terminal terminou
+- **WHEN** o agente termina e a aba continua visível, sem processo em execução
+- **THEN** o indicador da linha é cinza
+
+#### Scenario: Sessão sem aba neste painel
+- **WHEN** uma sessão não tem aba em execução neste painel, mesmo que esteja aberta em outro lugar
+- **THEN** o indicador da linha é cinza
+
+#### Scenario: Lançamento do Codex aberto
+- **WHEN** o usuário abre uma sessão nova do Codex num card e ainda não enviou mensagem
+- **THEN** a linha do lançamento tem o indicador verde
+
+### Requirement: Indicador de terminal aberto no trabalho
+O item de um trabalho na lista, e a entrada "Sessões", SHALL mostrar o indicador verde quando alguma sessão ou lançamento pendente dele tiver o indicador verde, e nenhum indicador nos demais casos.
+
+#### Scenario: Trabalho com uma sessão aberta
+- **WHEN** um trabalho tem três sessões e uma delas tem aba em execução
+- **THEN** o item dele na lista mostra o indicador verde
+
+#### Scenario: Todas as abas do trabalho fechadas
+- **WHEN** o usuário fecha a última aba em execução de um trabalho
+- **THEN** o item dele na lista deixa de mostrar o indicador
+
+### Requirement: Ordem das sessões
+As sessões de um card de repositório e as de "Sessões" SHALL ser ordenadas da que começou mais recentemente para a mais antiga. Abrir ou fechar um terminal SHALL NOT mudar a ordem.
+
+#### Scenario: Duas sessões no mesmo card
+- **WHEN** um card tem uma sessão iniciada ontem e outra iniciada hoje
+- **THEN** a de hoje aparece acima da de ontem
+
+#### Scenario: Terminal aberto numa sessão antiga
+- **WHEN** o usuário retoma a sessão mais antiga de um card
+- **THEN** ela continua na mesma posição, com o indicador verde
+
+### Requirement: Ordem e resumo das demandas pela sessão mais recente
+Cada demanda da lista SHALL mostrar a quantidade de repositórios e a quantidade de sessões. A lista SHALL ser ordenada pela data de início da sessão mais recente de cada demanda; demandas sem sessões SHALL vir depois, e as arquivadas por último.
+
+#### Scenario: Demanda com sessão recente
+- **WHEN** uma demanda tem uma sessão iniciada hoje e outra demanda tem a sessão mais recente iniciada ontem
+- **THEN** a demanda com a sessão de hoje aparece acima da outra
+
+#### Scenario: Demanda sem sessões
+- **WHEN** uma demanda tem um repositório e nenhuma sessão
+- **THEN** o resumo indica 1 repositório e 0 sessões

@@ -26,8 +26,8 @@ public class VinculoAutomaticoAplicacaoTests
         var a = VinculoAutomatico.Aplicar(dados, estado, lidas, relogio);
         var b = VinculoAutomatico.Aplicar(outra, estado, lidas, relogio);
 
-        Assert.Equal(1, a);
-        Assert.Equal(0, b);
+        Assert.Equal((L1, S1), (a.Single().Lancamento.Id, a.Single().Pedido.SessionId));
+        Assert.Empty(b);
         var repo = dados.Carregar().Demandas.Single().Repositorios.Single();
         var s = Assert.Single(repo.Sessoes);
         Assert.Equal(("ajuste", S1), (s.Rotulo, s.SessionId));
@@ -43,7 +43,7 @@ public class VinculoAutomaticoAplicacaoTests
         var estado = dados.Carregar();
         File.WriteAllText(dados.Caminho, "lixo");
         var n = VinculoAutomatico.Aplicar(dados, estado with { Disponivel = false }, [ApoioVinculoAutomatico.Codex(S1, B.AddMinutes(5))], new RelogioFalso(B.AddHours(1)));
-        Assert.Equal(0, n);
+        Assert.Empty(n);
         Assert.Equal("lixo", File.ReadAllText(dados.Caminho));
     }
 
@@ -59,13 +59,13 @@ public class VinculoAutomaticoAplicacaoTests
 
         // Arquivo de dados bloqueado para troca: a gravação falha e nada é lançado ao chamador.
         var antes = File.ReadAllText(dados.Caminho);
-        int durante;
+        IReadOnlyList<VinculoPorLancamento> durante;
         using (new FileStream(dados.Caminho, FileMode.Open, FileAccess.Read, FileShare.None))
             durante = VinculoAutomatico.Aplicar(dados, estado, lidas, relogio);
-        Assert.Equal(0, durante);
+        Assert.Empty(durante);
         Assert.Equal(antes, File.ReadAllText(dados.Caminho));
 
-        Assert.Equal(1, VinculoAutomatico.Aplicar(dados, estado, lidas, relogio));
+        Assert.Single(VinculoAutomatico.Aplicar(dados, estado, lidas, relogio));
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class VinculoAutomaticoAplicacaoTests
         dados.RegistrarLancamento("CHG-142", "Faturamento", Agente.Codex, L1, null, B);
         var antes = File.ReadAllBytes(dados.Caminho);
         var n = VinculoAutomatico.Aplicar(dados, dados.Carregar(), [ApoioVinculoAutomatico.Codex(S1, B.AddMinutes(-5)), ApoioVinculoAutomatico.Codex("22222222-3333-4444-5555-666666666666", B.AddMinutes(5), "/workspace/Estoque")], new RelogioFalso(B.AddHours(1)));
-        Assert.Equal(0, n);
+        Assert.Empty(n);
         Assert.Equal(antes, File.ReadAllBytes(dados.Caminho));
     }
 }

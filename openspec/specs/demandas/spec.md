@@ -7,10 +7,10 @@ Organiza o trabalho do painel por demanda: cada demanda reúne os repositórios 
 ## Requirements
 
 ### Requirement: Arquivar e desarquivar
-O painel SHALL permitir arquivar e desarquivar uma demanda. Demandas arquivadas SHALL ficar ocultas da lista, a menos que o usuário ative a opção de mostrar arquivadas. Ao arquivar uma demanda que tenha sessão exibida em status diferente de "encerrada", "inativa" e "sem status", o painel SHALL avisar e arquivar somente se o usuário confirmar.
+O painel SHALL permitir arquivar e desarquivar uma demanda. Demandas arquivadas SHALL ficar ocultas da lista, a menos que o usuário ative a opção de mostrar arquivadas. Ao arquivar uma demanda que tenha sessão ou lançamento pendente com terminal aberto, o painel SHALL avisar e arquivar somente se o usuário confirmar.
 
 #### Scenario: Arquivar demanda concluída
-- **WHEN** o usuário arquiva uma demanda cujas sessões estão encerradas
+- **WHEN** o usuário arquiva uma demanda sem nenhuma aba em execução
 - **THEN** a demanda deixa de aparecer na lista e fica marcada como arquivada no arquivo de dados
 
 #### Scenario: Ver arquivadas
@@ -22,7 +22,7 @@ O painel SHALL permitir arquivar e desarquivar uma demanda. Demandas arquivadas 
 - **THEN** ela volta a aparecer na lista sem a opção de mostrar arquivadas
 
 #### Scenario: Arquivar com sessão em andamento
-- **WHEN** o usuário arquiva uma demanda que tem uma sessão exibida como "executando"
+- **WHEN** o usuário arquiva uma demanda que tem uma sessão com a aba em execução no painel
 - **THEN** o painel avisa e só arquiva se o usuário confirmar
 
 ### Requirement: Demanda fixa "Sem demanda"

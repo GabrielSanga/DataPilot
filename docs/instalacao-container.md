@@ -25,7 +25,7 @@ docker version
 
 ## 2. Permissão da pasta de status
 
-O container grava o status com a conta que roda o Docker Desktop, normalmente a sua conta principal. A pasta precisa existir e essa conta precisa poder modificá-la. Abra o PowerShell **como administrador**:
+O container grava o início das sessões com a conta que roda o Docker Desktop, normalmente a sua conta principal. A pasta precisa existir e essa conta precisa poder modificá-la. Abra o PowerShell **como administrador**:
 
 ```powershell
 New-Item -ItemType Directory -Force C:\ProgramData\Painel\sessoes | Out-Null
@@ -95,13 +95,13 @@ $env:OPENAI_API_KEY | docker exec -i datapilot-agente codex login --with-api-key
 
 ## 5. Confiar nos hooks do Codex
 
-Os hooks de status já vêm configurados. O Claude os usa direto; o Codex pede confirmação. Abra-o, digite `/hooks`, revise e marque como confiáveis:
+O hook que registra o início de cada sessão já vem configurado. O Claude o usa direto; o Codex pede confirmação. Abra-o, digite `/hooks`, revise e marque como confiável:
 
 ```powershell
 docker exec -it datapilot-agente codex
 ```
 
-A confiança é ligada ao conteúdo: só é pedida de novo quando o hook mudar numa versão nova do ambiente. Sem ela, o status das sessões do Codex não aparece.
+A confiança é ligada ao conteúdo: só é pedida de novo quando o hook mudar numa versão nova do ambiente. Sem ela, as sessões novas do Codex não são vinculadas ao trabalho.
 
 ### Limitação conhecida: sandbox do Codex
 
@@ -223,7 +223,7 @@ Mude `CLAUDE_CODE_VERSION` ou `CODEX_VERSION` em [docker/Dockerfile](../docker/D
 docker compose -f docker\compose.yml up -d --build
 ```
 
-Depois, confira o log do proxy: os domínios usados podem mudar entre versões. Confira também que o MCP do TFS continua registrado nos dois agentes: `tfs` deve aparecer como `Connected` no Claude e `enabled` no Codex.
+Depois, confira o log do proxy: os domínios usados podem mudar entre versões. Se a versão nova mudou o `codex-hooks.json`, confie de novo nos hooks do Codex, como no passo 5. Confira também que o MCP do TFS continua registrado nos dois agentes: `tfs` deve aparecer como `Connected` no Claude e `enabled` no Codex.
 
 ```powershell
 docker exec datapilot-agente claude mcp list
@@ -237,7 +237,7 @@ docker exec datapilot-agente codex -c 'mcp_servers.tfs.url="http://mcp-tfs:8000/
 
 Só para quem usou uma versão anterior do DataPilot, com os agentes direto no Windows. O painel não usa mais o OpenSSH Server, o usuário `ia` nem `C:\Painel`; removê-los é opcional. Abra o PowerShell **como administrador**.
 
-**Não apague `C:\ProgramData\Painel\sessoes`:** o container continua gravando o status nessa pasta.
+**Não apague `C:\ProgramData\Painel\sessoes`:** o container continua gravando o início das sessões nessa pasta.
 
 ### Hooks do perfil do ia
 

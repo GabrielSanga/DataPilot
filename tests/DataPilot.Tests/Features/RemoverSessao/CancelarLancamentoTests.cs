@@ -91,7 +91,7 @@ public class CancelarLancamentoTests
         var estado = dados.Carregar();
         var gravados = VinculoAutomatico.Aplicar(dados, estado, [sessao], relogio);
 
-        Assert.Equal(0, gravados);
+        Assert.Empty(gravados);
         Assert.Empty(dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes);
         var v = VisaoAgrupada.Montar(dados.Carregar().Demandas, [sessao], false, false, relogio);
         Assert.Equal(S1, Assert.Single(v.Sessoes.NaoRegistradas).Sessao.SessionId);

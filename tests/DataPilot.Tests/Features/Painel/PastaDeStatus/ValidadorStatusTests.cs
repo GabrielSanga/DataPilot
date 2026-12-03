@@ -6,7 +6,7 @@ namespace DataPilot.Tests.Features.Painel.PastaDeStatus;
 
 public class ValidadorStatusTests
 {
-    private static bool Ler(string json, string nome, out Sessao? s) => ValidadorStatus.TentarLer(json, nome, out s);
+    private static bool Ler(string json, string nome, out Sessao? s) => ValidadorStatus.TentarLer(json, nome, Fabrica.Agora, out s);
 
     [Fact]
     public void ArquivoValido_GeraSessaoComOsCampos()
@@ -15,8 +15,7 @@ public class ValidadorStatusTests
         Assert.Equal(Agente.Claude, s!.Agente);
         Assert.Equal("s1", s.SessionId);
         Assert.Equal("/workspace/App", s.Cwd);
-        Assert.Equal(StatusGravado.Executando, s.Status);
-        Assert.Equal(new DateTimeOffset(2026, 11, 14, 9, 0, 0, TimeSpan.FromHours(-3)).AddTicks(1234567), s.Atualizado);
+        Assert.Equal(Fabrica.Agora, s.ArquivoCriadoEm);
     }
 
     [Theory]
@@ -27,7 +26,7 @@ public class ValidadorStatusTests
     public void ConteudoQueNaoEObjetoJson_Descartado(string conteudo) => Assert.False(Ler(conteudo, "s1", out _));
 
     [Fact]
-    public void StatusDesconhecido_Descartado() => Assert.False(Ler(Fabrica.Json(status: "dormindo"), "s1", out _));
+    public void ArquivoAntigoComStatus_AceitoIgnorandoOsCamposAMais() => Assert.True(Ler(Fabrica.Json(extra: ",\"status\":\"dormindo\",\"evento\":\"Stop\",\"atualizado\":\"ontem\""), "s1", out _));
 
     [Fact]
     public void AgenteDesconhecido_Descartado() => Assert.False(Ler(Fabrica.Json(agente: "gemini"), "s1", out _));
@@ -51,8 +50,6 @@ public class ValidadorStatusTests
     [InlineData("agente")]
     [InlineData("session_id")]
     [InlineData("cwd")]
-    [InlineData("status")]
-    [InlineData("atualizado")]
     public void CampoObrigatorioAusente_Descartado(string campo)
     {
         var obj = System.Text.Json.Nodes.JsonNode.Parse(Fabrica.Json())!.AsObject();
@@ -71,17 +68,6 @@ public class ValidadorStatusTests
 
     [Fact]
     public void CampoAdicional_Ignorado() => Assert.True(Ler(Fabrica.Json(extra: ",\"novo\":{\"a\":1}"), "s1", out _));
-
-    [Theory]
-    [InlineData("2026-11-14T09:00:00")]
-    [InlineData("2026-11-14")]
-    [InlineData("ontem")]
-    public void DataSemFusoOuInvalida_Descartado(string data) => Assert.False(Ler(Fabrica.Json(atualizado: data), "s1", out _));
-
-    [Theory]
-    [InlineData("2026-11-14T09:00:00Z")]
-    [InlineData("2026-11-14T09:00:00+02:00")]
-    public void DataComFuso_Aceita(string data) => Assert.True(Ler(Fabrica.Json(atualizado: data), "s1", out _));
 
     [Fact]
     public void JsonMuitoProfundo_Descartado()

@@ -17,42 +17,38 @@
 </p>
 
 <p align="center">
-  <img src="docs/imagens/trabalho.png" width="880" alt="Painel do DataPilot com um trabalho selecionado: dois repositórios, o progresso da change de cada um e as sessões com o status em cores.">
+  <img src="docs/imagens/trabalho.png" width="880" alt="Painel do DataPilot com um trabalho selecionado: dois repositórios, o progresso da change de cada um e as sessões, com o indicador verde nas que têm terminal aberto.">
 </p>
 
 ---
 
-O DataPilot é um painel para Windows que organiza as sessões do **Claude Code** e do **Codex** pelo trabalho a que pertencem. Em vez de procurar entre dezenas de abas de terminal, você vê de relance o que está executando, o que terminou e o que está parado esperando uma resposta sua. Com um clique, você abre uma sessão nova ou volta à conversa certa.
+O DataPilot é um painel para Windows que organiza as sessões do **Claude Code** e do **Codex** pelo trabalho a que pertencem. Em vez de procurar entre dezenas de abas de terminal, você vê de relance cada sessão, o repositório dela e quais estão com o terminal aberto no painel. Com um clique, você abre uma sessão nova ou volta à conversa certa.
 
 ## O que ele entrega
 
 - **Trabalhos em vez de abas soltas.** Cada trabalho reúne os repositórios envolvidos e as sessões de IA de cada um.
-- **Status sempre atualizado.** Uma cor por sessão mostra se ela precisa de atenção, aguarda você, está executando, está ativa ou já encerrou.
-- **O que importa primeiro.** O topo da janela conta as sessões que dependem de você.
+- **Terminal aberto à vista.** O indicador da sessão fica verde enquanto o terminal dela está aberto no painel e volta ao cinza quando você o fecha. O andamento da conversa você acompanha no próprio terminal.
 - **Abrir e retomar com um clique.** Cada sessão abre num terminal dentro do próprio painel, numa aba ao lado do trabalho, já no repositório certo e com um título que diz de onde ela é.
 - **Progresso do OpenSpec por repositório.** O card de cada repositório mostra a change em andamento e quantas tarefas já foram concluídas.
 - **Sessões avulsas no mesmo lugar.** Conversas iniciadas fora de um trabalho também aparecem, prontas para retomar ou organizar.
 
 ## Tudo organizado por trabalho
 
-Um trabalho é uma entrega: uma correção, uma funcionalidade, um relatório. Ele pode envolver mais de um repositório, e cada repositório tem as próprias sessões. A lista à esquerda fica ordenada pelo que é mais urgente, com uma faixa colorida nos trabalhos que precisam de você.
+Um trabalho é uma entrega: uma correção, uma funcionalidade, um relatório. Ele pode envolver mais de um repositório, e cada repositório tem as próprias sessões. A lista à esquerda traz primeiro o trabalho com a sessão iniciada mais recentemente, e o indicador verde marca os que têm terminal aberto.
 
 Criar um trabalho pede só um título. Para vincular um repositório, basta escolher a pasta, dentro de `C:\Fontes` ou `C:\openspec\ERP`.
 
-| Cor | Significado |
+| Indicador | Significado |
 |---|---|
-| 🔴 Vermelho | A sessão precisa de atenção |
-| 🟡 Amarelo | A sessão terminou e aguarda você |
-| 🔵 Azul | O agente está executando |
-| 🟢 Verde | A sessão está aberta e ociosa |
-| ⚪ Cinza | A sessão está inativa ou encerrada |
+| 🟢 Verde | O terminal da sessão está aberto no painel |
+| ⚪ Cinza | Sem terminal aberto |
 
 ## Sessões
 
 Nem toda conversa nasce dentro de um trabalho. A área **Sessões** reúne as sessões avulsas, inclusive as abertas fora do painel, com o repositório de cada uma. Dela você retoma uma conversa, abre uma sessão nova em qualquer repositório ou vincula a sessão a um trabalho quando ela ganhar contexto.
 
 <p align="center">
-  <img src="docs/imagens/sessoes.png" width="880" alt="Área Sessões com quatro sessões avulsas, cada uma com o repositório, o tempo desde a última atividade e o botão Retomar.">
+  <img src="docs/imagens/sessoes.png" width="880" alt="Área Sessões com quatro sessões avulsas, cada uma com o repositório, o tempo desde o início e o botão Retomar.">
 </p>
 
 ## Abrir, retomar e organizar
@@ -85,9 +81,9 @@ Os diálogos são diretos: pedem só o que é necessário e mostram o erro junto
 ## Feito para o dia a dia
 
 - **Teclado em primeiro lugar.** **Ctrl+N** cria um trabalho e **Ctrl+F** filtra a lista. As ações secundárias ficam num menu, aberto pelo botão direito ou por **Shift+F10**.
-- **Calmo por padrão.** A janela usa cor só para sinalizar o que pede ação. O resto fica neutro.
-- **Acessível.** Com o alto contraste do Windows ligado, o painel adota as cores do sistema e mostra o nome do status em texto.
-- **Separação de papéis.** Os agentes de IA rodam num container Docker, isolados da rede e das credenciais de quem usa o painel. O painel só lê o status das sessões e nunca executa nada que venha delas.
+- **Calmo por padrão.** A janela usa cor só no indicador de terminal aberto. O resto fica neutro.
+- **Acessível.** Com o alto contraste do Windows ligado, o painel adota as cores do sistema e escreve "terminal aberto" na linha da sessão com terminal aberto.
+- **Separação de papéis.** Os agentes de IA rodam num container Docker, isolados da rede e das credenciais de quem usa o painel. O painel só lê o registro de início das sessões e nunca executa nada que venha delas.
 
 ## Requisitos
 

@@ -18,7 +18,7 @@ public class SessoesNaVisaoTests
 
     private static Demanda Dem(string id, params RepositorioCadastrado[] repos) => new(id, id, null, null, false, repos);
 
-    private static Sessao Lida(string id, StatusGravado status, Agente agente = Agente.Claude) => Fabrica.Sessao(status, TimeSpan.FromMinutes(1), id, agente);
+    private static Sessao Lida(string id, Agente agente = Agente.Claude) => Fabrica.Sessao(TimeSpan.FromMinutes(1), id, agente);
 
     [Fact]
     public void Sessoes_reune_registradas_lancamentos_e_nao_registradas()
@@ -26,7 +26,7 @@ public class SessoesNaVisaoTests
         var lanc = new LancamentoPendente("11111111-2222-3333-4444-555555555555", Agente.Codex, Fabrica.Agora.AddMinutes(-5), null);
         var sem = Dem("sem-demanda", new RepositorioCadastrado("Estoque", [Reg(IdA, "Estoque", "sem-demanda")], [lanc]));
         var trabalho = Dem("t1", new RepositorioCadastrado("Faturamento", [Reg(IdB, "Faturamento", "t1")]));
-        var v = VisaoAgrupada.Montar([sem, trabalho], [Lida(IdA, StatusGravado.Ativa), Lida(IdB, StatusGravado.Ativa), Lida(IdC, StatusGravado.Atencao)], false, false, Relogio);
+        var v = VisaoAgrupada.Montar([sem, trabalho], [Lida(IdA), Lida(IdB), Lida(IdC)], false, false, Relogio);
 
         Assert.Equal(["t1"], v.Demandas.Select(d => d.Demanda.Id));
         Assert.Equal(IdA, Assert.Single(v.Sessoes.Registradas).Registrada.SessionId);
@@ -46,19 +46,18 @@ public class SessoesNaVisaoTests
             new SessaoExcluida(Agente.Claude, IdB.ToUpperInvariant(), Fabrica.Agora),
             new SessaoExcluida(Agente.Claude, IdC, Fabrica.Agora),
         };
-        var v = VisaoAgrupada.Montar([sem, trabalho], [Lida(IdA, StatusGravado.Atencao), Lida(IdB, StatusGravado.Atencao), Lida(IdC, StatusGravado.Atencao)], false, false, Relogio, excluidas);
+        var v = VisaoAgrupada.Montar([sem, trabalho], [Lida(IdA), Lida(IdB), Lida(IdC)], false, false, Relogio, excluidas);
 
         Assert.Empty(v.Sessoes.Registradas);
         Assert.Empty(v.Sessoes.NaoRegistradas);
         Assert.Empty(v.Demandas.Single().Cards.Single().Sessoes);
-        Assert.Equal(0, v.ResumoCabecalho.PrecisaAtencao);
     }
     [Fact]
     public void Sessao_excluida_nao_e_vinculada_por_lancamento()
     {
         var lanc = new LancamentoPendente("11111111-2222-3333-4444-555555555555", Agente.Codex, Fabrica.Agora.AddMinutes(-5), null);
         var d = Dem("t1", new RepositorioCadastrado("App", [], [lanc]));
-        var lida = new Sessao(Agente.Codex, IdA, "/workspace/App", StatusGravado.Ativa, Fabrica.Agora, Fabrica.Agora.AddMinutes(-1));
+        var lida = new Sessao(Agente.Codex, IdA, "/workspace/App", Fabrica.Agora.AddMinutes(-1));
 
         Assert.Single(VinculoAutomatico.Calcular([d], [lida], Fabrica.Agora));
         var excluidas = new[] { new SessaoExcluida(Agente.Codex, IdA, Fabrica.Agora) };

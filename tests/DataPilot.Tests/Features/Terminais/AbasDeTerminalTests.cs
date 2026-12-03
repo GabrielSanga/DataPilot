@@ -169,4 +169,46 @@ public class AbasDeTerminalTests
         abas.EncerrarTodos();
         Assert.Equal(["A", "B"], avisados);
     }
+
+    [Fact]
+    public void Troca_de_chave_faz_retomar_a_sessao_mostrar_a_aba_do_lancamento()
+    {
+        const string lancamento = "11111111-2222-3333-4444-555555555555";
+        var abas = Com(Comando("Codex", lancamento), Comando("B"));
+        abas.TrocarSessao(lancamento.ToUpperInvariant(), Sessao);
+        Assert.Equal(Sessao, abas.Terminais[0].SessaoId);
+        Assert.Null(abas.EmExecucaoDaSessao(lancamento));
+        abas.Abrir(Comando("Retomar", Sessao));
+        Assert.Equal(["Codex", "B"], Titulos(abas));
+        Assert.Same(abas.Terminais[0], abas.Selecionado);
+    }
+
+    [Fact]
+    public void Abas_com_terminal_ativo_mudam_ao_abrir_ao_fim_do_processo_e_ao_fechar()
+    {
+        var abas = new AbasDeTerminal();
+        var mudancas = 0;
+        abas.Mudou += (_, _) => mudancas++;
+
+        abas.Abrir(Comando("A", Sessao));
+        abas.Abrir(Comando("B", "outra"));
+        abas.Abrir(Comando("Sem sessao"));
+        Assert.Equal([Sessao, "outra"], abas.SessoesEmExecucao().Order());
+        Assert.Contains(Sessao.ToUpperInvariant(), abas.SessoesEmExecucao());
+
+        abas.Terminais[1].Estado = EstadoTerminal.Encerrado;
+        Assert.Equal([Sessao], abas.SessoesEmExecucao());
+
+        abas.Fechar(abas.Terminais[0]);
+        Assert.Empty(abas.SessoesEmExecucao());
+        Assert.Equal(5, mudancas);
+    }
+
+    [Fact]
+    public void Duas_abas_de_codex_novo_com_lancamentos_diferentes_continuam_separadas()
+    {
+        var abas = Com(Comando("Codex 1", "11111111-0000-0000-0000-000000000001"), Comando("Codex 2", "11111111-0000-0000-0000-000000000002"));
+        Assert.Equal(["Codex 1", "Codex 2"], Titulos(abas));
+        Assert.Equal(2, abas.SessoesEmExecucao().Count);
+    }
 }

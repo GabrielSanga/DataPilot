@@ -39,11 +39,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _semDemandas;
     [ObservableProperty] private bool _dadosDisponiveis = true;
     [ObservableProperty] private string _avisoDados = "";
-    [ObservableProperty] private NivelSinal _alertaNivel = NivelSinal.Neutro;
-    [ObservableProperty] private string _alertaTexto = "Carregando…";
-    [ObservableProperty] private string _contagemAtencao = "";
-    [ObservableProperty] private string _contagemAguardando = "";
-    [ObservableProperty] private string _contagemExecutando = "";
     [ObservableProperty] private string _mensagem = "";
     [ObservableProperty] private bool _mensagemEhErro;
     [ObservableProperty] private bool _temMensagem;
@@ -62,6 +57,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         _pastaStatus = pasta;
         _monitor = new MonitorPasta(_pastaStatus);
         _monitor.RetratoAtualizado += r => _dispatcher.BeginInvoke(() => Receber(r));
+        Abas.Mudou += (_, _) => Aplicar();
 
         Aviso = $"Pasta de status indisponível: {TextoExibicao.Limpar(_pastaStatus)}";
 
@@ -148,8 +144,12 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         _retrato = retrato;
         RecarregarDados();
         // Sessões que correspondem a um lançamento pendente entram no card antes de a tela ser montada.
-        if (retrato.Disponivel && VinculoAutomatico.Aplicar(_dados, _estadoDados, retrato.Sessoes, _relogio) > 0)
+        if (retrato.Disponivel && VinculoAutomatico.Aplicar(_dados, _estadoDados, retrato.Sessoes, _relogio) is { Count: > 0 } vinculos)
+        {
+            // A aba aberta pelo lançamento passa a ser a da sessão vinculada.
+            foreach (var v in vinculos) Abas.TrocarSessao(v.Lancamento.Id, v.Pedido.SessionId);
             RecarregarDados();
+        }
         Aplicar();
     }
 
@@ -158,8 +158,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         if (_retrato is null) return;
         PastaIndisponivel = !_retrato.Disponivel;
 
-        var visao = VisaoAgrupada.Montar(_estadoDados.Demandas, _retrato.Sessoes, MostrarArquivadas, MostrarAntigas, _relogio, _estadoDados.Excluidas);
-        AplicarAlerta(visao.ResumoCabecalho, _retrato.Disponivel);
+        var visao = VisaoAgrupada.Montar(_estadoDados.Demandas, _retrato.Sessoes, MostrarArquivadas, MostrarAntigas, _relogio, _estadoDados.Excluidas, Abas.SessoesEmExecucao());
         SemDemandas = visao.Demandas.Count == 0;
 
         var linhas = visao.Demandas.Select(d => (Chave: Chave(d.Demanda.Id), Dado: (DemandaNaVisao?)d)).ToList();
@@ -175,25 +174,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         // Com filtro ativo, o texto dos trabalhos pode ter mudado o que casa; a seleção é reafirmada na lista.
         if (FiltroTexto.Length > 0) _vista.Refresh();
         OnPropertyChanged(nameof(DemandaSelecionada));
-    }
-
-    private void AplicarAlerta(ResumoCabecalho resumo, bool disponivel)
-    {
-        if (!disponivel)
-        {
-            AlertaNivel = NivelSinal.Neutro;
-            AlertaTexto = "";
-            ContagemAtencao = "";
-            ContagemAguardando = "";
-            ContagemExecutando = "";
-            return;
-        }
-        AlertaNivel = Sinal.De(resumo.StatusDestacado);
-        AlertaTexto = resumo.TextoAlerta;
-        // "aguardando você" aparece ao lado só quando o alerta é outro status (senão repetiria o alerta).
-        ContagemAtencao = resumo.PrecisaAtencao > 0 ? resumo.TextoPrecisaAtencao : "";
-        ContagemAguardando = resumo.Aguardando > 0 ? resumo.TextoAguardando : "";
-        ContagemExecutando = resumo.Executando > 0 ? resumo.TextoExecutando : "";
     }
 
     private void AtualizarProgresso()

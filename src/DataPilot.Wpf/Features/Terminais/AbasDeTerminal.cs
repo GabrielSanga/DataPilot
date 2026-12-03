@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DataPilot.Wpf.Features.AbrirSessao;
 
@@ -16,6 +17,23 @@ public sealed partial class AbasDeTerminal : ObservableObject
     public bool MostrandoTrabalho => Selecionado is null;
 
     public int QuantidadeEmExecucao => Terminais.Count(t => t.Ativo);
+
+    /// <summary>Um terminal entrou, saiu ou mudou de estado.</summary>
+    public event EventHandler? Mudou;
+
+    public AbasDeTerminal() => Terminais.CollectionChanged += (_, e) =>
+    {
+        foreach (TerminalAberto t in e.OldItems ?? Array.Empty<TerminalAberto>()) t.PropertyChanged -= AoMudarTerminal;
+        foreach (TerminalAberto t in e.NewItems ?? Array.Empty<TerminalAberto>()) t.PropertyChanged += AoMudarTerminal;
+        Mudou?.Invoke(this, EventArgs.Empty);
+    };
+
+    public IReadOnlySet<string> SessoesEmExecucao() => Terminais.Where(t => t.Ativo && t.SessaoId is not null).Select(t => t.SessaoId!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    public void TrocarSessao(string anterior, string nova)
+    {
+        foreach (var t in Terminais.Where(t => MesmaSessao(t, anterior))) t.SessaoId = nova;
+    }
 
     public void Abrir(ComandoTerminal comando)
     {
@@ -72,6 +90,11 @@ public sealed partial class AbasDeTerminal : ObservableObject
         var atual = Selecionado is null ? 0 : Terminais.IndexOf(Selecionado) + 1;
         var destino = (atual + passo + total) % total;
         Selecionado = destino == 0 ? null : Terminais[destino - 1];
+    }
+
+    private void AoMudarTerminal(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(TerminalAberto.Estado)) Mudou?.Invoke(this, EventArgs.Empty);
     }
 
     private static bool MesmaSessao(TerminalAberto terminal, string? sessaoId) => sessaoId is not null && string.Equals(terminal.SessaoId, sessaoId, StringComparison.OrdinalIgnoreCase);

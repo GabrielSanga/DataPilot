@@ -1,54 +1,52 @@
 using System.Diagnostics;
 using System.Text;
-using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 
 namespace DataPilot.Tests.Features.Painel.PastaDeStatus;
 
-using Demanda = DataPilot.Core.Demanda;
-
 public class LeitorPastaTests
 {
     [Fact]
-    public void Marcador_DefineAData_ESemEleNaoHaData()
+    public void DataDeInicio_VemDaCriacaoDoArquivoDeStatus_EOMarcadorAntigoEIgnorado()
     {
         using var p = new PastaTemporaria();
-        p.Escrever("s1.json", Fabrica.Json());
-        p.Escrever("s2.json", Fabrica.Json(id: "s2"));
-        p.Escrever("s1.criado", "");
         var inicio = new DateTime(2026, 11, 1, 8, 0, 0, DateTimeKind.Utc);
-        File.SetCreationTimeUtc(Path.Combine(p.Caminho, "s1.criado"), inicio);
+        File.SetCreationTimeUtc(p.Escrever("s1.json", Fabrica.Json()), inicio);
+        File.SetCreationTimeUtc(p.Escrever("s1.criado", ""), inicio.AddDays(-30));
 
-        var sessoes = new LeitorPasta(p.Caminho).Ler().Sessoes.ToDictionary(s => s.SessionId);
-
-        Assert.Equal(new DateTimeOffset(inicio, TimeSpan.Zero), sessoes["s1"].ArquivoCriadoEm);
-        Assert.Null(sessoes["s2"].ArquivoCriadoEm);
-
-        var lancamento = new LancamentoPendente("aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa", Agente.Claude, new DateTimeOffset(inicio, TimeSpan.Zero), null);
-        var demanda = new Demanda("A", "A", null, null, false, [new RepositorioCadastrado("App", [], [lancamento])]);
-        var semData = sessoes["s2"] with { SessionId = "11111111-2222-3333-4444-555555555555" };
-        Assert.Empty(VinculoAutomatico.Calcular([demanda], [semData], new DateTimeOffset(inicio, TimeSpan.Zero).AddHours(1)));
+        Assert.Equal(new DateTimeOffset(inicio, TimeSpan.Zero), Assert.Single(new LeitorPasta(p.Caminho).Ler().Sessoes).ArquivoCriadoEm);
     }
 
     [Fact]
-    public void Marcador_QueEAtalho_ContaComoAusente()
+    public void DataDeInicio_DeSessaoRecemCriada_EOMomentoEmQueOArquivoSurgiu()
     {
         using var p = new PastaTemporaria();
+        var antes = DateTime.UtcNow.AddSeconds(-2);
         p.Escrever("s1.json", Fabrica.Json());
+        var depois = DateTime.UtcNow.AddSeconds(2);
+
+        Assert.InRange(Assert.Single(new LeitorPasta(p.Caminho).Ler().Sessoes).ArquivoCriadoEm.UtcDateTime, antes, depois);
+    }
+
+    [Fact]
+    public void ArquivoDeStatusQueEAtalho_Ignorado()
+    {
+        using var p = new PastaTemporaria();
         // Junção não exige privilégio, ao contrário de um link de arquivo.
         var alvo = Directory.CreateDirectory(Path.Combine(p.Caminho, "alvo")).FullName;
-        var link = Path.Combine(p.Caminho, "s1.criado");
+        File.WriteAllText(Path.Combine(alvo, "s1.json"), Fabrica.Json());
+        var link = Path.Combine(p.Caminho, "s1.json");
         var mklink = Process.Start(new ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{alvo}\"")
             { CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true })!;
         mklink.WaitForExit();
         Assert.Equal(0, mklink.ExitCode);
 
-        Assert.Null(Assert.Single(new LeitorPasta(p.Caminho).Ler().Sessoes).ArquivoCriadoEm);
+        Assert.Empty(new LeitorPasta(p.Caminho).Ler().Sessoes);
     }
 
     [Fact]
-    public void Marcador_SemArquivoDeStatus_NaoGeraSessao()
+    public void MarcadorAntigo_SemArquivoDeStatus_NaoGeraSessao()
     {
         using var p = new PastaTemporaria();
         p.Escrever("s1.criado", "");
@@ -164,12 +162,25 @@ public class LeitorPastaTests
     public void ArquivoAlterado_ReflitaNovoConteudo()
     {
         using var p = new PastaTemporaria();
-        var caminho = p.Escrever("s1.json", Fabrica.Json(status: "executando"));
+        var caminho = p.Escrever("s1.json", Fabrica.Json(cwd: "/workspace/A"));
         var leitor = new LeitorPasta(p.Caminho);
-        Assert.Equal(StatusGravado.Executando, leitor.Ler().Sessoes[0].Status);
-        p.Escrever("s1.json", Fabrica.Json(status: "atencao"));
+        Assert.Equal("/workspace/A", leitor.Ler().Sessoes[0].Cwd);
+        p.Escrever("s1.json", Fabrica.Json(cwd: "/workspace/B"));
         File.SetLastWriteTimeUtc(caminho, DateTime.UtcNow.AddSeconds(5));
-        Assert.Equal(StatusGravado.Atencao, leitor.Ler().Sessoes[0].Status);
+        Assert.Equal("/workspace/B", leitor.Ler().Sessoes[0].Cwd);
+    }
+
+    [Fact]
+    public void ArquivoParcial_Ignorado_ELidoNaLeituraSeguinte()
+    {
+        using var p = new PastaTemporaria();
+        var json = Fabrica.Json();
+        p.Escrever("s1.json", json[..(json.Length / 2)]);
+        var leitor = new LeitorPasta(p.Caminho);
+        Assert.Empty(leitor.Ler().Sessoes);
+
+        p.Escrever("s1.json", json);
+        Assert.Equal("s1", Assert.Single(leitor.Ler().Sessoes).SessionId);
     }
 
     [Fact]
@@ -208,72 +219,6 @@ public class LeitorPastaTests
         p.Escrever("s1.json", Fabrica.Json(cwd: "//servidor-inexistente/share/malware.exe"));
         var s = Assert.Single(new LeitorPasta(p.Caminho).Ler().Sessoes);
         Assert.Contains("malware.exe", s.Cwd);
-    }
-
-    [Fact]
-    public void SubstituicaoAtomicaDuranteALeitura_Conclui_ELeitorVeConteudoCompleto()
-    {
-        using var p = new PastaTemporaria();
-        var destino = p.Escrever("s1.json", Fabrica.Json(status: "executando"));
-        var tmp = Path.Combine(p.Caminho, "s1.999.tmp");
-        File.WriteAllText(tmp, Fabrica.Json(status: "atencao"), new UTF8Encoding(false));
-
-        // Abre como o painel abre (compartilhando leitura, escrita e exclusão) e mantém aberto durante a troca.
-        using (var aberto = new FileStream(destino, new FileStreamOptions
-        {
-            Mode = FileMode.Open, Access = FileAccess.Read, Share = FileShare.ReadWrite | FileShare.Delete,
-        }))
-        {
-            File.Replace(tmp, destino, null); // mesma troca que o hook faz
-            var lido = new StreamReader(aberto, new UTF8Encoding(false)).ReadToEnd();
-            Assert.True(ValidadorStatus.TentarLer(lido, "s1", out var anterior));
-            Assert.Equal(StatusGravado.Executando, anterior!.Status);
-        }
-        Assert.Equal(StatusGravado.Atencao, new LeitorPasta(p.Caminho).Ler().Sessoes[0].Status);
-    }
-
-    [Fact]
-    public void DataDeCriacao_VemDoMarcador_ENaoDoUltimoEvento()
-    {
-        using var p = new PastaTemporaria();
-        var marcador = p.Escrever("s1.criado", "");
-        var criacao = new DateTime(2026, 11, 10, 8, 30, 0, DateTimeKind.Utc);
-        File.SetCreationTimeUtc(marcador, criacao);
-        var caminho = p.Escrever("s1.json", Fabrica.Json());
-        // Evento posterior: muda a modificação e o conteúdo do arquivo de status.
-        File.WriteAllText(caminho, Fabrica.Json(status: "aguardando", atualizado: "2026-11-14T10:00:00-03:00"));
-        File.SetLastWriteTimeUtc(caminho, criacao.AddDays(4));
-
-        var sessao = Assert.Single(new LeitorPasta(p.Caminho).Ler().Sessoes);
-        Assert.Equal(new DateTimeOffset(criacao, TimeSpan.Zero), sessao.ArquivoCriadoEm);
-    }
-
-    [Fact]
-    public void DataDeCriacao_DeSessaoRecemCriada_EOMomentoEmQueOMarcadorSurgiu()
-    {
-        using var p = new PastaTemporaria();
-        var antes = DateTime.UtcNow.AddSeconds(-2);
-        p.Escrever("s1.criado", "");
-        p.Escrever("s1.json", Fabrica.Json());
-        var depois = DateTime.UtcNow.AddSeconds(2);
-
-        var criada = Assert.Single(new LeitorPasta(p.Caminho).Ler().Sessoes).ArquivoCriadoEm;
-        Assert.NotNull(criada);
-        Assert.InRange(criada!.Value.UtcDateTime, antes, depois);
-    }
-
-    [Fact]
-    public void DataDeCriacao_AtualizaQuandoOMarcadorMuda_SemMudarOArquivo()
-    {
-        using var p = new PastaTemporaria();
-        p.Escrever("s1.json", Fabrica.Json());
-        var leitor = new LeitorPasta(p.Caminho);
-        Assert.Null(leitor.Ler().Sessoes[0].ArquivoCriadoEm);
-
-        var criacao = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        File.SetCreationTimeUtc(p.Escrever("s1.criado", ""), criacao);
-
-        Assert.Equal(new DateTimeOffset(criacao, TimeSpan.Zero), leitor.Ler().Sessoes[0].ArquivoCriadoEm);
     }
 
     [Fact]

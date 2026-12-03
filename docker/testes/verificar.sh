@@ -68,46 +68,31 @@ campo() {
 
 texto() { cat "$1/$id.json" 2>/dev/null; }
 
-# gravar_status <pasta> <status> <evento> <deslocamento em ms>
-gravar_status() {
-    node -e '
-        const [arquivo, id, status, evento, ms] = process.argv.slice(1);
-        require("fs").writeFileSync(arquivo, JSON.stringify({ agente: "claude", session_id: id,
-            cwd: "/workspace/Faturamento", status, evento, atualizado: new Date(Date.now() + Number(ms)).toISOString() }));
-    ' "$1/$id.json" "$id" "$2" "$3" "$4"
-}
-
-grupo 'hook: mapa de evento para status'
-for par in SessionStart:ativa UserPromptSubmit:executando PostToolUse:executando \
-    PermissionRequest:atencao Stop:aguardando SessionEnd:encerrada; do
-    nome=${par%:*}
-    pasta=$(nova_pasta)
-    rodar_hook "$pasta" "$(evento "$nome")"
-    silencio "$nome"
-    conferir "$nome grava ${par#*:}" test "$(campo "$pasta" status)" = "${par#*:}"
-    conferir "$nome: campo evento" test "$(campo "$pasta" evento)" = "$nome"
-done
-
-grupo 'hook: contrato do arquivo'
+grupo 'hook: so o SessionStart cria o arquivo'
 pasta=$(nova_pasta)
 rodar_hook "$pasta" "$(evento SessionStart)"
-conferir 'exatamente os seis campos' test "$(campo "$pasta" '*')" = 'agente,session_id,cwd,status,evento,atualizado'
+silencio SessionStart
+conferir 'exatamente os tres campos' test "$(campo "$pasta" '*')" = 'agente,session_id,cwd'
 conferir 'agente claude' test "$(campo "$pasta" agente)" = claude
 conferir 'session_id do evento' test "$(campo "$pasta" session_id)" = "$id"
 conferir 'cwd do evento' test "$(campo "$pasta" cwd)" = /workspace/Faturamento
-conferir 'atualizado em ISO 8601 com deslocamento' \
-    grep -Eq '"atualizado":"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+[+-][0-9]{2}:[0-9]{2}"' "$pasta/$id.json"
-conferir 'so o status e o marcador na pasta' test "$(echo $(ls -A "$pasta"))" = "$id.criado $id.json"
-conferir 'marcador vazio' test ! -s "$pasta/$id.criado"
-touch -d '3 days ago' "$pasta/$id.criado"
-antes=$(stat -c '%i %Y' "$pasta/$id.criado")
-rodar_hook "$pasta" "$(evento Stop)"
-conferir 'evento seguinte nao regrava o marcador' test "$(stat -c '%i %Y' "$pasta/$id.criado")" = "$antes"
+conferir 'so o arquivo da sessao na pasta' test "$(echo $(ls -A "$pasta"))" = "$id.json"
+touch -d '3 days ago' "$pasta/$id.json"
+antes="$(stat -c '%i %Y' "$pasta/$id.json") $(texto "$pasta")"
+rodar_hook "$pasta" "$(evento SessionStart "$id" '{"cwd":"/workspace/Estoque"}')"
+silencio 'SessionStart repetido'
+conferir 'SessionStart repetido nao altera o arquivo' test "$(stat -c '%i %Y' "$pasta/$id.json") $(texto "$pasta")" = "$antes"
+for nome in UserPromptSubmit PostToolUse PermissionRequest Notification Stop SessionEnd PreCompact toString; do
+    pasta=$(nova_pasta)
+    rodar_hook "$pasta" "$(evento "$nome")"
+    silencio "$nome"
+    conferir "$nome nao cria arquivo" test "$(contar "$pasta")" -eq 0
+done
 pasta=$(nova_pasta)
 mkdir "$pasta/$id.json"
-rodar_hook "$pasta" "$(evento Stop)"
+rodar_hook "$pasta" "$(evento SessionStart)"
 silencio 'destino impossivel de gravar'
-conferir 'destino impossivel de gravar: sem temporarios' test "$(contar "$pasta")" -eq 2
+conferir 'destino impossivel de gravar: nada a mais na pasta' test "$(contar "$pasta")" -eq 1
 pasta=$(nova_pasta)
 rodar_hook "$pasta" "$(evento SessionStart)" codex
 conferir 'agente codex' test "$(campo "$pasta" agente)" = codex
@@ -115,49 +100,12 @@ pasta=$(nova_pasta)
 rodar_hook "$pasta" "$(evento SessionStart)" outro
 silencio 'agente desconhecido'
 conferir 'agente desconhecido nao grava' test "$(contar "$pasta")" -eq 0
-
-grupo 'hook: evento desconhecido e notificacoes'
 pasta=$(nova_pasta)
-rodar_hook "$pasta" "$(evento PreCompact)"
-conferir 'evento desconhecido nao cria arquivo' test "$(contar "$pasta")" -eq 0
-rodar_hook "$pasta" "$(evento Stop)"
-antes=$(texto "$pasta")
-for nome in PreCompact toString; do
-    rodar_hook "$pasta" "$(evento "$nome")"
-    silencio "evento $nome"
-    conferir "evento $nome nao altera o arquivo" test "$(texto "$pasta")" = "$antes"
-done
-for tipo in idle_prompt auth_success ''; do
-    rodar_hook "$pasta" "$(evento Notification "$id" "{\"notification_type\":\"$tipo\"}")"
-    conferir "Notification '$tipo' continua aguardando" test "$(texto "$pasta")" = "$antes"
-done
-for tipo in permission_prompt elicitation_dialog; do
-    pasta=$(nova_pasta)
-    rodar_hook "$pasta" "$(evento Notification "$id" "{\"notification_type\":\"$tipo\"}")"
-    conferir "Notification $tipo grava atencao" test "$(campo "$pasta" status)" = atencao
-done
-
-grupo 'hook: ordem dos eventos e escrita atomica'
-pasta=$(nova_pasta)
-gravar_status "$pasta" aguardando Stop 3600000
-antes=$(texto "$pasta")
-rodar_hook "$pasta" "$(evento PostToolUse)"
-silencio 'evento fora de ordem'
-conferir 'evento mais antigo nao substitui status mais novo' test "$(texto "$pasta")" = "$antes"
-gravar_status "$pasta" aguardando Stop -3600000
-rodar_hook "$pasta" "$(evento UserPromptSubmit)"
-conferir 'evento mais novo substitui status antigo' test "$(campo "$pasta" status)" = executando
-echo '{{{ lixo' >"$pasta/$id.json"
-rodar_hook "$pasta" "$(evento Stop)"
-conferir 'arquivo anterior corrompido e substituido' test "$(campo "$pasta" status)" = aguardando
-pasta=$(nova_pasta)
-entrada=$(evento PostToolUse)
 for _ in 1 2 3 4 5 6 7 8; do
-    printf '%s' "$entrada" | node "$hook" claude "$pasta" &
+    printf '%s' "$(evento SessionStart)" | node "$hook" claude "$pasta" &
 done
 wait
-conferir 'oito eventos em paralelo: JSON completo' test "$(campo "$pasta" status)" = executando
-conferir 'oito eventos em paralelo: status e marcador, sem temporarios' test "$(contar "$pasta")" -eq 2
+conferir 'oito SessionStart em paralelo: um arquivo com JSON completo' test "$(contar "$pasta"),$(campo "$pasta" session_id)" = "1,$id"
 
 grupo 'hook: entradas invalidas'
 recusar_entrada() {
@@ -173,22 +121,25 @@ recusar_entrada 'entrada que nao e JSON' 'isto nao e json'
 recusar_entrada 'entrada vazia' ''
 recusar_entrada 'entrada null' 'null'
 recusar_entrada 'entrada que e uma lista' '[1,2,3]'
-recusar_entrada 'session_id ausente' '{"hook_event_name":"Stop","cwd":"/workspace/x"}'
-recusar_entrada 'session_id com barra' "$(evento Stop a/b)"
-recusar_entrada 'session_id apontando para fora' "$(evento Stop ../fora)"
-recusar_entrada 'session_id com barra invertida' "$(evento Stop 'a\b')"
-recusar_entrada 'session_id com ponto' "$(evento Stop a.b)"
-recusar_entrada 'session_id com quebra de linha no fim' "$(evento Stop $'abc\n')"
-recusar_entrada 'session_id com 101 caracteres' "$(evento Stop "$(printf 'a%.0s' {1..101})")"
+recusar_entrada 'session_id ausente' '{"hook_event_name":"SessionStart","cwd":"/workspace/x"}'
+recusar_entrada 'session_id com barra' "$(evento SessionStart a/b)"
+recusar_entrada 'session_id apontando para fora' "$(evento SessionStart ../fora)"
+recusar_entrada 'session_id com barra invertida' "$(evento SessionStart 'a\b')"
+recusar_entrada 'session_id com ponto' "$(evento SessionStart a.b)"
+recusar_entrada 'session_id com quebra de linha no fim' "$(evento SessionStart $'abc\n')"
+recusar_entrada 'session_id com 101 caracteres' "$(evento SessionStart "$(printf 'a%.0s' {1..101})")"
 inexistente=$(nova_pasta)/nao-existe
-rodar_hook "$inexistente" "$(evento Stop)"
+rodar_hook "$inexistente" "$(evento SessionStart)"
 silencio 'pasta de status ausente'
 conferir 'pasta de status ausente: nada e criado' test ! -e "$inexistente"
 pasta=$(nova_pasta)
-rodar_hook "$pasta" "$(evento UserPromptSubmit "$id" '{"prompt":"SEGREDO-123","tool_input":{"command":"SEGREDO-456"}}')"
-conferir 'prompt confidencial: status gravado' test "$(campo "$pasta" status)" = executando
-conferir 'prompt confidencial: texto do evento fora do arquivo' \
-    test -z "$(grep -E 'SEGREDO|conversa\.jsonl|transcript' "$pasta/$id.json")"
+rodar_hook "$pasta" "$(evento SessionStart "$id" '{"prompt":"SEGREDO-123","source":"startup"}')"
+conferir 'evento com dados extras: arquivo gravado' test "$(campo "$pasta" session_id)" = "$id"
+conferir 'evento com dados extras: conteudo do evento fora do arquivo' \
+    test -z "$(grep -E 'SEGREDO|startup|conversa\.jsonl|transcript' "$pasta/$id.json")"
+pasta=$(nova_pasta)
+rodar_hook "$pasta" "$(evento UserPromptSubmit "$id" '{"prompt":"SEGREDO-123"}')"
+conferir 'prompt confidencial: nenhum arquivo' test "$(contar "$pasta")" -eq 0
 
 # ----- abrir.sh ------------------------------------------------------------
 

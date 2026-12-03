@@ -21,7 +21,7 @@ public class LancamentoNaVisaoTests
 
     private static Demanda Dem(string id, bool arquivada, IReadOnlyList<SessaoRegistrada> sessoes, params LancamentoPendente[] lancamentos) => new(id, id, null, null, arquivada, [new RepositorioCadastrado("Faturamento", sessoes, lancamentos)]);
 
-    private static Visao Montar(Demanda[] demandas, Sessao[]? lidas = null, bool arquivadas = false) => VisaoAgrupada.Montar(demandas, lidas ?? [], arquivadas, false, Relogio);
+    private static Visao Montar(Demanda[] demandas, Sessao[]? lidas = null, bool arquivadas = false, IReadOnlySet<string>? abertas = null) => VisaoAgrupada.Montar(demandas, lidas ?? [], arquivadas, false, Relogio, null, abertas);
 
     // ---------- Lançamento pendente no card ----------
 
@@ -73,7 +73,7 @@ public class LancamentoNaVisaoTests
     public void Lancamento_aparece_depois_das_sessoes_registradas_sem_mudar_a_ordem_delas()
     {
         var sessao = new SessaoRegistrada(Agente.Claude, S1, "Faturamento", null, Fabrica.Agora - TimeSpan.FromDays(1), "a");
-        var lida = Fabrica.Sessao(StatusGravado.Executando, TimeSpan.FromMinutes(1), S1);
+        var lida = Fabrica.Sessao(TimeSpan.FromMinutes(1), S1);
         var v = Montar([Dem("a", false, [sessao], Lanc(L1, TimeSpan.FromMinutes(1)))], [lida]);
 
         var card = v.Demandas.Single().Cards.Single();
@@ -89,6 +89,15 @@ public class LancamentoNaVisaoTests
     }
 
     [Fact]
+    public void Lancamento_com_terminal_aberto_marca_o_card_e_a_demanda()
+    {
+        var v = Montar([Dem("a", false, [], Lanc(L1, TimeSpan.FromMinutes(1)), Lanc(L2, TimeSpan.FromMinutes(2)))], abertas: new HashSet<string>([L1]));
+        var card = v.Demandas.Single().Cards.Single();
+        Assert.Equal([true, false], card.Lancamentos.Select(l => l.TerminalAberto));
+        Assert.True(v.Demandas.Single().TerminalAberto);
+    }
+
+    [Fact]
     public void Lancamento_nao_vira_sessao_do_card_nem_das_nao_vinculadas()
     {
         var v = Montar([Dem("a", false, [], Lanc(L1, TimeSpan.FromMinutes(1)))]);
@@ -99,40 +108,37 @@ public class LancamentoNaVisaoTests
     // ---------- Lançamento pendente fora das contagens ----------
 
     [Fact]
-    public void Demanda_so_com_lancamento_tem_um_repositorio_zero_sessoes_e_sem_status()
+    public void Demanda_so_com_lancamento_tem_um_repositorio_e_zero_sessoes()
     {
         var v = Montar([Dem("a", false, [], Lanc(L1, TimeSpan.FromMinutes(1)))]);
         var d = Assert.Single(v.Demandas);
         Assert.Equal(1, d.QuantidadeRepositorios);
         Assert.Equal(0, d.QuantidadeSessoes);
-        Assert.Null(d.MaisUrgente);
         Assert.Equal("1 repositório, nenhuma sessão", d.Resumo);
-        Assert.False(d.TemSessaoEmAndamento);
-        Assert.Equal("Nada precisa de você agora", v.ResumoCabecalho.Texto);
+        Assert.False(d.TerminalAberto);
     }
 
     [Fact]
-    public void Lancamento_nao_muda_o_status_mais_urgente_nem_a_contagem_de_uma_demanda_com_sessao()
+    public void Lancamento_nao_muda_a_contagem_de_uma_demanda_com_sessao()
     {
         var sessao = new SessaoRegistrada(Agente.Claude, S1, "Faturamento", null, Fabrica.Agora - TimeSpan.FromDays(1), "a");
-        var lida = Fabrica.Sessao(StatusGravado.Aguardando, TimeSpan.FromMinutes(1), S1);
+        var lida = Fabrica.Sessao(TimeSpan.FromMinutes(1), S1);
         var sem = Montar([Dem("a", false, [sessao])], [lida]).Demandas.Single();
         var com = Montar([Dem("a", false, [sessao], Lanc(L1, TimeSpan.FromMinutes(1)), Lanc(L2, TimeSpan.FromMinutes(2)))], [lida]).Demandas.Single();
 
         Assert.Equal(sem.QuantidadeSessoes, com.QuantidadeSessoes);
-        Assert.Equal(sem.MaisUrgente, com.MaisUrgente);
         Assert.Equal(sem.Resumo, com.Resumo);
     }
 
     [Fact]
-    public void Lancamento_nao_muda_a_ordem_das_demandas_nem_o_resumo_do_cabecalho()
+    public void Lancamento_nao_muda_a_ordem_das_demandas()
     {
         var sa = new SessaoRegistrada(Agente.Claude, S1, "Faturamento", null, Fabrica.Agora - TimeSpan.FromDays(1), "a");
-        var sb = new SessaoRegistrada(Agente.Claude, ApoioVinculoAutomatico.S2, "Faturamento", null, Fabrica.Agora - TimeSpan.FromDays(1), "b");
+        var sb = new SessaoRegistrada(Agente.Claude, ApoioVinculoAutomatico.S2, "Faturamento", null, Fabrica.Agora - TimeSpan.FromHours(1), "b");
         var lidas = new[]
         {
-            Fabrica.Sessao(StatusGravado.Executando, TimeSpan.FromMinutes(1), S1),
-            Fabrica.Sessao(StatusGravado.Atencao, TimeSpan.FromMinutes(1), ApoioVinculoAutomatico.S2),
+            Fabrica.Sessao(TimeSpan.FromMinutes(1), S1),
+            Fabrica.Sessao(TimeSpan.FromMinutes(1), ApoioVinculoAutomatico.S2),
         };
 
         var antes = Montar([Dem("a", false, [sa]), Dem("b", false, [sb])], lidas);
@@ -141,14 +147,13 @@ public class LancamentoNaVisaoTests
 
         Assert.Equal(antes.Demandas.Select(d => d.Demanda.Id), depois.Demandas.Select(d => d.Demanda.Id));
         Assert.Equal(["b", "a"], depois.Demandas.Select(d => d.Demanda.Id));
-        Assert.Equal(antes.ResumoCabecalho, depois.ResumoCabecalho);
     }
 
     [Fact]
-    public void Demanda_so_com_lancamento_continua_depois_das_que_tem_status()
+    public void Demanda_so_com_lancamento_continua_depois_das_que_tem_sessao()
     {
         var sb = new SessaoRegistrada(Agente.Claude, ApoioVinculoAutomatico.S2, "Faturamento", null, Fabrica.Agora - TimeSpan.FromDays(1), "b");
-        var lida = Fabrica.Sessao(StatusGravado.Encerrada, TimeSpan.FromDays(1), ApoioVinculoAutomatico.S2);
+        var lida = Fabrica.Sessao(TimeSpan.FromDays(1), ApoioVinculoAutomatico.S2);
         var v = Montar([Dem("a", false, [], Lanc(L1, TimeSpan.Zero)), Dem("b", false, [sb])], [lida]);
         Assert.Equal(["b", "a"], v.Demandas.Select(d => d.Demanda.Id));
     }

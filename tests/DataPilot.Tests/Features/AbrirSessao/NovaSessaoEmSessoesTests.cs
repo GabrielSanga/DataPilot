@@ -61,7 +61,7 @@ public class NovaSessaoEmSessoesTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        var pedido = PedidoVinculo.Criar(new Sessao(Agente.Codex, IdOutro, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
+        var pedido = PedidoVinculo.Criar(new Sessao(Agente.Codex, IdOutro, "/workspace/Faturamento", Fabrica.Agora)).Valor!;
         Assert.True(abertura.RetomarNaoRegistrada(pedido, "Faturamento").Ok);
 
         var s = dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes.Single();
@@ -78,7 +78,7 @@ public class NovaSessaoEmSessoesTests
         var (_, dados, _, pasta) = Novo();
         using var _p = pasta;
         var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso { Falhar = true }, new RelogioFalso(Fabrica.Agora));
-        var pedido = PedidoVinculo.Criar(new Sessao(Agente.Claude, IdOutro, "/workspace/F", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
+        var pedido = PedidoVinculo.Criar(new Sessao(Agente.Claude, IdOutro, "/workspace/F", Fabrica.Agora)).Valor!;
         Assert.False(abertura.RetomarNaoRegistrada(pedido, "F").Ok);
         Assert.Empty(dados.Carregar().Demandas.SelectMany(d => d.Repositorios).SelectMany(r => r.Sessoes));
     }

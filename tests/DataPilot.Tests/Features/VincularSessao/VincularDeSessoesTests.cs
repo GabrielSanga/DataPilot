@@ -25,7 +25,7 @@ public class VincularDeSessoesTests
         return r;
     }
 
-    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Claude) => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
+    private static PedidoVinculo Pedido(string id, Agente agente = Agente.Claude) => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Faturamento", Fabrica.Agora)).Valor!;
 
     [Fact]
     public void Vincular_sessao_registrada_em_sessoes_move_para_o_trabalho_e_vincula_o_repositorio()

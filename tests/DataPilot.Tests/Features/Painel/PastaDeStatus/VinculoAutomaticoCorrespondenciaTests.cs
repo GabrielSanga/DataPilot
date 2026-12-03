@@ -14,7 +14,7 @@ public class VinculoAutomaticoCorrespondenciaTests
 
     private static Demanda D(string id, bool arquivada, params LancamentoPendente[] l) => ApoioVinculoAutomatico.Demanda(id, arquivada, l);
     private static LancamentoPendente L(string id, DateTimeOffset criado, string? rotulo = null, Agente agente = Agente.Codex) => ApoioVinculoAutomatico.Lanc(id, criado, rotulo, agente);
-    private static Sessao S(string id, DateTimeOffset? criado, string cwd = "/workspace/Faturamento", Agente agente = Agente.Codex) => ApoioVinculoAutomatico.Codex(id, criado, cwd, agente);
+    private static Sessao S(string id, DateTimeOffset criado, string cwd = "/workspace/Faturamento", Agente agente = Agente.Codex) => ApoioVinculoAutomatico.Codex(id, criado, cwd, agente);
 
     private const string L1 = ApoioVinculoAutomatico.L1;
     private const string L2 = ApoioVinculoAutomatico.L2;
@@ -38,9 +38,6 @@ public class VinculoAutomaticoCorrespondenciaTests
 
     [Fact]
     public void Sessao_criada_antes_do_lancamento_nao_corresponde() => Assert.Empty(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddSeconds(-1))], Agora));
-
-    [Fact]
-    public void Sem_data_de_criacao_do_arquivo_nao_corresponde() => Assert.Empty(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, null)], Agora));
 
     [Fact]
     public void Agente_diferente_do_lancamento_nao_corresponde() => Assert.Empty(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddMinutes(1), agente: Agente.Claude)], Agora));
@@ -135,12 +132,12 @@ public class VinculoAutomaticoCorrespondenciaTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("A");
         using var _ = pasta;
         dados.RegistrarLancamento("A", "Faturamento", Agente.Codex, L1, null, B);
-        var claude = S(S1, null, agente: Agente.Claude);
+        var claude = S(S1, B, agente: Agente.Claude);
         Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso(), new RelogioFalso(B)).RetomarNaoRegistrada(PedidoVinculo.Criar(claude).Valor!, "Faturamento").Ok);
 
         var gravados = VinculoAutomatico.Aplicar(dados, dados.Carregar(), [S(S1, B.AddMinutes(5))], new RelogioFalso(Agora));
 
-        Assert.Equal(0, gravados);
+        Assert.Empty(gravados);
         Assert.Single(dados.Carregar().Demandas.Single(x => x.Id == "A").Repositorios.Single().Lancamentos);
     }
 }

@@ -40,16 +40,16 @@ public class MonitorPastaTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void SessaoMudaDeStatus_Reflete(bool aviso)
+    public void ArquivoAlterado_Reflete(bool aviso)
     {
         using var p = new PastaTemporaria();
-        var caminho = p.Escrever("s1.json", Fabrica.Json(status: "executando"));
+        var caminho = p.Escrever("s1.json", Fabrica.Json(cwd: "/workspace/A"));
         var c = new Coletor();
         using var m = Criar(p.Caminho, aviso, c);
         Assert.True(Espera.Ate(() => c.Ultimo?.Sessoes.Count == 1, Prazo));
-        p.Escrever("s1.json", Fabrica.Json(status: "atencao"));
+        p.Escrever("s1.json", Fabrica.Json(cwd: "/workspace/B"));
         File.SetLastWriteTimeUtc(caminho, DateTime.UtcNow.AddSeconds(10));
-        Assert.True(Espera.Ate(() => c.Ultimo!.Sessoes.Count == 1 && c.Ultimo.Sessoes[0].Status == StatusGravado.Atencao, Prazo));
+        Assert.True(Espera.Ate(() => c.Ultimo!.Sessoes.Count == 1 && c.Ultimo.Sessoes[0].Cwd == "/workspace/B", Prazo));
     }
 
     [Theory]
