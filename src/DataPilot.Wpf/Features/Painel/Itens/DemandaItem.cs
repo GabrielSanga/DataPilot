@@ -17,7 +17,6 @@ public sealed partial class DemandaItem : ObservableObject
     public string Chave { get; }
     public bool EhSessoes { get; }
     public Demanda? Demanda { get; private set; }
-    public bool TemSessaoEmAndamento { get; private set; }
 
     public ObservableCollection<CardItem> Cards { get; } = [];
     public ObservableCollection<SessaoItem> Sessoes { get; } = [];
@@ -25,9 +24,7 @@ public sealed partial class DemandaItem : ObservableObject
 
     [ObservableProperty] private string _titulo = "";
     [ObservableProperty] private string _resumo = "";
-    [ObservableProperty] private string _destaqueTexto = "";
-    [ObservableProperty] private bool _temDestaque;
-    [ObservableProperty] private NivelSinal _nivel;
+    [ObservableProperty] private bool _terminalAberto;
     [ObservableProperty] private bool _arquivada;
     [ObservableProperty] private bool _semRepositorios;
     [ObservableProperty] private bool _semSessoes;
@@ -63,10 +60,9 @@ public sealed partial class DemandaItem : ObservableObject
     {
         var d = v.Demanda;
         Demanda = d;
-        TemSessaoEmAndamento = v.TemSessaoEmAndamento;
         Titulo = TextoExibicao.Limpar(d.Titulo);
         Resumo = v.Resumo + (d.Arquivada ? ", arquivado" : "");
-        AplicarSinal(v.MaisUrgente);
+        TerminalAberto = v.TerminalAberto;
         Arquivada = d.Arquivada;
         SemRepositorios = v.Cards.Count == 0;
         PodeEditar = RegrasDemanda.PodeEditar(d);
@@ -82,11 +78,11 @@ public sealed partial class DemandaItem : ObservableObject
     {
         Titulo = "Sessões";
         Resumo = RegrasExibicao.Quantidade(e.Quantidade, "sessão", "sessões", "nenhuma");
-        AplicarSinal(e.MaisUrgente);
+        TerminalAberto = e.TerminalAberto;
         SemSessoes = e.Quantidade == 0 && e.Lancamentos.Count == 0;
 
         var linhas = e.Registradas.Select(r => new LinhaSessoes(r.Registrada.SessionId, r, null)).Concat(e.NaoRegistradas.Select(n => new LinhaSessoes(n.Sessao.SessionId, null, n))).ToList();
-        linhas.Sort((a, b) => RegrasExibicao.ComparaSessoes((a.Status, a.Data, a.Id), (b.Status, b.Data, b.Id)));
+        linhas.Sort((a, b) => RegrasExibicao.ComparaSessoes((a.Inicio, a.Id), (b.Inicio, b.Id)));
         SincronizacaoColecao.Sincronizar(Sessoes, linhas, s => s.SessionId, l => l.Id, l => new SessaoItem(l.Id, _painel), (item, l) =>
             {
                 if (l.Registrada is { } r) item.Atualizar(r, emSessoes: true);
@@ -95,17 +91,9 @@ public sealed partial class DemandaItem : ObservableObject
         SincronizacaoColecao.Sincronizar(LancamentosSessoes, e.Lancamentos, l => l.Id, l => l.Lancamento.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Lancamento.Id, _painel), (item, l) => item.Atualizar(l.Lancamento, l.Pasta, emSessoes: true));
     }
 
-    private void AplicarSinal(StatusExibido? maisUrgente)
-    {
-        Nivel = Sinal.De(maisUrgente);
-        TemDestaque = Sinal.Acende(maisUrgente);
-        DestaqueTexto = TemDestaque ? RegrasExibicao.Texto(maisUrgente!.Value) : "";
-    }
-
     private sealed record LinhaSessoes(string Id, SessaoNaVisao? Registrada, SessaoExibida? NaoRegistrada)
     {
-        public StatusExibido Status => Registrada?.Status ?? NaoRegistrada!.Status;
-        public DateTimeOffset Data => Registrada is { } r ? r.Lida?.Atualizado ?? r.Registrada.CriadaEm : NaoRegistrada!.Sessao.Atualizado;
+        public DateTimeOffset Inicio => Registrada?.Registrada.CriadaEm ?? NaoRegistrada!.Sessao.ArquivoCriadoEm;
     }
 
     public void AplicarProgresso(IReadOnlyDictionary<string, ProgressoRepositorio> progresso)

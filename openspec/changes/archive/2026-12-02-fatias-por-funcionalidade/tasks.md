@@ -120,7 +120,7 @@ Regras de todo grupo:
 - [x] 7.1 Mover `ArquivoDeDados`, `LeituraSegura` e `EscolhaDePasta` para `src/DataPilot.Wpf/Compartilhado`, com os testes. Verificar que `grep -rln "File\.\|Directory\.\|FileStream\|Process\b\|FileSystemWatcher" src/DataPilot.Core` não encontra nada
 - [x] 7.2 Reduzir `Constantes` aos caminhos padrão e ao container padrão, levando `MaximoTexto` para `TextoExibicao`. Pôr os arquivos que ficam no Core na raiz do projeto, no namespace `DataPilot.Core`, e apagar as pastas vazias do Core e do WPF (`ViewModels`, `Views`, `Services`, `Helpers`, `Converters`, `Themes`). Verificar com `dotnet build` e `dotnet test`
 - [x] 7.3 Fechar o `docs/arquitetura.md`: o mapa final do Core, de `Compartilhado` e de `Features`, as regras da seção "Organização por funcionalidade" e o ciclo de leitura. Conferir os links no `README.md` e em `docs/desenvolvimento.md` (inclusive o nome do projeto de testes). Verificar que todo caminho citado existe
-- [ ] 7.4 Atualizar os nomes e caminhos em `openspec/changes/terminal-embutido` e `openspec/changes/etapa-5b-bandeja-e-avisos`. As trocas são:
+- [x] 7.4 Atualizar os nomes e caminhos em `openspec/changes/terminal-embutido` e `openspec/changes/etapa-5b-bandeja-e-avisos`. As trocas são:
   - `MontadorComando` → `ComandoTerminal`;
   - `DadosPainel` → `ArquivoDeDados` e o Service da funcionalidade;
   - `MainViewModel` → o `partial` do `PainelViewModel`;
@@ -132,7 +132,7 @@ Regras de todo grupo:
   - comparar a lista de testes com a do `main`: só podem sair testes de código apagado, e só se o mesmo cenário estiver coberto no novo lugar;
   - `grep -rn "IInteracao\|IDisparador\|IExecutorProcesso\|ResultadoOperacao\|Alterar(\|Func<string, string?>" src` não encontra nada;
   - `openspec validate fatias-por-funcionalidade` passa
-- [ ] 7.6 **[manual]** Fazer a regressão completa, com as mesmas verificações de 3.5, 4.5, 5.8 e 6.6, numa só passada pelo app
+- [x] 7.6 **[manual]** Fazer a regressão completa, com as mesmas verificações de 3.5, 4.5, 5.8 e 6.6, numa só passada pelo app
 
 ## Workflow follow-up
 

@@ -81,6 +81,11 @@ public sealed partial class PainelViewModel
     internal async Task AbrirLancamento(LancamentoItem item)
     {
         if (!DadosDisponiveis) return;
+        if (Abas.EmExecucaoDaSessao(item.Id) is { } aberta)
+        {
+            Abas.Selecionar(aberta);
+            return;
+        }
         Concluir(await Task.Run(() => ServicoDeAbertura.ReabrirLancamento(item.Id)));
     }
 

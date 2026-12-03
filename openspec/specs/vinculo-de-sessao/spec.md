@@ -6,11 +6,15 @@ Permite associar a uma demanda uma sessão que o painel não abriu, como as do C
 ## Requirements
 
 ### Requirement: Vincular sessão não vinculada
-O painel SHALL permitir vincular uma sessão de "Sessões" a uma demanda não arquivada, em um repositório dessa demanda ou em um repositório novo escolhido pelo usuário, com um rótulo opcional. Uma sessão já registrada em `sem-demanda` SHALL ser movida para a demanda escolhida. Depois de vinculada, a sessão SHALL constar no arquivo de dados, aparecer no card do repositório com seu status e poder ser retomada.
+O painel SHALL permitir vincular uma sessão de "Sessões" a uma demanda não arquivada, em um repositório dessa demanda ou em um repositório novo escolhido pelo usuário, com um rótulo opcional. Uma sessão já registrada em `sem-demanda` SHALL ser movida para a demanda escolhida. Depois de vinculada, a sessão SHALL constar no arquivo de dados, aparecer no card do repositório com o indicador de terminal aberto e poder ser retomada.
 
 #### Scenario: Sessão do Codex
 - **WHEN** o usuário vincula uma sessão do Codex de "Sessões" ao repositório `Faturamento` de um trabalho
-- **THEN** a sessão passa a aparecer no card `Faturamento` desse trabalho, com o status atual, e oferece "Retomar"
+- **THEN** a sessão passa a aparecer no card `Faturamento` desse trabalho e oferece "Retomar"
+
+#### Scenario: Sessão com terminal aberto
+- **WHEN** o usuário vincula uma sessão de "Sessões" cuja aba está em execução no painel
+- **THEN** a sessão aparece no card do repositório escolhido com o indicador verde
 
 #### Scenario: Sessão criada por /clear
 - **WHEN** o usuário vincula a sessão que surgiu depois de um `/clear` numa sessão do Claude
@@ -91,11 +95,15 @@ O painel SHALL recusar o vínculo de uma sessão cujo identificador já conste n
 - **THEN** o vínculo é recusado com uma mensagem e o arquivo de dados não é alterado
 
 ### Requirement: Vínculo automático por lançamento pendente
-O painel SHALL registrar, sem outra ação do usuário, uma sessão não registrada que corresponda a um lançamento pendente, na demanda e no repositório desse lançamento e com o rótulo dele. Há correspondência quando o agente é o do lançamento, o identificador é um GUID canônico, o último segmento da pasta de trabalho é o nome do repositório e o arquivo de status foi criado depois do lançamento. Cada lançamento SHALL vincular uma única sessão.
+O painel SHALL registrar, sem outra ação do usuário, uma sessão não registrada que corresponda a um lançamento pendente, na demanda e no repositório desse lançamento e com o rótulo dele. Há correspondência quando o agente é o do lançamento, o identificador é um GUID canônico, o último segmento da pasta de trabalho é o nome do repositório e o arquivo de status foi criado depois do lançamento. Cada lançamento SHALL vincular uma única sessão. A aba aberta pelo lançamento, se ainda estiver em execução, SHALL passar a ser a aba da sessão vinculada.
 
 #### Scenario: Codex aberto pelo card
 - **WHEN** o usuário abre uma sessão nova do Codex no card `Faturamento` de `CHG-142`, com o rótulo `ajuste`, e envia a primeira mensagem
-- **THEN** a sessão passa a aparecer no card `Faturamento` de `CHG-142`, com o rótulo `ajuste`, o status e "Retomar", sem passar por "Não vinculadas"
+- **THEN** a sessão passa a aparecer no card `Faturamento` de `CHG-142`, com o rótulo `ajuste`, o indicador verde e "Retomar", sem passar por "Não vinculadas"
+
+#### Scenario: Retomar a sessão com a aba do lançamento aberta
+- **WHEN** a sessão de um lançamento foi vinculada com a aba ainda em execução e o usuário aciona "Retomar" nela
+- **THEN** o painel mostra essa mesma aba, sem abrir outra
 
 #### Scenario: Antes da primeira mensagem
 - **WHEN** o usuário abre uma sessão nova do Codex pelo card e ainda não enviou nenhuma mensagem

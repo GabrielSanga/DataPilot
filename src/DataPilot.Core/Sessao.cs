@@ -8,26 +8,6 @@ namespace DataPilot.Core;
         Codex
     }
 
-    public enum StatusGravado
-    {
-        Ativa,
-        Executando,
-        Aguardando,
-        Atencao,
-        Encerrada
-    }
-
-    public enum StatusExibido
-    {
-        PrecisaAtencao = 0,
-        Aguardando = 1,
-        Executando = 2,
-        Ativa = 3,
-        Inativa = 4,
-        Encerrada = 5,
-        SemStatus = 6,
-    }
-
 #endregion
 
-public sealed record Sessao(Agente Agente, string SessionId, string Cwd, StatusGravado Status, DateTimeOffset Atualizado, DateTimeOffset? ArquivoCriadoEm = null);
+public sealed record Sessao(Agente Agente, string SessionId, string Cwd, DateTimeOffset ArquivoCriadoEm);

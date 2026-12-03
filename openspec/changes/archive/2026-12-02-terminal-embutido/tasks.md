@@ -58,7 +58,7 @@ Regras de todo grupo:
   - os estilos no `Tema.xaml`, com foco visível e cores do sistema no alto contraste.
 
   Verificar que o app abre só com a aba "Trabalho" e o detalhe igual ao de hoje
-- [ ] 4.3 Criar `PainelViewModel.Terminais.cs`:
+- [x] 4.3 Criar `PainelViewModel.Terminais.cs`:
   - implementa `ITerminais` com `Dispatcher.Invoke` para `AbasDeTerminal.Abrir`, no lugar do provisório da tarefa 2.2;
   - comandos de fechar aba (com `Dialogos.Confirmar` quando em execução, botão "Fechar terminal"), trocar de aba e mostrar "Trabalho";
   - clique e tecla na lista de trabalhos chamam "mostrar Trabalho", mesmo no item já selecionado;
@@ -75,7 +75,7 @@ Regras de todo grupo:
   Verificar na tarefa 5.2
 - [x] 4.7 Completar copiar e colar no `TerminalView` conforme o registrado na tarefa 4.5 (Ctrl+C com seleção copia e sem seleção segue para o agente; Ctrl+V cola). Verificar na tarefa 5.2
 - [x] 4.8 No `MainWindow.Closing`, quando houver terminal em execução, pedir a confirmação pelo `PainelViewModel`, com a contagem no plural certo (por exemplo, "2 terminais em execução serão encerrados") e o botão "Fechar o painel". Confirmada, encerrar todos; cancelada, manter a janela aberta. Verificar na tarefa 5.2
-- [ ] 4.9 No início do `App.OnStartup`, limpar as alças padrão de entrada, saída e erro (`SetStdHandle` com nulo), com um comentário de uma linha dizendo o porquê. Verificar iniciando o app por um shell com a saída redirecionada (`dotnet run --project src/DataPilot.Wpf ... | cat`) e abrindo uma sessão: o agente abre com TTY, sem "stdin is not a terminal"
+- [x] 4.9 No início do `App.OnStartup`, limpar as alças padrão de entrada, saída e erro (`SetStdHandle` com nulo), com um comentário de uma linha dizendo o porquê. Verificar iniciando o app por um shell com a saída redirecionada (`dotnet run --project src/DataPilot.Wpf ... | cat`) e abrindo uma sessão: o agente abre com TTY, sem "stdin is not a terminal"
 - [x] 4.10 Atualizar a documentação:
   - README: o item "Abrir e retomar com um clique" passa a falar do terminal no painel, e o Windows Terminal sai dos pré-requisitos;
   - `docs/PRD.md`: o terminal embutido sai de "Fora do escopo do MVP";
@@ -86,7 +86,7 @@ Regras de todo grupo:
 ## 5. Verificação integrada
 
 - [x] 5.1 Rodar `dotnet build` (sem avisos novos), `dotnet test` e `openspec validate terminal-embutido --strict`, e verificar que os três passam
-- [ ] 5.2 **[manual]** Percorrer os cenários dos specs da change no app:
+- [x] 5.2 **[manual]** Percorrer os cenários dos specs da change no app:
   - Nova sessão do Claude e do Codex abrindo e focando a aba;
   - duas sessões novas do Codex em duas abas;
   - Retomar sessão em execução, que só mostra a aba;
@@ -104,8 +104,8 @@ Regras de todo grupo:
   - alto contraste.
 
   Verificar que cada item se comporta como o cenário diz
-- [ ] 5.3 Com uma sessão aberta, conferir pela lista de processos (`Get-CimInstance Win32_Process -Filter "ParentProcessId=<pid do DataPilot>"`) que o `OpenConsole.exe` vem da pasta do app e que há um `docker.exe`. Depois de fechar a aba, conferir que o `docker.exe` sumiu
-- [ ] 5.4 **[manual]** Publicar com `dotnet publish -c Release -r win-x64` e abrir uma sessão pelo app publicado. Verificar que o terminal abre e que o `OpenConsole.exe` em uso é o da pasta publicada
+- [x] 5.3 Com uma sessão aberta, conferir pela lista de processos (`Get-CimInstance Win32_Process -Filter "ParentProcessId=<pid do DataPilot>"`) que o `OpenConsole.exe` vem da pasta do app e que há um `docker.exe`. Depois de fechar a aba, conferir que o `docker.exe` sumiu
+- [x] 5.4 **[manual]** Publicar com `dotnet publish -c Release -r win-x64` e abrir uma sessão pelo app publicado. Verificar que o terminal abre e que o `OpenConsole.exe` em uso é o da pasta publicada
 
 ## Workflow follow-up
 

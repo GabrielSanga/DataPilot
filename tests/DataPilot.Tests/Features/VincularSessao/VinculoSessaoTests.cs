@@ -20,7 +20,7 @@ public class VinculoSessaoTests
 
     private static readonly RelogioFalso Relogio = new(Fabrica.Agora);
 
-    private static Sessao Lida(string id, Agente agente = Agente.Codex, string cwd = "/workspace/Faturamento", StatusGravado status = StatusGravado.Ativa, TimeSpan? idade = null) => new(agente, id, cwd, status, Fabrica.Agora - (idade ?? TimeSpan.FromMinutes(1)));
+    private static Sessao Lida(string id, Agente agente = Agente.Codex, string cwd = "/workspace/Faturamento", TimeSpan? idade = null) => new(agente, id, cwd, Fabrica.Agora - (idade ?? TimeSpan.FromMinutes(1)));
 
     private static PedidoVinculo Pedido(string id = IdCodex, Agente agente = Agente.Codex) => PedidoVinculo.Criar(Lida(id, agente)).Valor!;
 
@@ -214,7 +214,7 @@ public class VinculoSessaoTests
     {
         var (dados, pasta, caminho) = ComDemanda();
         using var _p = pasta;
-        var lida = new Sessao(Agente.Codex, IdCodex, "/workspace/" + TextoReconhecivel, StatusGravado.Atencao, new DateTimeOffset(2001, 2, 3, 4, 5, 6, TimeSpan.Zero));
+        var lida = new Sessao(Agente.Codex, IdCodex, "/workspace/" + TextoReconhecivel, new DateTimeOffset(2001, 2, 3, 4, 5, 6, TimeSpan.Zero));
 
         var r = new VincularSessaoService(dados).Vincular(PedidoVinculo.Criar(lida).Valor!, "CHG-142", "Faturamento", null, Fabrica.Agora);
 

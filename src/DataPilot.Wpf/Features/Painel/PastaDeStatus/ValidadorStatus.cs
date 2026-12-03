@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using DataPilot.Core;
@@ -11,12 +10,9 @@ public static partial class ValidadorStatus
     [GeneratedRegex(@"^[A-Za-z0-9_-]{1,100}$")]
     private static partial Regex PadraoId();
 
-    [GeneratedRegex(@"(Z|[+-]\d{2}:\d{2})$")]
-    private static partial Regex PadraoFuso();
-
     private static readonly JsonDocumentOptions Opcoes = new() { MaxDepth = 8 };
 
-    public static bool TentarLer(string conteudo, string nomeArquivoSemExtensao, [NotNullWhen(true)] out Sessao? sessao)
+    public static bool TentarLer(string conteudo, string nomeArquivoSemExtensao, DateTimeOffset arquivoCriadoEm, [NotNullWhen(true)] out Sessao? sessao)
     {
         sessao = null;
         try
@@ -30,27 +26,10 @@ public static partial class ValidadorStatus
             if (!Texto(raiz, "session_id", out var id)) return false;
             if (!PadraoId().IsMatch(id) || id != nomeArquivoSemExtensao) return false;
 
-            if (!Texto(raiz, "status", out var statusTxt)) return false;
-            StatusGravado status;
-            switch (statusTxt)
-            {
-                case "ativa": status = StatusGravado.Ativa; break;
-                case "executando": status = StatusGravado.Executando; break;
-                case "aguardando": status = StatusGravado.Aguardando; break;
-                case "atencao": status = StatusGravado.Atencao; break;
-                case "encerrada": status = StatusGravado.Encerrada; break;
-                default: return false;
-            }
-
-            if (!Texto(raiz, "atualizado", out var dataTxt)) return false;
-            if (!PadraoFuso().IsMatch(dataTxt)) return false;
-            if (!DateTimeOffset.TryParse(dataTxt, CultureInfo.InvariantCulture, DateTimeStyles.None, out var atualizado))
-                return false;
-
             // Só sessões do container: o cwd de lá começa com "/", o do antigo hook do Windows não.
             if (!Texto(raiz, "cwd", out var cwd) || !cwd.StartsWith('/')) return false;
 
-            sessao = new Sessao(agente, id, cwd, status, atualizado);
+            sessao = new Sessao(agente, id, cwd, arquivoCriadoEm);
             return true;
         }
         catch (JsonException)

@@ -13,8 +13,10 @@ public sealed partial class TerminalAberto(ComandoTerminal comando) : Observable
 
     [ObservableProperty] private bool _selecionado;
 
+    /// <summary>Sessão da aba; a do Codex novo nasce com o id do lançamento e passa ao da sessão no vínculo.</summary>
+    [ObservableProperty] private string? _sessaoId = comando.SessaoId;
+
     public string Titulo => comando.Titulo;
-    public string? SessaoId => comando.SessaoId;
     public string LinhaDeComando => comando.LinhaDeComando;
 
     /// <summary>Há (ou está para haver) um processo que fechar a aba encerraria.</summary>

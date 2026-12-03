@@ -7,15 +7,15 @@ Abre sessões novas e retoma sessões conhecidas do Claude Code e do Codex a par
 ## Requirements
 
 ### Requirement: Nova sessão
-O painel SHALL oferecer a ação de abrir uma sessão nova no card de cada repositório de uma demanda e na área "Sessões", em que o usuário escolhe o agente e, opcionalmente, um rótulo; em "Sessões", escolhe antes a pasta do repositório. A ação SHALL abrir uma aba do Windows Terminal que inicia o agente nesse repositório, dentro do container. Uma sessão nova do Claude SHALL ser registrada nesse repositório dessa demanda, ou da `sem-demanda`.
+O painel SHALL oferecer a ação de abrir uma sessão nova no card de cada repositório de uma demanda e na área "Sessões", em que o usuário escolhe o agente e, opcionalmente, um rótulo; em "Sessões", escolhe antes a pasta do repositório. A ação SHALL abrir, numa aba do painel, um terminal que inicia o agente nesse repositório, dentro do container. Uma sessão nova do Claude SHALL ser registrada nesse repositório dessa demanda, ou da `sem-demanda`.
 
 #### Scenario: Nova sessão do Claude
 - **WHEN** o usuário aciona "Nova sessão" no card `Faturamento` de um trabalho, escolhe o agente Claude e confirma
-- **THEN** abre uma aba do Windows Terminal com o Claude Code iniciado dentro do container, em `/workspace/Faturamento`, e a sessão fica registrada em `Faturamento` dentro desse trabalho
+- **THEN** abre uma aba do painel com o Claude Code iniciado dentro do container, em `/workspace/Faturamento`, e a sessão fica registrada em `Faturamento` dentro desse trabalho
 
 #### Scenario: Nova sessão do Codex
 - **WHEN** o usuário aciona "Nova sessão" no card `Faturamento`, escolhe o agente Codex e confirma
-- **THEN** abre uma aba do Windows Terminal com o Codex iniciado dentro do container, em `/workspace/Faturamento`
+- **THEN** abre uma aba do painel com o Codex iniciado dentro do container, em `/workspace/Faturamento`
 
 #### Scenario: Nenhum repositório cadastrado
 - **WHEN** o trabalho selecionado não tem repositórios vinculados
@@ -37,11 +37,15 @@ Para cada sessão nova do Claude, o painel SHALL gerar um GUID novo e iniciar o 
 - **THEN** o arquivo de status que surge para essa sessão tem como nome o GUID que o painel gerou e registrou
 
 ### Requirement: Retomada de sessão registrada
-O painel SHALL retomar uma sessão registrada abrindo uma aba do Windows Terminal que retoma, dentro do container, a conversa de mesmo identificador, no repositório em que a sessão foi registrada.
+O painel SHALL retomar uma sessão registrada abrindo, numa aba do painel, um terminal que retoma, dentro do container, a conversa de mesmo identificador, no repositório em que a sessão foi registrada. Se o terminal dessa sessão já estiver aberto e em execução no painel, SHALL mostrar a aba dele em vez de abrir outro.
 
 #### Scenario: Retomar sessão do Claude
 - **WHEN** o usuário aciona "Retomar" numa sessão do Claude registrada
 - **THEN** abre uma aba com a conversa anterior, com o histórico, no repositório registrado
+
+#### Scenario: Retomar sessão com o terminal aberto
+- **WHEN** o usuário aciona "Retomar" numa sessão registrada cujo terminal está aberto e em execução no painel
+- **THEN** a aba desse terminal fica à mostra e nenhum processo é iniciado
 
 ### Requirement: Somente dados do painel entram no comando
 Os valores de agente, pasta e identificador usados no comando SHALL vir do arquivo de dados do painel ou da escolha do usuário na tela. Nenhum valor lido de um arquivo de status SHALL entrar em argumentos, no título ou na decisão de qual pasta usar.
@@ -84,23 +88,20 @@ O título da aba SHALL ser o título da demanda, com até 40 caracteres e cada `
 - **WHEN** o trabalho tem o título "Fase 1; ajustes"
 - **THEN** a aba usa "Fase 1, ajustes" no lugar do título
 
-### Requirement: Aviso de sessão possivelmente aberta
-Ao retomar uma sessão cujo status exibido não seja "encerrada" nem "inativa", o painel SHALL avisar que ela pode já estar aberta no terminal e SHALL abrir a aba somente se o usuário confirmar.
-
-#### Scenario: Sessão em andamento
-- **WHEN** o usuário aciona "Retomar" numa sessão exibida como "aguardando você"
-- **THEN** o painel pede confirmação e só abre a aba se o usuário confirmar
-
-#### Scenario: Sessão encerrada
-- **WHEN** o usuário aciona "Retomar" numa sessão exibida como "encerrada"
-- **THEN** a aba abre sem pedido de confirmação
-
 ### Requirement: Falha ao iniciar o terminal
-Se o Windows Terminal não puder ser iniciado, o painel SHALL mostrar uma mensagem que diga o que falhou e SHALL continuar funcionando.
+Se o terminal do painel não puder ser criado, o painel SHALL mostrar uma mensagem que diga o que falhou e SHALL continuar funcionando. Se a aba for criada e o processo não iniciar, a aba SHALL dizer que o terminal não iniciou e o que fazer.
+
+#### Scenario: Terminal não pode ser criado
+- **WHEN** o usuário aciona "Nova sessão" e o terminal do painel não pode ser criado
+- **THEN** o painel mostra a mensagem de erro na faixa da janela, não fecha, e a lista de sessões continua atualizando
+
+#### Scenario: Processo que não inicia
+- **WHEN** a aba do terminal é criada e o processo do `docker` não inicia
+- **THEN** a aba mostra que o terminal não iniciou e orienta a conferir o Docker Desktop, e o restante do painel continua funcionando
 
 #### Scenario: Windows Terminal ausente
 - **WHEN** o usuário aciona "Nova sessão" numa máquina sem o Windows Terminal
-- **THEN** o painel mostra a mensagem de erro, não fecha, e a lista de sessões continua atualizando
+- **THEN** o terminal abre normalmente numa aba do painel, e nenhum `wt.exe` é iniciado
 
 ### Requirement: Abrir de novo um lançamento pendente
 O painel SHALL permitir abrir de novo o agente de um lançamento pendente, pela ação "Abrir" da linha dele, lançando uma sessão nova desse agente no repositório do lançamento, com o rótulo dele e sem registrar outro lançamento. A data do lançamento SHALL passar a ser a dessa abertura. Se o terminal não puder ser iniciado, a data anterior SHALL ser mantida e a falha SHALL ser informada. O comando SHALL ser composto como o de uma sessão nova, só com dados do arquivo de dados.
@@ -133,11 +134,11 @@ O diálogo de nova sessão SHALL pedir só o agente e, opcionalmente, o rótulo,
 - **THEN** o diálogo mostra a escolha do agente e o campo de rótulo, e nenhum texto com o trabalho ou o repositório
 
 ### Requirement: Composição do comando no container
-O painel SHALL iniciar `wt.exe` com os argumentos, nesta ordem e cada um separado: `-w`, `painel`, `nt`, `--title`, o título, `--suppressApplicationTitle`, `docker`, `exec`, `--interactive`, `--tty`, o nome do container, `/opt/painel/abrir.sh`, `--agente`, o agente, `--repo` e a pasta (ou, para um repositório cadastrado por caminho completo, `--caminho` e o caminho no container em Base64), `--sessao` e o identificador quando houver, `--modo` e o modo. Nenhum shell SHALL intermediar a chamada.
+O painel SHALL iniciar, num terminal do painel, o `docker` com os argumentos, nesta ordem e cada um separado: `exec`, `--interactive`, `--tty`, o nome do container, `/opt/painel/abrir.sh`, `--agente`, o agente, `--repo` e a pasta (ou, para um repositório cadastrado por caminho completo, `--caminho` e o caminho no container em Base64), `--sessao` e o identificador quando houver, `--modo` e o modo. Nenhum shell SHALL intermediar a chamada.
 
 #### Scenario: Nova sessão do Claude no container
 - **WHEN** o painel abre a sessão nova `0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10` do Claude em `Faturamento`, com o container `datapilot-agente`
-- **THEN** depois de `--suppressApplicationTitle` vêm `docker`, `exec`, `--interactive`, `--tty`, `datapilot-agente`, `/opt/painel/abrir.sh`, `--agente`, `claude`, `--repo`, `Faturamento`, `--sessao`, `0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10`, `--modo`, `novo`
+- **THEN** o comando é `docker` seguido de `exec`, `--interactive`, `--tty`, `datapilot-agente`, `/opt/painel/abrir.sh`, `--agente`, `claude`, `--repo`, `Faturamento`, `--sessao`, `0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10`, `--modo`, `novo`
 
 #### Scenario: Nova sessão do Codex no container
 - **WHEN** o painel abre uma sessão nova do Codex em `Faturamento` no container
@@ -149,7 +150,7 @@ O painel SHALL iniciar `wt.exe` com os argumentos, nesta ordem e cada um separad
 
 #### Scenario: Abas reunidas
 - **WHEN** o painel abre duas sessões
-- **THEN** as duas abas ficam na mesma janela do Windows Terminal, de nome `painel`
+- **THEN** os dois terminais ficam em abas da faixa da janela principal do painel, e nenhuma janela do Windows Terminal é aberta
 
 ### Requirement: Locais disponíveis no container
 O container SHALL oferecer dois locais: `C:\Fontes`, visto como `/workspace`, e `C:\openspec\ERP`, visto como `/openspec/ERP`, cada um com todas as pastas filhas. Para uma sessão num repositório fora desses locais, como um cadastrado por uma versão anterior, o painel SHALL NOT registrar nada nem iniciar processo, e SHALL informar quais são os locais.
@@ -180,3 +181,10 @@ Antes de abrir ou retomar uma sessão, o painel SHALL verificar se o Docker resp
 #### Scenario: Container inexistente
 - **WHEN** não existe container com o nome configurado
 - **THEN** nenhuma aba abre, nada fica registrado e o painel orienta a subir o ambiente com `docker compose up -d`, sem sugerir outro ambiente
+
+### Requirement: Argumentos do comando sem espaço nem aspas
+Nenhum argumento do comando do terminal SHALL conter espaço, outro caractere de espaço em branco ou aspas. Se algum contiver no momento de lançar, o painel SHALL NOT iniciar processo, SHALL desfazer o registro feito para essa abertura e SHALL informar o usuário.
+
+#### Scenario: Argumento com espaço no lançamento
+- **WHEN** um argumento do comando chega ao lançamento com um espaço
+- **THEN** nenhum processo é iniciado, nada fica registrado e o painel mostra uma mensagem de erro

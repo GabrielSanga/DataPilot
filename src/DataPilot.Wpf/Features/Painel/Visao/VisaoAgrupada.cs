@@ -4,18 +4,20 @@ namespace DataPilot.Wpf.Features.Painel.Visao;
 
 using Demanda = Core.Demanda;
 
-public sealed record SessaoNaVisao(SessaoRegistrada Registrada, Sessao? Lida, StatusExibido Status, string Tempo);
+public sealed record SessaoNaVisao(SessaoRegistrada Registrada, Sessao? Lida, bool TerminalAberto, string Tempo);
 
-public sealed record LancamentoNaVisao(LancamentoPendente Lancamento, string Tempo);
+public sealed record LancamentoNaVisao(LancamentoPendente Lancamento, string Tempo, bool TerminalAberto = false);
 
 public sealed record CardNaVisao(string Pasta, IReadOnlyList<SessaoNaVisao> Sessoes, IReadOnlyList<LancamentoNaVisao> Lancamentos)
 {
     public CardNaVisao(string pasta, IReadOnlyList<SessaoNaVisao> sessoes) : this(pasta, sessoes, []) { }
+
+    public bool TerminalAberto => Sessoes.Any(s => s.TerminalAberto) || Lancamentos.Any(l => l.TerminalAberto);
 }
 
-public sealed record DemandaNaVisao(Demanda Demanda, IReadOnlyList<CardNaVisao> Cards, int QuantidadeRepositorios, int QuantidadeSessoes, StatusExibido? MaisUrgente, string Resumo)
+public sealed record DemandaNaVisao(Demanda Demanda, IReadOnlyList<CardNaVisao> Cards, int QuantidadeRepositorios, int QuantidadeSessoes, string Resumo)
 {
-    public bool TemSessaoEmAndamento => Cards.SelectMany(c => c.Sessoes).Any(s => RegrasExibicao.ExigeConfirmacao(s.Status));
+    public bool TerminalAberto => Cards.Any(c => c.TerminalAberto);
 }
 
 public sealed record LancamentoEmSessoes(string Pasta, LancamentoNaVisao Lancamento);
@@ -26,22 +28,16 @@ public sealed record EntradaSessoes(IReadOnlyList<SessaoNaVisao> Registradas, IR
 
     public int Quantidade => Registradas.Count + NaoRegistradas.Count;
 
-    public StatusExibido? MaisUrgente
-    {
-        get
-        {
-            var todos = Registradas.Where(s => s.Status != StatusExibido.SemStatus).Select(s => s.Status).Concat(NaoRegistradas.Select(s => s.Status)).ToList();
-            return todos.Count == 0 ? null : todos.Min();
-        }
-    }
+    public bool TerminalAberto => Registradas.Any(s => s.TerminalAberto) || Lancamentos.Any(l => l.Lancamento.TerminalAberto) || NaoRegistradas.Any(s => s.TerminalAberto);
 }
 
-public sealed record Visao(IReadOnlyList<DemandaNaVisao> Demandas, EntradaSessoes Sessoes, ResumoCabecalho ResumoCabecalho);
+public sealed record Visao(IReadOnlyList<DemandaNaVisao> Demandas, EntradaSessoes Sessoes);
 
 public static class VisaoAgrupada
 {
-    public static Visao Montar(IReadOnlyList<Demanda> demandas, IEnumerable<Sessao> sessoesLidas, bool mostrarArquivadas, bool mostrarAntigas, TimeProvider relogio, IReadOnlyList<SessaoExcluida>? excluidas = null)
+    public static Visao Montar(IReadOnlyList<Demanda> demandas, IEnumerable<Sessao> sessoesLidas, bool mostrarArquivadas, bool mostrarAntigas, TimeProvider relogio, IReadOnlyList<SessaoExcluida>? excluidas = null, IReadOnlySet<string>? abertas = null)
     {
+        abertas ??= new HashSet<string>();
         var excluidasSet = new HashSet<(Agente, string)>((excluidas ?? []).Select(e => ChaveSessao.De(e.Agente, e.SessionId)));
 
         var lidas = new Dictionary<(Agente, string), Sessao>();
@@ -59,7 +55,7 @@ public static class VisaoAgrupada
                 foreach (var s in r.Sessoes)
                     registradas.Add(ChaveSessao.De(s.Agente, s.SessionId));
 
-        var naoRegistradas = RegrasExibicao.Montar(lidas.Where(p => !registradas.Contains(p.Key)).Select(p => p.Value), mostrarAntigas, relogio);
+        var naoRegistradas = RegrasExibicao.Montar(lidas.Where(p => !registradas.Contains(p.Key)).Select(p => p.Value), mostrarAntigas, relogio, abertas);
 
         var itens = new List<DemandaNaVisao>();
         var sessoes = EntradaSessoes.Vazia with { NaoRegistradas = naoRegistradas };
@@ -67,37 +63,29 @@ public static class VisaoAgrupada
         {
             if (RegrasDemanda.EhImplicita(d.Id))
             {
-                sessoes = MontarSessoes(d, lidas, excluidasSet, naoRegistradas, relogio);
+                sessoes = MontarSessoes(d, lidas, excluidasSet, naoRegistradas, relogio, abertas);
                 continue;
             }
             if (d.Arquivada && !mostrarArquivadas) continue;
-            itens.Add(MontarDemanda(d, lidas, excluidasSet, relogio));
+            itens.Add(MontarDemanda(d, lidas, excluidasSet, relogio, abertas));
         }
-        var ordenadas = Ordenar(itens);
-
-        // O cabeçalho conta as sessões dos trabalhos listados e as de "Sessões"; "sem status" não entra.
-        var paraResumo = ordenadas.SelectMany(d => d.Cards).SelectMany(c => c.Sessoes).Concat(sessoes.Registradas).Where(s => s.Lida is not null).Select(s => new SessaoExibida(s.Lida!, s.Status, s.Tempo)).Concat(naoRegistradas);
-
-        return new Visao(ordenadas, sessoes, RegrasExibicao.Resumo(paraResumo));
+        return new Visao(Ordenar(itens), sessoes);
     }
 
-    private static EntradaSessoes MontarSessoes(Demanda d, Dictionary<(Agente, string), Sessao> lidas, HashSet<(Agente, string)> excluidas, IReadOnlyList<SessaoExibida> naoRegistradas, TimeProvider relogio)
+    private static EntradaSessoes MontarSessoes(Demanda d, Dictionary<(Agente, string), Sessao> lidas, HashSet<(Agente, string)> excluidas, IReadOnlyList<SessaoExibida> naoRegistradas, TimeProvider relogio, IReadOnlySet<string> abertas)
     {
-        var cards = MontarCards(d, lidas, excluidas, relogio);
+        var cards = MontarCards(d, lidas, excluidas, relogio, abertas);
         var registradas = cards.SelectMany(c => c.Sessoes).ToList();
         registradas.Sort((a, b) => RegrasExibicao.ComparaSessoes(Chave(a), Chave(b)));
         var lancamentos = cards.SelectMany(c => c.Lancamentos.Select(l => new LancamentoEmSessoes(c.Pasta, l))).OrderByDescending(x => x.Lancamento.Lancamento.CriadoEm).ThenBy(x => x.Lancamento.Lancamento.Id, StringComparer.Ordinal).ToList();
         return new EntradaSessoes(registradas, lancamentos, naoRegistradas);
     }
 
-    private static DemandaNaVisao MontarDemanda(Demanda d, Dictionary<(Agente, string), Sessao> lidas, HashSet<(Agente, string)> excluidas, TimeProvider relogio)
+    private static DemandaNaVisao MontarDemanda(Demanda d, Dictionary<(Agente, string), Sessao> lidas, HashSet<(Agente, string)> excluidas, TimeProvider relogio, IReadOnlySet<string> abertas)
     {
-        var cards = MontarCards(d, lidas, excluidas, relogio);
-
-        var todas = cards.SelectMany(c => c.Sessoes).ToList();
-        var comStatus = todas.Where(s => s.Status != StatusExibido.SemStatus).ToList();
-        StatusExibido? urgente = comStatus.Count == 0 ? null : comStatus.Min(s => s.Status);
-        return new DemandaNaVisao(d, cards, cards.Count, todas.Count, urgente, TextoResumo(cards.Count, todas.Count));
+        var cards = MontarCards(d, lidas, excluidas, relogio, abertas);
+        var sessoes = cards.Sum(c => c.Sessoes.Count);
+        return new DemandaNaVisao(d, cards, cards.Count, sessoes, TextoResumo(cards.Count, sessoes));
     }
 
     public static string TextoResumo(int repositorios, int sessoes)
@@ -107,7 +95,7 @@ public static class VisaoAgrupada
         return $"{r}, {s}";
     }
 
-    private static List<CardNaVisao> MontarCards(Demanda d, Dictionary<(Agente, string), Sessao> lidas, HashSet<(Agente, string)> excluidas, TimeProvider relogio)
+    private static List<CardNaVisao> MontarCards(Demanda d, Dictionary<(Agente, string), Sessao> lidas, HashSet<(Agente, string)> excluidas, TimeProvider relogio, IReadOnlySet<string> abertas)
     {
         var cards = new List<CardNaVisao>();
         foreach (var repo in d.Repositorios)
@@ -115,34 +103,28 @@ public static class VisaoAgrupada
             var sessoes = new List<SessaoNaVisao>();
             foreach (var r in repo.Sessoes)
             {
-                if (excluidas.Contains(ChaveSessao.De(r.Agente, r.SessionId))) continue;
-                if (lidas.TryGetValue(ChaveSessao.De(r.Agente, r.SessionId), out var lida))
-                    sessoes.Add(new SessaoNaVisao(r, lida, RegrasExibicao.StatusExibido(lida, relogio), RegrasExibicao.TempoDecorrido(RegrasExibicao.Idade(lida, relogio))));
-                else
-                    sessoes.Add(new SessaoNaVisao(r, null, StatusExibido.SemStatus, ""));
+                var chave = ChaveSessao.De(r.Agente, r.SessionId);
+                if (excluidas.Contains(chave)) continue;
+                sessoes.Add(new SessaoNaVisao(r, lidas.GetValueOrDefault(chave), abertas.Contains(r.SessionId), RegrasExibicao.TempoDecorrido(RegrasExibicao.Idade(r.CriadaEm, relogio))));
             }
             sessoes.Sort((a, b) => RegrasExibicao.ComparaSessoes(Chave(a), Chave(b)));
-            cards.Add(new CardNaVisao(repo.Pasta, sessoes, MontarLancamentos(d, repo, relogio)));
+            cards.Add(new CardNaVisao(repo.Pasta, sessoes, MontarLancamentos(d, repo, relogio, abertas)));
         }
         return cards;
     }
 
-    private static List<LancamentoNaVisao> MontarLancamentos(Demanda d, RepositorioCadastrado repo, TimeProvider relogio)
+    private static List<LancamentoNaVisao> MontarLancamentos(Demanda d, RepositorioCadastrado repo, TimeProvider relogio, IReadOnlySet<string> abertas)
     {
         var agora = relogio.GetUtcNow();
-        return repo.Lancamentos.Where(l => RegrasDemanda.LancamentoValido(d, l, agora)).OrderByDescending(l => l.CriadoEm).ThenBy(l => l.Id, StringComparer.Ordinal).Select(l => new LancamentoNaVisao(l, RegrasExibicao.TempoDecorrido(agora - l.CriadoEm < TimeSpan.Zero ? TimeSpan.Zero : agora - l.CriadoEm))).ToList();
+        return repo.Lancamentos.Where(l => RegrasDemanda.LancamentoValido(d, l, agora)).OrderByDescending(l => l.CriadoEm).ThenBy(l => l.Id, StringComparer.Ordinal).Select(l => new LancamentoNaVisao(l, RegrasExibicao.TempoDecorrido(RegrasExibicao.Idade(l.CriadoEm, relogio)), abertas.Contains(l.Id))).ToList();
     }
 
-    private static (StatusExibido, DateTimeOffset, string) Chave(SessaoNaVisao s) => (s.Status, s.Lida?.Atualizado ?? s.Registrada.CriadaEm, s.Registrada.SessionId);
+    private static (DateTimeOffset, string) Chave(SessaoNaVisao s) => (s.Registrada.CriadaEm, s.Registrada.SessionId);
 
     private static List<DemandaNaVisao> Ordenar(List<DemandaNaVisao> itens)
     {
-        return itens.Select((d, i) => (d, i)).OrderBy(x => x.d.Demanda.Arquivada).ThenBy(x => x.d.MaisUrgente is null).ThenBy(x => x.d.MaisUrgente ?? StatusExibido.SemStatus).ThenByDescending(x => Atualizacao(x.d) ?? DateTimeOffset.MinValue).ThenBy(x => x.i).Select(x => x.d).ToList();
+        return itens.Select((d, i) => (d, i)).OrderBy(x => x.d.Demanda.Arquivada).ThenByDescending(x => MaisRecente(x.d)).ThenBy(x => x.i).Select(x => x.d).ToList();
     }
 
-    private static DateTimeOffset? Atualizacao(DemandaNaVisao d)
-    {
-        var datas = d.Cards.SelectMany(c => c.Sessoes).Where(s => s.Lida is not null).Select(s => s.Lida!.Atualizado).ToList();
-        return datas.Count == 0 ? null : datas.Max();
-    }
+    private static DateTimeOffset MaisRecente(DemandaNaVisao d) => d.Cards.SelectMany(c => c.Sessoes).Select(s => s.Registrada.CriadaEm).DefaultIfEmpty(DateTimeOffset.MinValue).Max();
 }

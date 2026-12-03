@@ -18,7 +18,7 @@ public class VincularSessaoViewModelTests
         dados.CriarDemanda("B", "Com o repositório", null, Fabrica.Agora);
         new RepositorioService(dados).Vincular("B", "Estoque");
         new RepositorioService(dados).Vincular("B", "Faturamento");
-        var pedido = PedidoVinculo.Criar(new Sessao(Agente.Claude, DadosPainelTests.Id1, Cwd, StatusGravado.Ativa, Fabrica.Agora)).Valor!;
+        var pedido = PedidoVinculo.Criar(new Sessao(Agente.Claude, DadosPainelTests.Id1, Cwd, Fabrica.Agora)).Valor!;
         var servico = new VincularSessaoService(dados);
         var vm = new VincularSessaoViewModel(servico, new RelogioFalso(Fabrica.Agora), pedido, Cwd, "descrição", servico.Opcoes(Cwd));
         var concluiu = false;

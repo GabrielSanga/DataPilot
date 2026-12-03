@@ -3,7 +3,7 @@
     Gera uma pasta de exemplo com arquivos de status para testar o painel sem o container.
 
 .DESCRIPTION
-    As datas sao relativas a hora atual, entao as cores e a ordem esperadas sempre valem logo apos a geracao.
+    As datas sao relativas a hora atual, entao a ordem e os tempos esperados sempre valem logo apos a geracao.
     Mistura arquivos validos, invalidos e antigos. Roteiro de conferencia no README.md.
 
 .EXAMPLE
@@ -44,71 +44,62 @@ function Gravar-DadosVarias([string]$conteudo) {
     [System.IO.File]::WriteAllText($DadosVarias, $conteudo, $utf8)
 }
 
-function Sessao([string]$id, [string]$agente, [string]$cwd, [string]$status, [TimeSpan]$idade) {
-    $obj = [ordered]@{
-        agente     = $agente
-        session_id = $id
-        cwd        = $cwd
-        status     = $status
-        evento     = 'Exemplo'
-        atualizado = ($agora - $idade).ToString('o')
-    }
-    # Marcador de inicio da sessao, criado antes do status, como faz o hook do container.
-    Gravar "$id.criado" ''
-    Gravar "$id.json" ($obj | ConvertTo-Json -Compress)
+function Sessao([string]$id, [string]$agente, [string]$cwd, [TimeSpan]$idade) {
+    Gravar "$id.json" (([ordered]@{ agente = $agente; session_id = $id; cwd = $cwd }) | ConvertTo-Json -Compress)
+    # A data de inicio da sessao e a de criacao do arquivo, que o hook do container cria uma vez so.
+    [System.IO.File]::SetCreationTimeUtc((Join-Path $Pasta "$id.json"), ($agora - $idade).UtcDateTime)
 }
 
-# Validos, na ordem esperada: atencao, aguardando (mais recente primeiro), executando, ativa, inativa, encerrada.
-Sessao 'ex-atencao'      'codex'  '/workspace/Faturamento'      'atencao'    ([TimeSpan]::FromMinutes(2))
-Sessao 'ex-aguardando-1' 'claude' '/workspace/Estoque'          'aguardando' ([TimeSpan]::FromHours(1))
-Sessao 'ex-aguardando-2' 'claude' '/workspace/Compras/'        'aguardando' ([TimeSpan]::FromHours(3))
-Sessao 'ex-executando-1' 'claude' '/workspace/Portal'           'executando' ([TimeSpan]::FromMinutes(1))
-Sessao 'ex-executando-2' 'codex'  '/workspace/Relatorios'       'executando' ([TimeSpan]::FromMinutes(5))
-Sessao 'ex-ativa'        'claude' '/workspace/Novo'             'ativa'      ([TimeSpan]::FromMinutes(1))
-Sessao 'ex-inativa-exec' 'claude' '/workspace/Parado'           'executando' ([TimeSpan]::FromMinutes(20))
-Sessao 'ex-inativa-codex' 'codex' '/workspace/AbaFechada'       'aguardando' ([TimeSpan]::FromHours(9))
-Sessao 'ex-encerrada'    'claude' '/workspace/Antigo'           'encerrada'  ([TimeSpan]::FromDays(1))
+# Validos, na ordem esperada: do inicio mais recente para o mais antigo.
+Sessao 'ex-agora'        'claude' '/workspace/Portal'           ([TimeSpan]::FromSeconds(10))
+Sessao 'ex-2-min'        'codex'  '/workspace/Faturamento'      ([TimeSpan]::FromMinutes(2))
+Sessao 'ex-5-min'        'codex'  '/workspace/Relatorios'       ([TimeSpan]::FromMinutes(5))
+Sessao 'ex-1-h'          'claude' '/workspace/Estoque'          ([TimeSpan]::FromHours(1))
+Sessao 'ex-3-h'          'claude' '/workspace/Compras/'        ([TimeSpan]::FromHours(3))
+Sessao 'ex-1-d'          'claude' '/workspace/Antigo'           ([TimeSpan]::FromDays(1))
+
+# Arquivo do hook antigo, com status e data: continua aceito, e os campos a mais sao ignorados.
+Gravar 'ex-formato-antigo.json' (([ordered]@{
+    agente = 'codex'; session_id = 'ex-formato-antigo'; cwd = '/workspace/Legado'; status = 'aguardando'
+    evento = 'Stop'; atualizado = $agora.ToString('o')
+}) | ConvertTo-Json -Compress)
+[System.IO.File]::SetCreationTimeUtc((Join-Path $Pasta 'ex-formato-antigo.json'), $agora.AddMinutes(-20).UtcDateTime)
 
 # Texto problematico, mas valido: cwd com mais de 260 caracteres e com quebras de linha.
-Sessao 'ex-cwd-longo'    'claude' ('/workspace/' + ('PastaMuitoLonga/' * 25) + 'Final') 'aguardando' ([TimeSpan]::FromMinutes(30))
-Sessao 'ex-cwd-controle' 'codex'  "/workspace`r`nLinhaDois`tTab"        'executando' ([TimeSpan]::FromMinutes(8))
+Sessao 'ex-cwd-longo'    'claude' ('/workspace/' + ('PastaMuitoLonga/' * 25) + 'Final') ([TimeSpan]::FromMinutes(30))
+Sessao 'ex-cwd-controle' 'codex'  "/workspace`r`nLinhaDois`tTab"        ([TimeSpan]::FromMinutes(8))
 
 # Antigos: ocultos por padrao (aparecem com "Mostrar antigas").
-Sessao 'ex-antiga-encerrada' 'claude' '/workspace/UmaSemana' 'encerrada'  ([TimeSpan]::FromDays(7))
-Sessao 'ex-antiga-inativa'   'codex'  '/workspace/QuatroDias' 'executando' ([TimeSpan]::FromDays(4))
+Sessao 'ex-antiga-7-d' 'claude' '/workspace/UmaSemana'  ([TimeSpan]::FromDays(7))
+Sessao 'ex-antiga-4-d' 'codex'  '/workspace/QuatroDias' ([TimeSpan]::FromDays(4))
 
 # Invalidos: nao devem aparecer nunca.
 Gravar 'ex-json-ruim.json' 'isto nao e json'
-Sessao 'ex-status-ruim' 'claude' '/workspace/X' 'dormindo' ([TimeSpan]::FromMinutes(1))
-Gravar 'ex-id-diferente.json' (([ordered]@{
-    agente = 'claude'; session_id = 'outro-id'; cwd = '/workspace/X'; status = 'executando'
-    evento = 'Exemplo'; atualizado = $agora.ToString('o')
-}) | ConvertTo-Json -Compress)
-Gravar 'ex-sem-fuso.json' '{"agente":"claude","session_id":"ex-sem-fuso","cwd":"/workspace/X","status":"ativa","atualizado":"2026-01-01T10:00:00"}'
-Gravar 'ex-grande.json' ('{"agente":"claude","session_id":"ex-grande","cwd":"/workspace/X","status":"ativa","atualizado":"' +
-    $agora.ToString('o') + '","enchimento":"' + ('x' * 20000) + '"}')
-Gravar 'ex-temporario.123.tmp' '{"agente":"claude","session_id":"ex-temporario","cwd":"/workspace/X","status":"ativa","atualizado":"' + $agora.ToString('o') + '"}'
+Gravar 'ex-sem-cwd.json' '{"agente":"claude","session_id":"ex-sem-cwd"}'
+Gravar 'ex-id-diferente.json' '{"agente":"claude","session_id":"outro-id","cwd":"/workspace/X"}'
+Gravar 'ex-grande.json' ('{"agente":"claude","session_id":"ex-grande","cwd":"/workspace/X","enchimento":"' + ('x' * 20000) + '"}')
+Gravar 'ex-temporario.123.tmp' '{"agente":"claude","session_id":"ex-temporario","cwd":"/workspace/X"}'
 
 # Sessoes com identificador GUID, para o arquivo de dados de exemplo (Etapa 3):
-#  - 0b6f1c2e... registrada em Faturamento, encerrada, com cwd divergente: "Retomar" abre sem confirmacao em Faturamento;
-#  - 11111111... registrada em Estoque, ativa: "Retomar" pede confirmacao;
+#  - 0b6f1c2e... registrada em Faturamento, com cwd divergente: "Retomar" abre sem confirmacao em Faturamento;
+#  - 11111111... registrada em Estoque;
 #  - 22222222... NAO registrada (como a sessao criada por /clear): sem "Retomar".
-Sessao '0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10' 'claude' '/home/node' 'encerrada' ([TimeSpan]::FromHours(2))
-Sessao '11111111-2222-3333-4444-555555555555' 'claude' '/workspace/Estoque' 'ativa' ([TimeSpan]::FromMinutes(1))
-Sessao '22222222-3333-4444-5555-666666666666' 'claude' '/workspace/Estoque' 'ativa' ([TimeSpan]::FromMinutes(1))
+Sessao '0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10' 'claude' '/home/node'         ([TimeSpan]::FromHours(2))
+Sessao '11111111-2222-3333-4444-555555555555' 'claude' '/workspace/Estoque' ([TimeSpan]::FromMinutes(1))
+Sessao '22222222-3333-4444-5555-666666666666' 'claude' '/workspace/Estoque' ([TimeSpan]::FromMinutes(1))
 
-# Sessoes do arquivo de varias demandas (Etapa 4a). A 66666666... fica sem arquivo de status de proposito ("sem status").
-Sessao '33333333-4444-5555-6666-777777777777' 'claude' '/workspace/Faturamento' 'atencao'    ([TimeSpan]::FromMinutes(3))
-Sessao '55555555-6666-7777-8888-999999999999' 'claude' '/workspace/Estoque'     'executando' ([TimeSpan]::FromMinutes(1))
-Sessao '77777777-8888-9999-aaaa-bbbbbbbbbbbb' 'claude' '/workspace/Faturamento' 'aguardando' ([TimeSpan]::FromHours(2))
-Sessao '88888888-9999-aaaa-bbbb-cccccccccccc' 'claude' '/workspace/Compras'     'encerrada'  ([TimeSpan]::FromDays(5))
+# Sessoes do arquivo de varias demandas (Etapa 4a). A 66666666... fica sem arquivo de status de proposito.
+Sessao '33333333-4444-5555-6666-777777777777' 'claude' '/workspace/Faturamento' ([TimeSpan]::FromMinutes(3))
+Sessao '55555555-6666-7777-8888-999999999999' 'claude' '/workspace/Estoque'     ([TimeSpan]::FromMinutes(1))
+Sessao '77777777-8888-9999-aaaa-bbbbbbbbbbbb' 'claude' '/workspace/Faturamento' ([TimeSpan]::FromHours(2))
+Sessao '88888888-9999-aaaa-bbbb-cccccccccccc' 'claude' '/workspace/Compras'     ([TimeSpan]::FromDays(5))
 
-# Sessao do Codex NAO vinculada, com GUID (Etapa 4b): aparece como sugestao nos cards Faturamento de CHG-142, CHG-150 e Sem demanda
-# (do arquivo de varias demandas) e em "Nao vinculadas" com a acao "Vincular". Status ativa, para nao mudar o resumo do cabecalho.
-Sessao '99999999-aaaa-bbbb-cccc-dddddddddddd' 'codex' '/workspace/Faturamento' 'ativa' ([TimeSpan]::FromMinutes(2))
+# Sessao do Codex NAO vinculada, com GUID (Etapa 4b): aparece em "Sessoes" com a acao "Vincular a um trabalho".
+Sessao '99999999-aaaa-bbbb-cccc-dddddddddddd' 'codex' '/workspace/Faturamento' ([TimeSpan]::FromMinutes(2))
 
 # Arquivo de dados de exemplo (fora da pasta de status, que so le arquivos .json de sessao).
 $criada = $agora.AddDays(-1).ToString('o')
+$recente = $agora.AddHours(-2).ToString('o')
 Gravar-Dados @"
 {
   "demandas": [
@@ -139,8 +130,8 @@ Gravar-Dados @"
 
 # Arquivo de dados com varias demandas (Etapa 4a), para ver a tela agrupada:
 #  - sem-demanda: as sessoes da Etapa 3 (aparece sempre que tem repositorios);
-#  - CHG-142: Faturamento (precisa de atencao) e Estoque (executando + uma sessao sem status);
-#  - CHG-150: a MESMA pasta Faturamento, com a propria sessao (aguardando);
+#  - CHG-142: Faturamento e Estoque (com uma sessao sem arquivo de status);
+#  - CHG-150: a MESMA pasta Faturamento, com a propria sessao, iniciada ha 2 horas (por isso vem antes de CHG-142);
 #  - CHG-099: arquivada (so aparece com "Mostrar arquivadas");
 #  - CHG-200: demanda sem repositorios.
 $variasJson = @"
@@ -201,7 +192,7 @@ $variasJson = @"
           "nome": "Faturamento",
           "pasta": "Faturamento",
           "sessoes": [
-            { "agente": "claude", "execucao": "container", "sessionId": "77777777-8888-9999-aaaa-bbbbbbbbbbbb", "criadaEm": "$criada" }
+            { "agente": "claude", "execucao": "container", "sessionId": "77777777-8888-9999-aaaa-bbbbbbbbbbbb", "criadaEm": "$recente" }
           ]
         }
       ]

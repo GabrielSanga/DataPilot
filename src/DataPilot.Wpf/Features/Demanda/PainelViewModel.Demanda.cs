@@ -31,7 +31,7 @@ public sealed partial class PainelViewModel
     internal void ArquivarDemanda(DemandaItem item)
     {
         if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
-        if (item.TemSessaoEmAndamento && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem sessões em andamento.", "Arquivar"))
+        if (item.TerminalAberto && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem terminal aberto.", "Arquivar"))
             return;
         Concluir(ServicoDeDemanda.Arquivar(demanda.Id));
     }

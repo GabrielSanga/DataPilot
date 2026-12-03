@@ -15,7 +15,7 @@ public sealed class LeitorPasta
     private const int MaximoArquivos = 500;
 
     private readonly string _pasta;
-    private readonly Dictionary<string, (DateTime Modificado, DateTime? Criado, long Tamanho, Sessao? Sessao)> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (DateTime Modificado, DateTime Criado, long Tamanho, Sessao? Sessao)> _cache = new(StringComparer.OrdinalIgnoreCase);
 
     public LeitorPasta(string pasta) => _pasta = pasta;
 
@@ -82,15 +82,13 @@ public sealed class LeitorPasta
             arq.Refresh();
             if (!arq.Exists || (arq.Attributes & FileAttributes.ReparsePoint) != 0) return null;
             var modificado = arq.LastWriteTimeUtc;
-            var criado = DataDeInicio(arq);
+            var criado = arq.CreationTimeUtc;
             var tamanho = arq.Length;
             if (_cache.TryGetValue(arq.Name, out var c) && c.Modificado == modificado && c.Criado == criado && c.Tamanho == tamanho)
                 return c.Sessao;
 
-            var sessao = LerEValidar(arq);
             // A data de criação vem do sistema de arquivos; o conteúdo do arquivo não a define.
-            if (sessao is not null && criado is { } inicio)
-                sessao = sessao with { ArquivoCriadoEm = new DateTimeOffset(inicio, TimeSpan.Zero) };
+            var sessao = LerEValidar(arq, new DateTimeOffset(criado, TimeSpan.Zero));
             _cache[arq.Name] = (modificado, criado, tamanho, sessao);
             return sessao;
         }
@@ -101,18 +99,12 @@ public sealed class LeitorPasta
         }
     }
 
-    private static DateTime? DataDeInicio(FileInfo arq)
-    {
-        var marcador = new FileInfo(Path.ChangeExtension(arq.FullName, ".criado"));
-        return marcador.Exists && (marcador.Attributes & FileAttributes.ReparsePoint) == 0 ? marcador.CreationTimeUtc : null;
-    }
-
-    private static Sessao? LerEValidar(FileInfo arq)
+    private static Sessao? LerEValidar(FileInfo arq, DateTimeOffset criadoEm)
     {
         var texto = LeituraSegura.LerTexto(arq.FullName, TamanhoMaximoArquivo);
         if (texto is null) return null;
 
         var nome = Path.GetFileNameWithoutExtension(arq.Name);
-        return ValidadorStatus.TentarLer(texto, nome, out var sessao) ? sessao : null;
+        return ValidadorStatus.TentarLer(texto, nome, criadoEm, out var sessao) ? sessao : null;
     }
 }

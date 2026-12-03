@@ -76,7 +76,7 @@ public class AbrirSessaoDemandaTests
         using var _ = pasta;
         Assert.True(abertura.NovaEmSessoes("Faturamento", Agente.Claude, null).Ok);
         dados.CriarDemanda("C", "Meu trabalho", null, Fabrica.Agora);
-        var pedido = PedidoVinculo.Criar(new Sessao(Agente.Claude, IdFixo, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
+        var pedido = PedidoVinculo.Criar(new Sessao(Agente.Claude, IdFixo, "/workspace/Faturamento", Fabrica.Agora)).Valor!;
         Assert.True(new VincularSessaoService(dados).Vincular(pedido, "C", "Faturamento", null, Fabrica.Agora).Ok);
 
         var sessao = dados.Carregar().Demandas.Single(d => d.Id == "C").Repositorios.Single().Sessoes.Single();

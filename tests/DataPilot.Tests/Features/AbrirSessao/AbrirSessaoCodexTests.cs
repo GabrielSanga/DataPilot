@@ -40,6 +40,15 @@ public class AbrirSessaoCodexTests
     }
 
     [Fact]
+    public void Aba_do_codex_novo_nasce_com_o_id_do_lancamento()
+    {
+        var (abertura, _, disparador, pasta) = Novo();
+        using var _1 = pasta;
+        Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null).Ok);
+        Assert.Equal(IdFixo, Assert.Single(disparador.Comandos).SessaoId);
+    }
+
+    [Fact]
     public void Falha_ao_iniciar_o_terminal_desfaz_o_lancamento()
     {
         var (abertura, dados, disparador, pasta) = Novo();

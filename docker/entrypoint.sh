@@ -5,6 +5,6 @@ modelo=/opt/painel/codex-hooks.json
 destino=/home/node/.codex/hooks.json
 
 cmp -s "$modelo" "$destino" || install -m 0644 "$modelo" "$destino" ||
-    echo "Aviso: nao foi possivel gravar $destino; o status do Codex nao sera registrado." >&2
+    echo "Aviso: nao foi possivel gravar $destino; o inicio das sessoes do Codex nao sera registrado." >&2
 
 exec "$@"

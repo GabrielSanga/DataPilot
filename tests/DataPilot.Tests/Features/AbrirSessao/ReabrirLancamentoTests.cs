@@ -38,6 +38,7 @@ public class ReabrirLancamentoTests
         Assert.Equal(esperado.Executavel, comando.Executavel);
         Assert.Equal(esperado.Argumentos, comando.Argumentos);
         Assert.DoesNotContain("--sessao", comando.Argumentos);
+        Assert.Equal(L1, comando.SessaoId);
     }
 
     [Fact]
@@ -77,7 +78,7 @@ public class ReabrirLancamentoTests
         var antes = ApoioVinculoAutomatico.Codex(ApoioVinculoAutomatico.S2, Clique.AddMinutes(10));
         var nova = ApoioVinculoAutomatico.Codex(ApoioVinculoAutomatico.S1, Depois.AddMinutes(1));
         relogio.Agora = Depois.AddMinutes(2);
-        Assert.Equal(1, VinculoAutomatico.Aplicar(dados, dados.Carregar(), [antes, nova], relogio));
+        Assert.Single(VinculoAutomatico.Aplicar(dados, dados.Carregar(), [antes, nova], relogio));
 
         var sessao = Assert.Single(Repo(dados).Sessoes);
         Assert.Equal(ApoioVinculoAutomatico.S1, sessao.SessionId);

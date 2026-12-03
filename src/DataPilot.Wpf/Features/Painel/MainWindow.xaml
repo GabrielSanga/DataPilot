@@ -44,11 +44,11 @@
                     <ColumnDefinition Width="40"/>
                     <ColumnDefinition Width="40"/>
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Style="{StaticResource FaixaSinal}"/>
-                <Ellipse Grid.Column="1" Style="{StaticResource PontoStatus}" HorizontalAlignment="Center" AutomationProperties.Name="{Binding StatusTexto}"/>
+                <Ellipse Grid.Column="1" Style="{StaticResource PontoTerminal}" HorizontalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding Agente}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="4,6,8,6">
                     <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource TextoTerminalAberto}"/>
                         <TextBlock Text="{Binding Pasta}" Style="{StaticResource TextoInstrumento}" FontWeight="SemiBold" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" Visibility="{Binding EmSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
                         <TextBlock Text="{Binding Rotulo}" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
@@ -90,8 +90,10 @@
                     <ColumnDefinition Width="40"/>
                     <ColumnDefinition Width="40"/>
                 </Grid.ColumnDefinitions>
+                <Ellipse Grid.Column="1" Style="{StaticResource PontoTerminal}" HorizontalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding Agente}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,8,0">
+                    <TextBlock Style="{StaticResource TextoTerminalAberto}"/>
                     <TextBlock Text="{Binding Pasta}" Style="{StaticResource TextoInstrumento}" FontWeight="SemiBold" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" Visibility="{Binding EmSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
                     <TextBlock Text="{Binding Rotulo}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
                     <TextBlock Text="aguardando a primeira mensagem" Style="{StaticResource TextoSecundario}" FontStyle="Italic"/>
@@ -218,13 +220,12 @@
                     <Button Grid.Column="2" Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" VerticalAlignment="Center" Margin="0,0,4,0" AutomationProperties.Name="Mais ações do trabalho" ToolTip="Mais ações" Visibility="{Binding PodeDeletar, Converter={StaticResource BoolParaVisibilidade}}">
                         <TextBlock Style="{StaticResource Icone}" Text="&#xE712;"/>
                     </Button>
-                    <Border Grid.Column="0" Style="{StaticResource FaixaSinal}"/>
                     <StackPanel Grid.Column="1" Margin="12,8,10,9">
                         <TextBlock Text="{Binding Titulo}" Style="{StaticResource TextoInstrumento}" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="{Binding Resumo}" Style="{StaticResource TextoMeta}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding TemDestaque, Converter={StaticResource BoolParaVisibilidade}}">
-                            <Ellipse Style="{StaticResource PontoStatus}" Margin="0,1,6,0"/>
-                            <TextBlock Text="{Binding DestaqueTexto}" Style="{StaticResource TextoStatus}" FontSize="{StaticResource TamSecundario}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding TerminalAberto, Converter={StaticResource BoolParaVisibilidade}}">
+                            <Ellipse Style="{StaticResource PontoTerminal}" Margin="0,1,6,0"/>
+                            <TextBlock Text="terminal aberto" Style="{StaticResource TextoMeta}"/>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -254,39 +255,6 @@
                 <Button Style="{StaticResource BotaoDiscreto}" Click="Inicio_Click" VerticalAlignment="Center" AutomationProperties.Name="DataPilot, ir para o início" ToolTip="Início">
                     <TextBlock Text="DataPilot" Style="{StaticResource TextoInstrumento}" FontSize="19" FontWeight="SemiBold"/>
                 </Button>
-                <TextBlock Text="{Binding ContagemAtencao}" FontWeight="SemiBold" Margin="26,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextoAtencao}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Style.Triggers>
-                                <Trigger Property="Text" Value="">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-                <TextBlock Text="{Binding ContagemAguardando}" FontWeight="SemiBold" Margin="22,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextoAguardando}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Style.Triggers>
-                                <Trigger Property="Text" Value="">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
-                <TextBlock Text="{Binding ContagemExecutando}" Margin="22,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource SinalExecutando}">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Style.Triggers>
-                                <Trigger Property="Text" Value="">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
             </StackPanel>
             </Grid>
         </Border>

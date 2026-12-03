@@ -234,7 +234,7 @@ public class DadosPainelTests
         Assert.Equal([Id1], dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes.Select(s => s.SessionId));
     }
 
-    private static PedidoVinculo Pedido(string id) => PedidoVinculo.Criar(new Sessao(Agente.Claude, id, "/workspace/Faturamento", StatusGravado.Ativa, Fabrica.Agora)).Valor!;
+    private static PedidoVinculo Pedido(string id) => PedidoVinculo.Criar(new Sessao(Agente.Claude, id, "/workspace/Faturamento", Fabrica.Agora)).Valor!;
 
     // ---------- Arquivo ilegível e gravação segura ----------
 

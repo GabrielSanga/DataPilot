@@ -14,6 +14,7 @@ public sealed partial class LancamentoItem : ObservableObject
     [ObservableProperty] private string _pasta = "";
     [ObservableProperty] private bool _emSessoes;
     [ObservableProperty] private string _tempo = "";
+    [ObservableProperty] private bool _terminalAberto;
 
     public IRelayCommand AbrirCommand { get; }
     public IRelayCommand CancelarCommand { get; }
@@ -36,5 +37,6 @@ public sealed partial class LancamentoItem : ObservableObject
         Pasta = TextoExibicao.NomePasta(pasta);
         EmSessoes = emSessoes;
         Tempo = v.Tempo.Length == 0 ? "—" : v.Tempo;
+        TerminalAberto = v.TerminalAberto;
     }
 }

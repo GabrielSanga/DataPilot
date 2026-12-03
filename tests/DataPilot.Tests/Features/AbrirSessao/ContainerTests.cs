@@ -154,7 +154,7 @@ public class AberturaContainerTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        var pedido = PedidoVinculo.Criar(Fabrica.Sessao(StatusGravado.Encerrada, TimeSpan.Zero, Id)).Valor!;
+        var pedido = PedidoVinculo.Criar(Fabrica.Sessao(TimeSpan.Zero, Id)).Valor!;
 
         Assert.True(abertura.RetomarNaoRegistrada(pedido, "Faturamento").Ok);
 

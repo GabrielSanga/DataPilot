@@ -12,15 +12,11 @@ public sealed record VinculoPorLancamento(PedidoVinculo Pedido, string DemandaId
 
 public static class VinculoAutomatico
 {
-    public static int Aplicar(ArquivoDeDados dados, EstadoDados estado, IReadOnlyList<Sessao> sessoes, TimeProvider relogio)
+    public static IReadOnlyList<VinculoPorLancamento> Aplicar(ArquivoDeDados dados, EstadoDados estado, IReadOnlyList<Sessao> sessoes, TimeProvider relogio)
     {
-        if (!estado.Disponivel) return 0;
-        var gravados = 0;
+        if (!estado.Disponivel) return [];
         // Erro de leitura ou gravação já volta como falha, que é ignorada: a próxima leitura tenta de novo.
-        foreach (var v in Calcular(estado.Demandas, sessoes, relogio.GetUtcNow(), estado.Excluidas))
-            if (VincularPorLancamento(dados, v.Pedido, v.DemandaId, v.Pasta, v.Lancamento.Id, relogio.GetUtcNow()).Ok)
-                gravados++;
-        return gravados;
+        return Calcular(estado.Demandas, sessoes, relogio.GetUtcNow(), estado.Excluidas).Where(v => VincularPorLancamento(dados, v.Pedido, v.DemandaId, v.Pasta, v.Lancamento.Id, relogio.GetUtcNow()).Ok).ToList();
     }
 
     public static Resultado VincularPorLancamento(ArquivoDeDados arquivo, PedidoVinculo pedido, string demandaId, string pasta, string lancamentoId, DateTimeOffset vinculadaEm)
@@ -66,7 +62,7 @@ public static class VinculoAutomatico
 
         var excluidasSet = new HashSet<(Agente, string)>((excluidas ?? []).Select(e => ChaveSessao.De(e.Agente, e.SessionId)));
 
-        var candidatas = sessoes.Where(s => s.ArquivoCriadoEm is not null && !registradas.Contains(ChaveSessao.De(s.Agente, s.SessionId))).Where(s => !excluidasSet.Contains(ChaveSessao.De(s.Agente, s.SessionId))).OrderBy(s => s.ArquivoCriadoEm).ThenBy(s => s.SessionId, StringComparer.Ordinal);
+        var candidatas = sessoes.Where(s => !registradas.Contains(ChaveSessao.De(s.Agente, s.SessionId))).Where(s => !excluidasSet.Contains(ChaveSessao.De(s.Agente, s.SessionId))).OrderBy(s => s.ArquivoCriadoEm).ThenBy(s => s.SessionId, StringComparer.Ordinal);
 
         var resultado = new List<VinculoPorLancamento>();
         foreach (var sessao in candidatas)
