@@ -45,6 +45,12 @@ public partial class TerminalView : UserControl
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
+        if (e.Key == Key.Tab && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift)
+        {
+            e.Handled = true;
+            if (_terminal?.Estado == EstadoTerminal.EmExecucao) ((ITerminalConnection)_termo!).WriteInput(Keyboard.Modifiers == ModifierKeys.Shift ? "\x1b[Z" : "\t");
+            return;
+        }
         if (Keyboard.Modifiers != ModifierKeys.Control || e.Key is not (Key.C or Key.V)) return;
         try
         {
