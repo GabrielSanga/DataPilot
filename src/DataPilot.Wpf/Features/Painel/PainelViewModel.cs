@@ -32,6 +32,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private DemandaItem? _demandaSelecionada;
     [ObservableProperty] private string _filtroTexto = "";
+    [ObservableProperty] private string _filtroRotulo = "";
     [ObservableProperty] private bool _pastaIndisponivel;
     [ObservableProperty] private string _aviso = "";
     [ObservableProperty] private bool _mostrarAntigas;
@@ -77,6 +78,8 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         _vista.Refresh();
         OnPropertyChanged(nameof(DemandaSelecionada));
     }
+
+    partial void OnFiltroRotuloChanged(string value) => Aplicar();
 
     partial void OnMostrarAntigasChanged(bool value) => Aplicar();
 
@@ -167,7 +170,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         SincronizacaoColecao.Sincronizar(Demandas, linhas, d => d.Chave, l => l.Chave, l => l.Dado is null ? _sessoes : new DemandaItem(l.Chave, false, this), (item, l) =>
             {
                 if (l.Dado is { } d) item.Atualizar(d);
-                else item.AtualizarSessoes(visao.Sessoes);
+                else item.AtualizarSessoes(visao.Sessoes, FiltroRotulo);
             });
 
         AtualizarProgresso();

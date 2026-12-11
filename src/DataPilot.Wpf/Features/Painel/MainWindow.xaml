@@ -162,10 +162,27 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Sessões" Style="{StaticResource TextoInstrumento}" VerticalAlignment="Center" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
-                    <CheckBox Grid.Column="1" Content="Mostrar antigas" VerticalAlignment="Center" Margin="24,0,0,0" IsChecked="{Binding DataContext.MostrarAntigas, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="Inclui as sessões encerradas ou inativas há mais de 3 dias"/>
-                    <Button Grid.Column="2" Content="Nova sessão" Margin="14,0,4,0" VerticalAlignment="Center" Command="{Binding NovaSessaoCommand}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    <Grid Grid.Column="1" Width="220" Margin="24,0,0,0" VerticalAlignment="Center">
+                        <TextBox x:Name="CampoFiltroRotulo" Padding="30,5,8,5" PreviewKeyDown="CampoFiltroRotulo_PreviewKeyDown" Text="{Binding DataContext.FiltroRotulo, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Filtrar por rótulo" ToolTip="Mostra só as sessões com esse texto no rótulo (Esc limpa)"/>
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE71C;" FontSize="12" HorizontalAlignment="Left" Margin="11,0,0,0" Foreground="{DynamicResource GrafiteClaro}" IsHitTestVisible="False"/>
+                        <TextBlock Text="Filtrar por rótulo" Margin="31,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource GrafiteClaro}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=CampoFiltroRotulo}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <CheckBox Grid.Column="2" Content="Mostrar antigas" VerticalAlignment="Center" Margin="24,0,0,0" IsChecked="{Binding DataContext.MostrarAntigas, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="Inclui as sessões encerradas ou inativas há mais de 3 dias"/>
+                    <Button Grid.Column="3" Content="Nova sessão" Margin="14,0,4,0" VerticalAlignment="Center" Command="{Binding NovaSessaoCommand}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}"/>
                 </Grid>
                 <Grid>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
@@ -175,7 +192,8 @@
                             <ItemsControl ItemsSource="{Binding LancamentosSessoes}" ItemTemplate="{StaticResource LinhaLancamento}" Focusable="False"/>
                         </StackPanel>
                     </ScrollViewer>
-                    <TextBlock Text="Nenhuma sessão fora de trabalhos. Use &quot;Nova sessão&quot; para abrir o Claude ou o Codex." Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SemSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
+                    <TextBlock Text="Nenhuma sessão!" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SemSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
+                    <TextBlock Text="Nenhuma sessão com esse rótulo!" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SemSessoesNoFiltro, Converter={StaticResource BoolParaVisibilidade}}"/>
                 </Grid>
             </DockPanel>
         </DataTemplate>

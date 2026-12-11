@@ -25,5 +25,5 @@ public static class FiltroDemandas
         return Contem(demanda.Titulo, f) || demanda.Repositorios.Any(r => Contem(r.Pasta, f) || Contem(r.OpenspecChange, f));
     }
 
-    private static bool Contem(string? texto, string filtroNormalizado) => Normalizar(texto).Contains(filtroNormalizado, StringComparison.Ordinal);
+    internal static bool Contem(string? texto, string filtroNormalizado) => Normalizar(texto).Contains(filtroNormalizado, StringComparison.Ordinal);
 }

@@ -124,6 +124,13 @@ public partial class MainWindow : Window
         _ViewModel.FiltroTexto = "";
     }
 
+    private void CampoFiltroRotulo_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        e.Handled = true;
+        _ViewModel.FiltroRotulo = "";
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
