@@ -9,10 +9,12 @@ ARG CODEX_VERSION=0.172.0
 
 # Instalação de dependências do sistema, Claude Code e Codex
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git ripgrep ca-certificates \
+ && apt-get install -y --no-install-recommends git ripgrep ca-certificates nano \
  && rm -rf /var/lib/apt/lists/* \
  && npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" "@openai/codex@${CODEX_VERSION}" \
  && npm cache clean --force
+
+ENV EDITOR=nano
 
 # Na montagem do Windows os arquivos aparecem com outro dono, e o git recusaria os repositorios.
 RUN git config --system --add safe.directory '*'
