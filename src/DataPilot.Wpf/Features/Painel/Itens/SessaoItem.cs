@@ -18,7 +18,6 @@ public sealed partial class SessaoItem : ObservableObject
 
     [ObservableProperty] private bool _emSessoes;
     [ObservableProperty] private bool _podeRetomar;
-    [ObservableProperty] private bool _podeVincular;
     [ObservableProperty] private string _motivo = "";
     [ObservableProperty] private bool _mostrarMotivo;
 
@@ -30,7 +29,6 @@ public sealed partial class SessaoItem : ObservableObject
 
     public IRelayCommand RetomarCommand { get; }
     public IRelayCommand ExcluirCommand { get; }
-    public IRelayCommand VincularCommand { get; }
 
     private readonly PainelViewModel _painel;
 
@@ -40,7 +38,6 @@ public sealed partial class SessaoItem : ObservableObject
         _painel = painel;
         RetomarCommand = new AsyncRelayCommand(() => _painel.Retomar(this));
         ExcluirCommand = new RelayCommand(() => _painel.ExcluirSessao(this));
-        VincularCommand = new RelayCommand(() => _painel.VincularSessao(this));
     }
 
     public void Atualizar(SessaoNaVisao v, bool emSessoes)
@@ -51,7 +48,6 @@ public sealed partial class SessaoItem : ObservableObject
         AgenteDaSessao = r.Agente;
         EmSessoes = emSessoes;
         PodeRetomar = true;
-        PodeVincular = true;
         Motivo = "";
         MostrarMotivo = false;
         Aplicar(v.TerminalAberto, v.Tempo, TextoExibicao.NomePasta(r.Pasta), r.Agente);
@@ -68,7 +64,6 @@ public sealed partial class SessaoItem : ObservableObject
         var s = e.Sessao;
         var pode = PedidoVinculo.Criar(s).Ok;
         PodeRetomar = pode;
-        PodeVincular = pode;
         Motivo = pode ? "" : RegrasVinculo.MotivoIdentificadorInvalido;
         MostrarMotivo = !pode;
         Aplicar(e.TerminalAberto, e.Tempo, TextoExibicao.NomePasta(s.Cwd), s.Agente);

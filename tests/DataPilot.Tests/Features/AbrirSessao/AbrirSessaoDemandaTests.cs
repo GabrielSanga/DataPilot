@@ -3,7 +3,6 @@ using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Features.AbrirSessao;
-using DataPilot.Wpf.Features.VincularSessao;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
@@ -67,23 +66,5 @@ public class AbrirSessaoDemandaTests
         new RepositorioService(dados).Vincular("A", "Estoque");
         Assert.False(abertura.Nova("B", "Estoque", Agente.Claude, null).Ok);
         Assert.Empty(disparador.Comandos);
-    }
-
-    [Fact]
-    public void Retomar_sessao_vinculada_a_um_trabalho_abre_no_mesmo_repositorio()
-    {
-        var (abertura, dados, disparador, pasta) = Novo();
-        using var _ = pasta;
-        Assert.True(abertura.NovaEmSessoes("Faturamento", Agente.Claude, null).Ok);
-        dados.CriarDemanda("C", "Meu trabalho", null, Fabrica.Agora);
-        var pedido = PedidoVinculo.Criar(new Sessao(Agente.Claude, IdFixo, "/workspace/Faturamento", Fabrica.Agora)).Valor!;
-        Assert.True(new VincularSessaoService(dados).Vincular(pedido, "C", "Faturamento", null, Fabrica.Agora).Ok);
-
-        var sessao = dados.Carregar().Demandas.Single(d => d.Id == "C").Repositorios.Single().Sessoes.Single();
-        Assert.True(abertura.Retomar(sessao).Ok);
-        var comando = disparador.Comandos.Last();
-        var args = comando.Argumentos;
-        Assert.Equal("Meu trabalho · Faturamento", comando.Titulo);
-        Assert.Equal(["--repo", "Faturamento", "--sessao", IdFixo, "--modo", "retomar"], args.TakeLast(6));
     }
 }

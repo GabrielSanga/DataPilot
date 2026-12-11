@@ -1,57 +1,34 @@
 # vinculo-de-sessao Specification
 ## Purpose
 
-Permite associar a uma demanda uma sessão que o painel não abriu, como as do Codex e as criadas por `/clear`, para que ela apareça na demanda e possa ser retomada, deixando passar do arquivo de status para os dados do painel apenas o mínimo necessário e sempre por decisão do usuário.
+Registra no arquivo de dados uma sessão que o painel não abriu com identificador próprio, como a do Codex aberta pelo card ou a retomada a partir de "Sessões", para que ela apareça no lugar certo e possa ser retomada, deixando passar do arquivo de status para os dados do painel apenas o mínimo necessário e sempre por uma ação do usuário.
 
 ## Requirements
 
-### Requirement: Vincular sessão não vinculada
-O painel SHALL permitir vincular uma sessão de "Sessões" a uma demanda não arquivada, em um repositório dessa demanda ou em um repositório novo escolhido pelo usuário, com um rótulo opcional. Uma sessão já registrada em `sem-demanda` SHALL ser movida para a demanda escolhida. Depois de vinculada, a sessão SHALL constar no arquivo de dados, aparecer no card do repositório com o indicador de terminal aberto e poder ser retomada.
-
-#### Scenario: Sessão do Codex
-- **WHEN** o usuário vincula uma sessão do Codex de "Sessões" ao repositório `Faturamento` de um trabalho
-- **THEN** a sessão passa a aparecer no card `Faturamento` desse trabalho e oferece "Retomar"
-
-#### Scenario: Sessão com terminal aberto
-- **WHEN** o usuário vincula uma sessão de "Sessões" cuja aba está em execução no painel
-- **THEN** a sessão aparece no card do repositório escolhido com o indicador verde
-
-#### Scenario: Sessão criada por /clear
-- **WHEN** o usuário vincula a sessão que surgiu depois de um `/clear` numa sessão do Claude
-- **THEN** a sessão nova passa a aparecer no trabalho escolhido e pode ser retomada
-
-#### Scenario: Retomar sessão vinculada
-- **WHEN** o usuário aciona "Retomar" numa sessão do Codex vinculada
-- **THEN** abre uma aba com a conversa anterior do Codex, no repositório escolhido no vínculo
-
-#### Scenario: Nenhuma demanda disponível
-- **WHEN** o usuário aciona "Vincular a um trabalho" e não existe trabalho não arquivado
-- **THEN** o painel orienta a criar um trabalho e não grava nada
-
 ### Requirement: Somente identificador e agente cruzam
-No vínculo, manual ou por lançamento, os únicos valores do arquivo de status gravados no arquivo de dados SHALL ser o identificador da sessão e o agente. A demanda, o repositório e o rótulo SHALL vir da escolha do usuário, feita no diálogo de vínculo ou ao abrir a sessão pelo card. A pasta de trabalho, o status, o evento e as datas do arquivo de status SHALL NOT ser gravados.
+No vínculo por lançamento e no registro ao retomar uma sessão sem registro, os únicos valores do arquivo de status gravados no arquivo de dados SHALL ser o identificador da sessão e o agente. A demanda, o repositório e o rótulo SHALL vir da escolha do usuário, feita ao abrir a sessão pelo card ou ao escolher o repositório em "Retomar". A pasta de trabalho, o status, o evento e as datas do arquivo de status SHALL NOT ser gravados.
 
 #### Scenario: Pasta de trabalho diferente do repositório escolhido
-- **WHEN** o usuário vincula ao repositório `Faturamento` uma sessão cujo arquivo de status traz outra pasta de trabalho
+- **WHEN** o usuário retoma uma sessão sem registro escolhendo o repositório `Faturamento` e o arquivo de status dela traz outra pasta de trabalho
 - **THEN** a sessão é gravada em `Faturamento`, e a pasta de trabalho do arquivo de status não consta no arquivo de dados
 
 #### Scenario: Conteúdo gravado
-- **WHEN** uma sessão é vinculada
-- **THEN** o registro dela no arquivo de dados tem o agente, o identificador, o rótulo quando informado e as datas, e nenhum outro valor vindo do arquivo de status
+- **WHEN** uma sessão sem registro é registrada ao ser retomada
+- **THEN** o registro dela no arquivo de dados tem o agente, o identificador e as datas, e nenhum outro valor vindo do arquivo de status
 
 #### Scenario: Conteúdo gravado no vínculo por lançamento
 - **WHEN** uma sessão é vinculada por um lançamento pendente
 - **THEN** o registro dela tem o agente, o identificador, o rótulo do lançamento e datas geradas pelo painel, e não tem a pasta de trabalho nem a data de criação do arquivo de status
 
 ### Requirement: Somente GUID canônico pode ser vinculado
-O painel SHALL permitir vincular apenas sessões cujo identificador seja um GUID canônico (8-4-4-4-12 dígitos hexadecimais). Para as demais, a ação SHALL ficar indisponível, com a indicação do motivo.
+O painel SHALL registrar apenas sessões cujo identificador seja um GUID canônico (8-4-4-4-12 dígitos hexadecimais). Para as demais, "Retomar" SHALL ficar indisponível, com a indicação do motivo.
 
 #### Scenario: Identificador fora do formato
 - **WHEN** uma sessão de "Não vinculadas" tem um identificador que não é um GUID canônico
-- **THEN** a ação de vincular não está disponível para ela e o painel indica que o identificador não pode ser usado para retomar
+- **THEN** "Retomar" não está disponível para ela e o painel indica que o identificador não pode ser usado para retomar
 
 ### Requirement: Vínculo apenas por ação explícita
-O painel SHALL NOT vincular nenhuma sessão que não tenha sido objeto de uma ação de vínculo do usuário nem corresponda a um lançamento pendente, registrado quando o usuário abriu uma sessão nova pelo painel.
+O painel SHALL NOT vincular nenhuma sessão que não tenha sido retomada pelo usuário nem corresponda a um lançamento pendente, registrado quando o usuário abriu uma sessão nova pelo painel.
 
 #### Scenario: Codex aberto pelo painel
 - **WHEN** o usuário abre uma sessão nova do Codex pelo card de um repositório e o arquivo de status dela surge depois disso
@@ -61,22 +38,11 @@ O painel SHALL NOT vincular nenhuma sessão que não tenha sido objeto de uma a�
 - **WHEN** existe uma sessão não vinculada cuja pasta de trabalho tem o mesmo nome de um repositório de uma demanda, e não há lançamento pendente nesse repositório
 - **THEN** ela aparece somente em "Não vinculadas", e o card do repositório mostra apenas sessões registradas
 
-### Requirement: Aviso de pasta divergente
-Ao vincular pelo diálogo, se o último segmento da pasta de trabalho informada pela sessão não coincidir com o repositório escolhido, o painel SHALL avisar que a retomada pode não encontrar a conversa e SHALL vincular somente se o usuário confirmar.
-
-#### Scenario: Repositório diferente da pasta informada
-- **WHEN** o usuário escolhe o repositório `Estoque` para uma sessão cuja pasta de trabalho termina em `Faturamento`
-- **THEN** o painel avisa e só grava o vínculo se o usuário confirmar
-
-#### Scenario: Repositório igual à pasta informada
-- **WHEN** o usuário escolhe o repositório `Faturamento` para uma sessão cuja pasta de trabalho termina em `Faturamento`
-- **THEN** o vínculo é gravado sem aviso
-
 ### Requirement: Rastro do vínculo
-Uma sessão vinculada, manualmente ou por lançamento, SHALL ser gravada com o campo `vinculadaEm`, com a data e hora do vínculo. Sessões registradas pelo painel no momento da abertura SHALL NOT ter esse campo.
+Uma sessão vinculada por lançamento ou registrada ao ser retomada sem registro SHALL ser gravada com o campo `vinculadaEm`, com a data e hora do vínculo. Sessões registradas pelo painel no momento da abertura SHALL NOT ter esse campo.
 
-#### Scenario: Sessão vinculada
-- **WHEN** o usuário vincula uma sessão
+#### Scenario: Sessão retomada sem registro
+- **WHEN** o usuário retoma uma sessão de "Sessões" que não tinha registro
 - **THEN** o registro dela no arquivo de dados tem `vinculadaEm`
 
 #### Scenario: Sessão aberta pelo painel
@@ -88,11 +54,11 @@ Uma sessão vinculada, manualmente ou por lançamento, SHALL ser gravada com o c
 - **THEN** o registro dela no arquivo de dados tem `vinculadaEm`
 
 ### Requirement: Sessão já registrada não é vinculada de novo
-O painel SHALL recusar o vínculo de uma sessão cujo identificador já conste no arquivo de dados.
+O painel SHALL recusar registrar, ao retomar, uma sessão cujo identificador já conste no arquivo de dados.
 
-#### Scenario: Vínculo repetido
-- **WHEN** o usuário tenta vincular uma sessão que já foi registrada por outra janela do painel
-- **THEN** o vínculo é recusado com uma mensagem e o arquivo de dados não é alterado
+#### Scenario: Registro repetido
+- **WHEN** o usuário retoma como sem registro uma sessão que outra janela do painel acabou de registrar
+- **THEN** o registro é recusado com uma mensagem e o arquivo de dados não é alterado
 
 ### Requirement: Vínculo automático por lançamento pendente
 O painel SHALL registrar, sem outra ação do usuário, uma sessão não registrada que corresponda a um lançamento pendente, na demanda e no repositório desse lançamento e com o rótulo dele. Há correspondência quando o agente é o do lançamento, o identificador é um GUID canônico, o último segmento da pasta de trabalho é o nome do repositório e o arquivo de status foi criado depois do lançamento. Cada lançamento SHALL vincular uma única sessão. A aba aberta pelo lançamento, se ainda estiver em execução, SHALL passar a ser a aba da sessão vinculada.
@@ -126,7 +92,7 @@ O painel SHALL registrar, sem outra ação do usuário, uma sessão não registr
 - **THEN** a segunda sessão aparece em "Não vinculadas"
 
 ### Requirement: Limites do vínculo automático
-O painel SHALL NOT vincular automaticamente por um lançamento registrado há mais de 24 horas, nem quando a demanda do lançamento estiver arquivada. Nesses casos a sessão SHALL permanecer em "Não vinculadas", podendo ser vinculada manualmente.
+O painel SHALL NOT vincular automaticamente por um lançamento registrado há mais de 24 horas, nem quando a demanda do lançamento estiver arquivada. Nesses casos a sessão SHALL permanecer em "Não vinculadas".
 
 #### Scenario: Lançamento vencido
 - **WHEN** surge uma sessão que corresponderia a um lançamento registrado há 25 horas
@@ -167,7 +133,7 @@ O painel SHALL permitir cancelar um lançamento pendente pela linha dele no card
 
 #### Scenario: Cancelar com a aba aberta
 - **WHEN** o usuário cancela o lançamento e depois envia a primeira mensagem na aba que continuou aberta
-- **THEN** a sessão aparece em "Não vinculadas" e pode ser vinculada manualmente
+- **THEN** a sessão aparece em "Não vinculadas"
 
 #### Scenario: Outro lançamento no mesmo card
 - **WHEN** o card tem dois lançamentos pendentes e o usuário cancela um deles

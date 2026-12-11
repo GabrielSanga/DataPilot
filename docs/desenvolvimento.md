@@ -124,8 +124,7 @@ Cada linha e cada bloco mostra só a ação principal; o resto fica no menu "Mai
 
 | Onde | Ações visíveis | No menu |
 |---|---|---|
-| Sessão de um trabalho | Retomar, Excluir (lixeira) | (sem menu) |
-| Sessão em Sessões | Retomar, Excluir | Vincular a um trabalho |
+| Sessão | Retomar, Excluir (lixeira) | (sem menu) |
 | Lançamento pendente | Abrir | Cancelar |
 | Repositório | Nova sessão | Trocar change, Remover repositório |
 | Trabalho | Vincular repositório | Editar, Arquivar ou Desarquivar |
@@ -148,16 +147,15 @@ Com o **alto contraste** do Windows ligado, a janela e os diálogos passam a usa
 
 Sessões registradas aparecem sempre no seu trabalho, sem esconder as antigas; as que não têm arquivo de status aparecem normalmente, com o tempo contado da `criadaEm` do registro.
 
-O comando é montado só com dados do arquivo de dados ou da escolha na tela, nunca com valores lidos de arquivos de status, com uma única exceção: o identificador e o agente de uma sessão que você retoma ou vincula a partir de **Sessões** (ver abaixo). O `docker` é iniciado direto num pseudoconsole, sem shell, e nenhum argumento pode ter espaço nem aspas. Requer o ambiente do container.
+O comando é montado só com dados do arquivo de dados ou da escolha na tela, nunca com valores lidos de arquivos de status, com uma única exceção: o identificador e o agente de uma sessão que você retoma a partir de **Sessões** (ver abaixo). O `docker` é iniciado direto num pseudoconsole, sem shell, e nenhum argumento pode ter espaço nem aspas. Requer o ambiente do container.
 
 ### Sessões
 
 **Sessões** reúne as sessões que não estão em nenhum trabalho: as abertas sem trabalho (**Nova sessão** nessa área), as que o painel não abriu (as do Codex e a sessão nova que o Claude cria depois de um `/clear`) e os lançamentos pendentes delas. Cada linha mostra o repositório. A opção **Mostrar antigas** fica nessa área e vale só para as sessões não registradas (as iniciadas há mais de 3 dias ficam ocultas por padrão, exceto com terminal aberto).
 
 - **Nova sessão** (topo da área): abre a escolha de pasta do Windows (mesma regra de **Vincular repositório**), depois o diálogo do agente e do rótulo. A pasta é vinculada a **Sessões**, se ainda não estiver, e a sessão abre e fica registrada nela.
-- **Retomar** numa sessão registrada em Sessões: abre no repositório do registro. Numa sessão que o painel não registrou, o painel pergunta o **repositório** entre as pastas diretas de `C:\Fontes` (vem pré-selecionada a de mesmo nome que o último segmento da pasta de trabalho da sessão), registra a sessão em Sessões, nesse repositório, com `vinculadaEm`, e abre a conversa. Se o repositório escolhido não coincide com a pasta de trabalho, o painel avisa que a retomada pode não encontrar a conversa e só segue se você confirmar. Só identificadores no formato GUID (8-4-4-4-12) podem ser retomados ou vinculados; para os demais os botões ficam desabilitados, com o motivo na própria linha, e **Excluir** continua disponível.
-- **Vincular a um trabalho** (menu da linha): escolha o trabalho (não arquivado), o repositório (os do trabalho ou um novo) e, opcionalmente, um rótulo. O trabalho e o repositório vêm pré-selecionados quando o nome do último segmento da pasta de trabalho coincide com um repositório cadastrado. Uma sessão já registrada em Sessões é **movida** para o trabalho escolhido (o identificador passa a constar só lá); uma não registrada é registrada nele. Se não houver trabalho, o painel orienta a criar um e não grava nada.
-- Do arquivo de status cruzam para `demandas.json` apenas o **identificador** e o **agente**: ao retomar ou vincular uma sessão, por correspondência com um lançamento e ao **excluir** (aí vale a regra do hook, `[A-Za-z0-9_-]` até 100 caracteres, e o identificador só é comparado). A pasta de trabalho e a data do arquivo de status nunca são gravadas.
+- **Retomar** numa sessão registrada em Sessões: abre no repositório do registro. Numa sessão que o painel não registrou, o painel pergunta o **repositório** entre as pastas diretas de `C:\Fontes` (vem pré-selecionada a de mesmo nome que o último segmento da pasta de trabalho da sessão), registra a sessão em Sessões, nesse repositório, com `vinculadaEm`, e abre a conversa. Se o repositório escolhido não coincide com a pasta de trabalho, o painel avisa que a retomada pode não encontrar a conversa e só segue se você confirmar. Só identificadores no formato GUID (8-4-4-4-12) podem ser retomados; para os demais **Retomar** fica desabilitado, com o motivo na própria linha, e **Excluir** continua disponível.
+- Do arquivo de status cruzam para `demandas.json` apenas o **identificador** e o **agente**: ao retomar uma sessão, por correspondência com um lançamento e ao **excluir** (aí vale a regra do hook, `[A-Za-z0-9_-]` até 100 caracteres, e o identificador só é comparado). A pasta de trabalho e a data do arquivo de status nunca são gravadas.
 
 ### Vínculo automático do Codex
 
@@ -294,7 +292,7 @@ dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exempl
 Confira na tela:
 
 - **Sem identificador:** nenhum texto da janela nem dos diálogos mostra o identificador de um trabalho. **Novo trabalho** (**Ctrl+N**) abre um diálogo só com o título, sem texto de ajuda; um título vazio mostra o erro junto do campo.
-- **Sessões:** a quantidade confere e a sessão excluída não aparece. Cada linha mostra o indicador, o agente, o repositório, o tempo, **Retomar**, a lixeira e o menu com **Vincular a um trabalho**.
+- **Sessões:** a quantidade confere e a sessão excluída não aparece. Cada linha mostra o indicador, o agente, o repositório, o tempo, **Retomar** e a lixeira.
 - **Linha de sessão num trabalho:** sem rótulo o lugar fica em branco, só **Retomar** e a lixeira, sem menu. Com o terminal aberto, "Terminal aberto" aparece na dica e, com o alto contraste ligado, em texto.
 - **Changes por repositório:** "Ajuste NF-e" mostra `ajuste-nfe` e uma barra em cada card, sem soma no topo; "Trabalho antigo" mostra `ajuste-nfe` em `Estoque` (herdada do campo antigo da demanda).
 - **Trocar change** (menu do repositório): lista as changes do repositório e **Nenhuma**.
