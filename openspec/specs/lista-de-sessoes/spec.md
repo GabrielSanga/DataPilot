@@ -213,7 +213,7 @@ Com nenhuma demanda selecionada, a área da demanda SHALL mostrar só a orienta�
 - **THEN** a área da demanda mostra só a orientação, sem botões, barra de progresso ou o texto de demanda sem repositórios
 
 ### Requirement: Ação principal e menu de ações
-Sessões SHALL mostrar "Retomar" e "Excluir"; as de "Sessões" SHALL ter, no menu "Mais ações", "Vincular a um trabalho", e as de um trabalho SHALL NOT ter menu. Lançamento pendente SHALL mostrar "Abrir" e, no menu, "Cancelar"; repositório, "Nova sessão" e, no menu, "Trocar change" e "Remover repositório"; trabalho, "Vincular repositório" e, no menu, "Editar" e "Arquivar" ou "Desarquivar".
+Sessões SHALL mostrar "Retomar" e "Excluir", e SHALL NOT ter menu. Lançamento pendente SHALL mostrar "Abrir" e, no menu, "Cancelar"; repositório, "Nova sessão" e, no menu, "Trocar change" e "Remover repositório"; trabalho, "Vincular repositório" e, no menu, "Editar" e "Arquivar" ou "Desarquivar".
 
 #### Scenario: Linha de sessão registrada
 - **WHEN** a lista mostra uma sessão registrada num trabalho
@@ -225,11 +225,11 @@ Sessões SHALL mostrar "Retomar" e "Excluir"; as de "Sessões" SHALL ter, no men
 
 #### Scenario: Sessão não vinculada
 - **WHEN** a lista mostra uma sessão em "Sessões"
-- **THEN** a linha mostra "Retomar", "Excluir" e o menu com "Vincular a um trabalho"
+- **THEN** a linha mostra "Retomar" e "Excluir", sem menu de mais ações
 
-#### Scenario: Vincular indisponível
+#### Scenario: Retomar indisponível
 - **WHEN** uma sessão de "Sessões" tem identificador fora do formato GUID
-- **THEN** "Retomar" e "Vincular a um trabalho" ficam indisponíveis, o motivo aparece em texto na linha e "Excluir" continua disponível
+- **THEN** "Retomar" fica indisponível, o motivo aparece em texto na linha e "Excluir" continua disponível
 
 ### Requirement: Entrada "Sessões"
 A lista SHALL ter, no fim, a entrada "Sessões", com a quantidade e as linhas das sessões registradas na demanda `sem-demanda`, com o repositório de cada uma, dos lançamentos pendentes dela e das sessões da pasta de status não registradas em nenhuma demanda nem excluídas. A área SHALL oferecer "Nova sessão", que pede a pasta do repositório antes do agente.
@@ -241,10 +241,6 @@ A lista SHALL ter, no fim, a entrada "Sessões", com a quantidade e as linhas da
 #### Scenario: Sessão aberta sem trabalho
 - **WHEN** o usuário aciona "Nova sessão" em "Sessões", escolhe a pasta `Faturamento` e o Claude
 - **THEN** a sessão abre no terminal e aparece em "Sessões", indicando `Faturamento`
-
-#### Scenario: Sessão vinculada a um trabalho sai da entrada
-- **WHEN** o usuário vincula uma sessão de "Sessões" a um trabalho
-- **THEN** ela deixa de aparecer em "Sessões" e a contagem diminui
 
 #### Scenario: Nenhuma sessão fora de trabalhos
 - **WHEN** todas as sessões estão em trabalhos ou foram excluídas

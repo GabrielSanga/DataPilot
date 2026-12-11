@@ -3,10 +3,6 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolParaVisibilidade"/>
 
-        <ContextMenu x:Key="MenuSessao" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" IsEnabled="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
-            <MenuItem Header="Vincular a um trabalho" Command="{Binding VincularCommand}" IsEnabled="{Binding PodeVincular}"/>
-        </ContextMenu>
-
         <ContextMenu x:Key="MenuLancamento" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" IsEnabled="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
             <MenuItem Header="Cancelar" Command="{Binding CancelarCommand}"/>
         </ContextMenu>
@@ -25,15 +21,6 @@
 
         <DataTemplate x:Key="LinhaSessao" DataType="{x:Type local:SessaoItem}">
             <Grid MinHeight="46" Background="{DynamicResource Papel}" ToolTip="{Binding Dica}" Tag="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding EmSessoes}" Value="True">
-                                <Setter Property="ContextMenu" Value="{StaticResource MenuSessao}"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="4"/>
                     <ColumnDefinition Width="30"/>
@@ -41,7 +28,6 @@
                     <ColumnDefinition Width="*" MinWidth="120"/>
                     <ColumnDefinition Width="64"/>
                     <ColumnDefinition Width="Auto" MinWidth="104"/>
-                    <ColumnDefinition Width="40"/>
                     <ColumnDefinition Width="40"/>
                 </Grid.ColumnDefinitions>
                 <Ellipse Grid.Column="1" Style="{StaticResource PontoTerminal}" HorizontalAlignment="Center"/>
@@ -71,10 +57,7 @@
                 <Button Grid.Column="6" Style="{StaticResource BotaoIcone}" Command="{Binding ExcluirCommand}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="Excluir sessão" ToolTip="Excluir sessão">
                     <TextBlock Style="{StaticResource Icone}" Text="&#xE74D;"/>
                 </Button>
-                <Button Grid.Column="7" Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" Visibility="{Binding EmSessoes, Converter={StaticResource BoolParaVisibilidade}}" AutomationProperties.Name="Mais ações da sessão" ToolTip="Mais ações">
-                    <TextBlock Style="{StaticResource Icone}" Text="&#xE712;"/>
-                </Button>
-                <Border Grid.ColumnSpan="8" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" IsHitTestVisible="False"/>
+                <Border Grid.ColumnSpan="7" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" IsHitTestVisible="False"/>
             </Grid>
         </DataTemplate>
 
@@ -88,7 +71,6 @@
                     <ColumnDefinition Width="64"/>
                     <ColumnDefinition Width="Auto" MinWidth="104"/>
                     <ColumnDefinition Width="40"/>
-                    <ColumnDefinition Width="40"/>
                 </Grid.ColumnDefinitions>
                 <Ellipse Grid.Column="1" Style="{StaticResource PontoTerminal}" HorizontalAlignment="Center"/>
                 <TextBlock Grid.Column="2" Text="{Binding Agente}" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -100,10 +82,10 @@
                 </StackPanel>
                 <TextBlock Grid.Column="4" Text="{Binding Tempo}" Style="{StaticResource TextoNumero}" Foreground="{DynamicResource GrafiteClaro}" VerticalAlignment="Center" Margin="0,0,12,0"/>
                 <Button Grid.Column="5" Content="Abrir" Command="{Binding AbrirCommand}" VerticalAlignment="Center" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="Abre o agente de novo neste repositório. Use quando a aba foi fechada antes da primeira mensagem."/>
-                <Button Grid.Column="7" Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" AutomationProperties.Name="Mais ações do lançamento" ToolTip="Mais ações">
+                <Button Grid.Column="6" Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" AutomationProperties.Name="Mais ações do lançamento" ToolTip="Mais ações">
                     <TextBlock Style="{StaticResource Icone}" Text="&#xE712;"/>
                 </Button>
-                <Border Grid.ColumnSpan="8" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" IsHitTestVisible="False"/>
+                <Border Grid.ColumnSpan="7" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" IsHitTestVisible="False"/>
             </Grid>
         </DataTemplate>
 

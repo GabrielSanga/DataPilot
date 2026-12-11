@@ -2,7 +2,6 @@ using System.Text.Json.Nodes;
 using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
-using DataPilot.Wpf.Features.VincularSessao;
 using DataPilot.Wpf.Features.Painel.PastaDeStatus;
 using DataPilot.Wpf.Compartilhado;
 
@@ -91,17 +90,6 @@ public class ExecucaoNosRegistrosTests
         Assert.True(VinculoAutomatico.VincularPorLancamento(dados, Pedido(Id), "CHG-142", "Faturamento", L1, Fabrica.Agora).Ok);
 
         Assert.Equal("container", (string?)NoRepo(dados.Caminho)["sessoes"]![0]!["execucao"]);
-        Assert.Single(Repo(dados).Sessoes);
-    }
-
-    [Fact]
-    public void Vinculo_manual_grava_container()
-    {
-        var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        using var _ = pasta;
-
-        Assert.True(new VincularSessaoService(dados).Vincular(Pedido(Id), "CHG-142", "Faturamento", null, Fabrica.Agora).Ok);
-
         Assert.Single(Repo(dados).Sessoes);
     }
 }

@@ -121,7 +121,6 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 | `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `PainelViewModel.Repositorio.cs`, `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
 | `Features/AbrirSessao` | Abrir e retomar sessões: `PainelViewModel.AbrirSessao.cs`, `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
 | `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras das abas, sem controle WPF), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar), `Colagem` (marca o texto colado para o agente) e `PainelViewModel.Terminais.cs` (abrir, fechar e confirmar). |
-| `Features/VincularSessao` | Vincular uma sessão a um trabalho: `PainelViewModel.VincularSessao.cs`, `VincularSessaoWindow`, `VincularSessaoViewModel` e `VincularSessaoService`. |
 | `Features/RemoverSessao` | Excluir uma sessão e cancelar um lançamento: `PainelViewModel.RemoverSessao.cs` (com as confirmações) e `RemoverSessaoService`. |
 
 ## Container (`docker/`)
