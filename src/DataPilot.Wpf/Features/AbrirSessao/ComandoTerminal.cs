@@ -8,7 +8,6 @@ public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argume
 {
     public const string ExecutavelDocker = "docker";
     public const string ScriptAbrirContainer = "/opt/painel/abrir.sh";
-    public const int TamanhoMaximoTituloNaAba = 40;
 
     public IReadOnlyList<string> Argumentos { get; } = SemEspacoNemAspas(Argumentos);
 
@@ -28,21 +27,7 @@ public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argume
 
     public static ComandoTerminal Retomar(SessaoRegistrada sessao, Configuracoes? opcoes = null) => Montar(sessao.DemandaId, sessao.DemandaTitulo, sessao.Agente, sessao.Pasta, sessao.SessionId, "retomar", sessao.Rotulo, opcoes);
 
-    public static string ComporTitulo(string demandaId, string? tituloDemanda, Agente agente, string pasta, string? rotulo)
-    {
-        var prefixo = RegrasDemanda.EhImplicita(demandaId) ? Agentes.Nome(agente) : TituloNaAba(tituloDemanda);
-        var titulo = $"{prefixo} · {TextoExibicao.NomePasta(pasta).Replace(';', ',')}";
-        return rotulo is null ? titulo : $"{titulo} · {rotulo}";
-    }
-
-    public static string TituloNaAba(string? titulo)
-    {
-        var texto = (titulo ?? "").Replace(';', ',');
-        if (texto.Length <= TamanhoMaximoTituloNaAba) return texto;
-        var corte = TamanhoMaximoTituloNaAba;
-        if (char.IsHighSurrogate(texto[corte - 1])) corte--;
-        return texto[..corte];
-    }
+    public static string ComporTitulo(Agente agente, string? rotulo) => rotulo is null ? Agentes.Nome(agente) : $"{Agentes.Nome(agente)} - {rotulo}";
 
     private static ComandoTerminal Montar(string demandaId, string? tituloDemanda, Agente agente, string pasta, string? sessionId, string modo, string? rotulo, Configuracoes? opcoes)
     {
@@ -75,7 +60,7 @@ public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argume
         }
         if (sessionId is not null) args.AddRange(["--sessao", sessionId]);
         args.AddRange(["--modo", modo]);
-        return new ComandoTerminal(ComporTitulo(demandaId, tituloDemanda, agente, pasta, rotulo), args, opcoes.Container, sessionId);
+        return new ComandoTerminal(ComporTitulo(agente, rotulo), args, opcoes.Container, sessionId);
     }
 
     private static IReadOnlyList<string> SemEspacoNemAspas(IReadOnlyList<string> argumentos)

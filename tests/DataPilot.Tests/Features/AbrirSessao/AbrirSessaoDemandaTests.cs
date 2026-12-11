@@ -35,16 +35,16 @@ public class AbrirSessaoDemandaTests
         var s = demandas.Single(d => d.Id == "B").Repositorios.Single().Sessoes.Single();
         Assert.Equal(IdFixo, s.SessionId);
         Assert.Equal("B", s.DemandaId);
-        Assert.Equal("B · Faturamento", Assert.Single(disparador.Comandos).Titulo);
+        Assert.Equal("Claude", Assert.Single(disparador.Comandos).Titulo);
     }
 
     [Fact]
-    public void Titulo_da_aba_leva_o_id_da_demanda_e_o_rotulo()
+    public void Titulo_da_aba_leva_o_agente_e_o_rotulo()
     {
         var (abertura, _, disparador, pasta) = Novo();
         using var _ = pasta;
         abertura.Nova("A", "Faturamento", Agente.Claude, "implementação");
-        Assert.Equal("A · Faturamento · implementação", Assert.Single(disparador.Comandos).Titulo);
+        Assert.Equal("Claude - implementação", Assert.Single(disparador.Comandos).Titulo);
     }
 
     [Fact]

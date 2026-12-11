@@ -12,21 +12,21 @@ public class ComandoTerminalDemandaTests
     public void Retomar_sessao_de_sem_demanda_usa_o_nome_do_agente_no_titulo()
     {
         var s = new SessaoRegistrada(Agente.Claude, Id, "Faturamento", null, Fabrica.Agora, "sem-demanda");
-        Assert.Equal("Claude · Faturamento", ComandoTerminal.Retomar(s).Titulo);
+        Assert.Equal("Claude", ComandoTerminal.Retomar(s).Titulo);
     }
 
     [Fact]
-    public void Retomar_sessao_de_trabalho_com_rotulo_comeca_pelo_titulo()
+    public void Retomar_sessao_de_trabalho_com_rotulo_usa_agente_e_rotulo()
     {
         var s = new SessaoRegistrada(Agente.Claude, Id, "Faturamento", "implementação", Fabrica.Agora, "CHG-142", "Ajuste NF-e");
-        Assert.Equal("Ajuste NF-e · Faturamento · implementação", ComandoTerminal.Retomar(s).Titulo);
+        Assert.Equal("Claude - implementação", ComandoTerminal.Retomar(s).Titulo);
     }
 
     [Fact]
-    public void Novo_do_codex_em_trabalho_usa_o_titulo_na_aba()
+    public void Novo_do_codex_em_trabalho_usa_agente_e_rotulo()
     {
         var c = ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", new RepositorioCadastrado("Estoque", []), Agente.Codex, null, "teste");
-        Assert.Equal("Ajuste NF-e · Estoque · teste", c.Titulo);
+        Assert.Equal("Codex - teste", c.Titulo);
     }
 
     [Theory]

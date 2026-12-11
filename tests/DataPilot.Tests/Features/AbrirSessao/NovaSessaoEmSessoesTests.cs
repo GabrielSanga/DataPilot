@@ -33,7 +33,7 @@ public class NovaSessaoEmSessoesTests
         Assert.Equal("Estoque", repo.Pasta);
         Assert.Equal(IdFixo, Assert.Single(repo.Sessoes).SessionId);
         var comando = Assert.Single(disparador.Comandos);
-        Assert.Equal("Claude · Estoque · teste", comando.Titulo);
+        Assert.Equal("Claude - teste", comando.Titulo);
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class NovaSessaoEmSessoesTests
         Assert.Equal(IdOutro, s.SessionId);
         var comando = Assert.Single(disparador.Comandos);
         var args = comando.Argumentos;
-        Assert.Equal("Codex · Faturamento", comando.Titulo);
+        Assert.Equal("Codex", comando.Titulo);
         Assert.Equal(["--repo", "Faturamento", "--sessao", IdOutro, "--modo", "retomar"], args.TakeLast(6));
     }
 
