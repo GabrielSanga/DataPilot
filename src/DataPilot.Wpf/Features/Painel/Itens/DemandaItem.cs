@@ -28,6 +28,7 @@ public sealed partial class DemandaItem : ObservableObject
     [ObservableProperty] private bool _arquivada;
     [ObservableProperty] private bool _semRepositorios;
     [ObservableProperty] private bool _semSessoes;
+    [ObservableProperty] private bool _semSessoesNoFiltro;
     [ObservableProperty] private bool _podeEditar;
     [ObservableProperty] private bool _podeArquivar;
     [ObservableProperty] private bool _podeDesarquivar;
@@ -74,13 +75,15 @@ public sealed partial class DemandaItem : ObservableObject
         SincronizacaoColecao.Sincronizar(Cards, v.Cards, c => c.Pasta, c => c.Pasta, c => new CardItem(c.Pasta, _painel), (item, dado) => item.Atualizar(dado, d));
     }
 
-    public void AtualizarSessoes(EntradaSessoes e)
+    public void AtualizarSessoes(EntradaSessoes todas, string filtroRotulo)
     {
         Titulo = "Sessões";
-        Resumo = RegrasExibicao.Quantidade(e.Quantidade, "sessão", "sessões", "nenhuma");
-        TerminalAberto = e.TerminalAberto;
-        SemSessoes = e.Quantidade == 0 && e.Lancamentos.Count == 0;
+        Resumo = RegrasExibicao.Quantidade(todas.Quantidade, "sessão", "sessões", "nenhuma");
+        TerminalAberto = todas.TerminalAberto;
+        SemSessoes = todas.Quantidade == 0 && todas.Lancamentos.Count == 0;
 
+        var e = FiltroSessoes.Aplicar(todas, filtroRotulo);
+        SemSessoesNoFiltro = !SemSessoes && e.Quantidade == 0 && e.Lancamentos.Count == 0;
         var linhas = e.Registradas.Select(r => new LinhaSessoes(r.Registrada.SessionId, r, null)).Concat(e.NaoRegistradas.Select(n => new LinhaSessoes(n.Sessao.SessionId, null, n))).ToList();
         linhas.Sort((a, b) => RegrasExibicao.ComparaSessoes((a.Inicio, a.Id), (b.Inicio, b.Id)));
         SincronizacaoColecao.Sincronizar(Sessoes, linhas, s => s.SessionId, l => l.Id, l => new SessaoItem(l.Id, _painel), (item, l) =>

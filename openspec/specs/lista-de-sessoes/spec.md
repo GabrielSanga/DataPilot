@@ -205,6 +205,25 @@ Um campo acima da lista SHALL filtrar os trabalhos exibidos pelo texto digitado,
 - **WHEN** o usuário digita um texto que não casa com o trabalho selecionado
 - **THEN** a área continua mostrando o trabalho selecionado
 
+### Requirement: Filtro de sessões por rótulo
+Um campo no topo de "Sessões" SHALL mostrar só as sessões e os lançamentos pendentes cujo rótulo contenha o texto digitado, sem diferenciar maiúsculas nem acentos. Sessões sem rótulo SHALL NOT aparecer enquanto houver texto no filtro. Esc, no campo, SHALL limpar o filtro. A quantidade de "Sessões" na lista SHALL continuar contando todas as sessões.
+
+#### Scenario: Filtro pelo rótulo
+- **WHEN** o usuário digita "implementacao" e há uma sessão com o rótulo "Implementação" e outra com "revisão"
+- **THEN** só a sessão "Implementação" aparece
+
+#### Scenario: Sessão sem rótulo
+- **WHEN** há texto no filtro e uma sessão do Codex aberta fora do painel, sem rótulo
+- **THEN** ela não aparece até o filtro ser limpo
+
+#### Scenario: Nada casa
+- **WHEN** nenhuma sessão nem lançamento tem o texto no rótulo
+- **THEN** a área indica que não há sessão com esse rótulo, e a quantidade de "Sessões" na lista não muda
+
+#### Scenario: Limpar o filtro
+- **WHEN** o foco está no filtro de rótulo e o usuário pressiona Esc
+- **THEN** o filtro fica vazio e todas as sessões voltam a aparecer
+
 ### Requirement: Nenhuma demanda selecionada
 Com nenhuma demanda selecionada, a área da demanda SHALL mostrar só a orientação para selecionar ou criar uma demanda, sem ações, sem progresso e sem textos de uma demanda.
 
