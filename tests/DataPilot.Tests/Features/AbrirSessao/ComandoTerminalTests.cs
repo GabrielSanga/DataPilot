@@ -16,7 +16,7 @@ public class ComandoTerminalTests
     {
         var c = ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Claude, Id, null);
         Assert.Equal("docker", c.Executavel);
-        Assert.Equal("Ajuste NF-e · Faturamento", c.Titulo);
+        Assert.Equal("Claude", c.Titulo);
         Assert.Equal([.. Prefixo, "--agente", "claude", "--repo", "Faturamento", "--sessao", Id, "--modo", "novo"], c.Argumentos);
     }
 
@@ -44,19 +44,16 @@ public class ComandoTerminalTests
     }
 
     [Fact]
-    public void Titulo_sem_rotulo() => Assert.Equal("Ajuste NF-e · Faturamento", ComandoTerminal.ComporTitulo("CHG-142", "Ajuste NF-e", Agente.Claude, "Faturamento", null));
+    public void Titulo_sem_rotulo_e_so_o_agente() => Assert.Equal("Claude", ComandoTerminal.ComporTitulo(Agente.Claude, null));
 
     [Fact]
-    public void Titulo_com_rotulo() => Assert.Equal("Ajuste NF-e · Faturamento · implementação", ComandoTerminal.ComporTitulo("CHG-142", "Ajuste NF-e", Agente.Claude, "Faturamento", "implementação"));
-
-    [Fact]
-    public void Titulo_de_sem_demanda_usa_o_nome_do_agente() => Assert.Equal("Codex · App", ComandoTerminal.ComporTitulo("sem-demanda", null, Agente.Codex, "App", null));
+    public void Titulo_com_rotulo() => Assert.Equal("Codex - implementação", ComandoTerminal.ComporTitulo(Agente.Codex, "implementação"));
 
     [Fact]
     public void Rotulo_com_espaco_vai_so_para_o_titulo()
     {
         var c = ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Claude, Id, "duas palavras");
-        Assert.Equal("Ajuste NF-e · Faturamento · duas palavras", c.Titulo);
+        Assert.Equal("Claude - duas palavras", c.Titulo);
     }
 
     [Theory]

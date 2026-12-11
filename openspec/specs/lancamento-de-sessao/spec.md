@@ -66,19 +66,19 @@ Antes de iniciar o terminal, o painel SHALL validar de novo o agente (`claude` o
 - **THEN** nenhum processo é iniciado, nem mesmo a verificação do Docker, e o painel mostra uma mensagem de erro
 
 ### Requirement: Título da aba e rótulo
-O título da aba SHALL ser o título da demanda, com até 40 caracteres e cada `;` trocado por `,`, e o repositório, separados por " · ", seguido do rótulo quando houver. Para sessões da demanda `sem-demanda`, o nome do agente SHALL ocupar o lugar do título. O rótulo SHALL ter no máximo 40 caracteres e SHALL NOT conter `;` nem caracteres de controle; um rótulo fora dessa regra SHALL ser recusado na tela.
+O título da aba SHALL ser o nome do agente, seguido de " - " e do rótulo quando houver, sem o trabalho nem o repositório, tanto nos trabalhos quanto em "Sessões". O rótulo SHALL ter no máximo 40 caracteres e SHALL NOT conter `;` nem caracteres de controle; um rótulo fora dessa regra SHALL ser recusado na tela.
 
 #### Scenario: Sessão sem rótulo
-- **WHEN** o usuário abre uma sessão em `Faturamento`, no trabalho "Ajuste NF-e", sem rótulo
-- **THEN** a aba tem o título "Ajuste NF-e · Faturamento"
+- **WHEN** o usuário abre uma sessão do Claude em `Faturamento`, no trabalho "Ajuste NF-e", sem rótulo
+- **THEN** a aba tem o título "Claude"
 
 #### Scenario: Sessão com rótulo
-- **WHEN** o usuário abre uma sessão em `Faturamento`, no trabalho "Ajuste NF-e", com o rótulo "implementação"
-- **THEN** a aba tem o título "Ajuste NF-e · Faturamento · implementação"
+- **WHEN** o usuário abre uma sessão do Claude em `Faturamento`, no trabalho "Ajuste NF-e", com o rótulo "implementação"
+- **THEN** a aba tem o título "Claude - implementação"
 
 #### Scenario: Sessão da demanda "Sem demanda"
-- **WHEN** o usuário retoma uma sessão do Claude registrada em `Faturamento`, em "Sessões"
-- **THEN** a aba tem o título "Claude · Faturamento"
+- **WHEN** o usuário retoma uma sessão do Codex registrada em `Faturamento`, em "Sessões", com o rótulo "ajuste"
+- **THEN** a aba tem o título "Codex - ajuste"
 
 #### Scenario: Rótulo com ponto e vírgula
 - **WHEN** o usuário informa um rótulo contendo `;`
