@@ -1,5 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
+    <BooleanToVisibilityConverter x:Key="BoolParaVisibilidade"/>
+
     <!-- ===== Fontes e escala ===== -->
     <FontFamily x:Key="FonteTexto">Segoe UI</FontFamily>
     <FontFamily x:Key="FonteIcones">Segoe MDL2 Assets</FontFamily>
@@ -92,6 +94,11 @@
         <Setter Property="Fill" Value="{DynamicResource SinalNeutro}"/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding TerminalAberto}" Value="True">
+                <Setter Property="Fill" Value="{DynamicResource SinalTerminalAberto}"/>
+                <Setter Property="AutomationProperties.Name" Value="terminal aberto"/>
+            </DataTrigger>
+            <!-- A aba não tem a propriedade TerminalAberto e passa o estado pela Tag. -->
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
                 <Setter Property="Fill" Value="{DynamicResource SinalTerminalAberto}"/>
                 <Setter Property="AutomationProperties.Name" Value="terminal aberto"/>
             </DataTrigger>
@@ -198,15 +205,18 @@
         <Setter Property="Padding" Value="0"/>
     </Style>
 
-    <!-- Aba da faixa de terminais: a marcada (Tag verdadeira) ganha a linha embaixo e o texto em negrito. -->
+    <!-- Aba da faixa de terminais: a marcada (Tag verdadeira) ganha fundo, a linha em cima e o texto em negrito. -->
     <Style x:Key="MolduraAba" TargetType="Border">
-        <Setter Property="BorderThickness" Value="0,0,0,3"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="BorderThickness" Value="0,2,0,0"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="Padding" Value="0,0,4,2"/>
-        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="CornerRadius" Value="4,4,0,0"/>
+        <Setter Property="Padding" Value="0,0,4,0"/>
+        <Setter Property="Margin" Value="0,0,2,0"/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
                 <Setter Property="BorderBrush" Value="{DynamicResource Destaque}"/>
+                <Setter Property="Background" Value="{DynamicResource Superficie}"/>
                 <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
                 <Setter Property="AutomationProperties.ItemStatus" Value="selecionada"/>
             </DataTrigger>
@@ -253,9 +263,12 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Moldura" CornerRadius="{StaticResource RaioItem}" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="Moldura" CornerRadius="{StaticResource RaioItem}" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                        <Border x:Name="Barra" Width="3" HorizontalAlignment="Left" Margin="0,6" CornerRadius="1.5" Background="{DynamicResource Destaque}" Visibility="Collapsed"/>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource SuperficieElevada}"/>
@@ -263,6 +276,7 @@
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource TrilhoSelecionado}"/>
                             <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource SelecaoBorda}"/>
+                            <Setter TargetName="Barra" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

@@ -8,7 +8,7 @@ public enum EstadoTerminal { Iniciando, EmExecucao, Encerrado, NaoIniciou }
 public sealed partial class TerminalAberto(ComandoTerminal comando) : ObservableObject
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Encerrada))]
+    [NotifyPropertyChangedFor(nameof(Encerrada), nameof(Ativo))]
     private EstadoTerminal _estado;
 
     [ObservableProperty] private bool _selecionado;

@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Wpf.Features.Terminais;
 
@@ -18,6 +19,8 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     public int QuantidadeEmExecucao => Terminais.Count(t => t.Ativo);
 
+    public string TextoContagem => RegrasExibicao.Quantidade(QuantidadeEmExecucao, "terminal aberto", "terminais abertos", "Nenhum");
+
     /// <summary>Um terminal entrou, saiu ou mudou de estado.</summary>
     public event EventHandler? Mudou;
 
@@ -25,7 +28,7 @@ public sealed partial class AbasDeTerminal : ObservableObject
     {
         foreach (TerminalAberto t in e.OldItems ?? Array.Empty<TerminalAberto>()) t.PropertyChanged -= AoMudarTerminal;
         foreach (TerminalAberto t in e.NewItems ?? Array.Empty<TerminalAberto>()) t.PropertyChanged += AoMudarTerminal;
-        Mudou?.Invoke(this, EventArgs.Empty);
+        AvisarMudanca();
     };
 
     public IReadOnlySet<string> SessoesEmExecucao() => Terminais.Where(t => t.Ativo && t.SessaoId is not null).Select(t => t.SessaoId!).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -94,7 +97,13 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     private void AoMudarTerminal(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(TerminalAberto.Estado)) Mudou?.Invoke(this, EventArgs.Empty);
+        if (e.PropertyName == nameof(TerminalAberto.Estado)) AvisarMudanca();
+    }
+
+    private void AvisarMudanca()
+    {
+        OnPropertyChanged(nameof(TextoContagem));
+        Mudou?.Invoke(this, EventArgs.Empty);
     }
 
     private static bool MesmaSessao(TerminalAberto terminal, string? sessaoId) => sessaoId is not null && string.Equals(terminal.SessaoId, sessaoId, StringComparison.OrdinalIgnoreCase);

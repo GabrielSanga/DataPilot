@@ -29,6 +29,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private readonly ICollectionView _vista;
     public ObservableCollection<DemandaItem> Demandas { get; } = [];
     public ICollectionView DemandasFiltradas => _vista;
+    public DemandaItem Sessoes => _sessoes;
 
     [ObservableProperty] private DemandaItem? _demandaSelecionada;
     [ObservableProperty] private string _filtroTexto = "";
@@ -69,7 +70,14 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     // ---------------- FILTRO E SELEÇÃO ---------------------- \\
 
-    private bool CasaComFiltro(object o) => o is not DemandaItem { Demanda: { } demanda } || FiltroDemandas.Casa(demanda, FiltroTexto);
+    private bool CasaComFiltro(object o) => o is DemandaItem { Demanda: { } demanda } && FiltroDemandas.Casa(demanda, FiltroTexto);
+
+    [RelayCommand]
+    private void MostrarSessoes()
+    {
+        DemandaSelecionada = _sessoes;
+        Abas.MostrarTrabalho();
+    }
 
     partial void OnFiltroTextoChanged(string value) => AtualizarFiltro();
 
@@ -164,14 +172,10 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         var visao = VisaoAgrupada.Montar(_estadoDados.Demandas, _retrato.Sessoes, MostrarArquivadas, MostrarAntigas, _relogio, _estadoDados.Excluidas, Abas.SessoesEmExecucao());
         SemDemandas = visao.Demandas.Count == 0;
 
-        var linhas = visao.Demandas.Select(d => (Chave: Chave(d.Demanda.Id), Dado: (DemandaNaVisao?)d)).ToList();
-        linhas.Add((DemandaItem.ChaveSessoes, null));
+        var linhas = visao.Demandas.Select(d => (Chave: Chave(d.Demanda.Id), Dado: d)).ToList();
 
-        SincronizacaoColecao.Sincronizar(Demandas, linhas, d => d.Chave, l => l.Chave, l => l.Dado is null ? _sessoes : new DemandaItem(l.Chave, false, this), (item, l) =>
-            {
-                if (l.Dado is { } d) item.Atualizar(d);
-                else item.AtualizarSessoes(visao.Sessoes, FiltroRotulo);
-            });
+        SincronizacaoColecao.Sincronizar(Demandas, linhas, d => d.Chave, l => l.Chave, l => new DemandaItem(l.Chave, false, this), (item, l) => item.Atualizar(l.Dado));
+        _sessoes.AtualizarSessoes(visao.Sessoes, FiltroRotulo);
 
         AtualizarProgresso();
         // Com filtro ativo, o texto dos trabalhos pode ter mudado o que casa; a seleção é reafirmada na lista.

@@ -211,4 +211,28 @@ public class AbasDeTerminalTests
         Assert.Equal(["Codex 1", "Codex 2"], Titulos(abas));
         Assert.Equal(2, abas.SessoesEmExecucao().Count);
     }
+
+    [Fact]
+    public void Contagem_so_considera_os_terminais_em_execucao()
+    {
+        Assert.Equal("Nenhum terminal aberto", new AbasDeTerminal().TextoContagem);
+        var abas = Com(Comando("A"));
+        Assert.Equal("1 terminal aberto", abas.TextoContagem);
+        abas.Abrir(Comando("B"));
+        abas.Abrir(Comando("C"));
+        abas.Terminais[2].Estado = EstadoTerminal.Encerrado;
+        Assert.Equal("2 terminais abertos", abas.TextoContagem);
+    }
+
+    [Fact]
+    public void Contagem_avisa_ao_abrir_encerrar_e_fechar()
+    {
+        var abas = new AbasDeTerminal();
+        var vistos = new List<string>();
+        abas.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AbasDeTerminal.TextoContagem)) vistos.Add(abas.TextoContagem); };
+        abas.Abrir(Comando("A"));
+        abas.Terminais[0].Estado = EstadoTerminal.Encerrado;
+        abas.Fechar(abas.Terminais[0]);
+        Assert.Equal(["1 terminal aberto", "Nenhum terminal aberto", "Nenhum terminal aberto"], vistos);
+    }
 }

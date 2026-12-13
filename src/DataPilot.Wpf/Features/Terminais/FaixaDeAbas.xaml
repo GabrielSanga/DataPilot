@@ -1,0 +1,51 @@
+<UserControl x:Class="DataPilot.Wpf.Features.Terminais.FaixaDeAbas" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:terminais="clr-namespace:DataPilot.Wpf.Features.Terminais" xmlns:painel="clr-namespace:DataPilot.Wpf.Features.Painel" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=painel:PainelViewModel}">
+    <Border Padding="18,0" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1">
+        <DockPanel>
+            <Border DockPanel.Dock="Left" Style="{StaticResource MolduraAba}" Tag="{Binding Abas.MostrandoTrabalho}">
+                <Button x:Name="BotaoTrabalho" Style="{StaticResource BotaoDiscreto}" Command="{Binding MostrarTrabalhoCommand}" AutomationProperties.Name="Trabalho">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE821;" FontSize="12" Margin="0,0,7,0"/>
+                        <TextBlock Text="Trabalho"/>
+                    </StackPanel>
+                </Button>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Abas.Terminais}" HorizontalAlignment="Left" Focusable="False">
+                <!-- shortcut: as abas dividem a largura e encolhem, sem rolagem; com dezenas delas o título some e sobra a dica. -->
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type terminais:TerminalAberto}">
+                        <Border Style="{StaticResource MolduraAba}" Tag="{Binding Selecionado}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BotaoIcone}" Width="24" Height="24" MinHeight="24" VerticalAlignment="Center" Command="{Binding DataContext.FecharAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Titulo, StringFormat=Fechar terminal {0}}" ToolTip="Fechar terminal">
+                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE711;" FontSize="10"/>
+                                </Button>
+                                <Button Command="{Binding DataContext.MostrarAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" HorizontalContentAlignment="Stretch" ToolTip="{Binding Titulo}" AutomationProperties.Name="{Binding Titulo}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource BotaoDiscreto}">
+                                            <!-- Margem curta: com muitas abas o indicador continua à vista. -->
+                                            <Setter Property="Padding" Value="6,0"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Encerrada}" Value="True">
+                                                    <Setter Property="AutomationProperties.HelpText" Value="encerrada"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <DockPanel>
+                                        <Ellipse DockPanel.Dock="Left" Style="{StaticResource PontoTerminal}" Tag="{Binding Ativo}" Margin="0,0,7,0"/>
+                                        <TextBlock DockPanel.Dock="Right" Text="encerrada" Style="{StaticResource TextoMeta}" VerticalAlignment="Center" Margin="6,0,0,0" Visibility="{Binding Encerrada, Converter={StaticResource BoolParaVisibilidade}}"/>
+                                        <TextBlock Text="{Binding Titulo}" MaxWidth="220" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                </Button>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
+    </Border>
+</UserControl>
