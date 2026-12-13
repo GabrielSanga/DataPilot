@@ -50,8 +50,6 @@ public partial class App : Application
         // Cria o WPF principal com a ViewModel
         var janela = new MainWindow { DataContext = _ViewModel };
 
-        BarraDeTitulo.Escurecer(janela);
-
         // Seta o WPF como janela principal
         MainWindow = janela;
 

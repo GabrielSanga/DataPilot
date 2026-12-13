@@ -26,7 +26,7 @@ O painel SHALL permitir arquivar e desarquivar uma demanda. Demandas arquivadas 
 - **THEN** o painel avisa e só arquiva se o usuário confirmar
 
 ### Requirement: Demanda fixa "Sem demanda"
-A demanda de `id` `sem-demanda` SHALL ser apresentada como a entrada "Sessões", sempre presente no fim da lista, e SHALL NOT aparecer entre os trabalhos nem poder ser editada ou arquivada. Sessões abertas em "Sessões" SHALL ser registradas nela.
+A demanda de `id` `sem-demanda` SHALL ser apresentada como a entrada "Sessões", sempre presente acima dos trabalhos, e SHALL NOT aparecer entre eles nem poder ser editada ou arquivada. Sessões abertas em "Sessões" SHALL ser registradas nela.
 
 #### Scenario: Sessões abertas antes das demandas
 - **WHEN** o arquivo de dados tem repositórios e sessões na demanda `sem-demanda`

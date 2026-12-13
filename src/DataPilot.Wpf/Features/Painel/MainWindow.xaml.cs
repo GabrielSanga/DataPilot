@@ -1,10 +1,9 @@
 ﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using DataPilot.Wpf.Features.Painel.Itens;
+using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Terminais;
 
 namespace DataPilot.Wpf.Features.Painel;
@@ -16,8 +15,6 @@ public partial class MainWindow : Window
 
     private PainelViewModel _ViewModel => (PainelViewModel)DataContext;
 
-    private bool _sincronizandoSelecao;
-
     #endregion
 
     #region "Construtor"
@@ -27,8 +24,6 @@ public partial class MainWindow : Window
             InitializeComponent();
             DataContextChanged += (_, e) =>
             {
-                if (e.OldValue is INotifyPropertyChanged antigo) antigo.PropertyChanged -= VieModelPropertyChanged;
-                if (e.NewValue is INotifyPropertyChanged novo) novo.PropertyChanged += VieModelPropertyChanged;
                 if (e.NewValue is PainelViewModel painel) painel.Abas.PropertyChanged += AbasPropertyChanged;
             };
         }
@@ -37,33 +32,12 @@ public partial class MainWindow : Window
 
     #region "Methods"
 
-    private void VieModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(PainelViewModel.DemandaSelecionada):
-                SincronizarSelecaoDaLista();
-                break;
-        }
-    }
-    private void SincronizarSelecaoDaLista()
-    {
-        _sincronizandoSelecao = true;
-        try
-        {
-            var atual = _ViewModel.DemandaSelecionada;
-            if (!ReferenceEquals(ListaDemandas.SelectedItem, atual))
-                ListaDemandas.SelectedItem = atual;
-        }
-        finally { _sincronizandoSelecao = false; }
-    }
-
     private void AbasPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         // Ao voltar para "Trabalho" pelo teclado, o foco não pode ficar no terminal escondido.
         // Com o foco na janela nativa do terminal, o WPF não aponta elemento nenhum.
         if (e.PropertyName == nameof(AbasDeTerminal.Selecionado) && _ViewModel.Abas.MostrandoTrabalho && (Keyboard.FocusedElement is null || Terminais.IsKeyboardFocusWithin))
-            BotaoTrabalho.Focus();
+            FaixaDeAbas.FocarTrabalho();
     }
 
     #endregion
@@ -88,21 +62,13 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             // O campo fica ao lado da lista, que continua à vista com qualquer aba.
-            CampoFiltro.Focus();
-            CampoFiltro.SelectAll();
+            Lateral.FocarFiltro();
         }
         else if (e.Key == Key.N)
         {
             e.Handled = true;
             _ViewModel.NovaDemandaCommand.Execute(null);
         }
-    }
-
-    private void CampoFiltro_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Escape) return;
-        e.Handled = true;
-        _ViewModel.FiltroTexto = "";
     }
 
     private void CampoFiltroRotulo_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -124,65 +90,17 @@ public partial class MainWindow : Window
         _ViewModel.Abas.MostrarTrabalho();
     }
 
-    // No clique e na tecla, e não só na mudança de seleção: o item já selecionado também volta para "Trabalho".
-    private void ListaDemandas_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void Minimizar_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+    private void Maximizar_Click(object sender, RoutedEventArgs e)
     {
-        if (e.OriginalSource is DependencyObject origem && ItemsControl.ContainerFromElement(ListaDemandas, origem) is ListBoxItem)
-            _ViewModel.Abas.MostrarTrabalho();
+        if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this);
+        else SystemCommands.MaximizeWindow(this);
     }
 
-    private void ListaDemandas_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key is Key.Up or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown or Key.Enter or Key.Space)
-            _ViewModel.Abas.MostrarTrabalho();
-    }
+    private void Fechar_Click(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
 
-    private void ListaDemandas_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_sincronizandoSelecao) return;
-        if (e.AddedItems.Count > 0 && e.AddedItems[0] is DemandaItem item)
-            _ViewModel.DemandaSelecionada = item;
-    }
-
-    private void MaisAcoes_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement botao) return;
-
-        DependencyObject? atual = VisualTreeHelper.GetParent(botao);
-        while (atual is not null)
-        {
-            if (atual is FrameworkElement dono && dono.ContextMenu is { } menu)
-            {
-                var ponto = botao.TranslatePoint(new Point(0, botao.ActualHeight), dono);
-                menu.PlacementTarget = dono;
-                menu.Placement = PlacementMode.Relative;
-                menu.HorizontalOffset = ponto.X;
-                menu.VerticalOffset = ponto.Y;
-                // O menu é compartilhado: depois de fechado, a posição volta ao padrão (teclado e botão direito).
-                RoutedEventHandler? abriu = null;
-                RoutedEventHandler? fechou = null;
-                // O menu alinha a borda direita à do botão, que fica rente à borda da janela; a largura só se conhece ao abrir.
-                abriu = (_, _) =>
-                {
-                    menu.Opened -= abriu;
-                    menu.HorizontalOffset = Math.Max(0, ponto.X + botao.ActualWidth - menu.ActualWidth);
-                };
-                fechou = (_, _) =>
-                {
-                    menu.Closed -= fechou;
-                    menu.ClearValue(ContextMenu.PlacementProperty);
-                    menu.ClearValue(ContextMenu.HorizontalOffsetProperty);
-                    menu.ClearValue(ContextMenu.VerticalOffsetProperty);
-                };
-                menu.Opened += abriu;
-                menu.Closed += fechou;
-                menu.IsOpen = true;
-                e.Handled = true;
-                return;
-            }
-            atual = VisualTreeHelper.GetParent(atual);
-        }
-    }
+    private void MaisAcoes_Click(object sender, RoutedEventArgs e) => MaisAcoes.Abrir(sender, e);
 
     #endregion
 

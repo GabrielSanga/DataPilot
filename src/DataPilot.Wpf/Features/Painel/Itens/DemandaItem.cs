@@ -77,7 +77,6 @@ public sealed partial class DemandaItem : ObservableObject
 
     public void AtualizarSessoes(EntradaSessoes todas, string filtroRotulo)
     {
-        Titulo = "Sessões";
         Resumo = RegrasExibicao.Quantidade(todas.Quantidade, "sessão", "sessões", "nenhuma");
         TerminalAberto = todas.TerminalAberto;
         SemSessoes = todas.Quantidade == 0 && todas.Lancamentos.Count == 0;

@@ -10,11 +10,11 @@ A área à direita da lista de trabalhos SHALL ter uma faixa de abas. A primeira
 
 #### Scenario: Sem terminais abertos
 - **WHEN** o painel abre e nenhuma sessão foi aberta por ele
-- **THEN** a faixa tem só a aba "Trabalho", à mostra, com o detalhe do item selecionado como hoje
+- **THEN** a faixa tem só a aba "Trabalho", à mostra, com o detalhe do item selecionado
 
 #### Scenario: Terminal aberto ao lado do detalhe
-- **WHEN** o usuário abre uma sessão no card `Faturamento` do trabalho "Ajuste NF-e"
-- **THEN** a faixa passa a ter as abas "Trabalho" e "Ajuste NF-e · Faturamento", e a lista de trabalhos continua visível à esquerda
+- **WHEN** o usuário abre uma sessão do Claude com o rótulo "revisão" no card `Faturamento`
+- **THEN** a faixa passa a ter as abas "Trabalho" e "Claude - revisão", e a lista de trabalhos continua visível à esquerda
 
 ### Requirement: Abrir uma sessão mostra o terminal dela
 Ao abrir uma sessão nova, retomar uma sessão ou abrir um lançamento, o painel SHALL criar a aba do terminal, mostrá-la e pôr o foco no terminal, para o usuário digitar sem clicar antes.
@@ -42,11 +42,15 @@ Ctrl+Tab SHALL mostrar a aba seguinte da faixa e Ctrl+Shift+Tab a anterior, volt
 - **THEN** a aba "Trabalho" fica à mostra
 
 ### Requirement: Terminal acompanha o tamanho da área
-O terminal SHALL ocupar toda a área abaixo da faixa de abas e SHALL ajustar a quantidade de colunas e linhas quando a janela ou a divisória da lista mudarem de tamanho.
+O terminal SHALL ocupar a área abaixo da faixa de abas, salvo a folga que permite redimensionar a janela pela borda, e SHALL ajustar a quantidade de colunas e linhas quando a janela ou a divisória da lista mudarem de tamanho. A janela SHALL poder ser redimensionada por qualquer borda ou canto com um terminal à mostra.
 
 #### Scenario: Janela maximizada
 - **WHEN** um terminal está à mostra e o usuário maximiza a janela
 - **THEN** o terminal passa a ter mais colunas e linhas, e o agente redesenha a tela no tamanho novo
+
+#### Scenario: Redimensionar pela borda direita
+- **WHEN** um terminal está à mostra e o usuário arrasta a borda direita da janela
+- **THEN** a janela muda de largura e o terminal acompanha
 
 ### Requirement: Terminais em segundo plano
 Um terminal cuja aba não está à mostra SHALL continuar rodando e recebendo a saída do agente, sem reiniciar e sem mudar de tamanho. Ao voltar à aba, a tela SHALL estar atualizada.
@@ -132,3 +136,25 @@ O conteúdo do terminal SHALL mostrar as cores e o texto enviados pelo agente, i
 #### Scenario: Alto contraste ligado
 - **WHEN** o alto contraste do Windows está ligado e há um terminal aberto
 - **THEN** a faixa de abas usa as cores do sistema, e o conteúdo do terminal mantém as cores enviadas pelo agente
+
+### Requirement: Indicador na aba do terminal
+Cada aba de terminal SHALL ter o mesmo indicador redondo das linhas de sessão: verde enquanto o terminal está em execução e cinza depois de encerrado. Com o indicador verde, o nome acessível dele SHALL trazer "terminal aberto".
+
+#### Scenario: Agente em execução
+- **WHEN** o usuário abre uma sessão e o agente está em execução
+- **THEN** a aba dela mostra o indicador verde, esteja ou não à mostra
+
+#### Scenario: Agente encerrado
+- **WHEN** o processo do terminal termina e a aba continua na faixa
+- **THEN** o indicador da aba fica cinza e o título continua marcado como encerrado
+
+### Requirement: Contagem de terminais abertos
+A janela SHALL mostrar num rodapé a quantidade de terminais em execução, atualizada quando um terminal abre, termina ou é fechado. Abas encerradas SHALL NOT entrar na conta.
+
+#### Scenario: Dois em execução e um encerrado
+- **WHEN** a faixa tem três abas de terminal e o processo de uma delas terminou
+- **THEN** o rodapé mostra "2 terminais abertos"
+
+#### Scenario: Nenhum terminal
+- **WHEN** nenhum terminal está em execução
+- **THEN** o rodapé mostra "Nenhum terminal aberto"
