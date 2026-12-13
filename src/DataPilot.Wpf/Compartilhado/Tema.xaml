@@ -211,7 +211,6 @@
         <Setter Property="BorderThickness" Value="0,2,0,0"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="CornerRadius" Value="4,4,0,0"/>
-        <Setter Property="Padding" Value="0,0,4,0"/>
         <Setter Property="Margin" Value="0,0,2,0"/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
@@ -220,31 +219,125 @@
                 <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
                 <Setter Property="AutomationProperties.ItemStatus" Value="selecionada"/>
             </DataTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource SuperficieElevada}"/>
+            </Trigger>
         </Style.Triggers>
     </Style>
 
-    <!-- Escolha em botões (usada para o agente): um só marcado por grupo. -->
-    <Style x:Key="EscolhaBotao" TargetType="RadioButton">
+    <!-- Ocupa a aba inteira e não reage ao mouse: quem se destaca é a MolduraAba, junto com o botão de fechar. -->
+    <Style x:Key="BotaoAba" TargetType="Button" BasedOn="{StaticResource BotaoDiscreto}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource EstiloFocoInterno}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Agente: símbolo e cor próprios, sempre junto do nome. O agente chega como texto. ===== -->
+    <Style x:Key="SimboloAgente" TargetType="TextBlock" BasedOn="{StaticResource Icone}">
+        <Setter Property="Text" Value="&#xE8BD;"/>
+        <Setter Property="Foreground" Value="{DynamicResource AgenteClaude}"/>
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="Codex">
+                <Setter Property="Text" Value="&#xE756;"/>
+                <Setter Property="Foreground" Value="{DynamicResource AgenteCodex}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="SeloAgente" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border x:Name="Quadro" Width="28" Height="28" CornerRadius="{StaticResource RaioControle}" Background="{DynamicResource AgenteClaudeFundo}">
+                        <TextBlock Style="{StaticResource SimboloAgente}" Tag="{TemplateBinding Tag}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="Codex">
+                            <Setter TargetName="Quadro" Property="Background" Value="{DynamicResource AgenteCodexFundo}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="NomeAgente" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource AgenteClaude}"/>
+        <Style.Triggers>
+            <Trigger Property="Text" Value="Codex">
+                <Setter Property="Foreground" Value="{DynamicResource AgenteCodex}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Contorno tracejado: o Border do WPF não tem traço. -->
+    <Style x:Key="BotaoTracejado" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid SnapsToDevicePixels="True">
+                        <Rectangle x:Name="Moldura" Fill="{TemplateBinding Background}" Stroke="{DynamicResource BordaControle}" StrokeThickness="1" StrokeDashArray="4 3" RadiusX="8" RadiusY="8"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Moldura" Property="Fill" Value="{DynamicResource SuperficieElevada}"/>
+                            <Setter TargetName="Moldura" Property="Stroke" Value="{DynamicResource Texto}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Moldura" Property="Fill" Value="{DynamicResource PreenchimentoInativo}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource Desabilitado}"/>
+                            <Setter TargetName="Moldura" Property="Fill" Value="{DynamicResource Superficie}"/>
+                            <Setter TargetName="Moldura" Property="Stroke" Value="{DynamicResource Linha}"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Escolha do agente no diálogo de nova sessão: o agente vem pela Tag; um só marcado por grupo. -->
+    <Style x:Key="EscolhaAgente" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
         <Setter Property="Background" Value="{DynamicResource Superficie}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="22,5"/>
+        <Setter Property="Height" Value="56"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FocusVisualStyle" Value="{StaticResource EstiloFoco}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Moldura" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BordaControle}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}" SnapsToDevicePixels="True">
-                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <!-- O contorno ocupa 2 também sem a escolha, para o conteúdo não se mexer. -->
+                    <Border x:Name="Moldura" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BordaControle}" BorderThickness="2" CornerRadius="{StaticResource RaioControle}" Padding="12,0" SnapsToDevicePixels="True">
+                        <DockPanel>
+                            <ContentControl DockPanel.Dock="Left" Style="{StaticResource SeloAgente}" Tag="{TemplateBinding Tag}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock x:Name="Marca" DockPanel.Dock="Right" Style="{StaticResource Icone}" Text="&#xE73E;" Visibility="Hidden"/>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource SuperficieElevada}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource Destaque}"/>
+                            <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource Selecao}"/>
                             <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource Destaque}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource SobreDestaque}"/>
+                            <Setter TargetName="Marca" Property="Visibility" Value="Visible"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SobreSelecao}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
