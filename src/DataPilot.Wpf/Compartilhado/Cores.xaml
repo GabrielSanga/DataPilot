@@ -27,5 +27,13 @@
     <SolidColorBrush x:Key="AvisoFundo" Color="#352B20"/>
     <SolidColorBrush x:Key="AvisoBorda" Color="#FBBF24"/>
     <SolidColorBrush x:Key="AvisoTexto" Color="#FBBF24"/>
+    <SolidColorBrush x:Key="AgenteClaude" Color="#D9A183"/>
+    <SolidColorBrush x:Key="AgenteClaudeFundo" Color="#3A2D2B"/>
+    <SolidColorBrush x:Key="AgenteCodex" Color="#9DB5FF"/>
+    <SolidColorBrush x:Key="AgenteCodexFundo" Color="#24344F"/>
+    <LinearGradientBrush x:Key="FundoCard">
+        <GradientStop Offset="0" Color="#253144"/>
+        <GradientStop Offset="1" Color="#171E29"/>
+    </LinearGradientBrush>
 
 </ResourceDictionary>

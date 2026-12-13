@@ -3,10 +3,10 @@
         <TextBlock Text="Nova sessão" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" Margin="0,0,0,16"/>
 
         <TextBlock Text="Agente" Style="{StaticResource TextoCampo}"/>
-        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-            <RadioButton Content="Claude" GroupName="Agente" IsChecked="True" Margin="0,0,8,0" Style="{StaticResource EscolhaBotao}" AutomationProperties.Name="Agente Claude"/>
-            <RadioButton Content="Codex" GroupName="Agente" IsChecked="{Binding Codex}" Style="{StaticResource EscolhaBotao}" AutomationProperties.Name="Agente Codex"/>
-        </StackPanel>
+        <UniformGrid Columns="2" Margin="0,0,0,16">
+            <RadioButton Content="Claude" Tag="Claude" GroupName="Agente" IsChecked="True" Margin="0,0,4,0" Style="{StaticResource EscolhaAgente}" AutomationProperties.Name="Agente Claude"/>
+            <RadioButton Content="Codex" Tag="Codex" GroupName="Agente" IsChecked="{Binding Codex}" Margin="4,0,0,0" Style="{StaticResource EscolhaAgente}" AutomationProperties.Name="Agente Codex"/>
+        </UniformGrid>
 
         <TextBlock Text="Rótulo (opcional)" Style="{StaticResource TextoCampo}"/>
         <TextBox x:Name="CampoRotulo" Text="{Binding Rotulo, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="Rótulo"/>

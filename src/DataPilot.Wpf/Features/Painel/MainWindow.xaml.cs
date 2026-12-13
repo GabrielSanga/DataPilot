@@ -1,9 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Terminais;
 
 namespace DataPilot.Wpf.Features.Painel;
@@ -71,13 +69,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void CampoFiltroRotulo_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Escape) return;
-        e.Handled = true;
-        _ViewModel.FiltroRotulo = "";
-    }
-
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
@@ -99,8 +90,6 @@ public partial class MainWindow : Window
     }
 
     private void Fechar_Click(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
-
-    private void MaisAcoes_Click(object sender, RoutedEventArgs e) => MaisAcoes.Abrir(sender, e);
 
     #endregion
 

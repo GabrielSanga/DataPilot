@@ -114,7 +114,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 | Pasta | O que tem |
 |---|---|
-| `Features/Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, detalhe e rodapé), `Lateral` (a coluna esquerda) e `PainelViewModel` (estado da tela, faixa, filtro e seleção); em `Itens`, os `*Item` (que expõem a visão). |
+| `Features/Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a coluna esquerda), `Detalhe` (o trabalho ou **Sessões**, com os cards e as linhas) e `PainelViewModel` (estado da tela, faixa, filtro e seleção); em `Itens`, os `*Item` (que expõem a visão). |
 | `Features/Painel/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
 | `Features/Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao`. |
 | `Features/Painel/ProgressoOpenspec` | Progresso das changes: `LocalizadorTasks`, `LeitorTasks` e `ContadorTarefas`. |
