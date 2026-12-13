@@ -13,7 +13,7 @@
         <TextBlock Text="{Binding ErroPasta}" Style="{StaticResource TextoErro}"/>
 
         <TextBlock Text="Change do OpenSpec" Style="{StaticResource TextoCampo}" Margin="0,16,0,4"/>
-        <ListBox x:Name="ListaChanges" ItemsSource="{Binding Changes}" SelectedItem="{Binding ChangeEscolhida}" MaxHeight="180" AutomationProperties.Name="Change do OpenSpec" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+        <ListBox x:Name="ListaChanges" Style="{StaticResource ListaSimples}" ItemsSource="{Binding Changes}" SelectedItem="{Binding ChangeEscolhida}" MaxHeight="180" AutomationProperties.Name="Change do OpenSpec" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
         <TextBlock Text="{Binding ErroGeral}" Style="{StaticResource TextoErro}"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">

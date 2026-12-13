@@ -104,11 +104,11 @@ O SDK do MCP está na versão 2.x, em que o antigo `FastMCP` se chama `MCPServer
 
 ### Organização da tela
 
-A janela segue a ideia do "cockpit escuro": fica calma por padrão e só acende o indicador das sessões com terminal aberto. Tem três regiões.
+A janela usa o tema escuro Graphite, com azul de destaque, qualquer que seja o modo claro ou escuro do Windows, inclusive na barra de título. Fica calma por padrão: o verde é só do indicador das sessões com terminal aberto. Tem três regiões.
 
 - **Barra superior:** o nome do produto.
 - **Lista (à esquerda):** **Novo trabalho**, o filtro, os trabalhos e, no pé, **Mostrar arquivados**. Cada item mostra o título e as contagens em frase (`2 repositórios, 3 sessões`); o identificador do trabalho nunca aparece. O trabalho com alguma sessão ou lançamento de terminal aberto mostra o indicador verde e "terminal aberto". A lista é ordenada pela sessão iniciada mais recentemente (a `criadaEm` do registro); trabalhos sem sessões vêm depois, na ordem do arquivo, e os arquivados por último. **Sessões** fica separada por uma linha, no fim.
-- **Item selecionado (à direita):** num trabalho, o título, **Vincular repositório** e um card por repositório: cabeçalho com o nome, a **change do OpenSpec** daquele repositório, a barra de progresso e **Nova sessão**, sobre uma linha grafite, e abaixo as linhas das sessões. Em **Sessões**, **Nova sessão**, **Mostrar antigas** e as linhas das sessões. Com nada selecionado, só aparece a orientação. Erros e mensagens de operação aparecem numa faixa no topo desta área, com um botão para fechá-la.
+- **Item selecionado (à direita):** num trabalho, o título, **Vincular repositório** e um card por repositório: cabeçalho com o nome, a **change do OpenSpec** daquele repositório, a barra de progresso e **Nova sessão**, sobre uma linha divisória, e abaixo as linhas das sessões. Em **Sessões**, **Nova sessão**, **Mostrar antigas** e as linhas das sessões. Com nada selecionado, só aparece a orientação. Erros e mensagens de operação aparecem numa faixa no topo desta área, com um botão para fechá-la.
 
 A **linha da sessão** mostra, nesta ordem, um indicador redondo (verde enquanto o terminal da sessão está em execução numa aba do painel, cinza sem terminal ou com a aba encerrada), o agente, o rótulo (em branco quando não há), o tempo desde o início e as ações. As sessões de um card vêm da iniciada mais recentemente para a mais antiga. "Terminal aberto" fica na dica (ao passar o mouse) e no nome acessível do indicador; com o **alto contraste** do Windows ligado, aparece em texto na linha. A linha do lançamento pendente do Codex segue a mesma regra.
 
@@ -130,9 +130,9 @@ Cada linha e cada bloco mostra só a ação principal; o resto fica no menu "Mai
 | Trabalho | Vincular repositório | Editar, Arquivar ou Desarquivar |
 | Sessões | Nova sessão | (sem menu) |
 
-Atalhos: **Ctrl+N** (novo trabalho), **Ctrl+F** (filtro) e **Ctrl+Tab** / **Ctrl+Shift+Tab** (aba seguinte e anterior). Com o foco num terminal, só os de trocar de aba ficam com o painel; o resto vai para o agente. O foco do teclado sempre aparece como um contorno grafite de 2 px. Os diálogos não têm texto de ajuda permanente: **Enter** aciona o botão principal (que leva o nome da ação) e **Esc** cancela; uma restrição violada aparece como erro junto do campo, sem fechar o diálogo nem apagar o que foi digitado. As confirmações (excluir sessão, remover repositório, arquivar com terminal aberto, fechar um terminal em execução, fechar o painel com terminais em execução) são do próprio painel, têm o botão nomeado pela ação e **Cancelar** como padrão, então Enter não confirma uma exclusão.
+Atalhos: **Ctrl+N** (novo trabalho), **Ctrl+F** (filtro) e **Ctrl+Tab** / **Ctrl+Shift+Tab** (aba seguinte e anterior). Com o foco num terminal, só os de trocar de aba ficam com o painel; o resto vai para o agente. O foco do teclado sempre aparece como um contorno azul de 2 px. Os diálogos não têm texto de ajuda permanente: **Enter** aciona o botão principal (que leva o nome da ação) e **Esc** cancela; uma restrição violada aparece como erro junto do campo, sem fechar o diálogo nem apagar o que foi digitado. As confirmações (excluir sessão, remover repositório, arquivar com terminal aberto, fechar um terminal em execução, fechar o painel com terminais em execução) são do próprio painel, têm o botão nomeado pela ação e **Cancelar** como padrão, então Enter não confirma uma exclusão.
 
-Com o **alto contraste** do Windows ligado, a janela e os diálogos passam a usar as cores do sistema e a linha com terminal aberto mostra "terminal aberto" em texto. Os títulos e as contagens usam a fonte Bahnschrift (que acompanha o Windows 10); sem ela, o texto cai para a Segoe UI.
+Com o **alto contraste** do Windows ligado, a janela e os diálogos passam a usar as cores do sistema e a linha com terminal aberto mostra "terminal aberto" em texto. A troca vale na hora, também com o painel aberto. Todo o texto usa a Segoe UI.
 
 ### Ações
 

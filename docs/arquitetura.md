@@ -104,7 +104,8 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 | `LeituraSegura.cs` | Único lugar que conhece as regras de leitura de arquivos e pastas em que o agente grava (sem atalhos, com limite, UTF-8 estrito). |
 | `EscolhaDePasta.cs` | Valida a pasta escolhida para um repositório e lista as pastas da raiz dos fontes. |
 | `Dialogos.cs`, `DialogoViewModel.cs`, `ConfirmacaoWindow.xaml` | Perguntas, abertura de diálogos e a base dos view models deles. |
-| `SincronizacaoColecao.cs`, `TodosVerdadeiros.cs`, `Tema.xaml` | Atualização das listas no lugar, conversor e o tema. |
+| `SincronizacaoColecao.cs`, `TodosVerdadeiros.cs` | Atualização das listas no lugar e conversor. |
+| `Tema.xaml`, `Cores.xaml`, `CoresAltoContraste.xaml`, `BarraDeTitulo.cs` | Fontes, raios e estilos; as cores do tema escuro e as do alto contraste (o `App` escolhe uma das duas); e a barra de título escura. |
 
 ## Funcionalidades (`src/DataPilot.Wpf/Features`)
 
