@@ -2,6 +2,8 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
+                <!-- As cores ficam em primeiro: o App.xaml.cs troca este dicionário no alto contraste. -->
+                <ResourceDictionary Source="Compartilhado/Cores.xaml"/>
                 <ResourceDictionary Source="Compartilhado/Tema.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

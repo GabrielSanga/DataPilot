@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.ComponentModel;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
@@ -27,6 +28,10 @@ public partial class App : Application
 
         base.OnStartup(e);
 
+        // Cores do tema ou do alto contraste, antes de abrir a janela
+        AplicarCores();
+        SystemParameters.StaticPropertyChanged += ParametrosDoSistemaMudaram;
+
         // Capturando parâmetros recebidos
         var caminhoSessoes = LerParametro(e.Args, "--pasta-status");
         var caminhoTrabalhos = LerParametro(e.Args, "--dados");
@@ -44,6 +49,8 @@ public partial class App : Application
 
         // Cria o WPF principal com a ViewModel
         var janela = new MainWindow { DataContext = _ViewModel };
+
+        BarraDeTitulo.Escurecer(janela);
 
         // Seta o WPF como janela principal
         MainWindow = janela;
@@ -77,6 +84,17 @@ public partial class App : Application
             if (string.Equals(args[i], nome, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(args[i + 1]))
                 return args[i + 1];
         return null;
+    }
+
+    private void ParametrosDoSistemaMudaram(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(SystemParameters.HighContrast) or null) AplicarCores();
+    }
+
+    private void AplicarCores()
+    {
+        var nome = SystemParameters.HighContrast ? "CoresAltoContraste" : "Cores";
+        Resources.MergedDictionaries[0] = new ResourceDictionary { Source = new Uri($"Compartilhado/{nome}.xaml", UriKind.Relative) };
     }
 
     private void ErroInesperado(object sender, DispatcherUnhandledExceptionEventArgs e)

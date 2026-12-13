@@ -31,9 +31,6 @@ public partial class MainWindow : Window
                 if (e.NewValue is INotifyPropertyChanged novo) novo.PropertyChanged += VieModelPropertyChanged;
                 if (e.NewValue is PainelViewModel painel) painel.Abas.PropertyChanged += AbasPropertyChanged;
             };
-            SystemParameters.StaticPropertyChanged += ParametrosDoSistemaMudaram;
-            Closed += (_, _) => SystemParameters.StaticPropertyChanged -= ParametrosDoSistemaMudaram;
-            AplicarAltoContraste();
         }
 
     #endregion
@@ -67,22 +64,6 @@ public partial class MainWindow : Window
         // Com o foco na janela nativa do terminal, o WPF não aponta elemento nenhum.
         if (e.PropertyName == nameof(AbasDeTerminal.Selecionado) && _ViewModel.Abas.MostrandoTrabalho && (Keyboard.FocusedElement is null || Terminais.IsKeyboardFocusWithin))
             BotaoTrabalho.Focus();
-    }
-
-    private void ParametrosDoSistemaMudaram(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is nameof(SystemParameters.HighContrast) or null) AplicarAltoContraste();
-    }
-
-    // shortcut: só a faixa de abas usa as cores do sistema; o resto do painel perdeu o alto contraste em b86d93f e pede um dicionário próprio.
-    private void AplicarAltoContraste()
-    {
-        FaixaDeAbas.Resources.Clear();
-        if (!SystemParameters.HighContrast) return;
-        foreach (var chave in new[] { "Grafite", "GrafiteClaro", "Linha", "Desabilitado" })
-            FaixaDeAbas.Resources[chave] = SystemColors.WindowTextBrush;
-        FaixaDeAbas.Resources["Papel"] = SystemColors.WindowBrush;
-        FaixaDeAbas.Resources["Realce"] = SystemColors.WindowBrush;
     }
 
     #endregion

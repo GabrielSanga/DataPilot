@@ -10,6 +10,7 @@ public static class Dialogos
     public static bool Mostrar(Window janela)
     {
         janela.Owner = Dono;
+        BarraDeTitulo.Escurecer(janela);
         return janela.ShowDialog() == true;
     }
 
