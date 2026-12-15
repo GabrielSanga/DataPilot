@@ -24,8 +24,8 @@ public class CoresTests
     [InlineData(3.0, "BordaControle", "Fundo Navegacao Superficie SuperficieRebaixada SuperficieElevada")]
     [InlineData(3.0, "Destaque", "Fundo Navegacao Superficie SuperficieRebaixada SuperficieElevada TrilhoSelecionado Selecao")]
     [InlineData(3.0, "DestaqueClaro", "SuperficieElevada")]
-    [InlineData(4.5, "AgenteClaude", "AgenteClaudeFundo SuperficieRebaixada Superficie SuperficieElevada Navegacao")]
-    [InlineData(4.5, "AgenteCodex", "AgenteCodexFundo SuperficieRebaixada Superficie SuperficieElevada Navegacao")]
+    [InlineData(4.5, "AgenteClaude", "Selecao SuperficieRebaixada Superficie SuperficieElevada Navegacao")]
+    [InlineData(4.5, "AgenteCodex", "Selecao SuperficieRebaixada Superficie SuperficieElevada Navegacao")]
     [InlineData(3.0, "SinalTerminalAberto", "Navegacao Superficie SuperficieElevada TrilhoSelecionado")]
     public void Contraste_minimo_no_tema_escuro(double minimo, string frente, string fundos)
     {

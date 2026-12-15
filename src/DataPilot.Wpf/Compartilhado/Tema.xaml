@@ -239,35 +239,7 @@
         </Setter>
     </Style>
 
-    <!-- ===== Agente: símbolo e cor próprios, sempre junto do nome. O agente chega como texto. ===== -->
-    <Style x:Key="SimboloAgente" TargetType="TextBlock" BasedOn="{StaticResource Icone}">
-        <Setter Property="Text" Value="&#xE8BD;"/>
-        <Setter Property="Foreground" Value="{DynamicResource AgenteClaude}"/>
-        <Style.Triggers>
-            <Trigger Property="Tag" Value="Codex">
-                <Setter Property="Text" Value="&#xE756;"/>
-                <Setter Property="Foreground" Value="{DynamicResource AgenteCodex}"/>
-            </Trigger>
-        </Style.Triggers>
-    </Style>
-    <Style x:Key="SeloAgente" TargetType="ContentControl">
-        <Setter Property="Focusable" Value="False"/>
-        <Setter Property="IsTabStop" Value="False"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ContentControl">
-                    <Border x:Name="Quadro" Width="28" Height="28" CornerRadius="{StaticResource RaioControle}" Background="{DynamicResource AgenteClaudeFundo}">
-                        <TextBlock Style="{StaticResource SimboloAgente}" Tag="{TemplateBinding Tag}"/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="Tag" Value="Codex">
-                            <Setter TargetName="Quadro" Property="Background" Value="{DynamicResource AgenteCodexFundo}"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+    <!-- ===== Agente: a cor do nome diferencia o Claude do Codex. O agente chega como texto. ===== -->
     <Style x:Key="NomeAgente" TargetType="TextBlock">
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -312,7 +284,7 @@
 
     <!-- Escolha do agente no diálogo de nova sessão: o agente vem pela Tag; um só marcado por grupo. -->
     <Style x:Key="EscolhaAgente" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AgenteClaude}"/>
         <Setter Property="Background" Value="{DynamicResource Superficie}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Height" Value="56"/>
@@ -324,7 +296,6 @@
                     <!-- O contorno ocupa 2 também sem a escolha, para o conteúdo não se mexer. -->
                     <Border x:Name="Moldura" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BordaControle}" BorderThickness="2" CornerRadius="{StaticResource RaioControle}" Padding="12,0" SnapsToDevicePixels="True">
                         <DockPanel>
-                            <ContentControl DockPanel.Dock="Left" Style="{StaticResource SeloAgente}" Tag="{TemplateBinding Tag}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <TextBlock x:Name="Marca" DockPanel.Dock="Right" Style="{StaticResource Icone}" Text="&#xE73E;" Visibility="Hidden"/>
                             <ContentPresenter VerticalAlignment="Center"/>
                         </DockPanel>
@@ -337,12 +308,16 @@
                             <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource Selecao}"/>
                             <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource Destaque}"/>
                             <Setter TargetName="Marca" Property="Visibility" Value="Visible"/>
-                            <Setter Property="Foreground" Value="{DynamicResource SobreSelecao}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="Tag" Value="Codex">
+                <Setter Property="Foreground" Value="{DynamicResource AgenteCodex}"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
 
     <!-- ===== Item da lista de demandas ===== -->

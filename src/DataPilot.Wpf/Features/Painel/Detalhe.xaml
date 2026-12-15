@@ -32,20 +32,31 @@
                     </Grid.ColumnDefinitions>
                     <Ellipse Style="{StaticResource PontoTerminal}" HorizontalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ContentControl Style="{StaticResource SeloAgente}" Tag="{Binding Agente}" Margin="0,0,8,0"/>
                         <TextBlock Text="{Binding Agente}" Style="{StaticResource NomeAgente}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="4,6,8,6">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Left" Style="{StaticResource TextoTerminalAberto}"/>
-                            <TextBlock DockPanel.Dock="Left" Text="{Binding Pasta}" FontWeight="SemiBold" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" Visibility="{Binding EmSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
                             <TextBlock Text="{Binding Rotulo}" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
                         <TextBlock Text="{Binding Motivo}" Style="{StaticResource TextoMeta}" TextWrapping="Wrap" Visibility="{Binding MostrarMotivo, Converter={StaticResource BoolParaVisibilidade}}"/>
                     </StackPanel>
                     <TextBlock Grid.Column="3" Text="{Binding Tempo}" Style="{StaticResource TextoNumero}" Foreground="{DynamicResource TextoApagado}" VerticalAlignment="Center" Margin="0,0,12,0"/>
 
-                    <Button Grid.Column="4" Command="{Binding RetomarCommand}" VerticalAlignment="Center" AutomationProperties.Name="Retomar" ToolTip="{Binding Motivo}" ToolTipService.ShowOnDisabled="True">
+                    <Button Grid.Column="4" Command="{Binding RetomarCommand}" VerticalAlignment="Center" AutomationProperties.Name="{Binding TextoAcao}" ToolTip="{Binding Motivo}" ToolTipService.ShowOnDisabled="True">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Foreground" Value="{DynamicResource SinalTerminalAberto}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource SinalTerminalAberto}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TerminalAberto}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource ErroTexto}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource ErroBorda}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
                         <Button.IsEnabled>
                             <MultiBinding Converter="{x:Static conv:TodosVerdadeiros.Instancia}">
                                 <Binding Path="PodeRetomar"/>
@@ -53,8 +64,8 @@
                             </MultiBinding>
                         </Button.IsEnabled>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icone}" Text="&#xE768;" FontSize="11" Margin="0,0,7,0"/>
-                            <TextBlock Text="Retomar"/>
+                            <TextBlock Style="{StaticResource Icone}" Text="{Binding IconeAcao}" FontSize="11" Margin="0,0,7,0"/>
+                            <TextBlock Text="{Binding TextoAcao}"/>
                         </StackPanel>
                     </Button>
                     <Button Grid.Column="5" Style="{StaticResource BotaoIcone}" Command="{Binding ExcluirCommand}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="Excluir sessão" ToolTip="Excluir sessão">
@@ -77,13 +88,11 @@
                     </Grid.ColumnDefinitions>
                     <Ellipse Style="{StaticResource PontoTerminal}" HorizontalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ContentControl Style="{StaticResource SeloAgente}" Tag="{Binding Agente}" Margin="0,0,8,0"/>
                         <TextBlock Text="{Binding Agente}" Style="{StaticResource NomeAgente}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="4,6,8,6">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Left" Style="{StaticResource TextoTerminalAberto}"/>
-                            <TextBlock DockPanel.Dock="Left" Text="{Binding Pasta}" FontWeight="SemiBold" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" Visibility="{Binding EmSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
                             <TextBlock Text="{Binding Rotulo}" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
                         <TextBlock Text="aguardando a primeira mensagem" Style="{StaticResource TextoSecundario}" FontStyle="Italic"/>
@@ -206,7 +215,6 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Sessões" VerticalAlignment="Center" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
-                    <!-- Sem largura para tudo numa linha, o que não couber desce, em vez de ser cortado. -->
                     <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
                         <Grid Width="220" Margin="24,3,0,3" VerticalAlignment="Center">
                             <TextBox x:Name="CampoFiltroRotulo" Padding="30,5,8,5" PreviewKeyDown="CampoFiltroRotulo_PreviewKeyDown" Text="{Binding DataContext.FiltroRotulo, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Filtrar por rótulo" ToolTip="Mostra só as sessões com esse texto no rótulo (Esc limpa)"/>

@@ -52,8 +52,8 @@ public sealed partial class CardItem : ObservableObject
         Change = repo?.OpenspecChange is null ? "" : TextoExibicao.Limpar(repo.OpenspecChange);
         TemChange = Change.Length > 0;
         if (!TemChange) AplicarProgresso(null);
-        SincronizacaoColecao.Sincronizar(Sessoes, card.Sessoes, s => s.SessionId, s => s.Registrada.SessionId, s => new SessaoItem(s.Registrada.SessionId, _painel), (item, dado) => item.Atualizar(dado, emSessoes: false));
-        SincronizacaoColecao.Sincronizar(Lancamentos, card.Lancamentos, l => l.Id, l => l.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Id, _painel), (item, dado) => item.Atualizar(dado, card.Pasta, emSessoes: false));
+        SincronizacaoColecao.Sincronizar(Sessoes, card.Sessoes, s => s.SessionId, s => s.Registrada.SessionId, s => new SessaoItem(s.Registrada.SessionId, _painel), (item, dado) => item.Atualizar(dado));
+        SincronizacaoColecao.Sincronizar(Lancamentos, card.Lancamentos, l => l.Id, l => l.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Id, _painel), (item, dado) => item.Atualizar(dado));
     }
 
     public void AplicarProgresso(ProgressoRepositorio? p)
