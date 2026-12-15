@@ -198,6 +198,22 @@ public class VisaoAgrupadaTests
     }
 
     [Fact]
+    public void Tempo_do_trabalho_vem_da_sessao_mais_recente()
+    {
+        var d = Dem("a", false, Repo("X", Reg(IdA, "X", "a", criada: TimeSpan.FromDays(5))), Repo("Y", Reg(IdB, "Y", "a", criada: TimeSpan.FromDays(2))));
+        Assert.Equal("2 d", Montar([d], []).Demandas.Single().Tempo);
+    }
+
+    [Fact]
+    public void Trabalho_sem_sessoes_nao_tem_tempo_mesmo_com_lancamento_pendente()
+    {
+        var repo = new RepositorioCadastrado("X", [], [new LancamentoPendente(IdA, Agente.Codex, Fabrica.Agora - TimeSpan.FromMinutes(5), null)]);
+        var item = Montar([Dem("a", false, repo)], []).Demandas.Single();
+        Assert.Single(item.Cards.Single().Lancamentos);
+        Assert.Equal("", item.Tempo);
+    }
+
+    [Fact]
     public void Demandas_ordenadas_pela_sessao_iniciada_mais_recentemente()
     {
         var a = Dem("a", false, Repo("X", Reg(IdA, "X", "a", criada: TimeSpan.FromHours(1))));

@@ -23,10 +23,10 @@ public class AbasDeTerminalTests
     {
         var abas = new AbasDeTerminal();
         Assert.Empty(abas.Terminais);
-        Assert.True(abas.MostrandoTrabalho);
+        Assert.True(abas.MostrandoPainel);
         abas.Seguinte();
         abas.Anterior();
-        Assert.True(abas.MostrandoTrabalho);
+        Assert.True(abas.MostrandoPainel);
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class AbasDeTerminalTests
         var abas = Com(Comando("A"), Comando("B"));
         Assert.Equal(["A", "B"], Titulos(abas));
         Assert.Same(abas.Terminais[1], abas.Selecionado);
-        Assert.False(abas.MostrandoTrabalho);
+        Assert.False(abas.MostrandoPainel);
         Assert.Equal([false, true], abas.Terminais.Select(t => t.Selecionado));
     }
 
@@ -43,8 +43,8 @@ public class AbasDeTerminalTests
     public void Mostrar_trabalho_mantem_os_terminais_abertos()
     {
         var abas = Com(Comando("A"));
-        abas.MostrarTrabalho();
-        Assert.True(abas.MostrandoTrabalho);
+        abas.MostrarPainel();
+        Assert.True(abas.MostrandoPainel);
         Assert.False(Assert.Single(abas.Terminais).Selecionado);
     }
 
@@ -141,7 +141,7 @@ public class AbasDeTerminalTests
     public void Seguinte_e_anterior_dao_a_volta_passando_por_trabalho()
     {
         var abas = Com(Comando("A"), Comando("B"));
-        abas.MostrarTrabalho();
+        abas.MostrarPainel();
         string[] Percorrer(Action passo) => [.. Enumerable.Range(0, 3).Select(_ => { passo(); return abas.Selecionado?.Titulo ?? "Trabalho"; })];
 
         Assert.Equal(["A", "B", "Trabalho"], Percorrer(abas.Seguinte));

@@ -9,6 +9,13 @@
             <MenuItem Header="Remover repositório" Command="{Binding RemoverRepositorioCommand}"/>
         </ContextMenu>
 
+        <ContextMenu x:Key="MenuDemanda" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" IsEnabled="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="Editar" Command="{Binding EditarCommand}" Visibility="{Binding PodeEditar, Converter={StaticResource BoolParaVisibilidade}}"/>
+            <MenuItem Header="Arquivar" Command="{Binding ArquivarCommand}" Visibility="{Binding PodeArquivar, Converter={StaticResource BoolParaVisibilidade}}"/>
+            <MenuItem Header="Desarquivar" Command="{Binding DesarquivarCommand}" Visibility="{Binding PodeDesarquivar, Converter={StaticResource BoolParaVisibilidade}}"/>
+            <MenuItem Header="Deletar" Command="{Binding DeletarCommand}" Visibility="{Binding PodeDeletar, Converter={StaticResource BoolParaVisibilidade}}"/>
+        </ContextMenu>
+
         <!-- A linha é um cartão com contorno; o card e "Sessões" usam os mesmos modelos. -->
         <Style x:Key="CartaoLinha" TargetType="Border">
             <Setter Property="MinHeight" Value="46"/>
@@ -106,6 +113,57 @@
             </Border>
         </DataTemplate>
 
+        <!-- O botão do tema centraliza o conteúdo; a linha precisa dele esticado. -->
+        <Style x:Key="BotaoLinha" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource EstiloFocoInterno}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Moldura" Background="Transparent" CornerRadius="{StaticResource RaioControle}" SnapsToDevicePixels="True">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource SuperficieElevada}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="ItemDemanda" DataType="{x:Type local:DemandaItem}">
+            <Border Style="{StaticResource CartaoLinha}" ContextMenu="{StaticResource MenuDemanda}" Tag="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
+                <Grid>
+                    <Button Style="{StaticResource BotaoLinha}" Click="Navegar_Click" Command="{Binding DataContext.EntrarNoTrabalhoCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Titulo}" AutomationProperties.HelpText="{Binding Resumo}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="34"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="56"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="20"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Icone}" Text="&#xED25;" VerticalAlignment="Center" Foreground="{DynamicResource TextoApagado}"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                                <TextBlock Text="{Binding Titulo}" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Resumo}" Style="{StaticResource TextoMeta}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding Tempo}" Style="{StaticResource TextoNumero}" Foreground="{DynamicResource TextoApagado}" VerticalAlignment="Center"/>
+                            <Ellipse Grid.Column="3" Style="{StaticResource PontoTerminal}" Visibility="{Binding TerminalAberto, Converter={StaticResource BoolParaVisibilidade}}"/>
+                            <TextBlock Grid.Column="5" Style="{StaticResource Icone}" Text="&#xE76C;" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextoApagado}"/>
+                        </Grid>
+                    </Button>
+                    <!-- Irmão do botão da linha, na coluna que ele deixa vazia (margem = padding + seta). -->
+                    <Button Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,36,0" AutomationProperties.Name="Mais ações do trabalho" ToolTip="Mais ações" Visibility="{Binding PodeDeletar, Converter={StaticResource BoolParaVisibilidade}}">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE712;"/>
+                    </Button>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
         <DataTemplate x:Key="BaiaRepositorio" DataType="{x:Type local:CardItem}">
             <Border Margin="0,0,16,16" Padding="16" VerticalAlignment="Top" CornerRadius="12" Background="{DynamicResource FundoCard}" BorderBrush="{DynamicResource Linha}" BorderThickness="1">
                 <StackPanel>
@@ -174,21 +232,31 @@
 
         <DataTemplate x:Key="DetalheDemanda" DataType="{x:Type local:DemandaItem}">
             <DockPanel>
-                <Grid DockPanel.Dock="Top" Margin="0,0,12,22">
+                <Button DockPanel.Dock="Top" Style="{StaticResource BotaoDiscreto}" HorizontalAlignment="Left" Margin="0,0,0,8" Click="Navegar_Click" Command="{Binding DataContext.VoltarParaTrabalhosCommand, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="Todos os trabalhos">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE72B;" FontSize="11" Margin="0,0,7,0"/>
+                        <TextBlock Text="Todos os trabalhos"/>
+                    </StackPanel>
+                </Button>
+                <Grid DockPanel.Dock="Top" Margin="0,0,12,22" Background="Transparent" ContextMenu="{StaticResource MenuDemanda}" Tag="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <DockPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <TextBlock DockPanel.Dock="Right" Text="arquivado" Style="{StaticResource TextoMeta}" VerticalAlignment="Bottom" Margin="12,0,0,6" Visibility="{Binding Arquivada, Converter={StaticResource BoolParaVisibilidade}}"/>
                         <TextBlock Text="{Binding Titulo}" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                        <TextBlock Text="arquivado" Style="{StaticResource TextoMeta}" VerticalAlignment="Bottom" Margin="12,0,0,6" Visibility="{Binding Arquivada, Converter={StaticResource BoolParaVisibilidade}}"/>
-                    </StackPanel>
+                    </DockPanel>
                     <Button Grid.Column="1" AutomationProperties.Name="Vincular repositório" Margin="14,0,4,0" VerticalAlignment="Center" Command="{Binding VincularCommand}" Visibility="{Binding PodeVincular, Converter={StaticResource BoolParaVisibilidade}}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE71B;" FontSize="12" Margin="0,0,7,0"/>
                             <TextBlock Text="Vincular repositório"/>
                         </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" VerticalAlignment="Center" AutomationProperties.Name="Mais ações do trabalho" ToolTip="Mais ações" Visibility="{Binding PodeDeletar, Converter={StaticResource BoolParaVisibilidade}}">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE712;"/>
                     </Button>
                 </Grid>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
@@ -206,84 +274,80 @@
                 </ScrollViewer>
             </DockPanel>
         </DataTemplate>
-
-        <DataTemplate x:Key="DetalheSessoes" DataType="{x:Type local:DemandaItem}">
-            <DockPanel>
-                <Grid DockPanel.Dock="Top" Margin="0,0,12,22">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="Sessões" VerticalAlignment="Center" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
-                    <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
-                        <Grid Width="220" Margin="24,3,0,3" VerticalAlignment="Center">
-                            <TextBox x:Name="CampoFiltroRotulo" Padding="30,5,8,5" PreviewKeyDown="CampoFiltroRotulo_PreviewKeyDown" Text="{Binding DataContext.FiltroRotulo, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Filtrar por rótulo" ToolTip="Mostra só as sessões com esse texto no rótulo (Esc limpa)"/>
-                            <TextBlock Style="{StaticResource Icone}" Text="&#xE71C;" FontSize="12" HorizontalAlignment="Left" Margin="11,0,0,0" Foreground="{DynamicResource TextoApagado}" IsHitTestVisible="False"/>
-                            <TextBlock Text="Filtrar por rótulo" Margin="31,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource TextoApagado}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Text, ElementName=CampoFiltroRotulo}" Value="">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </Grid>
-                        <CheckBox Content="Mostrar antigas" VerticalAlignment="Center" Margin="24,3,0,3" IsChecked="{Binding DataContext.MostrarAntigas, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="Inclui as sessões encerradas ou inativas há mais de 3 dias"/>
-                        <Button Style="{StaticResource BotaoPrincipal}" AutomationProperties.Name="Nova sessão" Margin="14,3,4,3" VerticalAlignment="Center" Command="{Binding NovaSessaoCommand}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
-                                <TextBlock Text="Nova sessão"/>
-                            </StackPanel>
-                        </Button>
-                    </WrapPanel>
-                </Grid>
-                <Grid>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                        <StackPanel Margin="0,0,12,0">
-                            <ItemsControl ItemsSource="{Binding Sessoes}" ItemTemplate="{StaticResource LinhaSessao}" Focusable="False"/>
-                            <ItemsControl ItemsSource="{Binding LancamentosSessoes}" ItemTemplate="{StaticResource LinhaLancamento}" Focusable="False"/>
-                        </StackPanel>
-                    </ScrollViewer>
-                    <TextBlock Text="Nenhuma sessão!" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SemSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
-                    <TextBlock Text="Nenhuma sessão com esse rótulo!" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SemSessoesNoFiltro, Converter={StaticResource BoolParaVisibilidade}}"/>
-                </Grid>
-            </DockPanel>
-        </DataTemplate>
     </UserControl.Resources>
     <Grid>
-        <ContentControl Content="{Binding DemandaSelecionada}" Focusable="False">
-            <ContentControl.Style>
-                <Style TargetType="ContentControl">
-                    <Setter Property="ContentTemplate" Value="{StaticResource DetalheDemanda}"/>
-                    <Style.Triggers>
-                        <!-- Sem seleção, só a orientação aparece: nada de modelo de trabalho com dados vazios. -->
-                        <DataTrigger Binding="{Binding DemandaSelecionada}" Value="{x:Null}">
-                            <Setter Property="ContentTemplate" Value="{x:Null}"/>
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding DemandaSelecionada.EhSessoes}" Value="True">
-                            <Setter Property="ContentTemplate" Value="{StaticResource DetalheSessoes}"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </ContentControl.Style>
-        </ContentControl>
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Image Source="/Assets/aviao.png" Width="312" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" SnapsToDevicePixels="True" AutomationProperties.Name="Avião em pixel art"/>
-            <StackPanel.Style>
-                <Style TargetType="StackPanel">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding DemandaSelecionada}" Value="{x:Null}">
-                            <Setter Property="Visibility" Value="Visible"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </StackPanel.Style>
+        <!-- Sessões -->
+        <DockPanel Visibility="{Binding MostrandoSessoes, Converter={StaticResource BoolParaVisibilidade}}">
+            <Grid DockPanel.Dock="Top" Margin="0,0,12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Sessões" VerticalAlignment="Center" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
+                <Button Grid.Column="1" Style="{StaticResource BotaoPrincipal}" AutomationProperties.Name="Nova sessão" VerticalAlignment="Center" Command="{Binding Sessoes.NovaSessaoCommand}" IsEnabled="{Binding DadosDisponiveis}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
+                        <TextBlock Text="Nova sessão"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <WrapPanel DockPanel.Dock="Top" Margin="0,12,12,6">
+                <Grid Width="330" Margin="0,3,24,3" VerticalAlignment="Center">
+                    <TextBox x:Name="CampoFiltroRotulo" Tag="Filtrar por rótulo" Padding="30,5,8,5" PreviewKeyDown="CampoFiltro_PreviewKeyDown" Text="{Binding FiltroRotulo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Filtrar por rótulo" ToolTip="Mostra só as sessões com esse texto no rótulo (Esc limpa)"/>
+                    <TextBlock Style="{StaticResource Icone}" Text="&#xE71C;" FontSize="12" HorizontalAlignment="Left" Margin="11,0,0,0" Foreground="{DynamicResource TextoApagado}" IsHitTestVisible="False"/>
+                </Grid>
+                <CheckBox Content="Mostrar antigas" VerticalAlignment="Center" Margin="0,3" IsChecked="{Binding MostrarAntigas}" ToolTip="Inclui as sessões encerradas ou inativas há mais de 3 dias"/>
+            </WrapPanel>
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel Margin="0,0,12,0">
+                        <ItemsControl ItemsSource="{Binding Sessoes.Itens}" ItemTemplate="{StaticResource LinhaSessao}" Focusable="False"/>
+                        <ItemsControl ItemsSource="{Binding Sessoes.Lancamentos}" ItemTemplate="{StaticResource LinhaLancamento}" Focusable="False"/>
+                    </StackPanel>
+                </ScrollViewer>
+                <TextBlock Text="Nenhuma sessão! Use &quot;Nova sessão&quot; para começar." Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Sessoes.SemSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
+                <TextBlock Text="Nenhuma sessão com esse rótulo!" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding Sessoes.SemSessoesNoFiltro, Converter={StaticResource BoolParaVisibilidade}}"/>
+            </Grid>
+        </DockPanel>
+
+        <!-- Lista de trabalhos -->
+        <DockPanel Visibility="{Binding MostrandoListaDeTrabalhos, Converter={StaticResource BoolParaVisibilidade}}">
+            <Grid DockPanel.Dock="Top" Margin="0,0,12,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Trabalhos" VerticalAlignment="Center" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
+                <Button Grid.Column="1" Style="{StaticResource BotaoPrincipal}" AutomationProperties.Name="Novo trabalho" VerticalAlignment="Center" Command="{Binding NovaDemandaCommand}" IsEnabled="{Binding DadosDisponiveis}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
+                        <TextBlock Text="Novo trabalho"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <WrapPanel DockPanel.Dock="Top" Margin="0,12,12,6">
+                <Grid Width="330" Margin="0,3,24,3" VerticalAlignment="Center">
+                    <TextBox x:Name="CampoFiltroTrabalhos" Tag="Filtrar trabalhos" Padding="30,5,8,5" PreviewKeyDown="CampoFiltro_PreviewKeyDown" Text="{Binding FiltroTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Filtrar trabalhos" ToolTip="Filtrar trabalhos (Esc limpa)"/>
+                    <TextBlock Style="{StaticResource Icone}" Text="&#xE71C;" FontSize="12" HorizontalAlignment="Left" Margin="11,0,0,0" Foreground="{DynamicResource TextoApagado}" IsHitTestVisible="False"/>
+                </Grid>
+                <CheckBox Content="Mostrar arquivados" VerticalAlignment="Center" Margin="0,3" IsChecked="{Binding MostrarArquivadas}"/>
+            </WrapPanel>
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding DemandasFiltradas}" ItemTemplate="{StaticResource ItemDemanda}" Focusable="False" Margin="0,0,12,0" AutomationProperties.Name="Trabalhos"/>
+                </ScrollViewer>
+                <TextBlock Text="Nenhum trabalho. Use &quot;Novo trabalho&quot; para criar um, ou &quot;Sessões&quot; para abrir o agente sem trabalho." Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SemDemandas, Converter={StaticResource BoolParaVisibilidade}}"/>
+                <TextBlock Text="Nenhum trabalho com esse texto!" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SemDemandasNoFiltro, Converter={StaticResource BoolParaVisibilidade}}"/>
+            </Grid>
+        </DockPanel>
+
+        <!-- Detalhe do trabalho aberto -->
+        <ContentControl Content="{Binding DemandaSelecionada}" ContentTemplate="{StaticResource DetalheDemanda}" Focusable="False" Visibility="{Binding MostrandoDetalheDoTrabalho, Converter={StaticResource BoolParaVisibilidade}}"/>
+
+        <!-- As seções agênticas ainda não têm funcionalidade. -->
+        <StackPanel Visibility="{Binding MostrandoEmBreve, Converter={StaticResource BoolParaVisibilidade}}">
+            <TextBlock Text="{Binding TituloSecao}" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
+            <TextBlock Text="Em breve" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" Margin="0,12,0,0"/>
         </StackPanel>
     </Grid>
 </UserControl>

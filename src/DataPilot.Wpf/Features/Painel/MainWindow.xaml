@@ -127,7 +127,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <painel:Lateral x:Name="Lateral" Grid.Column="0"/>
+            <painel:Lateral Grid.Column="0"/>
 
             <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ShowsPreview="False" Focusable="False"/>
 
@@ -172,11 +172,11 @@
 
                 <terminais:FaixaDeAbas x:Name="FaixaDeAbas" Grid.Row="1"/>
 
-                <painel:Detalhe Grid.Row="2" Margin="24">
+                <painel:Detalhe x:Name="Detalhe" Grid.Row="2" Margin="24">
                     <painel:Detalhe.Style>
                         <Style TargetType="painel:Detalhe">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding Abas.MostrandoTrabalho}" Value="False">
+                                <DataTrigger Binding="{Binding Abas.MostrandoPainel}" Value="False">
                                     <Setter Property="Visibility" Value="Hidden"/>
                                 </DataTrigger>
                             </Style.Triggers>
@@ -189,7 +189,7 @@
                     <terminais:AreaTerminais.Style>
                         <Style TargetType="terminais:AreaTerminais">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding MostrandoTrabalho}" Value="True">
+                                <DataTrigger Binding="{Binding MostrandoPainel}" Value="True">
                                     <Setter Property="Visibility" Value="Hidden"/>
                                 </DataTrigger>
                             </Style.Triggers>

@@ -12,23 +12,17 @@ using Demanda = Core.Demanda;
 
 public sealed partial class DemandaItem : ObservableObject
 {
-    public const string ChaveSessoes = "\u0001sessoes";
-
     public string Chave { get; }
-    public bool EhSessoes { get; }
     public Demanda? Demanda { get; private set; }
 
     public ObservableCollection<CardItem> Cards { get; } = [];
-    public ObservableCollection<SessaoItem> Sessoes { get; } = [];
-    public ObservableCollection<LancamentoItem> LancamentosSessoes { get; } = [];
 
     [ObservableProperty] private string _titulo = "";
     [ObservableProperty] private string _resumo = "";
+    [ObservableProperty] private string _tempo = "";
     [ObservableProperty] private bool _terminalAberto;
     [ObservableProperty] private bool _arquivada;
     [ObservableProperty] private bool _semRepositorios;
-    [ObservableProperty] private bool _semSessoes;
-    [ObservableProperty] private bool _semSessoesNoFiltro;
     [ObservableProperty] private bool _podeEditar;
     [ObservableProperty] private bool _podeArquivar;
     [ObservableProperty] private bool _podeDesarquivar;
@@ -40,22 +34,22 @@ public sealed partial class DemandaItem : ObservableObject
     public IRelayCommand DesarquivarCommand { get; }
     public IRelayCommand DeletarCommand { get; }
     public IRelayCommand VincularCommand { get; }
-    public IRelayCommand NovaSessaoCommand { get; }
 
     private readonly PainelViewModel _painel;
 
-    internal DemandaItem(string chave, bool sessoes, PainelViewModel painel)
+    internal DemandaItem(string chave, PainelViewModel painel)
     {
         Chave = chave;
-        EhSessoes = sessoes;
         _painel = painel;
         EditarCommand = new RelayCommand(() => _painel.EditarDemanda(this));
         ArquivarCommand = new RelayCommand(() => _painel.ArquivarDemanda(this));
         DesarquivarCommand = new RelayCommand(() => _painel.DesarquivarDemanda(this));
         DeletarCommand = new RelayCommand(() => _painel.DeletarDemanda(this));
         VincularCommand = new RelayCommand(() => _painel.VincularRepositorio(this));
-        NovaSessaoCommand = new AsyncRelayCommand(() => _painel.NovaSessaoEmSessoes(this));
     }
+
+    // É o nome que o leitor de tela anuncia para o item da lista.
+    public override string ToString() => Titulo;
 
     public void Atualizar(DemandaNaVisao v)
     {
@@ -63,6 +57,7 @@ public sealed partial class DemandaItem : ObservableObject
         Demanda = d;
         Titulo = TextoExibicao.Limpar(d.Titulo);
         Resumo = v.Resumo + (d.Arquivada ? ", arquivado" : "");
+        Tempo = v.Tempo;
         TerminalAberto = v.TerminalAberto;
         Arquivada = d.Arquivada;
         SemRepositorios = v.Cards.Count == 0;
@@ -73,29 +68,6 @@ public sealed partial class DemandaItem : ObservableObject
         PodeVincular = RegrasDemanda.PodeVincularRepositorio(d);
 
         SincronizacaoColecao.Sincronizar(Cards, v.Cards, c => c.Pasta, c => c.Pasta, c => new CardItem(c.Pasta, _painel), (item, dado) => item.Atualizar(dado, d));
-    }
-
-    public void AtualizarSessoes(EntradaSessoes todas, string filtroRotulo)
-    {
-        Resumo = RegrasExibicao.Quantidade(todas.Quantidade, "sessão", "sessões", "nenhuma");
-        TerminalAberto = todas.TerminalAberto;
-        SemSessoes = todas.Quantidade == 0 && todas.Lancamentos.Count == 0;
-
-        var e = FiltroSessoes.Aplicar(todas, filtroRotulo);
-        SemSessoesNoFiltro = !SemSessoes && e.Quantidade == 0 && e.Lancamentos.Count == 0;
-        var linhas = e.Registradas.Select(r => new LinhaSessoes(r.Registrada.SessionId, r, null)).Concat(e.NaoRegistradas.Select(n => new LinhaSessoes(n.Sessao.SessionId, null, n))).ToList();
-        linhas.Sort((a, b) => RegrasExibicao.ComparaSessoes((a.Inicio, a.Id), (b.Inicio, b.Id)));
-        SincronizacaoColecao.Sincronizar(Sessoes, linhas, s => s.SessionId, l => l.Id, l => new SessaoItem(l.Id, _painel), (item, l) =>
-            {
-                if (l.Registrada is { } r) item.Atualizar(r);
-                else item.AtualizarNaoRegistrada(l.NaoRegistrada!);
-            });
-        SincronizacaoColecao.Sincronizar(LancamentosSessoes, e.Lancamentos, l => l.Id, l => l.Lancamento.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Lancamento.Id, _painel), (item, l) => item.Atualizar(l.Lancamento));
-    }
-
-    private sealed record LinhaSessoes(string Id, SessaoNaVisao? Registrada, SessaoExibida? NaoRegistrada)
-    {
-        public DateTimeOffset Inicio => Registrada?.Registrada.CriadaEm ?? NaoRegistrada!.Sessao.ArquivoCriadoEm;
     }
 
     public void AplicarProgresso(IReadOnlyDictionary<string, ProgressoRepositorio> progresso)

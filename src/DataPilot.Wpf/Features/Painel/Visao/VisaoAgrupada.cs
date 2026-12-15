@@ -15,7 +15,7 @@ public sealed record CardNaVisao(string Pasta, IReadOnlyList<SessaoNaVisao> Sess
     public bool TerminalAberto => Sessoes.Any(s => s.TerminalAberto) || Lancamentos.Any(l => l.TerminalAberto);
 }
 
-public sealed record DemandaNaVisao(Demanda Demanda, IReadOnlyList<CardNaVisao> Cards, int QuantidadeRepositorios, int QuantidadeSessoes, string Resumo)
+public sealed record DemandaNaVisao(Demanda Demanda, IReadOnlyList<CardNaVisao> Cards, int QuantidadeRepositorios, int QuantidadeSessoes, string Resumo, string Tempo)
 {
     public bool TerminalAberto => Cards.Any(c => c.TerminalAberto);
 }
@@ -85,7 +85,8 @@ public static class VisaoAgrupada
     {
         var cards = MontarCards(d, lidas, excluidas, relogio, abertas);
         var sessoes = cards.Sum(c => c.Sessoes.Count);
-        return new DemandaNaVisao(d, cards, cards.Count, sessoes, TextoResumo(cards.Count, sessoes));
+        var tempo = sessoes == 0 ? "" : RegrasExibicao.TempoDecorrido(RegrasExibicao.Idade(MaisRecente(cards), relogio));
+        return new DemandaNaVisao(d, cards, cards.Count, sessoes, TextoResumo(cards.Count, sessoes), tempo);
     }
 
     public static string TextoResumo(int repositorios, int sessoes)
@@ -123,8 +124,8 @@ public static class VisaoAgrupada
 
     private static List<DemandaNaVisao> Ordenar(List<DemandaNaVisao> itens)
     {
-        return itens.Select((d, i) => (d, i)).OrderBy(x => x.d.Demanda.Arquivada).ThenByDescending(x => MaisRecente(x.d)).ThenBy(x => x.i).Select(x => x.d).ToList();
+        return itens.Select((d, i) => (d, i)).OrderBy(x => x.d.Demanda.Arquivada).ThenByDescending(x => MaisRecente(x.d.Cards)).ThenBy(x => x.i).Select(x => x.d).ToList();
     }
 
-    private static DateTimeOffset MaisRecente(DemandaNaVisao d) => d.Cards.SelectMany(c => c.Sessoes).Select(s => s.Registrada.CriadaEm).DefaultIfEmpty(DateTimeOffset.MinValue).Max();
+    private static DateTimeOffset MaisRecente(IEnumerable<CardNaVisao> cards) => cards.SelectMany(c => c.Sessoes).Select(s => s.Registrada.CriadaEm).DefaultIfEmpty(DateTimeOffset.MinValue).Max();
 }

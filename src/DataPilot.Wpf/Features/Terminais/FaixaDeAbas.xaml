@@ -1,11 +1,11 @@
 <UserControl x:Class="DataPilot.Wpf.Features.Terminais.FaixaDeAbas" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:terminais="clr-namespace:DataPilot.Wpf.Features.Terminais" xmlns:painel="clr-namespace:DataPilot.Wpf.Features.Painel" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=painel:PainelViewModel}">
     <Border Padding="18,0" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1">
         <DockPanel>
-            <Border DockPanel.Dock="Left" Style="{StaticResource MolduraAba}" Tag="{Binding Abas.MostrandoTrabalho}">
-                <Button x:Name="BotaoTrabalho" Style="{StaticResource BotaoAba}" Command="{Binding MostrarTrabalhoCommand}" AutomationProperties.Name="Trabalho">
+            <Border DockPanel.Dock="Left" Style="{StaticResource MolduraAba}" Tag="{Binding Abas.MostrandoPainel}">
+                <Button x:Name="BotaoPainel" Style="{StaticResource BotaoAba}" Command="{Binding MostrarPainelCommand}" AutomationProperties.Name="{Binding TituloSecao}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Style="{StaticResource Icone}" Text="&#xE821;" FontSize="12" Margin="0,0,7,0"/>
-                        <TextBlock Text="Trabalho"/>
+                        <TextBlock Style="{StaticResource Icone}" Text="{Binding IconeSecao}" FontSize="12" Margin="0,0,7,0"/>
+                        <TextBlock Text="{Binding TituloSecao}"/>
                     </StackPanel>
                 </Button>
             </Border>

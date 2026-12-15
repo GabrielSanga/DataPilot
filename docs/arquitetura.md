@@ -4,7 +4,7 @@ Mapa curto do código. Para compilar e conferir, veja [desenvolvimento.md](desen
 
 ## Nomes: Demanda no código = Trabalho na tela
 
-O código, o arquivo `demandas.json` e as specs dizem **Demanda**; a tela diz **Trabalho**. A entrada **Sessões** é a demanda fixa `sem-demanda` (`RegrasDemanda.IdDemandaImplicita`).
+O código, o arquivo `demandas.json` e as specs dizem **Demanda**; a tela diz **Trabalho**. A seção **Sessões** é a demanda fixa `sem-demanda` (`RegrasDemanda.IdDemandaImplicita`).
 
 ## Organização por funcionalidade
 
@@ -104,7 +104,7 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 | `LeituraSegura.cs` | Único lugar que conhece as regras de leitura de arquivos e pastas em que o agente grava (sem atalhos, com limite, UTF-8 estrito). |
 | `EscolhaDePasta.cs` | Valida a pasta escolhida para um repositório e lista as pastas da raiz dos fontes. |
 | `Dialogos.cs`, `DialogoViewModel.cs`, `ConfirmacaoWindow.xaml` | Perguntas, abertura de diálogos e a base dos view models deles. |
-| `SincronizacaoColecao.cs`, `TodosVerdadeiros.cs` | Atualização das listas no lugar e conversor. |
+| `SincronizacaoColecao.cs`, `TodosVerdadeiros.cs`, `IgualA.cs` | Atualização das listas no lugar e conversores. |
 | `MaisAcoes.cs` | Abre o menu "Mais ações" alinhado ao botão. |
 | `Tema.xaml`, `Cores.xaml`, `CoresAltoContraste.xaml`, `BarraDeTitulo.cs` | Fontes, raios e estilos; as cores do tema escuro e as do alto contraste (o `App` escolhe uma das duas); e a barra de título escura dos diálogos. |
 
@@ -114,12 +114,12 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 | Pasta | O que tem |
 |---|---|
-| `Features/Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a coluna esquerda), `Detalhe` (o trabalho ou **Sessões**, com os cards e as linhas) e `PainelViewModel` (estado da tela, faixa, filtro e seleção); em `Itens`, os `*Item` (que expõem a visão). |
+| `Features/Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") e `PainelViewModel` (estado da tela, seção, faixa, filtro e trabalho aberto); em `Itens`, os `*Item` (que expõem a visão). |
 | `Features/Painel/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
 | `Features/Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao`. |
 | `Features/Painel/ProgressoOpenspec` | Progresso das changes: `LocalizadorTasks`, `LeitorTasks` e `ContadorTarefas`. |
 | `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
-| `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs` (inclusive o comando do Ctrl+N), `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
+| `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs`, `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `PainelViewModel.Repositorio.cs`, `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
 | `Features/AbrirSessao` | Abrir e retomar sessões: `PainelViewModel.AbrirSessao.cs`, `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
 | `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras das abas, sem controle WPF), `FaixaDeAbas` (a faixa de abas), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar), `Colagem` (marca o texto colado para o agente) e `PainelViewModel.Terminais.cs` (abrir, fechar e confirmar). |

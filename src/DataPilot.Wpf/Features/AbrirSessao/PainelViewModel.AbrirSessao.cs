@@ -21,7 +21,7 @@ public sealed partial class PainelViewModel
         Concluir(await Task.Run(() => ServicoDeAbertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.RotuloEscolhido)));
     }
 
-    internal async Task NovaSessaoEmSessoes(DemandaItem item)
+    internal async Task NovaSessaoEmSessoes()
     {
         if (!DadosDisponiveis) return;
         var caminho = Dialogos.EscolherPasta(_leitorTasks.Raiz);
