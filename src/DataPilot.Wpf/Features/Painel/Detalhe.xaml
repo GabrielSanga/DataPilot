@@ -44,7 +44,20 @@
                     </StackPanel>
                     <TextBlock Grid.Column="3" Text="{Binding Tempo}" Style="{StaticResource TextoNumero}" Foreground="{DynamicResource TextoApagado}" VerticalAlignment="Center" Margin="0,0,12,0"/>
 
-                    <Button Grid.Column="4" Command="{Binding RetomarCommand}" VerticalAlignment="Center" AutomationProperties.Name="Retomar" ToolTip="{Binding Motivo}" ToolTipService.ShowOnDisabled="True">
+                    <Button Grid.Column="4" Command="{Binding RetomarCommand}" VerticalAlignment="Center" AutomationProperties.Name="{Binding TextoAcao}" ToolTip="{Binding Motivo}" ToolTipService.ShowOnDisabled="True">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Foreground" Value="{DynamicResource SinalTerminalAberto}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource SinalTerminalAberto}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TerminalAberto}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource ErroTexto}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource ErroBorda}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
                         <Button.IsEnabled>
                             <MultiBinding Converter="{x:Static conv:TodosVerdadeiros.Instancia}">
                                 <Binding Path="PodeRetomar"/>
@@ -52,8 +65,8 @@
                             </MultiBinding>
                         </Button.IsEnabled>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icone}" Text="&#xE768;" FontSize="11" Margin="0,0,7,0"/>
-                            <TextBlock Text="Retomar"/>
+                            <TextBlock Style="{StaticResource Icone}" Text="{Binding IconeAcao}" FontSize="11" Margin="0,0,7,0"/>
+                            <TextBlock Text="{Binding TextoAcao}"/>
                         </StackPanel>
                     </Button>
                     <Button Grid.Column="5" Style="{StaticResource BotaoIcone}" Command="{Binding ExcluirCommand}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="Excluir sessão" ToolTip="Excluir sessão">

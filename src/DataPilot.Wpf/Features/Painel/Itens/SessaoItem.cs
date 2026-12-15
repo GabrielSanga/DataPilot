@@ -13,7 +13,13 @@ public sealed partial class SessaoItem : ObservableObject
     [ObservableProperty] private string _rotulo = "";
     [ObservableProperty] private string _dica = "";
     [ObservableProperty] private string _tempo = "";
-    [ObservableProperty] private bool _terminalAberto;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TextoAcao), nameof(IconeAcao))]
+    private bool _terminalAberto;
+
+    public string TextoAcao => TerminalAberto ? "Fechar" : "Retomar";
+
+    public string IconeAcao => TerminalAberto ? "\uE711" : "\uE768";
 
     [ObservableProperty] private bool _podeRetomar;
     [ObservableProperty] private string _motivo = "";

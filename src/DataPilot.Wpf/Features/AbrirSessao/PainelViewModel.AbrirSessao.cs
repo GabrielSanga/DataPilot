@@ -40,10 +40,10 @@ public sealed partial class PainelViewModel
     internal async Task Retomar(SessaoItem item)
     {
         if (!DadosDisponiveis) return;
-        // Uma aba por sessão: com o terminal aberto, não há o que verificar nem iniciar.
+        // Com o terminal aberto, o botão vira "Fechar": encerra o terminal e tira a aba.
         if ((item.Registrada?.SessionId ?? item.Lida?.SessionId) is { } id && Abas.EmExecucaoDaSessao(id) is { } aberta)
         {
-            Abas.Selecionar(aberta);
+            FecharAba(aberta);
             return;
         }
 
