@@ -320,38 +320,6 @@
         </Style.Triggers>
     </Style>
 
-    <!-- ===== Item da lista de demandas ===== -->
-    <Style x:Key="ItemTrilho" TargetType="ListBoxItem">
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="Padding" Value="0"/>
-        <Setter Property="FocusVisualStyle" Value="{StaticResource EstiloFocoInterno}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ListBoxItem">
-                    <Grid>
-                        <Border x:Name="Moldura" CornerRadius="{StaticResource RaioItem}" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
-                        </Border>
-                        <Border x:Name="Barra" Width="3" HorizontalAlignment="Left" Margin="0,6" CornerRadius="1.5" Background="{DynamicResource Destaque}" Visibility="Collapsed"/>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource SuperficieElevada}"/>
-                        </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource TrilhoSelecionado}"/>
-                            <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource SelecaoBorda}"/>
-                            <Setter TargetName="Barra" Property="Visibility" Value="Visible"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <Style TargetType="ListBoxItem" x:Key="ItemLista">
         <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
         <Setter Property="Padding" Value="5,2"/>
@@ -420,9 +388,14 @@
                         <Border x:Name="Moldura" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource RaioControle}"/>
                         <!-- Foco: um segundo fio por dentro, para o contorno ficar com 2 px sem deslocar o texto. -->
                         <Border x:Name="Foco" Margin="1" BorderThickness="1" CornerRadius="7" Visibility="Collapsed" BorderBrush="{DynamicResource Destaque}"/>
+                        <!-- Texto de espera: o da Tag, com o campo vazio. -->
+                        <TextBlock x:Name="Espera" Text="{TemplateBinding Tag}" Margin="{TemplateBinding Padding}" Padding="2,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextoApagado}" IsHitTestVisible="False" Visibility="Collapsed"/>
                         <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Espera" Property="Visibility" Value="Visible"/>
+                        </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource Destaque}"/>
                             <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>

@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using DataPilot.Wpf.Features.Terminais;
 
 namespace DataPilot.Wpf.Features.Painel;
@@ -32,10 +33,10 @@ public partial class MainWindow : Window
 
     private void AbasPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        // Ao voltar para "Trabalho" pelo teclado, o foco não pode ficar no terminal escondido.
+        // Ao voltar para a aba fixa pelo teclado, o foco não pode ficar no terminal escondido.
         // Com o foco na janela nativa do terminal, o WPF não aponta elemento nenhum.
-        if (e.PropertyName == nameof(AbasDeTerminal.Selecionado) && _ViewModel.Abas.MostrandoTrabalho && (Keyboard.FocusedElement is null || Terminais.IsKeyboardFocusWithin))
-            FaixaDeAbas.FocarTrabalho();
+        if (e.PropertyName == nameof(AbasDeTerminal.Selecionado) && _ViewModel.Abas.MostrandoPainel && (Keyboard.FocusedElement is null || Terminais.IsKeyboardFocusWithin))
+            FaixaDeAbas.FocarPainel();
     }
 
     #endregion
@@ -59,13 +60,14 @@ public partial class MainWindow : Window
         if (e.Key == Key.F)
         {
             e.Handled = true;
-            // O campo fica ao lado da lista, que continua à vista com qualquer aba.
-            Lateral.FocarFiltro();
+            _ViewModel.Abas.MostrarPainel();
+            // Depois do layout e do foco que a troca de aba põe na faixa.
+            Dispatcher.BeginInvoke(Detalhe.FocarFiltro, DispatcherPriority.Input);
         }
         else if (e.Key == Key.N)
         {
             e.Handled = true;
-            _ViewModel.NovaDemandaCommand.Execute(null);
+            if (_ViewModel.Sessoes.NovaSessaoCommand.CanExecute(null)) _ViewModel.Sessoes.NovaSessaoCommand.Execute(null);
         }
     }
 
@@ -77,8 +79,7 @@ public partial class MainWindow : Window
 
     private void Inicio_Click(object sender, RoutedEventArgs e)
     {
-        _ViewModel.DemandaSelecionada = null;
-        _ViewModel.Abas.MostrarTrabalho();
+        _ViewModel.MostrarSecaoCommand.Execute(Secao.Sessoes);
     }
 
     private void Minimizar_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);

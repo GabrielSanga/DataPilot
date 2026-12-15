@@ -25,13 +25,19 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private readonly LeitorTasks _leitorTasks;
     private RetratoPasta? _retrato;
     private EstadoDados _estadoDados = EstadoDados.Vazio;
-    private readonly DemandaItem _sessoes;
     private readonly ICollectionView _vista;
     public ObservableCollection<DemandaItem> Demandas { get; } = [];
     public ICollectionView DemandasFiltradas => _vista;
-    public DemandaItem Sessoes => _sessoes;
+    public SessoesItem Sessoes { get; }
 
-    [ObservableProperty] private DemandaItem? _demandaSelecionada;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TituloSecao), nameof(IconeSecao), nameof(MostrandoSessoes), nameof(MostrandoListaDeTrabalhos), nameof(MostrandoDetalheDoTrabalho), nameof(MostrandoEmBreve))]
+    private Secao _secao = Secao.Sessoes;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MostrandoListaDeTrabalhos), nameof(MostrandoDetalheDoTrabalho))]
+    private DemandaItem? _demandaSelecionada;
+    [ObservableProperty] private bool _trabalhoComTerminal;
+    [ObservableProperty] private int _quantidadeTrabalhos;
     [ObservableProperty] private string _filtroTexto = "";
     [ObservableProperty] private string _filtroRotulo = "";
     [ObservableProperty] private bool _pastaIndisponivel;
@@ -39,6 +45,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _mostrarAntigas;
     [ObservableProperty] private bool _mostrarArquivadas;
     [ObservableProperty] private bool _semDemandas;
+    [ObservableProperty] private bool _semDemandasNoFiltro;
     [ObservableProperty] private bool _dadosDisponiveis = true;
     [ObservableProperty] private string _avisoDados = "";
     [ObservableProperty] private string _mensagem = "";
@@ -51,7 +58,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         _relogio = relogio;
         _dados = dados;
         _processos = processos;
-        _sessoes = new DemandaItem(DemandaItem.ChaveSessoes, true, this);
+        Sessoes = new SessoesItem(this);
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
 
@@ -72,19 +79,37 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     private bool CasaComFiltro(object o) => o is DemandaItem { Demanda: { } demanda } && FiltroDemandas.Casa(demanda, FiltroTexto);
 
+    public string TituloSecao => Secao switch { Secao.Sessoes => "Sessões", Secao.Trabalhos => "Trabalhos", Secao.Agentes => "Agentes", Secao.Workflows => "Workflows", Secao.Execucoes => "Execuções", _ => "" };
+
+    public string IconeSecao => Secao switch { Secao.Sessoes => "\uE8BD", Secao.Trabalhos => "\uE821", Secao.Agentes => "\uE99A", Secao.Workflows => "\uE9D5", Secao.Execucoes => "\uE768", _ => "" };
+
+    // A tela à mostra no Detalhe: sempre uma só.
+    public bool MostrandoSessoes => Secao == Secao.Sessoes;
+    public bool MostrandoListaDeTrabalhos => Secao == Secao.Trabalhos && DemandaSelecionada is null;
+    public bool MostrandoDetalheDoTrabalho => Secao == Secao.Trabalhos && DemandaSelecionada is not null;
+    public bool MostrandoEmBreve => Secao is Secao.Agentes or Secao.Workflows or Secao.Execucoes;
+
     [RelayCommand]
-    private void MostrarSessoes()
+    private void MostrarSecao(Secao secao)
     {
-        DemandaSelecionada = _sessoes;
-        Abas.MostrarTrabalho();
+        Secao = secao;
+        DemandaSelecionada = null;
+        Abas.MostrarPainel();
     }
+
+    [RelayCommand]
+    private void EntrarNoTrabalho(DemandaItem trabalho) => DemandaSelecionada = trabalho;
+
+    [RelayCommand]
+    private void VoltarParaTrabalhos() => DemandaSelecionada = null;
 
     partial void OnFiltroTextoChanged(string value) => AtualizarFiltro();
 
     private void AtualizarFiltro()
     {
-        _vista.Refresh();
-        OnPropertyChanged(nameof(DemandaSelecionada));
+        // O Refresh recria as linhas e tira o foco do teclado: só quando o resultado do filtro muda.
+        if (Demandas.Any(d => CasaComFiltro(d) != _vista.Contains(d))) _vista.Refresh();
+        SemDemandasNoFiltro = !SemDemandas && _vista.IsEmpty;
     }
 
     partial void OnFiltroRotuloChanged(string value) => Aplicar();
@@ -97,8 +122,9 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     private void SelecionarPorChave(string chave)
     {
+        Secao = Secao.Trabalhos;
         DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == chave);
-        Abas.MostrarTrabalho();
+        Abas.MostrarPainel();
     }
 
     private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
@@ -170,17 +196,19 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         PastaIndisponivel = !_retrato.Disponivel;
 
         var visao = VisaoAgrupada.Montar(_estadoDados.Demandas, _retrato.Sessoes, MostrarArquivadas, MostrarAntigas, _relogio, _estadoDados.Excluidas, Abas.SessoesEmExecucao());
-        SemDemandas = visao.Demandas.Count == 0;
+        QuantidadeTrabalhos = visao.Demandas.Count;
+        SemDemandas = QuantidadeTrabalhos == 0;
+        TrabalhoComTerminal = visao.Demandas.Any(d => d.TerminalAberto);
 
         var linhas = visao.Demandas.Select(d => (Chave: Chave(d.Demanda.Id), Dado: d)).ToList();
 
-        SincronizacaoColecao.Sincronizar(Demandas, linhas, d => d.Chave, l => l.Chave, l => new DemandaItem(l.Chave, false, this), (item, l) => item.Atualizar(l.Dado));
-        _sessoes.AtualizarSessoes(visao.Sessoes, FiltroRotulo);
+        SincronizacaoColecao.Sincronizar(Demandas, linhas, d => d.Chave, l => l.Chave, l => new DemandaItem(l.Chave, this), (item, l) => item.Atualizar(l.Dado));
+        Sessoes.Atualizar(visao.Sessoes, FiltroRotulo);
 
+        // Deletado, ou arquivado com os arquivados ocultos: a tela volta para a lista.
+        if (DemandaSelecionada is { } aberto && !Demandas.Contains(aberto)) DemandaSelecionada = null;
         AtualizarProgresso();
-        // Com filtro ativo, o texto dos trabalhos pode ter mudado o que casa; a seleção é reafirmada na lista.
-        if (FiltroTexto.Length > 0) _vista.Refresh();
-        OnPropertyChanged(nameof(DemandaSelecionada));
+        AtualizarFiltro();
     }
 
     private void AtualizarProgresso()

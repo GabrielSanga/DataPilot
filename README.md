@@ -80,7 +80,7 @@ Os diálogos são diretos: pedem só o que é necessário e mostram o erro junto
 
 ## Feito para o dia a dia
 
-- **Teclado em primeiro lugar.** **Ctrl+N** cria um trabalho e **Ctrl+F** filtra a lista. As ações secundárias ficam num menu, aberto pelo botão direito ou por **Shift+F10**.
+- **Teclado em primeiro lugar.** **Ctrl+N** abre uma sessão e **Ctrl+F** filtra a seção à mostra. As ações secundárias ficam num menu, aberto pelo botão direito ou por **Shift+F10**.
 - **Calmo por padrão.** A janela usa cor só no indicador de terminal aberto. O resto fica neutro.
 - **Acessível.** Com o alto contraste do Windows ligado, o painel adota as cores do sistema e escreve "terminal aberto" na linha da sessão com terminal aberto.
 - **Separação de papéis.** Os agentes de IA rodam num container Docker, isolados da rede e das credenciais de quem usa o painel. O painel só lê o registro de início das sessões e nunca executa nada que venha delas.

@@ -6,5 +6,5 @@ public partial class FaixaDeAbas : UserControl
 {
     public FaixaDeAbas() => InitializeComponent();
 
-    public void FocarTrabalho() => BotaoTrabalho.Focus();
+    public void FocarPainel() => BotaoPainel.Focus();
 }

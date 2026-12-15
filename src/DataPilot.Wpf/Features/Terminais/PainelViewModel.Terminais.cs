@@ -14,7 +14,7 @@ public sealed partial class PainelViewModel : ITerminais
     void ITerminais.Abrir(ComandoTerminal comando) => _dispatcher.Invoke(() => Abas.Abrir(comando));
 
     [RelayCommand]
-    private void MostrarTrabalho() => Abas.MostrarTrabalho();
+    private void MostrarPainel() => Abas.MostrarPainel();
 
     [RelayCommand]
     private void MostrarAba(TerminalAberto terminal) => Abas.Selecionar(terminal);

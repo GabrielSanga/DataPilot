@@ -6,16 +6,16 @@ using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Wpf.Features.Terminais;
 
-/// <summary>Regras da faixa de abas: a aba fixa "Trabalho" (nenhum terminal selecionado) e uma por terminal. Roda na thread da interface.</summary>
+/// <summary>Regras da faixa de abas: a aba fixa do painel (nenhum terminal selecionado) e uma por terminal. Roda na thread da interface.</summary>
 public sealed partial class AbasDeTerminal : ObservableObject
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(MostrandoTrabalho))]
+    [NotifyPropertyChangedFor(nameof(MostrandoPainel))]
     private TerminalAberto? _selecionado;
 
     public ObservableCollection<TerminalAberto> Terminais { get; } = [];
 
-    public bool MostrandoTrabalho => Selecionado is null;
+    public bool MostrandoPainel => Selecionado is null;
 
     public int QuantidadeEmExecucao => Terminais.Count(t => t.Ativo);
 
@@ -65,7 +65,7 @@ public sealed partial class AbasDeTerminal : ObservableObject
         if (Terminais.Contains(terminal)) Selecionado = terminal;
     }
 
-    public void MostrarTrabalho() => Selecionado = null;
+    public void MostrarPainel() => Selecionado = null;
 
     public void Seguinte() => Avancar(1);
 
@@ -88,7 +88,7 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     private void Avancar(int passo)
     {
-        // A posição 0 é "Trabalho"; os terminais vêm depois dela.
+        // A posição 0 é a aba fixa; os terminais vêm depois dela.
         var total = Terminais.Count + 1;
         var atual = Selecionado is null ? 0 : Terminais.IndexOf(Selecionado) + 1;
         var destino = (atual + passo + total) % total;
