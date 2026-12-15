@@ -87,10 +87,10 @@ public sealed partial class DemandaItem : ObservableObject
         linhas.Sort((a, b) => RegrasExibicao.ComparaSessoes((a.Inicio, a.Id), (b.Inicio, b.Id)));
         SincronizacaoColecao.Sincronizar(Sessoes, linhas, s => s.SessionId, l => l.Id, l => new SessaoItem(l.Id, _painel), (item, l) =>
             {
-                if (l.Registrada is { } r) item.Atualizar(r, emSessoes: true);
+                if (l.Registrada is { } r) item.Atualizar(r);
                 else item.AtualizarNaoRegistrada(l.NaoRegistrada!);
             });
-        SincronizacaoColecao.Sincronizar(LancamentosSessoes, e.Lancamentos, l => l.Id, l => l.Lancamento.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Lancamento.Id, _painel), (item, l) => item.Atualizar(l.Lancamento, l.Pasta, emSessoes: true));
+        SincronizacaoColecao.Sincronizar(LancamentosSessoes, e.Lancamentos, l => l.Id, l => l.Lancamento.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Lancamento.Id, _painel), (item, l) => item.Atualizar(l.Lancamento));
     }
 
     private sealed record LinhaSessoes(string Id, SessaoNaVisao? Registrada, SessaoExibida? NaoRegistrada)

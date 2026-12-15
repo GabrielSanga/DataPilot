@@ -28,18 +28,30 @@ public class NovaSessaoViewModelTests
     }
 
     [Theory]
-    [InlineData("", null)]
-    [InlineData("   ", null)]
-    [InlineData("  revisão  ", "revisão")]
-    public void Rotulo_valido_ou_em_branco_conclui(string digitado, string? esperado)
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Rotulo_em_branco_marca_o_campo_e_nao_conclui(string digitado)
     {
         var (vm, concluiu) = Novo();
 
         vm.Rotulo = digitado;
         vm.ConfirmarCommand.Execute(null);
 
+        Assert.True(vm.HasErrors);
+        Assert.Single(vm.GetErrors(nameof(vm.Rotulo)));
+        Assert.False(concluiu());
+    }
+
+    [Fact]
+    public void Rotulo_valido_conclui_sem_espacos_nas_pontas()
+    {
+        var (vm, concluiu) = Novo();
+
+        vm.Rotulo = "  revisão  ";
+        vm.ConfirmarCommand.Execute(null);
+
         Assert.True(concluiu());
-        Assert.Equal(esperado, vm.RotuloEscolhido);
+        Assert.Equal("revisão", vm.RotuloEscolhido);
     }
 
     [Fact]

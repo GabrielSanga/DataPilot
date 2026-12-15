@@ -38,7 +38,6 @@
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="4,6,8,6">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Left" Style="{StaticResource TextoTerminalAberto}"/>
-                            <TextBlock DockPanel.Dock="Left" Text="{Binding Pasta}" FontWeight="SemiBold" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" Visibility="{Binding EmSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
                             <TextBlock Text="{Binding Rotulo}" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
                         <TextBlock Text="{Binding Motivo}" Style="{StaticResource TextoMeta}" TextWrapping="Wrap" Visibility="{Binding MostrarMotivo, Converter={StaticResource BoolParaVisibilidade}}"/>
@@ -83,7 +82,6 @@
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="4,6,8,6">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Left" Style="{StaticResource TextoTerminalAberto}"/>
-                            <TextBlock DockPanel.Dock="Left" Text="{Binding Pasta}" FontWeight="SemiBold" Margin="0,0,10,0" TextTrimming="CharacterEllipsis" Visibility="{Binding EmSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
                             <TextBlock Text="{Binding Rotulo}" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
                         <TextBlock Text="aguardando a primeira mensagem" Style="{StaticResource TextoSecundario}" FontStyle="Italic"/>

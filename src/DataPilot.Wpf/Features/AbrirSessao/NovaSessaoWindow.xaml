@@ -8,7 +8,7 @@
             <RadioButton Content="Codex" Tag="Codex" GroupName="Agente" IsChecked="{Binding Codex}" Margin="4,0,0,0" Style="{StaticResource EscolhaAgente}" AutomationProperties.Name="Agente Codex"/>
         </UniformGrid>
 
-        <TextBlock Text="Rótulo (opcional)" Style="{StaticResource TextoCampo}"/>
+        <TextBlock Text="Rótulo" Style="{StaticResource TextoCampo}"/>
         <TextBox x:Name="CampoRotulo" Text="{Binding Rotulo, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="Rótulo"/>
         <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=CampoRotulo}" Style="{StaticResource TextoErro}"/>
         <TextBlock Text="{Binding ErroGeral}" Style="{StaticResource TextoErro}"/>

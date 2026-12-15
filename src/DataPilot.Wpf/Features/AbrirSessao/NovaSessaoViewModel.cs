@@ -16,9 +16,9 @@ public sealed partial class NovaSessaoViewModel : DialogoViewModel
 
     public Agente Agente => Codex ? Agente.Codex : Agente.Claude;
 
-    public string? RotuloEscolhido => string.IsNullOrWhiteSpace(Rotulo) ? null : Rotulo.Trim();
+    public string RotuloEscolhido => Rotulo.Trim();
 
-    public static ValidationResult? ValidarRotulo(string rotulo) => string.IsNullOrWhiteSpace(rotulo) || ValidadorEntrada.RotuloValido(rotulo.Trim()) ? ValidationResult.Success : new ValidationResult(ValidadorEntrada.MensagemRotulo);
+    public static ValidationResult? ValidarRotulo(string rotulo) => string.IsNullOrWhiteSpace(rotulo) ? new ValidationResult("Informe um rótulo para diferenciar a sessão.") : ValidadorEntrada.RotuloValido(rotulo.Trim()) ? ValidationResult.Success : new ValidationResult(ValidadorEntrada.MensagemRotulo);
 
     [RelayCommand]
     private void Confirmar()
