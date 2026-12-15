@@ -32,7 +32,6 @@
                     </Grid.ColumnDefinitions>
                     <Ellipse Style="{StaticResource PontoTerminal}" HorizontalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ContentControl Style="{StaticResource SeloAgente}" Tag="{Binding Agente}" Margin="0,0,8,0"/>
                         <TextBlock Text="{Binding Agente}" Style="{StaticResource NomeAgente}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="4,6,8,6">
@@ -89,7 +88,6 @@
                     </Grid.ColumnDefinitions>
                     <Ellipse Style="{StaticResource PontoTerminal}" HorizontalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <ContentControl Style="{StaticResource SeloAgente}" Tag="{Binding Agente}" Margin="0,0,8,0"/>
                         <TextBlock Text="{Binding Agente}" Style="{StaticResource NomeAgente}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="4,6,8,6">
@@ -217,7 +215,6 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Sessões" VerticalAlignment="Center" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
-                    <!-- Sem largura para tudo numa linha, o que não couber desce, em vez de ser cortado. -->
                     <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
                         <Grid Width="220" Margin="24,3,0,3" VerticalAlignment="Center">
                             <TextBox x:Name="CampoFiltroRotulo" Padding="30,5,8,5" PreviewKeyDown="CampoFiltroRotulo_PreviewKeyDown" Text="{Binding DataContext.FiltroRotulo, RelativeSource={RelativeSource AncestorType=Window}, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Filtrar por rótulo" ToolTip="Mostra só as sessões com esse texto no rótulo (Esc limpa)"/>
