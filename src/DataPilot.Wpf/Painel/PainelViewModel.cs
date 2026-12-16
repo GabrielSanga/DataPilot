@@ -14,7 +14,6 @@ namespace DataPilot.Wpf.Painel;
 
 public sealed partial class PainelViewModel : ObservableObject, IDisposable
 {
-    private readonly TimeProvider _relogio;
     private readonly ArquivoDeDados _dados;
     private readonly string _pastaStatus;
     public SessoesViewModel Sessoes { get; }
@@ -26,16 +25,15 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(TituloSecao), nameof(IconeSecao), nameof(MostrandoSessoes), nameof(MostrandoTrabalhos), nameof(MostrandoEmBreve))]
     private Secao _secao = Secao.Sessoes;
 
-    public PainelViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, string raiz)
+    public PainelViewModel(string pasta, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, string raiz)
     {
-        _relogio = relogio;
         _dados = dados;
         _pastaStatus = pasta;
-        Dados = new DadosDoPainel(pasta, relogio, dispatcher, dados, Abas);
+        Dados = new DadosDoPainel(pasta, dispatcher, dados, Abas);
         Dados.Mudou += (_, _) => Atualizar();
-        var acoes = new AcoesDeSessao(Dados, dados, processos, Abas, raiz, relogio, dispatcher);
+        var acoes = new AcoesDeSessao(Dados, dados, processos, Abas, raiz, dispatcher);
         Sessoes = new SessoesViewModel(Dados, acoes);
-        Trabalhos = new TrabalhosViewModel(Dados, dados, acoes, relogio);
+        Trabalhos = new TrabalhosViewModel(Dados, dados, acoes);
     }
 
     public void Iniciar() => Dados.Iniciar();
@@ -66,7 +64,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         if (Dados.Retrato is not { } retrato) return;
 
-        var visao = VisaoAgrupada.Montar(Dados.Estado.Demandas, retrato.Sessoes, Trabalhos.MostrarArquivadas, Sessoes.MostrarAntigas, _relogio, Dados.Estado.Excluidas, Abas.SessoesEmExecucao());
+        var visao = VisaoAgrupada.Montar(Dados.Estado.Demandas, retrato.Sessoes, Trabalhos.MostrarArquivadas, Sessoes.MostrarAntigas, TimeProvider.System, Dados.Estado.Excluidas, Abas.SessoesEmExecucao());
         Trabalhos.Atualizar(visao.Demandas);
         Sessoes.Atualizar(visao.Sessoes);
     }

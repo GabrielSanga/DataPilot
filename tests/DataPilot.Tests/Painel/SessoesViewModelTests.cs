@@ -18,8 +18,8 @@ public sealed class SessoesViewModelTests : IDisposable
     {
         var (arquivo, pasta) = ApoioVinculoAutomatico.NovoDados();
         _pasta = pasta;
-        _dados = new DadosDoPainel(pasta.Caminho, TimeProvider.System, Dispatcher.CurrentDispatcher, arquivo, new());
-        _sessoes = new SessoesViewModel(_dados, new AcoesDeSessao(_dados, arquivo, new ProcessosFalso(), new(), pasta.Caminho, TimeProvider.System, Dispatcher.CurrentDispatcher));
+        _dados = new DadosDoPainel(pasta.Caminho, Dispatcher.CurrentDispatcher, arquivo, new());
+        _sessoes = new SessoesViewModel(_dados, new AcoesDeSessao(_dados, arquivo, new ProcessosFalso(), new(), pasta.Caminho, Dispatcher.CurrentDispatcher));
         _sessoes.Atualizar(new EntradaSessoes([Registrada("a", "ajuste"), Registrada("b", "revisão")], [], []));
     }
 
