@@ -39,7 +39,7 @@
 
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
                 <StackPanel Margin="0,0,0,8">
-                    <Button Margin="14,14,14,4" Style="{StaticResource BotaoPrincipal}" Command="{Binding Sessoes.NovaSessaoCommand}" IsEnabled="{Binding DadosDisponiveis}" ToolTip="Nova sessão (Ctrl+N)" AutomationProperties.Name="Nova sessão">
+                    <Button Margin="14,14,14,4" Style="{StaticResource BotaoPrincipal}" Command="{Binding Sessoes.NovaSessaoCommand}" IsEnabled="{Binding Dados.Disponivel}" ToolTip="Nova sessão (Ctrl+N)" AutomationProperties.Name="Nova sessão">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="12" Margin="0,0,8,0"/>
                             <TextBlock Text="Nova sessão"/>

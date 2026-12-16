@@ -102,21 +102,21 @@
         </Border>
 
         <StackPanel Grid.Row="1">
-            <Border Margin="12,10,12,0" Padding="12,8" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}" Visibility="{Binding PastaIndisponivel, Converter={StaticResource BoolParaVisibilidade}}">
-                <TextBlock Text="{Binding Aviso}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
+            <Border Margin="12,10,12,0" Padding="12,8" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}" Visibility="{Binding Dados.PastaIndisponivel, Converter={StaticResource BoolParaVisibilidade}}">
+                <TextBlock Text="{Binding Dados.Aviso}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
             </Border>
             <Border Margin="12,10,12,0" Padding="12,8" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Collapsed"/>
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding DadosDisponiveis}" Value="False">
+                            <DataTrigger Binding="{Binding Dados.Disponivel}" Value="False">
                                 <Setter Property="Visibility" Value="Visible"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <TextBlock Text="{Binding AvisoDados}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
+                <TextBlock Text="{Binding Dados.AvisoDados}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
             </Border>
         </StackPanel>
 
@@ -138,35 +138,12 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" Margin="22,14,18,8" Padding="12,8,6,8" CornerRadius="{StaticResource RaioControle}" BorderThickness="1" Visibility="{Binding TemMensagem, Converter={StaticResource BoolParaVisibilidade}}" AutomationProperties.LiveSetting="Assertive">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="Background" Value="{DynamicResource Superficie}"/>
-                            <Setter Property="BorderBrush" Value="{DynamicResource BordaControle}"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding MensagemEhErro}" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource ErroFundo}"/>
-                                    <Setter Property="BorderBrush" Value="{DynamicResource ErroBorda}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
+                <Border Grid.Row="0" Margin="22,14,18,8" Padding="12,8,6,8" CornerRadius="{StaticResource RaioControle}" BorderThickness="1" Visibility="{Binding Faixa.TemMensagem, Converter={StaticResource BoolParaVisibilidade}}" AutomationProperties.LiveSetting="Assertive" Background="{DynamicResource ErroFundo}" BorderBrush="{DynamicResource ErroBorda}">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoIcone}" Width="26" Height="26" MinHeight="26" Command="{Binding FecharMensagemCommand}" VerticalAlignment="Top" AutomationProperties.Name="Fechar mensagem" ToolTip="Fechar">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoIcone}" Width="26" Height="26" MinHeight="26" Command="{Binding Faixa.FecharCommand}" VerticalAlignment="Top" AutomationProperties.Name="Fechar mensagem" ToolTip="Fechar">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE711;" FontSize="11"/>
                         </Button>
-                        <TextBlock Text="{Binding Mensagem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding MensagemEhErro}" Value="True">
-                                            <Setter Property="Foreground" Value="{DynamicResource ErroTexto}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                        <TextBlock Text="{Binding Faixa.Mensagem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource ErroTexto}"/>
                     </DockPanel>
                 </Border>
 

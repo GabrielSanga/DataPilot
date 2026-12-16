@@ -12,33 +12,33 @@ public sealed partial class PainelViewModel
 
     internal async Task NovaSessao(CardItem card)
     {
-        if (!DadosDisponiveis) return;
+        if (!Dados.Disponivel) return;
         var demanda = DemandaSelecionada?.Demanda;
         if (demanda is null || !RegrasDemanda.PodeAbrirNovaSessao(demanda)) return;
         if (PedirNovaSessao() is not { } escolha) return;
 
-        Concluir(await Task.Run(() => ServicoDeAbertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.RotuloEscolhido)));
+        Dados.Concluir(await Task.Run(() => ServicoDeAbertura.Nova(card.DemandaId, card.Pasta, escolha.Agente, escolha.RotuloEscolhido)));
     }
 
     internal async Task NovaSessaoEmSessoes()
     {
-        if (!DadosDisponiveis) return;
+        if (!Dados.Disponivel) return;
         var caminho = Dialogos.EscolherPasta(_leitorTasks.Raiz);
         if (caminho is null) return;
         var pasta = EscolhaDePasta.Validar(_leitorTasks.Raiz, caminho);
         if (!pasta.Ok)
         {
-            MostrarErro(pasta.Erro);
+            Faixa.MostrarErro(pasta.Erro);
             return;
         }
         if (PedirNovaSessao() is not { } escolha) return;
 
-        Concluir(await Task.Run(() => ServicoDeAbertura.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.RotuloEscolhido)));
+        Dados.Concluir(await Task.Run(() => ServicoDeAbertura.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.RotuloEscolhido)));
     }
 
     internal async Task Retomar(SessaoItem item)
     {
-        if (!DadosDisponiveis) return;
+        if (!Dados.Disponivel) return;
         // Com o terminal aberto, o botão vira "Fechar": encerra o terminal e tira a aba.
         if ((item.Registrada?.SessionId ?? item.Lida?.SessionId) is { } id && Abas.EmExecucaoDaSessao(id) is { } aberta)
         {
@@ -47,7 +47,7 @@ public sealed partial class PainelViewModel
         }
 
         if (item.Registrada is { } registrada)
-            Concluir(await Task.Run(() => ServicoDeAbertura.Retomar(registrada)));
+            Dados.Concluir(await Task.Run(() => ServicoDeAbertura.Retomar(registrada)));
         else if (item.Lida is { } lida)
             await RetomarNaoRegistrada(lida);
     }
@@ -57,14 +57,14 @@ public sealed partial class PainelViewModel
         var pedido = PedidoVinculo.Criar(lida);
         if (!pedido.Ok)
         {
-            MostrarErro(pedido.Erro);
+            Faixa.MostrarErro(pedido.Erro);
             return;
         }
 
         var pastas = EscolhaDePasta.PastasDaRaiz(_leitorTasks.Raiz);
         if (pastas.Count == 0)
         {
-            MostrarErro($"Nenhuma pasta encontrada em {TextoExibicao.Limpar(_leitorTasks.Raiz)}.");
+            Faixa.MostrarErro($"Nenhuma pasta encontrada em {TextoExibicao.Limpar(_leitorTasks.Raiz)}.");
             return;
         }
         var sugerida = pastas.FirstOrDefault(p => RegrasVinculo.PastaCoincide(lida.Cwd, p));
@@ -74,18 +74,18 @@ public sealed partial class PainelViewModel
         if (RegrasVinculo.AvisarPastaDivergente(lida.Cwd, escolhida) && !Dialogos.Confirmar("Retomar mesmo assim?", $"A pasta de trabalho desta sessão termina em \"{TextoExibicao.NomePasta(lida.Cwd)}\", mas o repositório escolhido é \"{escolhida}\". " + "A retomada pode não encontrar a conversa.", "Retomar"))
             return;
 
-        Concluir(await Task.Run(() => ServicoDeAbertura.RetomarNaoRegistrada(pedido.Valor, escolhida)));
+        Dados.Concluir(await Task.Run(() => ServicoDeAbertura.RetomarNaoRegistrada(pedido.Valor, escolhida)));
     }
 
     internal async Task AbrirLancamento(LancamentoItem item)
     {
-        if (!DadosDisponiveis) return;
+        if (!Dados.Disponivel) return;
         if (Abas.EmExecucaoDaSessao(item.Id) is { } aberta)
         {
             Abas.Selecionar(aberta);
             return;
         }
-        Concluir(await Task.Run(() => ServicoDeAbertura.ReabrirLancamento(item.Id)));
+        Dados.Concluir(await Task.Run(() => ServicoDeAbertura.ReabrirLancamento(item.Id)));
     }
 
     private static NovaSessaoViewModel? PedirNovaSessao()

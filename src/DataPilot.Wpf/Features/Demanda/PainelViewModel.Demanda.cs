@@ -14,40 +14,40 @@ public sealed partial class PainelViewModel
     [RelayCommand]
     private void NovaDemanda()
     {
-        if (!DadosDisponiveis) return;
+        if (!Dados.Disponivel) return;
         var viewModel = new DemandaViewModel(ServicoDeDemanda, _relogio);
         if (!Dialogos.Mostrar(new DemandaWindow(viewModel))) return;
-        Recarregar();
+        Dados.Recarregar();
         SelecionarPorChave(Chave(viewModel.IdCriado!));
     }
 
     internal void EditarDemanda(DemandaItem item)
     {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeEditar(demanda)) return;
+        if (!Dados.Disponivel || item.Demanda is not { } demanda || !RegrasDemanda.PodeEditar(demanda)) return;
         if (Dialogos.Mostrar(new DemandaWindow(new DemandaViewModel(ServicoDeDemanda, _relogio, demanda))))
-            Recarregar();
+            Dados.Recarregar();
     }
 
     internal void ArquivarDemanda(DemandaItem item)
     {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
+        if (!Dados.Disponivel || item.Demanda is not { } demanda) return;
         if (item.TerminalAberto && !Dialogos.Confirmar("Arquivar o trabalho?", "Este trabalho tem terminal aberto.", "Arquivar"))
             return;
-        Concluir(ServicoDeDemanda.Arquivar(demanda.Id));
+        Dados.Concluir(ServicoDeDemanda.Arquivar(demanda.Id));
     }
 
     internal void DesarquivarDemanda(DemandaItem item)
     {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda) return;
-        Concluir(ServicoDeDemanda.Desarquivar(demanda.Id));
+        if (!Dados.Disponivel || item.Demanda is not { } demanda) return;
+        Dados.Concluir(ServicoDeDemanda.Desarquivar(demanda.Id));
     }
 
     internal void DeletarDemanda(DemandaItem item)
     {
-        if (!DadosDisponiveis || item.Demanda is not { } demanda || !RegrasDemanda.PodeDeletar(demanda)) return;
+        if (!Dados.Disponivel || item.Demanda is not { } demanda || !RegrasDemanda.PodeDeletar(demanda)) return;
         if (!Dialogos.Confirmar($"Deletar o trabalho {item.Titulo}?", "O trabalho é apagado do arquivo de dados, com os repositórios e as sessões registradas nele. " + "As conversas não são apagadas.", "Deletar trabalho"))
             return;
 
-        Concluir(ServicoDeDemanda.Deletar(demanda.Id));
+        Dados.Concluir(ServicoDeDemanda.Deletar(demanda.Id));
     }
 }

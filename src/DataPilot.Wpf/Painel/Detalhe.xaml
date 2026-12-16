@@ -27,7 +27,7 @@
         </Style>
 
         <DataTemplate x:Key="LinhaSessao" DataType="{x:Type local:SessaoItem}">
-            <Border Style="{StaticResource CartaoLinha}" ToolTip="{Binding Dica}" Tag="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
+            <Border Style="{StaticResource CartaoLinha}" ToolTip="{Binding Dica}" Tag="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="28"/>
@@ -67,7 +67,7 @@
                         <Button.IsEnabled>
                             <MultiBinding Converter="{x:Static conv:TodosVerdadeiros.Instancia}">
                                 <Binding Path="PodeRetomar"/>
-                                <Binding Path="DataContext.DadosDisponiveis" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                <Binding Path="DataContext.Dados.Disponivel" RelativeSource="{RelativeSource AncestorType=Window}"/>
                             </MultiBinding>
                         </Button.IsEnabled>
                         <StackPanel Orientation="Horizontal">
@@ -75,7 +75,7 @@
                             <TextBlock Text="{Binding TextoAcao}"/>
                         </StackPanel>
                     </Button>
-                    <Button Grid.Column="5" Style="{StaticResource BotaoIcone}" Command="{Binding ExcluirCommand}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="Excluir sessão" ToolTip="Excluir sessão">
+                    <Button Grid.Column="5" Style="{StaticResource BotaoIcone}" Command="{Binding ExcluirCommand}" IsEnabled="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="Excluir sessão" ToolTip="Excluir sessão">
                         <TextBlock Style="{StaticResource Icone}" Text="&#xE74D;"/>
                     </Button>
                 </Grid>
@@ -83,7 +83,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="LinhaLancamento" DataType="{x:Type local:LancamentoItem}">
-            <Border Style="{StaticResource CartaoLinha}" ContextMenu="{StaticResource MenuLancamento}" ToolTip="Ainda não é uma sessão: ela aparece aqui quando a primeira mensagem for enviada." Tag="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
+            <Border Style="{StaticResource CartaoLinha}" ContextMenu="{StaticResource MenuLancamento}" ToolTip="Ainda não é uma sessão: ela aparece aqui quando a primeira mensagem for enviada." Tag="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="28"/>
@@ -105,7 +105,7 @@
                         <TextBlock Text="aguardando a primeira mensagem" Style="{StaticResource TextoSecundario}" FontStyle="Italic"/>
                     </StackPanel>
                     <TextBlock Grid.Column="3" Text="{Binding Tempo}" Style="{StaticResource TextoNumero}" Foreground="{DynamicResource TextoApagado}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                    <Button Grid.Column="4" Content="Abrir" Command="{Binding AbrirCommand}" VerticalAlignment="Center" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="Abre o agente de novo neste repositório. Use quando a aba foi fechada antes da primeira mensagem."/>
+                    <Button Grid.Column="4" Content="Abrir" Command="{Binding AbrirCommand}" VerticalAlignment="Center" IsEnabled="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="Abre o agente de novo neste repositório. Use quando a aba foi fechada antes da primeira mensagem."/>
                     <Button Grid.Column="5" Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" AutomationProperties.Name="Mais ações do lançamento" ToolTip="Mais ações">
                         <TextBlock Style="{StaticResource Icone}" Text="&#xE712;"/>
                     </Button>
@@ -134,7 +134,7 @@
         </Style>
 
         <DataTemplate x:Key="ItemDemanda" DataType="{x:Type local:DemandaItem}">
-            <Border Style="{StaticResource CartaoLinha}" ContextMenu="{StaticResource MenuDemanda}" Tag="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
+            <Border Style="{StaticResource CartaoLinha}" ContextMenu="{StaticResource MenuDemanda}" Tag="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}">
                 <Grid>
                     <Button Style="{StaticResource BotaoLinha}" Click="Navegar_Click" Command="{Binding DataContext.EntrarNoTrabalhoCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Titulo}" AutomationProperties.HelpText="{Binding Resumo}">
                         <Grid>
@@ -167,7 +167,7 @@
         <DataTemplate x:Key="BaiaRepositorio" DataType="{x:Type local:CardItem}">
             <Border Margin="0,0,16,16" Padding="16" VerticalAlignment="Top" CornerRadius="12" Background="{DynamicResource FundoCard}" BorderBrush="{DynamicResource Linha}" BorderThickness="1">
                 <StackPanel>
-                    <Grid ContextMenu="{StaticResource MenuRepositorio}" Background="Transparent" Tag="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <Grid ContextMenu="{StaticResource MenuRepositorio}" Background="Transparent" Tag="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
@@ -220,7 +220,7 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <Button Style="{StaticResource BotaoTracejado}" Margin="0,12,0,0" Command="{Binding NovaSessaoCommand}" Visibility="{Binding PodeNovaSessao, Converter={StaticResource BoolParaVisibilidade}}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="Nova sessão">
+                    <Button Style="{StaticResource BotaoTracejado}" Margin="0,12,0,0" Command="{Binding NovaSessaoCommand}" Visibility="{Binding PodeNovaSessao, Converter={StaticResource BoolParaVisibilidade}}" IsEnabled="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}" AutomationProperties.Name="Nova sessão">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
                             <TextBlock Text="Nova sessão"/>
@@ -238,7 +238,7 @@
                         <TextBlock Text="Todos os trabalhos"/>
                     </StackPanel>
                 </Button>
-                <Grid DockPanel.Dock="Top" Margin="0,0,12,22" Background="Transparent" ContextMenu="{StaticResource MenuDemanda}" Tag="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
+                <Grid DockPanel.Dock="Top" Margin="0,0,12,22" Background="Transparent" ContextMenu="{StaticResource MenuDemanda}" Tag="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
@@ -249,7 +249,7 @@
                         <TextBlock DockPanel.Dock="Right" Text="arquivado" Style="{StaticResource TextoMeta}" VerticalAlignment="Bottom" Margin="12,0,0,6" Visibility="{Binding Arquivada, Converter={StaticResource BoolParaVisibilidade}}"/>
                         <TextBlock Text="{Binding Titulo}" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                     </DockPanel>
-                    <Button Grid.Column="1" AutomationProperties.Name="Vincular repositório" Margin="14,0,4,0" VerticalAlignment="Center" Command="{Binding VincularCommand}" Visibility="{Binding PodeVincular, Converter={StaticResource BoolParaVisibilidade}}" IsEnabled="{Binding DataContext.DadosDisponiveis, RelativeSource={RelativeSource AncestorType=Window}}">
+                    <Button Grid.Column="1" AutomationProperties.Name="Vincular repositório" Margin="14,0,4,0" VerticalAlignment="Center" Command="{Binding VincularCommand}" Visibility="{Binding PodeVincular, Converter={StaticResource BoolParaVisibilidade}}" IsEnabled="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE71B;" FontSize="12" Margin="0,0,7,0"/>
                             <TextBlock Text="Vincular repositório"/>
@@ -284,7 +284,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Sessões" VerticalAlignment="Center" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
-                <Button Grid.Column="1" Style="{StaticResource BotaoPrincipal}" AutomationProperties.Name="Nova sessão" VerticalAlignment="Center" Command="{Binding Sessoes.NovaSessaoCommand}" IsEnabled="{Binding DadosDisponiveis}">
+                <Button Grid.Column="1" Style="{StaticResource BotaoPrincipal}" AutomationProperties.Name="Nova sessão" VerticalAlignment="Center" Command="{Binding Sessoes.NovaSessaoCommand}" IsEnabled="{Binding Dados.Disponivel}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
                         <TextBlock Text="Nova sessão"/>
@@ -318,7 +318,7 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="Trabalhos" VerticalAlignment="Center" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
-                <Button Grid.Column="1" Style="{StaticResource BotaoPrincipal}" AutomationProperties.Name="Novo trabalho" VerticalAlignment="Center" Command="{Binding NovaDemandaCommand}" IsEnabled="{Binding DadosDisponiveis}">
+                <Button Grid.Column="1" Style="{StaticResource BotaoPrincipal}" AutomationProperties.Name="Novo trabalho" VerticalAlignment="Center" Command="{Binding NovaDemandaCommand}" IsEnabled="{Binding Dados.Disponivel}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
                         <TextBlock Text="Novo trabalho"/>

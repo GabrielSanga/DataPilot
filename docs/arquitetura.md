@@ -23,7 +23,7 @@ Regra de formato do arquivo ou de segurança fica num lugar só, mesmo com dois 
 
 ### Um `partial` do `PainelViewModel` por funcionalidade
 
-- `Painel/PainelViewModel.cs` é o único arquivo com campos e construtor: estado da tela, o ciclo de leitura, `Recarregar`, `Concluir`, a faixa de mensagem, o filtro e a seleção.
+- `Painel/PainelViewModel.cs` é o único arquivo com campos e construtor: estado da tela, o filtro e a seleção.
 - Cada funcionalidade acrescenta um `PainelViewModel.<Pasta>.cs` na pasta dela, com os commands, e obtém o Service dela por uma propriedade. Os Services não guardam estado.
 - Um `partial` nunca chama o de outra pasta.
 - O `partial` usa o namespace do painel (`DataPilot.Wpf.Painel`), mesmo ficando na pasta da funcionalidade.
@@ -116,7 +116,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 | Pasta | O que tem |
 |---|---|
-| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") e `PainelViewModel` (estado da tela, seção, faixa, filtro e trabalho aberto); em `Itens`, os `*Item` (que expõem a visão). |
+| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") `PainelViewModel` (estado da tela, seção, filtro e trabalho aberto), `DadosDoPainel` (lê o arquivo de dados e a pasta de status e avisa que mudou) e `FaixaDeMensagem` (o erro à mostra); em `Itens`, os `*Item` (que expõem a visão). |
 | `Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `FiltroDemandas` e `FiltroSessoes`. |
 
 ## Funcionalidades (`src/DataPilot.Wpf/Features`)
@@ -148,10 +148,17 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 ## Um ciclo de leitura
 
-1. `MonitorPasta` relê a pasta de status (`LeitorPasta` + `ValidadorStatus`), por aviso do sistema de arquivos ou a cada 5 segundos, e entrega um retrato ao `PainelViewModel.Receber`, na thread da tela.
-2. O view model recarrega o `demandas.json` (`ArquivoDeDados.Carregar`).
-3. `VinculoAutomatico.Aplicar` liga sessões novas a lançamentos pendentes, grava cada vínculo e devolve os pares, com os quais a aba aberta pelo lançamento passa a ser a da sessão (`AbasDeTerminal.TrocarSessao`).
-4. `VisaoAgrupada.Montar` combina trabalhos, sessões registradas e sessões lidas, com as sessões que têm aba em execução (`AbasDeTerminal.SessoesEmExecucao`), e `RegrasExibicao` calcula a ordem (início mais recente primeiro) e o que fica oculto. Abrir, encerrar ou fechar uma aba (`AbasDeTerminal.Mudou`) refaz este passo.
+Tudo o que muda a tela passa por `DadosDoPainel` e termina no evento `Mudou`:
+
+- a pasta de status mudou: `Receber`;
+- uma ação terminou: `Concluir` (relê e, se falhou, mostra o erro na `FaixaDeMensagem`);
+- o erro inesperado: `Recarregar`;
+- uma aba ou uma opção de tela mudou: `Avisar`, sem reler o arquivo.
+
+1. `MonitorPasta` relê a pasta de status (`LeitorPasta` + `ValidadorStatus`), por aviso do sistema de arquivos ou a cada 5 segundos, e entrega um retrato ao `DadosDoPainel.Receber`, na thread da tela.
+2. `DadosDoPainel` recarrega o `demandas.json` (`ArquivoDeDados.Carregar`).
+3. `VinculoAutomatico.Aplicar` liga sessões novas a lançamentos pendentes, grava cada vínculo e devolve os pares, com os quais a aba aberta pelo lançamento passa a ser a da sessão (`AbasDeTerminal.TrocarSessao`). Só então `Mudou` é disparado, uma vez.
+4. O `PainelViewModel` ouve `Mudou`: `VisaoAgrupada.Montar` combina trabalhos, sessões registradas e sessões lidas, com as sessões que têm aba em execução (`AbasDeTerminal.SessoesEmExecucao`), e `RegrasExibicao` calcula a ordem (início mais recente primeiro) e o que fica oculto.
 5. Os itens de tela são atualizados no lugar a partir da visão, e o progresso das changes do trabalho selecionado é relido (`LeitorTasks`).
 
 Os passos 1 e 3 ficam em `Features/PastaDeStatus`, o 4 em `Painel/Visao` e a leitura do progresso em `Features/ProgressoOpenspec`.

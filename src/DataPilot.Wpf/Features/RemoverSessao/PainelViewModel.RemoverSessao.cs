@@ -11,16 +11,16 @@ public sealed partial class PainelViewModel
 
     internal void ExcluirSessao(SessaoItem item)
     {
-        if (!DadosDisponiveis) return;
+        if (!Dados.Disponivel) return;
         if (!Dialogos.Confirmar("Excluir esta sessão?", "A conversa não é apagada, mas a sessão some do painel e não volta a aparecer.", "Excluir sessão"))
             return;
 
-        Concluir(ServicoDeRemocao.Excluir(item.AgenteDaSessao, item.SessionId, _relogio.GetUtcNow()));
+        Dados.Concluir(ServicoDeRemocao.Excluir(item.AgenteDaSessao, item.SessionId, _relogio.GetUtcNow()));
     }
 
     internal void CancelarLancamento(LancamentoItem item)
     {
-        if (!DadosDisponiveis) return;
-        Concluir(ServicoDeRemocao.CancelarLancamento(item.Id));
+        if (!Dados.Disponivel) return;
+        Dados.Concluir(ServicoDeRemocao.CancelarLancamento(item.Id));
     }
 }

@@ -16,19 +16,18 @@ namespace DataPilot.Wpf.Painel;
 
 public sealed partial class PainelViewModel : ObservableObject, IDisposable
 {
-    private readonly MonitorPasta _monitor;
     private readonly TimeProvider _relogio;
     private readonly Dispatcher _dispatcher;
     private readonly ArquivoDeDados _dados;
     private readonly string _pastaStatus;
     private readonly IProcessos _processos;
     private readonly LeitorTasks _leitorTasks;
-    private RetratoPasta? _retrato;
-    private EstadoDados _estadoDados = EstadoDados.Vazio;
     private readonly ICollectionView _vista;
     public ObservableCollection<DemandaItem> Demandas { get; } = [];
     public ICollectionView DemandasFiltradas => _vista;
     public SessoesItem Sessoes { get; }
+    public DadosDoPainel Dados { get; }
+    public FaixaDeMensagem Faixa { get; } = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TituloSecao), nameof(IconeSecao), nameof(MostrandoSessoes), nameof(MostrandoListaDeTrabalhos), nameof(MostrandoDetalheDoTrabalho), nameof(MostrandoEmBreve))]
@@ -40,17 +39,10 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [ObservableProperty] private int _quantidadeTrabalhos;
     [ObservableProperty] private string _filtroTexto = "";
     [ObservableProperty] private string _filtroRotulo = "";
-    [ObservableProperty] private bool _pastaIndisponivel;
-    [ObservableProperty] private string _aviso = "";
     [ObservableProperty] private bool _mostrarAntigas;
     [ObservableProperty] private bool _mostrarArquivadas;
     [ObservableProperty] private bool _semDemandas;
     [ObservableProperty] private bool _semDemandasNoFiltro;
-    [ObservableProperty] private bool _dadosDisponiveis = true;
-    [ObservableProperty] private string _avisoDados = "";
-    [ObservableProperty] private string _mensagem = "";
-    [ObservableProperty] private bool _mensagemEhErro;
-    [ObservableProperty] private bool _temMensagem;
 
     public PainelViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, LeitorTasks leitorTasks)
     {
@@ -64,16 +56,11 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
         _dispatcher = dispatcher;
         _pastaStatus = pasta;
-        _monitor = new MonitorPasta(_pastaStatus);
-        _monitor.RetratoAtualizado += r => _dispatcher.BeginInvoke(() => Receber(r));
-        Abas.Mudou += (_, _) => Aplicar();
-
-        Aviso = $"Pasta de status indisponível: {TextoExibicao.Limpar(_pastaStatus)}";
-
-        RecarregarDados();
+        Dados = new DadosDoPainel(pasta, relogio, dispatcher, dados, Abas, Faixa);
+        Dados.Mudou += (_, _) => Atualizar();
     }
 
-    public void Iniciar() => _monitor.Iniciar();
+    public void Iniciar() => Dados.Iniciar();
 
     // ---------------- FILTRO E SELEÇÃO ---------------------- \\
 
@@ -112,11 +99,11 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         SemDemandasNoFiltro = !SemDemandas && _vista.IsEmpty;
     }
 
-    partial void OnFiltroRotuloChanged(string value) => Aplicar();
+    partial void OnFiltroRotuloChanged(string value) => Atualizar();
 
-    partial void OnMostrarAntigasChanged(bool value) => Aplicar();
+    partial void OnMostrarAntigasChanged(bool value) => Atualizar();
 
-    partial void OnMostrarArquivadasChanged(bool value) => Aplicar();
+    partial void OnMostrarArquivadasChanged(bool value) => Atualizar();
 
     partial void OnDemandaSelecionadaChanged(DemandaItem? value) => AtualizarProgresso();
 
@@ -129,73 +116,13 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
 
-    // -------------------- DADOS PAINEL ---------------------\\
-
-    private void RecarregarDados()
-    {
-        _estadoDados = _dados.Carregar();
-        DadosDisponiveis = _estadoDados.Disponivel;
-        AvisoDados = _estadoDados.Disponivel ? "" : $"Dados do painel indisponíveis: {TextoExibicao.Limpar(_dados.Caminho)} ({TextoExibicao.Limpar(_estadoDados.Erro ?? "")}). "
-              + "O arquivo não foi alterado; criar e alterar trabalhos, abrir e retomar estão desabilitados.";
-    }
-
-    internal void Recarregar()
-    {
-        RecarregarDados();
-        Aplicar();
-    }
-
-    private void Concluir(Resultado resultado)
-    {
-        Recarregar();
-        if (!resultado.Ok) MostrarErro(resultado.Erro);
-    }
-
-    // -------------------- MENSAGENS ----------------------- \\
-
-    internal void MostrarErro(string mensagem)
-    {
-        Mensagem = mensagem;
-        MensagemEhErro = true;
-        TemMensagem = true;
-    }
-
-    private void MostrarInformacao(string mensagem)
-    {
-        Mensagem = mensagem;
-        MensagemEhErro = false;
-        TemMensagem = true;
-    }
-
-    [RelayCommand]
-    private void FecharMensagem()
-    {
-        TemMensagem = false;
-        Mensagem = "";
-    }
-
     // -------------------- TELA ------------------------------- \\
 
-    private void Receber(RetratoPasta retrato)
+    private void Atualizar()
     {
-        _retrato = retrato;
-        RecarregarDados();
-        // Sessões que correspondem a um lançamento pendente entram no card antes de a tela ser montada.
-        if (retrato.Disponivel && VinculoAutomatico.Aplicar(_dados, _estadoDados, retrato.Sessoes, _relogio) is { Count: > 0 } vinculos)
-        {
-            // A aba aberta pelo lançamento passa a ser a da sessão vinculada.
-            foreach (var v in vinculos) Abas.TrocarSessao(v.Lancamento.Id, v.Pedido.SessionId);
-            RecarregarDados();
-        }
-        Aplicar();
-    }
+        if (Dados.Retrato is not { } retrato) return;
 
-    private void Aplicar()
-    {
-        if (_retrato is null) return;
-        PastaIndisponivel = !_retrato.Disponivel;
-
-        var visao = VisaoAgrupada.Montar(_estadoDados.Demandas, _retrato.Sessoes, MostrarArquivadas, MostrarAntigas, _relogio, _estadoDados.Excluidas, Abas.SessoesEmExecucao());
+        var visao = VisaoAgrupada.Montar(Dados.Estado.Demandas, retrato.Sessoes, MostrarArquivadas, MostrarAntigas, _relogio, Dados.Estado.Excluidas, Abas.SessoesEmExecucao());
         QuantidadeTrabalhos = visao.Demandas.Count;
         SemDemandas = QuantidadeTrabalhos == 0;
         TrabalhoComTerminal = visao.Demandas.Any(d => d.TerminalAberto);
@@ -217,7 +144,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         item.AplicarProgresso(_leitorTasks.LerRepositorios(demanda.Repositorios));
     }
 
-    public void Dispose() => _monitor.Dispose();
+    public void Dispose() => Dados.Dispose();
 }
 
 public enum Secao { Sessoes, Trabalhos, Agentes, Workflows, Execucoes }

@@ -65,7 +65,7 @@ public sealed class PainelViewModelTests : IDisposable
 
         var refeita = 0;
         ((INotifyCollectionChanged)_painel.DemandasFiltradas).CollectionChanged += (_, e) => refeita += e.Action == NotifyCollectionChangedAction.Reset ? 1 : 0;
-        _painel.Recarregar();
+        _painel.Dados.Recarregar();
         Assert.Equal(0, refeita);
 
         _painel.FiltroTexto = "";
@@ -78,7 +78,7 @@ public sealed class PainelViewModelTests : IDisposable
     {
         _painel.FiltroTexto = "alfa";
         Assert.True(new DemandaService(_dados).Editar("alfa", "gama").Ok);
-        _painel.Recarregar();
+        _painel.Dados.Recarregar();
         Assert.Empty(NaLista());
         Assert.True(_painel.SemDemandasNoFiltro);
     }
