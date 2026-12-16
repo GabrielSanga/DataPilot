@@ -80,7 +80,7 @@ O filtro por rótulo deixa de refazer a visão inteira: o `SessoesViewModel` gua
 
 ### 3. `AcoesDeSessao`: o que se faz com uma sessão, de qualquer tela
 
-Recebe `DadosDoPainel`, `ArquivoDeDados`, `IProcessos`, `AbasDeTerminal`, a raiz dos fontes e o `Dispatcher`. Tem `NovaEmSessoes`, `NovaNoRepositorio(demanda, pasta)`, `Retomar`, `AbrirLancamento`, `Excluir` e `CancelarLancamento`, com o corpo de hoje.
+Recebe `DadosDoPainel`, `IProcessos`, `AbasDeTerminal`, a raiz dos fontes e o `Dispatcher`. Tem `NovaEmSessoes`, `NovaNoRepositorio(demanda, pasta)`, `Retomar`, `AbrirLancamento`, `Excluir` e `CancelarLancamento`, com o corpo de hoje.
 
 - Implementa `ITerminais` no lugar do `PainelViewModel`, com o mesmo `Dispatcher.Invoke` síncrono.
 - `SessaoItem` e `LancamentoItem` recebem `AcoesDeSessao`, e não mais o painel.

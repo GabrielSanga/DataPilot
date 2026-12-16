@@ -12,7 +12,6 @@ namespace DataPilot.Wpf.Painel;
 public sealed partial class DadosDoPainel : ObservableObject, IDisposable
 {
     private readonly MonitorPasta _monitor;
-    private readonly ArquivoDeDados _arquivo;
     private readonly AbasDeTerminal _abas;
 
     [ObservableProperty] private bool _disponivel = true;
@@ -20,6 +19,10 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
     [ObservableProperty] private bool _pastaIndisponivel;
     [ObservableProperty] private string _mensagem = "";
     [ObservableProperty] private bool _temMensagem;
+
+    public ArquivoDeDados Arquivo { get; }
+
+    public string PastaStatus => _monitor.Pasta;
 
     public string Aviso { get; }
 
@@ -32,7 +35,7 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
 
     public DadosDoPainel(string pasta, Dispatcher dispatcher, ArquivoDeDados arquivo, AbasDeTerminal abas)
     {
-        _arquivo = arquivo;
+        Arquivo = arquivo;
         _abas = abas;
         _monitor = new MonitorPasta(pasta);
         _monitor.RetratoAtualizado += r => dispatcher.BeginInvoke(() => Receber(r));
@@ -77,7 +80,7 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
         PastaIndisponivel = !retrato.Disponivel;
         Ler();
         // Sessões que correspondem a um lançamento pendente entram no card antes de a tela ser montada.
-        if (retrato.Disponivel && VinculoAutomatico.Aplicar(_arquivo, Estado, retrato.Sessoes, TimeProvider.System) is { Count: > 0 } vinculos)
+        if (retrato.Disponivel && VinculoAutomatico.Aplicar(Arquivo, Estado, retrato.Sessoes, TimeProvider.System) is { Count: > 0 } vinculos)
         {
             // A aba aberta pelo lançamento passa a ser a da sessão vinculada.
             foreach (var v in vinculos) _abas.TrocarSessao(v.Lancamento.Id, v.Pedido.SessionId);
@@ -88,9 +91,9 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
 
     private void Ler()
     {
-        Estado = _arquivo.Carregar();
+        Estado = Arquivo.Carregar();
         Disponivel = Estado.Disponivel;
-        AvisoDados = Estado.Disponivel ? "" : $"Dados do painel indisponíveis: {TextoExibicao.Limpar(_arquivo.Caminho)} ({TextoExibicao.Limpar(Estado.Erro ?? "")}). "
+        AvisoDados = Estado.Disponivel ? "" : $"Dados do painel indisponíveis: {TextoExibicao.Limpar(Arquivo.Caminho)} ({TextoExibicao.Limpar(Estado.Erro ?? "")}). "
               + "O arquivo não foi alterado; criar e alterar trabalhos, abrir e retomar estão desabilitados.";
     }
 

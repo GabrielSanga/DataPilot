@@ -11,25 +11,23 @@ namespace DataPilot.Wpf.Painel.LinhaDeSessao;
 public sealed class AcoesDeSessao : ITerminais
 {
     private readonly DadosDoPainel _dados;
-    private readonly ArquivoDeDados _arquivo;
     private readonly IProcessos _processos;
     private readonly AbasDeTerminal _abas;
     private readonly string _raiz;
     private readonly Dispatcher _dispatcher;
 
-    public AcoesDeSessao(DadosDoPainel dados, ArquivoDeDados arquivo, IProcessos processos, AbasDeTerminal abas, string raiz, Dispatcher dispatcher)
+    public AcoesDeSessao(DadosDoPainel dados, IProcessos processos, AbasDeTerminal abas, string raiz, Dispatcher dispatcher)
     {
         _dados = dados;
-        _arquivo = arquivo;
         _processos = processos;
         _abas = abas;
         _raiz = raiz;
         _dispatcher = dispatcher;
     }
 
-    private AbrirSessaoService Servico => new(_arquivo, _processos, this, TimeProvider.System);
+    private AbrirSessaoService Servico => new(_dados.Arquivo, _processos, this, TimeProvider.System);
 
-    private RemoverSessaoService Remocao => new(_arquivo);
+    private RemoverSessaoService Remocao => new(_dados.Arquivo);
 
     // O serviço de abertura roda fora da thread da interface; o Invoke é síncrono para a falha voltar a ele.
     void ITerminais.Abrir(ComandoTerminal comando) => _dispatcher.Invoke(() => _abas.Abrir(comando));
