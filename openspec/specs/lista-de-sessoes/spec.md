@@ -112,7 +112,7 @@ A linha de uma sessão registrada SHALL indicar o repositório em que ela foi re
 - **THEN** a linha indica `Faturamento` como o repositório em que "Retomar" vai abrir
 
 ### Requirement: Tela agrupada por demanda
-A janela SHALL ter duas áreas: a lista, com os trabalhos e a entrada "Sessões", e o item selecionado. O trabalho selecionado SHALL mostrar o título e um card por repositório com a change e o progresso dele e as sessões registradas nele.
+A janela SHALL ter duas áreas: a lista, com os trabalhos e a entrada "Sessões", e o item selecionado. O trabalho selecionado SHALL mostrar o título e um card por repositório com as sessões registradas nele.
 
 #### Scenario: Demanda com dois repositórios e os dois agentes
 - **WHEN** o trabalho selecionado tem `Faturamento` com uma sessão do Claude e `Estoque` com uma sessão do Codex
@@ -187,11 +187,11 @@ Os lançamentos pendentes SHALL NOT entrar na quantidade de sessões de uma dema
 - **THEN** a posição dessa demanda na lista não muda
 
 ### Requirement: Filtro de demandas
-Um campo acima da lista SHALL filtrar os trabalhos exibidos pelo texto digitado, comparando com o título, os nomes dos repositórios e as changes deles, sem diferenciar maiúsculas nem acentos. "Sessões" SHALL continuar visível. Ctrl+F SHALL levar o foco ao campo e Esc, no campo, SHALL limpar o filtro. Filtrar SHALL NOT mudar o item selecionado.
+Um campo acima da lista SHALL filtrar os trabalhos exibidos pelo texto digitado, comparando com o título e os nomes dos repositórios, sem diferenciar maiúsculas nem acentos. "Sessões" SHALL continuar visível. Ctrl+F SHALL levar o foco ao campo e Esc, no campo, SHALL limpar o filtro. Filtrar SHALL NOT mudar o item selecionado.
 
 #### Scenario: Filtro pelo repositório
 - **WHEN** o usuário digita "estoque" no filtro
-- **THEN** a lista mostra só os trabalhos que têm o repositório `Estoque` ou esse texto no título ou numa change, e "Sessões"
+- **THEN** a lista mostra só os trabalhos que têm o repositório `Estoque` ou esse texto no título, e "Sessões"
 
 #### Scenario: Filtro sem acento
 - **WHEN** o usuário digita "relatorio" e existe o trabalho "Relatório mensal"
@@ -225,14 +225,14 @@ Um campo no topo de "Sessões" SHALL mostrar só as sessões e os lançamentos p
 - **THEN** o filtro fica vazio e todas as sessões voltam a aparecer
 
 ### Requirement: Nenhuma demanda selecionada
-Com nenhuma demanda selecionada, a área da demanda SHALL mostrar só a orientação para selecionar ou criar uma demanda, sem ações, sem progresso e sem textos de uma demanda.
+Com nenhuma demanda selecionada, a área da demanda SHALL mostrar só a orientação para selecionar ou criar uma demanda, sem ações e sem textos de uma demanda.
 
 #### Scenario: Painel recém-aberto
 - **WHEN** o painel abre e nenhuma demanda está selecionada
-- **THEN** a área da demanda mostra só a orientação, sem botões, barra de progresso ou o texto de demanda sem repositórios
+- **THEN** a área da demanda mostra só a orientação, sem botões nem o texto de demanda sem repositórios
 
 ### Requirement: Ação principal e menu de ações
-Sessões SHALL mostrar "Retomar" e "Excluir", e SHALL NOT ter menu. Lançamento pendente SHALL mostrar "Abrir" e, no menu, "Cancelar"; repositório, "Nova sessão" e, no menu, "Trocar change" e "Remover repositório"; trabalho, "Vincular repositório" e, no menu, "Editar" e "Arquivar" ou "Desarquivar".
+Sessões SHALL mostrar "Retomar" e "Excluir", e SHALL NOT ter menu. Lançamento pendente SHALL mostrar "Abrir" e, no menu, "Cancelar"; repositório, "Nova sessão" e, no menu, "Remover repositório"; trabalho, "Vincular repositório" e, no menu, "Editar" e "Arquivar" ou "Desarquivar".
 
 #### Scenario: Linha de sessão registrada
 - **WHEN** a lista mostra uma sessão registrada num trabalho

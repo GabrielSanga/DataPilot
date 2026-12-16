@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Tela agrupada por demanda
-A seção "Trabalhos" SHALL mostrar a lista de trabalhos. Acionar um trabalho da lista SHALL mostrar o detalhe dele, com o link "Todos os trabalhos" para voltar à lista, o título e um card por repositório com a change e o progresso dele e as sessões registradas nele. Acionar "Trabalhos" na lateral SHALL mostrar a lista, mesmo com um detalhe à mostra.
+A seção "Trabalhos" SHALL mostrar a lista de trabalhos. Acionar um trabalho da lista SHALL mostrar o detalhe dele, com o link "Todos os trabalhos" para voltar à lista, o título e um card por repositório com as sessões registradas nele. Acionar "Trabalhos" na lateral SHALL mostrar a lista, mesmo com um detalhe à mostra.
 
 #### Scenario: Demanda com dois repositórios e os dois agentes
 - **WHEN** o usuário entra no trabalho que tem `Faturamento` com uma sessão do Claude e `Estoque` com uma sessão do Codex
@@ -41,11 +41,11 @@ O trabalho aberto e a posição da lista SHALL ser mantidos quando a tela é atu
 - **THEN** a lista de trabalhos fica à mostra, sem esse trabalho
 
 ### Requirement: Filtro de demandas
-Um campo no cabeçalho de "Trabalhos" SHALL filtrar os trabalhos da lista pelo texto digitado, comparando com o título, os nomes dos repositórios e as changes deles, sem diferenciar maiúsculas nem acentos. Ctrl+F, com "Trabalhos" à mostra, SHALL levar o foco ao campo e Esc, no campo, SHALL limpar o filtro.
+Um campo no cabeçalho de "Trabalhos" SHALL filtrar os trabalhos da lista pelo texto digitado, comparando com o título e os nomes dos repositórios, sem diferenciar maiúsculas nem acentos. Ctrl+F, com "Trabalhos" à mostra, SHALL levar o foco ao campo e Esc, no campo, SHALL limpar o filtro.
 
 #### Scenario: Filtro pelo repositório
 - **WHEN** o usuário digita "estoque" no filtro
-- **THEN** a lista mostra só os trabalhos que têm o repositório `Estoque` ou esse texto no título ou numa change
+- **THEN** a lista mostra só os trabalhos que têm o repositório `Estoque` ou esse texto no título
 
 #### Scenario: Filtro sem acento
 - **WHEN** o usuário digita "relatorio" e existe o trabalho "Relatório mensal"
@@ -95,7 +95,7 @@ Um campo no cabeçalho de "Sessões" SHALL mostrar só as sessões e os lançame
 - **THEN** o foco vai para o campo "Filtrar por rótulo"
 
 ### Requirement: Ação principal e menu de ações
-Sessões SHALL mostrar "Retomar" e "Excluir", e SHALL NOT ter menu. Lançamento pendente SHALL mostrar "Abrir" e, no menu, "Cancelar"; repositório, "Nova sessão" e, no menu, "Trocar change" e "Remover repositório"; trabalho, "Vincular repositório" e, no menu, "Editar" e "Arquivar" ou "Desarquivar". O menu do trabalho SHALL estar na linha dele na lista e no cabeçalho do detalhe.
+Sessões SHALL mostrar "Retomar" e "Excluir", e SHALL NOT ter menu. Lançamento pendente SHALL mostrar "Abrir" e, no menu, "Cancelar"; repositório, "Nova sessão" e, no menu, "Remover repositório"; trabalho, "Vincular repositório" e, no menu, "Editar" e "Arquivar" ou "Desarquivar". O menu do trabalho SHALL estar na linha dele na lista e no cabeçalho do detalhe.
 
 #### Scenario: Linha de sessão registrada
 - **WHEN** a lista mostra uma sessão registrada num trabalho

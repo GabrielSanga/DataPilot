@@ -54,7 +54,8 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
     public void Concluir(Resultado resultado)
     {
         Recarregar();
-        if (!resultado.Ok) MostrarErro(resultado.Erro);
+        if (resultado.Ok) FecharMensagem();
+        else MostrarErro(resultado.Erro);
     }
 
     public void Avisar() => Mudou?.Invoke(this, EventArgs.Empty);

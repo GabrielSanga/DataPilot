@@ -1,7 +1,6 @@
 ﻿<UserControl x:Class="DataPilot.Wpf.Painel.Trabalhos.TrabalhosView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:trabalhos="clr-namespace:DataPilot.Wpf.Painel.Trabalhos" xmlns:linhas="clr-namespace:DataPilot.Wpf.Painel.LinhaDeSessao" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=trabalhos:TrabalhosViewModel}">
     <UserControl.Resources>
         <ContextMenu x:Key="MenuRepositorio" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}" IsEnabled="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}">
-            <MenuItem Header="Trocar change" Command="{Binding TrocarChangeCommand}"/>
             <MenuItem Header="Remover repositório" Command="{Binding RemoverRepositorioCommand}"/>
         </ContextMenu>
 
@@ -81,36 +80,10 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Style="{StaticResource Icone}" Text="&#xF158;" FontSize="20" Foreground="{DynamicResource DestaqueClaro}" Margin="0,0,12,0"/>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding NomePasta}" ToolTip="{Binding Pasta}" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding Change}" Foreground="{DynamicResource TextoApagado}" TextTrimming="CharacterEllipsis" Visibility="{Binding TemChange, Converter={StaticResource BoolParaVisibilidade}}"/>
-                        </StackPanel>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding NomePasta}" ToolTip="{Binding Pasta}" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                         <Button Grid.Column="2" Style="{StaticResource BotaoIcone}" Click="MaisAcoes_Click" AutomationProperties.Name="Mais ações do repositório" ToolTip="Mais ações">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE712;"/>
                         </Button>
-                    </Grid>
-                    <Grid Margin="0,10,0,0" Visibility="{Binding TemProgresso, Converter={StaticResource BoolParaVisibilidade}}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <ProgressBar Value="{Binding ProgressoFracao, Mode=OneWay}" VerticalAlignment="Center" Visibility="{Binding TemBarra, Converter={StaticResource BoolParaVisibilidade}}"/>
-                        <TextBlock Text="{Binding ProgressoTexto}">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{DynamicResource TextoApagado}"/>
-                                    <Setter Property="Grid.Column" Value="1"/>
-                                    <Setter Property="Margin" Value="12,0,0,0"/>
-                                    <Style.Triggers>
-                                        <!-- Sem barra, o texto fica à esquerda. -->
-                                        <DataTrigger Binding="{Binding TemBarra}" Value="False">
-                                            <Setter Property="Grid.Column" Value="0"/>
-                                            <Setter Property="Margin" Value="0"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
                     </Grid>
                     <Border Height="1" Background="{DynamicResource Linha}" Margin="0,12,0,0"/>
                     <ItemsControl ItemsSource="{Binding Sessoes}" ItemTemplate="{StaticResource LinhaSessao}" Focusable="False"/>

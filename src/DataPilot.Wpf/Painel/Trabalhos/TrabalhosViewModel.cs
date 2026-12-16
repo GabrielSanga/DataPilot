@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Demanda;
-using DataPilot.Wpf.Features.ProgressoOpenspec;
 using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Painel.Visao;
@@ -18,7 +17,6 @@ public sealed partial class TrabalhosViewModel : ObservableObject
 {
     private readonly DadosDoPainel _dados;
     private readonly ArquivoDeDados _arquivo;
-    private readonly LeitorTasks _leitorTasks;
     private readonly TimeProvider _relogio;
     private readonly ICollectionView _vista;
 
@@ -36,12 +34,11 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     [ObservableProperty] private bool _semDemandas;
     [ObservableProperty] private bool _semDemandasNoFiltro;
 
-    internal TrabalhosViewModel(DadosDoPainel dados, ArquivoDeDados arquivo, AcoesDeSessao sessoes, LeitorTasks leitorTasks, TimeProvider relogio)
+    internal TrabalhosViewModel(DadosDoPainel dados, ArquivoDeDados arquivo, AcoesDeSessao sessoes, TimeProvider relogio)
     {
         _dados = dados;
         _arquivo = arquivo;
         Sessoes = sessoes;
-        _leitorTasks = leitorTasks;
         _relogio = relogio;
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
@@ -65,7 +62,6 @@ public sealed partial class TrabalhosViewModel : ObservableObject
 
         // Deletado, ou arquivado com os arquivados ocultos: a tela volta para a lista.
         if (DemandaSelecionada is { } aberto && !Demandas.Contains(aberto)) DemandaSelecionada = null;
-        AtualizarProgresso();
         AtualizarFiltro();
     }
 
@@ -89,14 +85,6 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     }
 
     partial void OnMostrarArquivadasChanged(bool value) => _dados.Avisar();
-
-    partial void OnDemandaSelecionadaChanged(DemandaItem? value) => AtualizarProgresso();
-
-    private void AtualizarProgresso()
-    {
-        if (DemandaSelecionada is not { Demanda: { } demanda } item) return;
-        item.AplicarProgresso(_leitorTasks.LerRepositorios(demanda.Repositorios));
-    }
 
     private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
 
@@ -145,15 +133,7 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     public void VincularRepositorio(DemandaItem item)
     {
         if (!_dados.Disponivel || item.Demanda is not { } demanda || !RegrasDemanda.PodeVincularRepositorio(demanda)) return;
-        MostrarDialogoDeRepositorio(new VincularRepositorioViewModel(ServicoDeRepositorio, _leitorTasks.Raiz, demanda.Id));
-    }
-
-    public void TrocarChange(CardItem card)
-    {
-        if (!_dados.Disponivel) return;
-        var demanda = _dados.Estado.Demandas.FirstOrDefault(d => string.Equals(d.Id, card.DemandaId, StringComparison.OrdinalIgnoreCase));
-        var atual = demanda?.Repositorios.FirstOrDefault(r => string.Equals(r.Pasta, card.Pasta, StringComparison.OrdinalIgnoreCase))?.OpenspecChange;
-        MostrarDialogoDeRepositorio(new VincularRepositorioViewModel(ServicoDeRepositorio, _leitorTasks.Raiz, card.DemandaId, card.Pasta, atual));
+        if (Sessoes.EscolherPasta() is { } pasta) _dados.Concluir(ServicoDeRepositorio.Vincular(demanda.Id, pasta));
     }
 
     public void RemoverRepositorio(CardItem card)
@@ -166,10 +146,5 @@ public sealed partial class TrabalhosViewModel : ObservableObject
             if (!Dialogos.Confirmar($"Remover o repositório {card.Pasta}?", msg, "Remover repositório")) return;
         }
         _dados.Concluir(ServicoDeRepositorio.Remover(card.DemandaId, card.Pasta));
-    }
-
-    private void MostrarDialogoDeRepositorio(VincularRepositorioViewModel viewModel)
-    {
-        if (Dialogos.Mostrar(new VincularRepositorioWindow(viewModel))) _dados.Recarregar();
     }
 }

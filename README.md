@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/imagens/trabalho.png" width="880" alt="Painel do DataPilot com um trabalho selecionado: dois repositórios, o progresso da change de cada um e as sessões, com o indicador verde nas que têm terminal aberto.">
+  <img src="docs/imagens/trabalho.png" width="880" alt="Painel do DataPilot com um trabalho selecionado: dois repositórios e as sessões de cada um, com o indicador verde nas que têm terminal aberto.">
 </p>
 
 ---
@@ -29,7 +29,6 @@ O DataPilot é um painel para Windows que organiza as sessões do **Claude Code*
 - **Trabalhos em vez de abas soltas.** Cada trabalho reúne os repositórios envolvidos e as sessões de IA de cada um.
 - **Terminal aberto à vista.** O indicador da sessão fica verde enquanto o terminal dela está aberto no painel e volta ao cinza quando você o fecha. O andamento da conversa você acompanha no próprio terminal.
 - **Abrir e retomar com um clique.** Cada sessão abre num terminal dentro do próprio painel, numa aba ao lado do trabalho, já no repositório certo e com um título que diz de onde ela é.
-- **Progresso do OpenSpec por repositório.** O card de cada repositório mostra a change em andamento e quantas tarefas já foram concluídas.
 - **Sessões avulsas no mesmo lugar.** Conversas iniciadas fora de um trabalho também aparecem, prontas para retomar ou organizar.
 
 ## Tudo organizado por trabalho
@@ -62,16 +61,12 @@ Os diálogos são diretos: pedem só o que é necessário e mostram o erro junto
       <sub><b>Nova sessão:</b> escolha o agente e, se quiser, dê um rótulo.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/imagens/trocar-change.png" width="380" alt="Diálogo Trocar change com a lista de changes do OpenSpec do repositório."><br>
-      <sub><b>Change do OpenSpec:</b> as changes do repositório aparecem numa lista.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
       <img src="docs/imagens/novo-trabalho.png" width="380" alt="Diálogo Novo trabalho com um único campo de título."><br>
       <sub><b>Novo trabalho:</b> basta o título.</sub>
     </td>
-    <td align="center" width="50%">
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
       <img src="docs/imagens/excluir-sessao.png" width="380" alt="Confirmação Excluir esta sessão, com Cancelar como botão padrão."><br>
       <sub><b>Excluir:</b> a sessão sai do painel e a conversa é mantida.</sub>
     </td>

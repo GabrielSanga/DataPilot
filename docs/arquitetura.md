@@ -94,7 +94,7 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 | `LocaisContainer.cs` | As pastas do Windows que o container enxerga. |
 | `Agentes.cs` | O nome do agente no arquivo. |
 | `RegrasDemanda.cs` | Restrições de demanda e validade do lançamento. |
-| `ValidadorEntrada.cs` | Regras e mensagens de pasta, rótulo, título, change e identificadores. |
+| `ValidadorEntrada.cs` | Regras e mensagens de pasta, rótulo, título e identificadores. |
 | `PedidoVinculo.cs` | `PedidoVinculo` (só agente e identificador cruzam do arquivo de status) e `RegrasVinculo`. |
 | `TextoExibicao.cs` | Limpa e corta todo texto não confiável antes de ele ir para a tela, e escreve as quantidades ("2 sessões"). |
 | `ChaveSessao.cs` | A chave que identifica uma sessão (agente e identificador, sem diferenciar maiúsculas). |
@@ -113,14 +113,14 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 
 ## Painel (`src/DataPilot.Wpf/Painel`)
 
-O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `PainelViewModel`, e trata o erro inesperado.
+O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e trata o erro inesperado.
 
 | Pasta | O que tem |
 |---|---|
 | `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (a janela inteira: barra de título, avisos e mensagem de erro, menu das seções, abas, a tela da seção ou "Em breve", terminais e rodapé), `PainelViewModel` (a seção à mostra, em `Secao`, as abas e a montagem das partes) e `DadosDoPainel` (lê o arquivo de dados e a pasta de status, avisa que mudou e guarda o erro à mostra). |
 | `Painel/LinhaDeSessao` | O que Sessões e os cards de um trabalho usam: `AcoesDeSessao` (nova, retomar, abrir lançamento, excluir e cancelar, com as perguntas; implementa `ITerminais`), `SessaoItem`, `LancamentoItem`, `LinhaSessao` e `LinhaLancamento`. |
 | `Painel/Sessoes` | A seção **Sessões**: `SessoesViewModel` (lista, filtro por rótulo e "Mostrar antigas") e `SessoesView`. |
-| `Painel/Trabalhos` | A seção **Trabalhos**: `TrabalhosViewModel` (lista, filtro, "Mostrar arquivados", trabalho aberto, progresso e as ações de trabalho e de repositório, com as perguntas), `TrabalhosView`, `DemandaItem` e `CardItem`. |
+| `Painel/Trabalhos` | A seção **Trabalhos**: `TrabalhosViewModel` (lista, filtro, "Mostrar arquivados", trabalho aberto e as ações de trabalho e de repositório, com as perguntas), `TrabalhosView`, `DemandaItem` e `CardItem`. |
 | `Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `FiltroDemandas` e `FiltroSessoes`. |
 
 ## Funcionalidades (`src/DataPilot.Wpf/Features`)
@@ -128,10 +128,9 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 | Pasta | O que tem |
 |---|---|
 | `Features/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
-| `Features/ProgressoOpenspec` | Progresso das changes: `LocalizadorTasks`, `LeitorTasks` e `ContadorTarefas`. |
 | `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
 | `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
-| `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
+| `Features/Repositorio` | Vincular e remover repositórios: `RepositorioService`. A pasta é escolhida em `AcoesDeSessao.EscolherPasta`. |
 | `Features/AbrirSessao` | Abrir e retomar sessões: `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
 | `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras e commands das abas, sem controle WPF), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar) e `Colagem` (marca o texto colado para o agente). |
 | `Features/RemoverSessao` | Excluir uma sessão e cancelar um lançamento: `RemoverSessaoService`. |
@@ -163,6 +162,6 @@ Tudo o que muda a tela passa por `DadosDoPainel` e termina no evento `Mudou`:
 2. `DadosDoPainel` recarrega o `demandas.json` (`ArquivoDeDados.Carregar`).
 3. `VinculoAutomatico.Aplicar` liga sessões novas a lançamentos pendentes, grava cada vínculo e devolve os pares, com os quais a aba aberta pelo lançamento passa a ser a da sessão (`AbasDeTerminal.TrocarSessao`). Só então `Mudou` é disparado, uma vez.
 4. O `PainelViewModel` ouve `Mudou`: `VisaoAgrupada.Montar` combina trabalhos, sessões registradas e sessões lidas, com as sessões que têm aba em execução (`AbasDeTerminal.SessoesEmExecucao`), e `RegrasExibicao` calcula a ordem (início mais recente primeiro) e o que fica oculto.
-5. Os itens de tela são atualizados no lugar a partir da visão, e o progresso das changes do trabalho selecionado é relido (`LeitorTasks`).
+5. Os itens de tela são atualizados no lugar a partir da visão.
 
-Os passos 1 e 3 ficam em `Features/PastaDeStatus`, o 4 em `Painel/Visao` e a leitura do progresso em `Features/ProgressoOpenspec`.
+Os passos 1 e 3 ficam em `Features/PastaDeStatus` e o 4 em `Painel/Visao`.

@@ -8,7 +8,6 @@ using DataPilot.Wpf.Features.Terminais;
 using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Painel.Sessoes;
 using DataPilot.Wpf.Painel.Trabalhos;
-using DataPilot.Wpf.Features.ProgressoOpenspec;
 using DataPilot.Wpf.Painel.Visao;
 
 namespace DataPilot.Wpf.Painel;
@@ -27,16 +26,16 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(TituloSecao), nameof(IconeSecao), nameof(MostrandoSessoes), nameof(MostrandoTrabalhos), nameof(MostrandoEmBreve))]
     private Secao _secao = Secao.Sessoes;
 
-    public PainelViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, LeitorTasks leitorTasks)
+    public PainelViewModel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, string raiz)
     {
         _relogio = relogio;
         _dados = dados;
         _pastaStatus = pasta;
         Dados = new DadosDoPainel(pasta, relogio, dispatcher, dados, Abas);
         Dados.Mudou += (_, _) => Atualizar();
-        var acoes = new AcoesDeSessao(Dados, dados, processos, Abas, leitorTasks.Raiz, relogio, dispatcher);
+        var acoes = new AcoesDeSessao(Dados, dados, processos, Abas, raiz, relogio, dispatcher);
         Sessoes = new SessoesViewModel(Dados, acoes);
-        Trabalhos = new TrabalhosViewModel(Dados, dados, acoes, leitorTasks, relogio);
+        Trabalhos = new TrabalhosViewModel(Dados, dados, acoes, relogio);
     }
 
     public void Iniciar() => Dados.Iniciar();

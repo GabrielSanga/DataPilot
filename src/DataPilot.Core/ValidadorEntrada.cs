@@ -8,11 +8,9 @@ public static partial class ValidadorEntrada
     public const int TamanhoMaximoRotulo = 40;
     public const int TamanhoMaximoIdDemanda = 30;
     public const int TamanhoMaximoTitulo = 80;
-    public const int TamanhoMaximoOpenspecChange = 100;
 
     public const string MensagemRotulo = "Rótulo inválido: use até 40 caracteres, sem \";\" nem caracteres de controle.";
     public const string MensagemTitulo = "Título inválido: use de 1 a 80 caracteres, sem caracteres de controle.";
-    public const string MensagemChange = "Change do OpenSpec inválida: use letras, dígitos, \"_\", \".\" e \"-\", e não só pontos.";
 
     public const string MensagemContainer = "Nome do container inválido: use de 1 a 63 caracteres entre letras, dígitos, \"_\", \".\" e \"-\", começando por letra ou dígito.";
 
@@ -42,8 +40,6 @@ public static partial class ValidadorEntrada
     public static bool RepositorioValido(string? repositorio) => PastaValida(repositorio) || CaminhoValido(repositorio);
 
     public static bool IdDemandaValido(string? id) => PastaValida(id) && id!.Length <= TamanhoMaximoIdDemanda;
-
-    public static bool OpenspecChangeValido(string? nome) => PastaValida(nome) && nome!.Length <= TamanhoMaximoOpenspecChange;
 
     public static bool TituloValido(string? titulo) => TextoSimplesValido(titulo, TamanhoMaximoTitulo, permitirPontoEVirgula: true);
 

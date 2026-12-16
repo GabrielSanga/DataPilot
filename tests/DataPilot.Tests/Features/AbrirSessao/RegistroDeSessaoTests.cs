@@ -26,7 +26,7 @@ public class RegistroDeSessaoTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         Assert.True(Servico(dados).Nova("A", "Faturamento", Agente.Claude, "implementação").Ok);
         var s = Demanda(dados, "A").Repositorios.Single().Sessoes.Single();
@@ -42,8 +42,8 @@ public class RegistroDeSessaoTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.CriarDemanda("B", "B", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
+        dados.CriarDemanda("B", "B", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         new RepositorioService(dados).Vincular("B", "Faturamento");
         Servico(dados).Nova("B", "Faturamento", Agente.Claude, null);
@@ -56,7 +56,7 @@ public class RegistroDeSessaoTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         Assert.False(Servico(dados).Nova("A", "X", Agente.Claude, null).Ok);
         Assert.False(Servico(dados).Nova("Z", "X", Agente.Claude, null).Ok);
     }
@@ -66,7 +66,7 @@ public class RegistroDeSessaoTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "X");
         // O identificador só vem de fora na retomada; nas sessões novas o painel o gera.
         Assert.False(Servico(dados).Retomar(new SessaoRegistrada(Agente.Claude, "x", "X", null, Fabrica.Agora, "A", "A")).Ok);
@@ -79,8 +79,8 @@ public class RegistroDeSessaoTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.CriarDemanda("B", "B", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
+        dados.CriarDemanda("B", "B", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "X");
         new RepositorioService(dados).Vincular("B", "X");
         Assert.True(dados.RegistrarSessao("A", "X", Agente.Claude, Id1.ToUpperInvariant(), null, Fabrica.Agora).Ok);
@@ -93,7 +93,7 @@ public class RegistroDeSessaoTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "X");
         Assert.True(Servico(dados, Id2).Nova("A", "X", Agente.Claude, null).Ok);
         Assert.False(Servico(dados, Id1, terminalFalha: true).Nova("A", "X", Agente.Claude, null).Ok);

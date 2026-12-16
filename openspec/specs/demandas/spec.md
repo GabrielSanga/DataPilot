@@ -85,25 +85,6 @@ O painel SHALL permitir alterar só o `titulo` de uma demanda, com a regra da cr
 - **WHEN** o usuário cancela a escolha de pasta
 - **THEN** nada é vinculado
 
-### Requirement: Change do repositório
-Ao vincular um repositório, e pela ação "Trocar change" do menu dele, o painel SHALL oferecer como opções as changes ativas do repositório e "Nenhuma", e SHALL gravar no repositório a change escolhida, validada. As opções SHALL incluir só pastas comuns de `openspec\changes`, sem `archive`, com nome válido, até 200, em ordem alfabética.
-
-#### Scenario: Repositório com changes
-- **WHEN** o usuário escolhe a pasta `Faturamento`, que tem as changes `ajuste-boleto` e `nova-api`
-- **THEN** o diálogo lista `ajuste-boleto`, `nova-api` e "Nenhuma", e a escolhida fica gravada no repositório
-
-#### Scenario: Repositório sem OpenSpec
-- **WHEN** a pasta escolhida não tem `openspec\changes`
-- **THEN** a única opção é "Nenhuma" e o repositório é vinculado sem change
-
-#### Scenario: Pasta de change que é uma junção
-- **WHEN** uma entrada de `openspec\changes` é uma junção para outra pasta
-- **THEN** ela não aparece entre as opções
-
-#### Scenario: Trocar a change
-- **WHEN** o usuário escolhe "Trocar change" no menu do repositório e seleciona outra change
-- **THEN** o repositório passa a mostrar o progresso da nova change
-
 ### Requirement: Excluir sessão
 Toda sessão exibida SHALL ter a ação "Excluir". Após confirmação, o painel SHALL remover o registro da sessão, se houver, e acrescentá-la às sessões excluídas, de modo que ela não apareça mais no painel. A exclusão SHALL NOT alterar arquivos do agente nem da pasta de status.
 

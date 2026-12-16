@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Painel.Visao;
-using DataPilot.Wpf.Features.ProgressoOpenspec;
 
 namespace DataPilot.Wpf.Painel.Trabalhos;
 
@@ -66,11 +65,5 @@ public sealed partial class DemandaItem : ObservableObject
         PodeVincular = RegrasDemanda.PodeVincularRepositorio(d);
 
         SincronizacaoColecao.Sincronizar(Cards, v.Cards, c => c.Pasta, c => c.Pasta, c => new CardItem(c.Pasta, _trabalhos), (item, dado) => item.Atualizar(dado, d));
-    }
-
-    public void AplicarProgresso(IReadOnlyDictionary<string, ProgressoRepositorio> progresso)
-    {
-        foreach (var card in Cards)
-            card.AplicarProgresso(progresso.TryGetValue(card.Pasta, out var p) ? p : null);
     }
 }

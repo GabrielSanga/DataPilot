@@ -20,7 +20,7 @@ public static class FiltroDemandas
     {
         var f = Normalizar(filtro?.Trim());
         if (f.Length == 0) return true;
-        return Contem(demanda.Titulo, f) || demanda.Repositorios.Any(r => Contem(r.Pasta, f) || Contem(r.OpenspecChange, f));
+        return Contem(demanda.Titulo, f) || demanda.Repositorios.Any(r => Contem(r.Pasta, f));
     }
 
     internal static bool Contem(string? texto, string filtroNormalizado) => Normalizar(texto).Contains(filtroNormalizado, StringComparison.Ordinal);

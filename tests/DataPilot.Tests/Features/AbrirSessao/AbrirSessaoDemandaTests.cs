@@ -15,8 +15,8 @@ public class AbrirSessaoDemandaTests
     {
         var pasta = new PastaTemporaria();
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.CriarDemanda("B", "B", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
+        dados.CriarDemanda("B", "B", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         new RepositorioService(dados).Vincular("B", "Faturamento");
         var disparador = new TerminaisFalso();

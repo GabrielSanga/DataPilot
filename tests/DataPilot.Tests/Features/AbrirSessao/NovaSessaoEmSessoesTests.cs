@@ -88,7 +88,7 @@ public class NovaSessaoEmSessoesTests
     {
         var (abertura, dados, processos, pasta) = Novo();
         using var _ = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         Assert.True(dados.RegistrarSessao("A", "Faturamento", Agente.Claude, IdFixo, null, Fabrica.Agora).Ok);
         var antes = File.ReadAllText(dados.Caminho);

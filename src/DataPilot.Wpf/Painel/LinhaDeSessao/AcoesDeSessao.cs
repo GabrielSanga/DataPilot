@@ -47,17 +47,20 @@ public sealed class AcoesDeSessao : ITerminais
     public async Task NovaEmSessoes()
     {
         if (!_dados.Disponivel) return;
-        var caminho = Dialogos.EscolherPasta(_raiz);
-        if (caminho is null) return;
-        var pasta = EscolhaDePasta.Validar(_raiz, caminho);
-        if (!pasta.Ok)
-        {
-            _dados.MostrarErro(pasta.Erro);
-            return;
-        }
+        if (EscolherPasta() is not { } pasta) return;
         if (PedirNovaSessao() is not { } escolha) return;
 
-        _dados.Concluir(await Task.Run(() => Servico.NovaEmSessoes(pasta.Valor, escolha.Agente, escolha.RotuloEscolhido)));
+        _dados.Concluir(await Task.Run(() => Servico.NovaEmSessoes(pasta, escolha.Agente, escolha.RotuloEscolhido)));
+    }
+
+    /// <summary>A pasta de repositório escolhida no Windows; nulo se cancelada ou recusada, com o erro nos avisos.</summary>
+    internal string? EscolherPasta()
+    {
+        if (Dialogos.EscolherPasta(_raiz) is not { } caminho) return null;
+        var pasta = EscolhaDePasta.Validar(_raiz, caminho);
+        if (pasta.Ok) return pasta.Valor;
+        _dados.MostrarErro(pasta.Erro);
+        return null;
     }
 
     public async Task Retomar(SessaoItem item)

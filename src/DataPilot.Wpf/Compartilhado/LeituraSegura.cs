@@ -1,5 +1,4 @@
 using System.Text;
-using Microsoft.Win32.SafeHandles;
 using System.IO;
 
 namespace DataPilot.Wpf.Compartilhado;
@@ -27,7 +26,7 @@ public static class LeituraSegura
         }
     }
 
-    public static string? LerTexto(string caminho, int limite, Func<SafeFileHandle, bool>? conferirAberto = null)
+    public static string? LerTexto(string caminho, int limite)
     {
         var buffer = new byte[limite + 1];
         int total = 0;
@@ -38,7 +37,6 @@ public static class LeituraSegura
             Share = FileShare.ReadWrite | FileShare.Delete,
         }))
         {
-            if (conferirAberto is not null && !conferirAberto(fs.SafeFileHandle)) return null;
             int n;
             while (total < buffer.Length && (n = fs.Read(buffer, total, buffer.Length - total)) > 0)
                 total += n;

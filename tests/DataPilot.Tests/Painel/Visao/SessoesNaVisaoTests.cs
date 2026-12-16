@@ -14,7 +14,7 @@ public class SessoesNaVisaoTests
 
     private static SessaoRegistrada Reg(string id, string pasta, string demanda, Agente agente = Agente.Claude) => new(agente, id, pasta, null, Fabrica.Agora.AddDays(-1), demanda);
 
-    private static Demanda Dem(string id, params RepositorioCadastrado[] repos) => new(id, id, null, null, false, repos);
+    private static Demanda Dem(string id, params RepositorioCadastrado[] repos) => new(id, id, null, false, repos);
 
     private static Sessao Lida(string id, Agente agente = Agente.Claude) => Fabrica.Sessao(TimeSpan.FromMinutes(1), id, agente);
 

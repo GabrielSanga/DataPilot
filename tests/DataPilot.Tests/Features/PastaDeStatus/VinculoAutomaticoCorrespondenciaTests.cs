@@ -57,7 +57,7 @@ public class VinculoAutomaticoCorrespondenciaTests
     public void Sessao_ja_registrada_nao_e_vinculada_de_novo()
     {
         var registrada = new SessaoRegistrada(Agente.Codex, S1, "Faturamento", null, B, "A");
-        var demanda = new Demanda("A", "A", null, null, false, [new RepositorioCadastrado("Faturamento", [registrada], [L(L1, B)])]);
+        var demanda = new Demanda("A", "A", null, false, [new RepositorioCadastrado("Faturamento", [registrada], [L(L1, B)])]);
         Assert.Empty(VinculoAutomatico.Calcular([demanda], [S(S1, B.AddMinutes(1))], Agora));
     }
 

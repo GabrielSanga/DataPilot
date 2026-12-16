@@ -34,13 +34,23 @@ public sealed class DadosDoPainelTests : IDisposable
     public void Concluir_com_falha_rele_e_mostra_o_erro()
     {
         using var dados = Novo();
-        _arquivo.CriarDemanda("beta", "beta", null, ApoioVinculoAutomatico.Base);
+        _arquivo.CriarDemanda("beta", "beta", ApoioVinculoAutomatico.Base);
         dados.Concluir(Resultado.Falha("falhou"));
         Assert.Equal(2, dados.Estado.Demandas.Count);
         Assert.True(dados.TemMensagem);
         Assert.Equal("falhou", dados.Mensagem);
 
         dados.FecharMensagemCommand.Execute(null);
+        Assert.False(dados.TemMensagem);
+        Assert.Equal("", dados.Mensagem);
+    }
+
+    [Fact]
+    public void Concluir_com_sucesso_tira_o_erro_anterior()
+    {
+        using var dados = Novo();
+        dados.MostrarErro("pasta recusada");
+        dados.Concluir(Resultado.Sucesso);
         Assert.False(dados.TemMensagem);
         Assert.Equal("", dados.Mensagem);
     }
@@ -60,7 +70,7 @@ public sealed class DadosDoPainelTests : IDisposable
         using var dados = Novo();
         var avisos = 0;
         dados.Mudou += (_, _) => avisos++;
-        _arquivo.CriarDemanda("beta", "beta", null, ApoioVinculoAutomatico.Base);
+        _arquivo.CriarDemanda("beta", "beta", ApoioVinculoAutomatico.Base);
         dados.Avisar();
         Assert.Equal(1, avisos);
         Assert.Single(dados.Estado.Demandas);

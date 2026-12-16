@@ -16,15 +16,14 @@ public static class Dialogos
 
     public static bool Confirmar(string titulo, string mensagem, string acao) => Mostrar(new ConfirmacaoWindow(titulo, mensagem, acao));
 
-    public static string? EscolherPasta(string raiz, Window? dono = null)
+    public static string? EscolherPasta(string raiz)
     {
-        dono ??= Dono;
         var dialogo = new Microsoft.Win32.OpenFolderDialog
         {
             Title = "Escolha a pasta do repositório",
             Multiselect = false,
         };
         if (Directory.Exists(raiz)) dialogo.InitialDirectory = raiz;
-        return (dono is null ? dialogo.ShowDialog() : dialogo.ShowDialog(dono)) == true ? dialogo.FolderName : null;
+        return (Dono is not { } dono ? dialogo.ShowDialog() : dialogo.ShowDialog(dono)) == true ? dialogo.FolderName : null;
     }
 }

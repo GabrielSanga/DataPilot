@@ -18,7 +18,7 @@ public class VisaoAgrupadaTests
 
     private static SessaoRegistrada Reg(string id, string pasta, string demanda, Agente agente = Agente.Claude, string? rotulo = null, TimeSpan? criada = null) => new(agente, id, pasta, rotulo, Fabrica.Agora - (criada ?? TimeSpan.FromDays(1)), demanda);
 
-    private static Demanda Dem(string id, bool arquivada = false, params RepositorioCadastrado[] repos) => new(id, id.ToUpperInvariant(), null, null, arquivada, repos);
+    private static Demanda Dem(string id, bool arquivada = false, params RepositorioCadastrado[] repos) => new(id, id.ToUpperInvariant(), null, arquivada, repos);
 
     private static RepositorioCadastrado Repo(string pasta, params SessaoRegistrada[] sessoes) => new(pasta, sessoes);
 

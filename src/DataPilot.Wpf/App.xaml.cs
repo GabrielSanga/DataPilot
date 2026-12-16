@@ -7,7 +7,6 @@ using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Painel;
-using DataPilot.Wpf.Features.ProgressoOpenspec;
 
 namespace DataPilot.Wpf;
 
@@ -42,10 +41,9 @@ public partial class App : Application
         // Falha (sem permissão, caminho inválido) cai no aviso de pasta indisponível do leitor.
         try { Directory.CreateDirectory(pasta); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
         var dados = new ArquivoDeDados(caminhoTrabalhos ?? ArquivoDeDados.CaminhoPadrao);
-        var leitorTasks = new LeitorTasks(caminhoFontes ?? Constantes.RaizFontesPadrao);
 
         // Cria a ViewModel principal
-        _ViewModel = new PainelViewModel(pasta, TimeProvider.System, Dispatcher, dados, new Processos(), leitorTasks);
+        _ViewModel = new PainelViewModel(pasta, TimeProvider.System, Dispatcher, dados, new Processos(), caminhoFontes ?? Constantes.RaizFontesPadrao);
 
         // Cria o WPF principal com a ViewModel
         var janela = new MainWindow { DataContext = _ViewModel };
