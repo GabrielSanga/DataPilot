@@ -10,6 +10,8 @@ namespace DataPilot.Wpf.Compartilhado;
 
 public sealed partial class ArquivoDeDados(string caminho)
 {
+    #region "Variáveis"
+
     private static readonly JsonSerializerOptions Gravacao = new()
     {
         WriteIndented = true,
@@ -23,7 +25,10 @@ public sealed partial class ArquivoDeDados(string caminho)
 
     public static string CaminhoPadrao => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Painel", "demandas.json");
 
-    // ---------- leitura ----------
+    #endregion
+
+    #region "Leitura"
+
     private readonly record struct Leitura(JsonObject Raiz, string? Erro);
 
     public EstadoDados Carregar()
@@ -169,6 +174,10 @@ public sealed partial class ArquivoDeDados(string caminho)
         return ValidadorEntrada.ContainerValido(container) ? new Configuracoes(container!) : Configuracoes.Padrao;
     }
 
+    #endregion
+
+    #region "Gravação"
+
     private void Substituir(JsonObject raiz)
     {
         var pasta = Path.GetDirectoryName(Path.GetFullPath(Caminho))!;
@@ -185,4 +194,6 @@ public sealed partial class ArquivoDeDados(string caminho)
             try { if (File.Exists(temporario)) File.Delete(temporario); } catch { }
         }
     }
+
+    #endregion
 }

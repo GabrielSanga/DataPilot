@@ -42,6 +42,8 @@ Toda classe segue a mesma ordem, para a leitura começar sempre pelo mesmo lugar
 6. Commands.
 7. Métodos privados e, por último, o `Dispose`.
 
+Os arquivos grandes (a partir de umas 130 linhas), a `MainWindow` e o `App` marcam esses blocos com `#region "Nome"`, em português. Nos outros a ordem basta.
+
 ### O molde: Configurações
 
 Uma funcionalidade com diálogo que grava tem quatro peças, três delas em `src/DataPilot.Wpf/Features/Configuracoes`:

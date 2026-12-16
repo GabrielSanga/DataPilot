@@ -15,6 +15,8 @@ namespace DataPilot.Wpf.Features.Terminais;
 /// <summary>Um terminal da faixa. O próprio controle inicia o processo ao ser carregado; aqui o painel só o observa e encerra.</summary>
 public partial class TerminalView : UserControl
 {
+    #region "Variáveis"
+
     private static readonly TimeSpan LimiteDeInicio = TimeSpan.FromSeconds(15);
 
     private readonly Colagem _colagem = new();
@@ -23,6 +25,10 @@ public partial class TerminalView : UserControl
     private TermPTY? _termo;
     private DispatcherTimer? _limite;
     private bool _desistiu;
+
+    #endregion
+
+    #region "Construtor"
 
     public TerminalView()
     {
@@ -40,6 +46,10 @@ public partial class TerminalView : UserControl
             Descartar(Controle);
         };
     }
+
+    #endregion
+
+    #region "Métodos (Override)"
 
     // O controle não copia nem cola pelo teclado. Marcar a tecla como tratada impede que ela chegue ao agente.
     protected override void OnPreviewKeyDown(KeyEventArgs e)
@@ -70,6 +80,10 @@ public partial class TerminalView : UserControl
         }
         catch (ExternalException) { } // área de transferência ocupada por outro programa: basta repetir o atalho
     }
+
+    #endregion
+
+    #region "Métodos (Private)"
 
     private void Ligar(TerminalAberto terminal)
     {
@@ -167,4 +181,6 @@ public partial class TerminalView : UserControl
     {
         if (IsVisible) Controle.Focus();
     });
+
+    #endregion
 }

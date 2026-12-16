@@ -10,6 +10,8 @@ namespace DataPilot.Wpf.Painel.LinhaDeSessao;
 /// <summary>O que se faz com uma sessão, em Sessões ou nos cards de um trabalho.</summary>
 public sealed class AcoesDeSessao : ITerminais
 {
+    #region "Variáveis"
+
     private readonly DadosDoPainel _dados;
     private readonly IProcessos _processos;
     private readonly AbasDeTerminal _abas;
@@ -17,6 +19,10 @@ public sealed class AcoesDeSessao : ITerminais
     private readonly Dispatcher _dispatcher;
     private AbrirSessaoService Servico => new(_dados.Arquivo, _processos, this, TimeProvider.System);
     private RemoverSessaoService Remocao => new(_dados.Arquivo);
+
+    #endregion
+
+    #region "Construtor"
 
     public AcoesDeSessao(DadosDoPainel dados, IProcessos processos, AbasDeTerminal abas, string raiz, Dispatcher dispatcher)
     {
@@ -26,6 +32,10 @@ public sealed class AcoesDeSessao : ITerminais
         _raiz = raiz;
         _dispatcher = dispatcher;
     }
+
+    #endregion
+
+    #region "Métodos (Public)"
 
     public async Task NovaNoRepositorio(Demanda demanda, string pasta)
     {
@@ -96,6 +106,10 @@ public sealed class AcoesDeSessao : ITerminais
         return null;
     }
 
+    #endregion
+
+    #region "Métodos (Private)"
+
     // O serviço de abertura roda fora da thread da interface; o Invoke é síncrono para a falha voltar a ele.
     void ITerminais.Abrir(ComandoTerminal comando) => _dispatcher.Invoke(() => _abas.Abrir(comando));
 
@@ -129,4 +143,6 @@ public sealed class AcoesDeSessao : ITerminais
         var viewModel = new NovaSessaoViewModel();
         return Dialogos.Mostrar(new NovaSessaoWindow(viewModel)) ? viewModel : null;
     }
+
+    #endregion
 }

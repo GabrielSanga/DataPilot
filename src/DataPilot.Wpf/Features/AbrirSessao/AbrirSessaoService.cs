@@ -8,8 +8,14 @@ namespace DataPilot.Wpf.Features.AbrirSessao;
 
 public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos processos, ITerminais terminais, TimeProvider relogio, Func<Guid>? gerarGuid = null)
 {
+    #region "Variáveis"
+
     private readonly Terminal _terminal = new(processos, terminais);
     private readonly Func<Guid> _gerarGuid = gerarGuid ?? Guid.NewGuid;
+
+    #endregion
+
+    #region "Métodos (Public)"
 
     public Resultado Nova(string demandaId, string pasta, Agente agente, string? rotulo) => RegistrarEAbrir(demandaId, pasta, agente, rotulo, emSessoes: false);
 
@@ -92,6 +98,10 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         return abriu;
     }
 
+    #endregion
+
+    #region "Métodos (Private)"
+
     private Resultado RegistrarEAbrir(string demandaId, string pasta, Agente agente, string? rotulo, bool emSessoes)
     {
         rotulo = string.IsNullOrWhiteSpace(rotulo) ? null : rotulo.Trim();
@@ -170,4 +180,6 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         lancamento["criadoEm"] = criadoEm.ToString("o", CultureInfo.InvariantCulture);
         return true;
     }
+
+    #endregion
 }

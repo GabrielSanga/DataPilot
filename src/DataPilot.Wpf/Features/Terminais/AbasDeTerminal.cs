@@ -11,10 +11,16 @@ namespace DataPilot.Wpf.Features.Terminais;
 /// <summary>Regras da faixa de abas: a aba fixa do painel (nenhum terminal selecionado) e uma por terminal. Roda na thread da interface.</summary>
 public sealed partial class AbasDeTerminal : ObservableObject
 {
+    #region "Variáveis"
+
     public ObservableCollection<TerminalAberto> Terminais { get; } = [];
 
     /// <summary>Um terminal entrou, saiu ou mudou de estado.</summary>
     public event EventHandler? Mudou;
+
+    #endregion
+
+    #region "Construtor"
 
     public AbasDeTerminal() => Terminais.CollectionChanged += (_, e) =>
     {
@@ -23,6 +29,10 @@ public sealed partial class AbasDeTerminal : ObservableObject
         AvisarMudanca();
     };
 
+    #endregion
+
+    #region "Estado da tela"
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MostrandoPainel))]
     private TerminalAberto? _selecionado;
@@ -30,6 +40,10 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     public int QuantidadeEmExecucao => Terminais.Count(t => t.Ativo);
     public string TextoContagem => TextoExibicao.Quantidade(QuantidadeEmExecucao, "terminal aberto", "terminais abertos", "Nenhum");
+
+    #endregion
+
+    #region "Métodos (Public)"
 
     public void Abrir(ComandoTerminal comando)
     {
@@ -91,6 +105,10 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     public IReadOnlySet<string> SessoesEmExecucao() => Terminais.Where(t => t.Ativo && t.SessaoId is not null).Select(t => t.SessaoId!).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+    #endregion
+
+    #region "Comandos"
+
     [RelayCommand]
     public void Selecionar(TerminalAberto terminal)
     {
@@ -108,6 +126,10 @@ public sealed partial class AbasDeTerminal : ObservableObject
             return;
         Fechar(terminal);
     }
+
+    #endregion
+
+    #region "Métodos (Private)"
 
     private void Avancar(int passo)
     {
@@ -136,4 +158,6 @@ public sealed partial class AbasDeTerminal : ObservableObject
     }
 
     private static bool MesmaSessao(TerminalAberto terminal, string? sessaoId) => sessaoId is not null && string.Equals(terminal.SessaoId, sessaoId, StringComparison.OrdinalIgnoreCase);
+
+    #endregion
 }

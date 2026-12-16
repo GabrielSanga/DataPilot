@@ -15,6 +15,8 @@ namespace DataPilot.Wpf.Painel.Trabalhos;
 /// <summary>A seção Trabalhos: a lista, o trabalho aberto e as ações sobre eles.</summary>
 public sealed partial class TrabalhosViewModel : ObservableObject
 {
+    #region "Variáveis"
+
     private readonly DadosDoPainel _dados;
     private readonly ICollectionView _vista;
     private DemandaService ServicoDeDemanda => new(_dados.Arquivo);
@@ -24,6 +26,10 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     public ICollectionView DemandasFiltradas => _vista;
     internal AcoesDeSessao Acoes { get; }
 
+    #endregion
+
+    #region "Construtor"
+
     internal TrabalhosViewModel(DadosDoPainel dados, AcoesDeSessao acoes)
     {
         _dados = dados;
@@ -31,6 +37,10 @@ public sealed partial class TrabalhosViewModel : ObservableObject
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
     }
+
+    #endregion
+
+    #region "Estado da tela"
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MostrandoLista), nameof(MostrandoDetalhe))]
@@ -44,6 +54,10 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     [ObservableProperty] private bool _mostrarArquivadas;
     [ObservableProperty] private bool _semDemandas;
     [ObservableProperty] private bool _semDemandasNoFiltro;
+
+    #endregion
+
+    #region "Métodos (Public)"
 
     public void Atualizar(IReadOnlyList<DemandaNaVisao> demandas)
     {
@@ -107,6 +121,10 @@ public sealed partial class TrabalhosViewModel : ObservableObject
         _dados.Concluir(ServicoDeRepositorio.Remover(card.DemandaId, card.Pasta));
     }
 
+    #endregion
+
+    #region "Comandos"
+
     [RelayCommand]
     private void NovaDemanda()
     {
@@ -123,6 +141,10 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     [RelayCommand]
     public void VoltarParaLista() => DemandaSelecionada = null;
 
+    #endregion
+
+    #region "Métodos (Private)"
+
     partial void OnFiltroTextoChanged(string value) => AtualizarFiltro();
 
     partial void OnMostrarArquivadasChanged(bool value) => _dados.Avisar();
@@ -137,4 +159,6 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     private bool CasaComFiltro(object o) => o is DemandaItem { Demanda: { } demanda } && FiltroDemandas.Casa(demanda, FiltroTexto);
 
     private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
+
+    #endregion
 }
