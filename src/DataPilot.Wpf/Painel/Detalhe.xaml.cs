@@ -15,7 +15,8 @@ public partial class Detalhe : UserControl
     public void FocarFiltro()
     {
         var painel = (PainelViewModel)DataContext;
-        var campo = painel.MostrandoSessoes ? CampoFiltroRotulo : painel.MostrandoListaDeTrabalhos ? CampoFiltroTrabalhos : null;
+        if (painel.MostrandoSessoes) TelaSessoes.FocarFiltro();
+        var campo = painel.MostrandoListaDeTrabalhos ? CampoFiltroTrabalhos : null;
         campo?.Focus();
         campo?.SelectAll();
     }

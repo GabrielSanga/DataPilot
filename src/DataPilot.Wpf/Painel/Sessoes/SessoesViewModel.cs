@@ -6,9 +6,9 @@ using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Painel.Visao;
 
-namespace DataPilot.Wpf.Painel.Itens;
+namespace DataPilot.Wpf.Painel.Sessoes;
 
-public sealed partial class SessoesItem : ObservableObject
+public sealed partial class SessoesViewModel : ObservableObject
 {
     public ObservableCollection<SessaoItem> Itens { get; } = [];
     public ObservableCollection<LancamentoItem> Lancamentos { get; } = [];
@@ -18,25 +18,39 @@ public sealed partial class SessoesItem : ObservableObject
     [ObservableProperty] private bool _terminalAberto;
     [ObservableProperty] private bool _semSessoes;
     [ObservableProperty] private bool _semSessoesNoFiltro;
+    [ObservableProperty] private string _filtroRotulo = "";
+    [ObservableProperty] private bool _mostrarAntigas;
 
     public IRelayCommand NovaSessaoCommand { get; }
 
+    private readonly DadosDoPainel _dados;
     private readonly AcoesDeSessao _acoes;
+    private EntradaSessoes _todas = EntradaSessoes.Vazia;
 
-    internal SessoesItem(AcoesDeSessao acoes)
+    internal SessoesViewModel(DadosDoPainel dados, AcoesDeSessao acoes)
     {
+        _dados = dados;
         _acoes = acoes;
         NovaSessaoCommand = new AsyncRelayCommand(_acoes.NovaEmSessoes);
     }
 
-    public void Atualizar(EntradaSessoes todas, string filtroRotulo)
+    partial void OnFiltroRotuloChanged(string value) => Filtrar();
+
+    partial void OnMostrarAntigasChanged(bool value) => _dados.Avisar();
+
+    public void Atualizar(EntradaSessoes todas)
     {
+        _todas = todas;
         Resumo = TextoExibicao.Quantidade(todas.Quantidade, "sessão", "sessões", "nenhuma");
         Quantidade = todas.Quantidade;
         TerminalAberto = todas.TerminalAberto;
         SemSessoes = todas.Quantidade == 0 && todas.Lancamentos.Count == 0;
+        Filtrar();
+    }
 
-        var e = FiltroSessoes.Aplicar(todas, filtroRotulo);
+    private void Filtrar()
+    {
+        var e = FiltroSessoes.Aplicar(_todas, FiltroRotulo);
         SemSessoesNoFiltro = !SemSessoes && e.Quantidade == 0 && e.Lancamentos.Count == 0;
         var linhas = e.Registradas.Select(r => new LinhaSessoes(r.Registrada.SessionId, r, null)).Concat(e.NaoRegistradas.Select(n => new LinhaSessoes(n.Sessao.SessionId, null, n))).ToList();
         linhas.Sort((a, b) => RegrasExibicao.ComparaSessoes((a.Inicio, a.Id), (b.Inicio, b.Id)));

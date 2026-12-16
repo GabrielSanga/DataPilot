@@ -22,9 +22,9 @@ Regras de todo grupo:
 
 ## 3. Seção Sessões
 
-- [ ] 3.1 Criar `Painel/Sessoes/SessoesViewModel.cs` a partir do `SessoesItem`, que sai, com `FiltroRotulo` (reaplicado sobre a última `EntradaSessoes`) e `MostrarAntigas` (chama `Dados.Avisar`). Cobrir em `SessoesViewModelTests`: o filtro casa e avisa quando nada casa, limpar o filtro traz todas, a quantidade não muda com o filtro, e mudar `MostrarAntigas` dispara `Mudou`. Verificar com `dotnet test --filter SessoesViewModel`
-- [ ] 3.2 Criar `Painel/Sessoes/SessoesView.xaml` com o bloco "Sessões" do `Detalhe.xaml`, o seu `FocarFiltro()` e o Esc do filtro. Verificar Ctrl+F, Esc, Ctrl+N, "Nova sessão" e "Mostrar antigas", e que a rolagem e o filtro continuam ao trocar de seção e voltar
-- [ ] 3.3 Acrescentar `Painel/Sessoes` ao `docs/arquitetura.md`. Verificar que `SessoesItem` não aparece em `src`, `tests` nem `docs`
+- [x] 3.1 Criar `Painel/Sessoes/SessoesViewModel.cs` a partir do `SessoesItem`, que sai, com `FiltroRotulo` (reaplicado sobre a última `EntradaSessoes`) e `MostrarAntigas` (chama `Dados.Avisar`). Cobrir em `SessoesViewModelTests`: o filtro casa e avisa quando nada casa, limpar o filtro traz todas, a quantidade não muda com o filtro, e mudar `MostrarAntigas` dispara `Mudou`. Verificar com `dotnet test --filter SessoesViewModel`
+- [x] 3.2 Criar `Painel/Sessoes/SessoesView.xaml` com o bloco "Sessões" do `Detalhe.xaml`, o seu `FocarFiltro()` e o Esc do filtro. Verificar Ctrl+F, Esc, Ctrl+N, "Nova sessão" e "Mostrar antigas", e que a rolagem e o filtro continuam ao trocar de seção e voltar
+- [x] 3.3 Acrescentar `Painel/Sessoes` ao `docs/arquitetura.md`. Verificar que `SessoesItem` não aparece em `src`, `tests` nem `docs`
 
 ## 4. Seção Trabalhos
 

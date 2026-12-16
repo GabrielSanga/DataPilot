@@ -118,6 +118,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 |---|---|
 | `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") `PainelViewModel` (estado da tela, seção, filtro e trabalho aberto), `DadosDoPainel` (lê o arquivo de dados e a pasta de status e avisa que mudou) e `FaixaDeMensagem` (o erro à mostra); em `Itens`, os `*Item` (que expõem a visão). |
 | `Painel/LinhaDeSessao` | O que Sessões e os cards de um trabalho usam: `AcoesDeSessao` (nova, retomar, abrir lançamento, excluir e cancelar, com as perguntas; implementa `ITerminais`), `SessaoItem`, `LancamentoItem`, `LinhaSessao` e `LinhaLancamento`. |
+| `Painel/Sessoes` | A seção **Sessões**: `SessoesViewModel` (lista, filtro por rótulo e "Mostrar antigas") e `SessoesView`. |
 | `Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `FiltroDemandas` e `FiltroSessoes`. |
 
 ## Funcionalidades (`src/DataPilot.Wpf/Features`)

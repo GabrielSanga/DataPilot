@@ -10,6 +10,7 @@ using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Painel.Itens;
 using DataPilot.Wpf.Features.Terminais;
 using DataPilot.Wpf.Painel.LinhaDeSessao;
+using DataPilot.Wpf.Painel.Sessoes;
 using DataPilot.Wpf.Features.PastaDeStatus;
 using DataPilot.Wpf.Features.ProgressoOpenspec;
 using DataPilot.Wpf.Painel.Visao;
@@ -25,7 +26,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private readonly ICollectionView _vista;
     public ObservableCollection<DemandaItem> Demandas { get; } = [];
     public ICollectionView DemandasFiltradas => _vista;
-    public SessoesItem Sessoes { get; }
+    public SessoesViewModel Sessoes { get; }
     public DadosDoPainel Dados { get; }
     public FaixaDeMensagem Faixa { get; } = new();
     public AbasDeTerminal Abas { get; } = new();
@@ -40,8 +41,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _trabalhoComTerminal;
     [ObservableProperty] private int _quantidadeTrabalhos;
     [ObservableProperty] private string _filtroTexto = "";
-    [ObservableProperty] private string _filtroRotulo = "";
-    [ObservableProperty] private bool _mostrarAntigas;
     [ObservableProperty] private bool _mostrarArquivadas;
     [ObservableProperty] private bool _semDemandas;
     [ObservableProperty] private bool _semDemandasNoFiltro;
@@ -58,7 +57,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         Dados = new DadosDoPainel(pasta, relogio, dispatcher, dados, Abas, Faixa);
         Dados.Mudou += (_, _) => Atualizar();
         Acoes = new AcoesDeSessao(Dados, dados, processos, Abas, Faixa, leitorTasks.Raiz, relogio, dispatcher);
-        Sessoes = new SessoesItem(Acoes);
+        Sessoes = new SessoesViewModel(Dados, Acoes);
     }
 
     public void Iniciar() => Dados.Iniciar();
@@ -100,10 +99,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         SemDemandasNoFiltro = !SemDemandas && _vista.IsEmpty;
     }
 
-    partial void OnFiltroRotuloChanged(string value) => Atualizar();
-
-    partial void OnMostrarAntigasChanged(bool value) => Atualizar();
-
     partial void OnMostrarArquivadasChanged(bool value) => Atualizar();
 
     partial void OnDemandaSelecionadaChanged(DemandaItem? value) => AtualizarProgresso();
@@ -123,7 +118,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     {
         if (Dados.Retrato is not { } retrato) return;
 
-        var visao = VisaoAgrupada.Montar(Dados.Estado.Demandas, retrato.Sessoes, MostrarArquivadas, MostrarAntigas, _relogio, Dados.Estado.Excluidas, Abas.SessoesEmExecucao());
+        var visao = VisaoAgrupada.Montar(Dados.Estado.Demandas, retrato.Sessoes, MostrarArquivadas, Sessoes.MostrarAntigas, _relogio, Dados.Estado.Excluidas, Abas.SessoesEmExecucao());
         QuantidadeTrabalhos = visao.Demandas.Count;
         SemDemandas = QuantidadeTrabalhos == 0;
         TrabalhoComTerminal = visao.Demandas.Any(d => d.TerminalAberto);
@@ -131,7 +126,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         var linhas = visao.Demandas.Select(d => (Chave: Chave(d.Demanda.Id), Dado: d)).ToList();
 
         SincronizacaoColecao.Sincronizar(Demandas, linhas, d => d.Chave, l => l.Chave, l => new DemandaItem(l.Chave, this), (item, l) => item.Atualizar(l.Dado));
-        Sessoes.Atualizar(visao.Sessoes, FiltroRotulo);
+        Sessoes.Atualizar(visao.Sessoes);
 
         // Deletado, ou arquivado com os arquivados ocultos: a tela volta para a lista.
         if (DemandaSelecionada is { } aberto && !Demandas.Contains(aberto)) DemandaSelecionada = null;
