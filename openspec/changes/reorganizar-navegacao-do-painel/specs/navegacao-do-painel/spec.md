@@ -48,7 +48,7 @@ O painel SHALL abrir com "Sessões" à mostra. Acionar a marca "DataPilot" da ba
 - **THEN** a aba fixa passa a mostrar "Sessões"
 
 ### Requirement: Nova sessão pela lateral
-O botão "Nova sessão" da lateral SHALL abrir uma sessão fora de trabalhos, pedindo a pasta do repositório antes do agente, como a ação "Nova sessão" de "Sessões", qualquer que seja a seção à mostra.
+O botão "Nova sessão" da lateral SHALL abrir uma sessão fora de trabalhos, pedindo o agente, o rótulo e a pasta do repositório no mesmo diálogo, como a ação "Nova sessão" de "Sessões", qualquer que seja a seção à mostra.
 
 #### Scenario: Nova sessão com um trabalho aberto
 - **WHEN** o detalhe do trabalho "Ajuste NF-e" está à mostra e o usuário aciona "Nova sessão" na lateral, escolhe a pasta `Faturamento` e o Claude

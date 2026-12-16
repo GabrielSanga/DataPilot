@@ -11,6 +11,15 @@
         <TextBlock Text="Rótulo" Style="{StaticResource TextoCampo}"/>
         <TextBox x:Name="CampoRotulo" Text="{Binding Rotulo, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="Rótulo"/>
         <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=CampoRotulo}" Style="{StaticResource TextoErro}"/>
+
+        <StackPanel Margin="0,16,0,0" Visibility="{Binding PedePasta, Converter={StaticResource BoolParaVisibilidade}}">
+            <TextBlock Text="Pasta do repositório" Style="{StaticResource TextoCampo}"/>
+            <DockPanel>
+                <Button x:Name="BotaoPasta" DockPanel.Dock="Right" Content="Escolher..." Margin="8,0,0,0" Command="{Binding EscolherPastaCommand}" AutomationProperties.Name="Escolher a pasta do repositório"/>
+                <TextBox x:Name="CampoPasta" Text="{Binding Pasta, Mode=OneWay}" Tag="Nenhuma pasta escolhida" IsReadOnly="True" AutomationProperties.Name="Pasta do repositório"/>
+            </DockPanel>
+            <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=CampoPasta}" Style="{StaticResource TextoErro}"/>
+        </StackPanel>
         <TextBlock Text="{Binding ErroGeral}" Style="{StaticResource TextoErro}"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">

@@ -122,7 +122,7 @@ Sessões SHALL mostrar "Retomar" e "Excluir", e SHALL NOT ter menu. Lançamento 
 - **THEN** o menu abre com "Editar" e "Arquivar"
 
 ### Requirement: Entrada "Sessões"
-A seção "Sessões" SHALL reunir as sessões registradas na demanda `sem-demanda`, com o repositório de cada uma, os lançamentos pendentes dela e as sessões da pasta de status não registradas em nenhuma demanda nem excluídas. A ação "Nova sessão" do cabeçalho SHALL pedir a pasta do repositório antes do agente.
+A seção "Sessões" SHALL reunir as sessões registradas na demanda `sem-demanda`, com o repositório de cada uma, os lançamentos pendentes dela e as sessões da pasta de status não registradas em nenhuma demanda nem excluídas. A ação "Nova sessão" do cabeçalho SHALL pedir o agente, o rótulo e a pasta do repositório no mesmo diálogo.
 
 #### Scenario: Sessão do Codex aberta fora do painel
 - **WHEN** existe uma sessão do Codex na pasta de status que o painel não registrou

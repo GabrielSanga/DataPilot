@@ -40,7 +40,7 @@ public sealed class AcoesDeSessao : ITerminais
     public async Task NovaNoRepositorio(Demanda demanda, string pasta)
     {
         if (!_dados.Disponivel || !RegrasDemanda.PodeAbrirNovaSessao(demanda)) return;
-        if (PedirNovaSessao() is not { } escolha) return;
+        if (PedirNovaSessao(new NovaSessaoViewModel()) is not { } escolha) return;
 
         _dados.Concluir(await Task.Run(() => Servico.Nova(demanda.Id, pasta, escolha.Agente, escolha.RotuloEscolhido)));
     }
@@ -48,10 +48,9 @@ public sealed class AcoesDeSessao : ITerminais
     public async Task NovaEmSessoes()
     {
         if (!_dados.Disponivel) return;
-        if (EscolherPasta() is not { } pasta) return;
-        if (PedirNovaSessao() is not { } escolha) return;
+        if (PedirNovaSessao(new NovaSessaoViewModel(_raiz)) is not { } escolha) return;
 
-        _dados.Concluir(await Task.Run(() => Servico.NovaEmSessoes(pasta, escolha.Agente, escolha.RotuloEscolhido)));
+        _dados.Concluir(await Task.Run(() => Servico.NovaEmSessoes(escolha.PastaEscolhida, escolha.Agente, escolha.RotuloEscolhido)));
     }
 
     public async Task Retomar(SessaoItem item)
@@ -138,11 +137,7 @@ public sealed class AcoesDeSessao : ITerminais
         _dados.Concluir(await Task.Run(() => Servico.RetomarNaoRegistrada(pedido.Valor, escolhida)));
     }
 
-    private static NovaSessaoViewModel? PedirNovaSessao()
-    {
-        var viewModel = new NovaSessaoViewModel();
-        return Dialogos.Mostrar(new NovaSessaoWindow(viewModel)) ? viewModel : null;
-    }
+    private static NovaSessaoViewModel? PedirNovaSessao(NovaSessaoViewModel viewModel) => Dialogos.Mostrar(new NovaSessaoWindow(viewModel)) ? viewModel : null;
 
     #endregion
 }
