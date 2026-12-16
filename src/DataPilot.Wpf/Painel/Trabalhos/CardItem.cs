@@ -10,21 +10,18 @@ namespace DataPilot.Wpf.Painel.Trabalhos;
 
 public sealed partial class CardItem : ObservableObject
 {
+    private readonly TrabalhosViewModel _trabalhos;
+    private readonly AcoesDeSessao _acoes;
+    private Demanda? _demanda;
+
     public string Pasta { get; }
     public string NomePasta => TextoExibicao.NomePasta(Pasta);
     public string DemandaId { get; private set; } = "";
     public ObservableCollection<SessaoItem> Sessoes { get; } = [];
     public ObservableCollection<LancamentoItem> Lancamentos { get; } = [];
 
-    [ObservableProperty] private bool _vazio;
-
-    [ObservableProperty] private bool _podeNovaSessao;
     public IRelayCommand NovaSessaoCommand { get; }
     public IRelayCommand RemoverRepositorioCommand { get; }
-
-    private readonly TrabalhosViewModel _trabalhos;
-    private readonly AcoesDeSessao _acoes;
-    private Demanda? _demanda;
 
     internal CardItem(string pasta, TrabalhosViewModel trabalhos)
     {
@@ -34,6 +31,9 @@ public sealed partial class CardItem : ObservableObject
         NovaSessaoCommand = new AsyncRelayCommand(() => _acoes.NovaNoRepositorio(_demanda!, Pasta));
         RemoverRepositorioCommand = new RelayCommand(() => _trabalhos.RemoverRepositorio(this));
     }
+
+    [ObservableProperty] private bool _vazio;
+    [ObservableProperty] private bool _podeNovaSessao;
 
     public void Atualizar(CardNaVisao card, Demanda demanda)
     {

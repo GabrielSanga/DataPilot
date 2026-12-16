@@ -17,9 +17,9 @@ public sealed partial class ArquivoDeDados(string caminho)
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public string Caminho { get; } = caminho;
-
     private readonly Lock _trava = new();
+
+    public string Caminho { get; } = caminho;
 
     public static string CaminhoPadrao => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Painel", "demandas.json");
 

@@ -15,6 +15,8 @@ public sealed class AcoesDeSessao : ITerminais
     private readonly AbasDeTerminal _abas;
     private readonly string _raiz;
     private readonly Dispatcher _dispatcher;
+    private AbrirSessaoService Servico => new(_dados.Arquivo, _processos, this, TimeProvider.System);
+    private RemoverSessaoService Remocao => new(_dados.Arquivo);
 
     public AcoesDeSessao(DadosDoPainel dados, IProcessos processos, AbasDeTerminal abas, string raiz, Dispatcher dispatcher)
     {
@@ -24,13 +26,6 @@ public sealed class AcoesDeSessao : ITerminais
         _raiz = raiz;
         _dispatcher = dispatcher;
     }
-
-    private AbrirSessaoService Servico => new(_dados.Arquivo, _processos, this, TimeProvider.System);
-
-    private RemoverSessaoService Remocao => new(_dados.Arquivo);
-
-    // O serviço de abertura roda fora da thread da interface; o Invoke é síncrono para a falha voltar a ele.
-    void ITerminais.Abrir(ComandoTerminal comando) => _dispatcher.Invoke(() => _abas.Abrir(comando));
 
     public async Task NovaNoRepositorio(Demanda demanda, string pasta)
     {
@@ -49,16 +44,6 @@ public sealed class AcoesDeSessao : ITerminais
         _dados.Concluir(await Task.Run(() => Servico.NovaEmSessoes(pasta, escolha.Agente, escolha.RotuloEscolhido)));
     }
 
-    /// <summary>A pasta de repositório escolhida no Windows; nulo se cancelada ou recusada, com o erro nos avisos.</summary>
-    internal string? EscolherPasta()
-    {
-        if (Dialogos.EscolherPasta(_raiz) is not { } caminho) return null;
-        var pasta = EscolhaDePasta.Validar(_raiz, caminho);
-        if (pasta.Ok) return pasta.Valor;
-        _dados.MostrarErro(pasta.Erro);
-        return null;
-    }
-
     public async Task Retomar(SessaoItem item)
     {
         if (!_dados.Disponivel) return;
@@ -74,6 +59,45 @@ public sealed class AcoesDeSessao : ITerminais
         else if (item.Lida is { } lida)
             await RetomarNaoRegistrada(lida);
     }
+
+    public async Task AbrirLancamento(LancamentoItem item)
+    {
+        if (!_dados.Disponivel) return;
+        if (_abas.EmExecucaoDaSessao(item.Id) is { } aberta)
+        {
+            _abas.Selecionar(aberta);
+            return;
+        }
+        _dados.Concluir(await Task.Run(() => Servico.ReabrirLancamento(item.Id)));
+    }
+
+    public void Excluir(SessaoItem item)
+    {
+        if (!_dados.Disponivel) return;
+        if (!Dialogos.Confirmar("Excluir esta sessão?", "A conversa não é apagada, mas a sessão some do painel e não volta a aparecer.", "Excluir sessão"))
+            return;
+
+        _dados.Concluir(Remocao.Excluir(item.AgenteDaSessao, item.SessionId, DateTimeOffset.UtcNow));
+    }
+
+    public void CancelarLancamento(LancamentoItem item)
+    {
+        if (!_dados.Disponivel) return;
+        _dados.Concluir(Remocao.CancelarLancamento(item.Id));
+    }
+
+    /// <summary>A pasta de repositório escolhida no Windows; nulo se cancelada ou recusada, com o erro nos avisos.</summary>
+    internal string? EscolherPasta()
+    {
+        if (Dialogos.EscolherPasta(_raiz) is not { } caminho) return null;
+        var pasta = EscolhaDePasta.Validar(_raiz, caminho);
+        if (pasta.Ok) return pasta.Valor;
+        _dados.MostrarErro(pasta.Erro);
+        return null;
+    }
+
+    // O serviço de abertura roda fora da thread da interface; o Invoke é síncrono para a falha voltar a ele.
+    void ITerminais.Abrir(ComandoTerminal comando) => _dispatcher.Invoke(() => _abas.Abrir(comando));
 
     private async Task RetomarNaoRegistrada(Sessao lida)
     {
@@ -100,35 +124,9 @@ public sealed class AcoesDeSessao : ITerminais
         _dados.Concluir(await Task.Run(() => Servico.RetomarNaoRegistrada(pedido.Valor, escolhida)));
     }
 
-    public async Task AbrirLancamento(LancamentoItem item)
-    {
-        if (!_dados.Disponivel) return;
-        if (_abas.EmExecucaoDaSessao(item.Id) is { } aberta)
-        {
-            _abas.Selecionar(aberta);
-            return;
-        }
-        _dados.Concluir(await Task.Run(() => Servico.ReabrirLancamento(item.Id)));
-    }
-
     private static NovaSessaoViewModel? PedirNovaSessao()
     {
         var viewModel = new NovaSessaoViewModel();
         return Dialogos.Mostrar(new NovaSessaoWindow(viewModel)) ? viewModel : null;
-    }
-
-    public void Excluir(SessaoItem item)
-    {
-        if (!_dados.Disponivel) return;
-        if (!Dialogos.Confirmar("Excluir esta sessão?", "A conversa não é apagada, mas a sessão some do painel e não volta a aparecer.", "Excluir sessão"))
-            return;
-
-        _dados.Concluir(Remocao.Excluir(item.AgenteDaSessao, item.SessionId, DateTimeOffset.UtcNow));
-    }
-
-    public void CancelarLancamento(LancamentoItem item)
-    {
-        if (!_dados.Disponivel) return;
-        _dados.Concluir(Remocao.CancelarLancamento(item.Id));
     }
 }

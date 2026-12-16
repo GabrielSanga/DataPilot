@@ -9,29 +9,17 @@ namespace DataPilot.Wpf.Painel.Trabalhos;
 
 public sealed partial class DemandaItem : ObservableObject
 {
+    private readonly TrabalhosViewModel _trabalhos;
+
     public string Chave { get; }
     public Demanda? Demanda { get; private set; }
-
     public ObservableCollection<CardItem> Cards { get; } = [];
-
-    [ObservableProperty] private string _titulo = "";
-    [ObservableProperty] private string _resumo = "";
-    [ObservableProperty] private bool _terminalAberto;
-    [ObservableProperty] private bool _arquivada;
-    [ObservableProperty] private bool _semRepositorios;
-    [ObservableProperty] private bool _podeEditar;
-    [ObservableProperty] private bool _podeArquivar;
-    [ObservableProperty] private bool _podeDesarquivar;
-    [ObservableProperty] private bool _podeDeletar;
-    [ObservableProperty] private bool _podeVincular;
 
     public IRelayCommand EditarCommand { get; }
     public IRelayCommand ArquivarCommand { get; }
     public IRelayCommand DesarquivarCommand { get; }
     public IRelayCommand DeletarCommand { get; }
     public IRelayCommand VincularCommand { get; }
-
-    private readonly TrabalhosViewModel _trabalhos;
 
     internal DemandaItem(string chave, TrabalhosViewModel trabalhos)
     {
@@ -44,8 +32,17 @@ public sealed partial class DemandaItem : ObservableObject
         VincularCommand = new RelayCommand(() => _trabalhos.VincularRepositorio(this));
     }
 
-    // É o nome que o leitor de tela anuncia para o item da lista.
-    public override string ToString() => Titulo;
+    [ObservableProperty] private string _titulo = "";
+    [ObservableProperty] private string _resumo = "";
+    [ObservableProperty] private bool _terminalAberto;
+    [ObservableProperty] private bool _arquivada;
+    [ObservableProperty] private bool _semRepositorios;
+
+    [ObservableProperty] private bool _podeEditar;
+    [ObservableProperty] private bool _podeArquivar;
+    [ObservableProperty] private bool _podeDesarquivar;
+    [ObservableProperty] private bool _podeDeletar;
+    [ObservableProperty] private bool _podeVincular;
 
     public void Atualizar(DemandaNaVisao v)
     {
@@ -64,4 +61,7 @@ public sealed partial class DemandaItem : ObservableObject
 
         SincronizacaoColecao.Sincronizar(Cards, v.Cards, c => c.Pasta, c => c.Pasta, c => new CardItem(c.Pasta, _trabalhos), (item, dado) => item.Atualizar(dado, d));
     }
+
+    // É o nome que o leitor de tela anuncia para o item da lista.
+    public override string ToString() => Titulo;
 }

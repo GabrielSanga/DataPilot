@@ -18,6 +18,13 @@ public sealed partial class ArquivoDeDados
         private bool _gravou;
         private bool _encerrada;
 
+        [MemberNotNullWhen(false, nameof(Erro))]
+        public bool Ok => Erro is null;
+
+        public string? Erro { get; }
+
+        public JsonObject Raiz { get; }
+
         internal Edicao(ArquivoDeDados arquivo)
         {
             _arquivo = arquivo;
@@ -35,13 +42,6 @@ public sealed partial class ArquivoDeDados
                 throw;
             }
         }
-
-        [MemberNotNullWhen(false, nameof(Erro))]
-        public bool Ok => Erro is null;
-
-        public string? Erro { get; }
-
-        public JsonObject Raiz { get; }
 
         public EstadoDados Estado() => Projetar(Raiz);
 

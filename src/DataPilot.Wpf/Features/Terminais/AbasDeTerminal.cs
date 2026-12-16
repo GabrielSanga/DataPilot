@@ -11,17 +11,7 @@ namespace DataPilot.Wpf.Features.Terminais;
 /// <summary>Regras da faixa de abas: a aba fixa do painel (nenhum terminal selecionado) e uma por terminal. Roda na thread da interface.</summary>
 public sealed partial class AbasDeTerminal : ObservableObject
 {
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(MostrandoPainel))]
-    private TerminalAberto? _selecionado;
-
     public ObservableCollection<TerminalAberto> Terminais { get; } = [];
-
-    public bool MostrandoPainel => Selecionado is null;
-
-    public int QuantidadeEmExecucao => Terminais.Count(t => t.Ativo);
-
-    public string TextoContagem => TextoExibicao.Quantidade(QuantidadeEmExecucao, "terminal aberto", "terminais abertos", "Nenhum");
 
     /// <summary>Um terminal entrou, saiu ou mudou de estado.</summary>
     public event EventHandler? Mudou;
@@ -33,12 +23,13 @@ public sealed partial class AbasDeTerminal : ObservableObject
         AvisarMudanca();
     };
 
-    public IReadOnlySet<string> SessoesEmExecucao() => Terminais.Where(t => t.Ativo && t.SessaoId is not null).Select(t => t.SessaoId!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MostrandoPainel))]
+    private TerminalAberto? _selecionado;
+    public bool MostrandoPainel => Selecionado is null;
 
-    public void TrocarSessao(string anterior, string nova)
-    {
-        foreach (var t in Terminais.Where(t => MesmaSessao(t, anterior))) t.SessaoId = nova;
-    }
+    public int QuantidadeEmExecucao => Terminais.Count(t => t.Ativo);
+    public string TextoContagem => TextoExibicao.Quantidade(QuantidadeEmExecucao, "terminal aberto", "terminais abertos", "Nenhum");
 
     public void Abrir(ComandoTerminal comando)
     {
@@ -60,21 +51,6 @@ public sealed partial class AbasDeTerminal : ObservableObject
         Selecionado = novo;
     }
 
-    public TerminalAberto? EmExecucaoDaSessao(string sessaoId) => Terminais.FirstOrDefault(t => t.Ativo && MesmaSessao(t, sessaoId));
-
-    [RelayCommand]
-    public void Selecionar(TerminalAberto terminal)
-    {
-        if (Terminais.Contains(terminal)) Selecionado = terminal;
-    }
-
-    [RelayCommand]
-    public void MostrarPainel() => Selecionado = null;
-
-    public void Seguinte() => Avancar(1);
-
-    public void Anterior() => Avancar(-1);
-
     public void Fechar(TerminalAberto terminal)
     {
         var posicao = Terminais.IndexOf(terminal);
@@ -85,14 +61,9 @@ public sealed partial class AbasDeTerminal : ObservableObject
         Terminais.RemoveAt(posicao);
     }
 
-    /// <summary>Fechar pela tela: com o agente rodando, pergunta antes.</summary>
-    [RelayCommand]
-    private void FecharAba(TerminalAberto terminal)
-    {
-        if (terminal.Ativo && !Dialogos.Confirmar("Fechar o terminal?", "O agente desta aba será encerrado. A conversa pode ser retomada pelo painel.", "Fechar terminal"))
-            return;
-        Fechar(terminal);
-    }
+    public void Seguinte() => Avancar(1);
+
+    public void Anterior() => Avancar(-1);
 
     /// <summary>Pede a confirmação quando há terminal em execução e, confirmada, encerra todos.</summary>
     public bool ConfirmarFechamento()
@@ -111,6 +82,33 @@ public sealed partial class AbasDeTerminal : ObservableObject
         foreach (var terminal in Terminais) terminal.Encerrar();
     }
 
+    public void TrocarSessao(string anterior, string nova)
+    {
+        foreach (var t in Terminais.Where(t => MesmaSessao(t, anterior))) t.SessaoId = nova;
+    }
+
+    public TerminalAberto? EmExecucaoDaSessao(string sessaoId) => Terminais.FirstOrDefault(t => t.Ativo && MesmaSessao(t, sessaoId));
+
+    public IReadOnlySet<string> SessoesEmExecucao() => Terminais.Where(t => t.Ativo && t.SessaoId is not null).Select(t => t.SessaoId!).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    [RelayCommand]
+    public void Selecionar(TerminalAberto terminal)
+    {
+        if (Terminais.Contains(terminal)) Selecionado = terminal;
+    }
+
+    [RelayCommand]
+    public void MostrarPainel() => Selecionado = null;
+
+    /// <summary>Fechar pela tela: com o agente rodando, pergunta antes.</summary>
+    [RelayCommand]
+    private void FecharAba(TerminalAberto terminal)
+    {
+        if (terminal.Ativo && !Dialogos.Confirmar("Fechar o terminal?", "O agente desta aba será encerrado. A conversa pode ser retomada pelo painel.", "Fechar terminal"))
+            return;
+        Fechar(terminal);
+    }
+
     private void Avancar(int passo)
     {
         // A posição 0 é a aba fixa; os terminais vêm depois dela.
@@ -118,6 +116,12 @@ public sealed partial class AbasDeTerminal : ObservableObject
         var atual = Selecionado is null ? 0 : Terminais.IndexOf(Selecionado) + 1;
         var destino = (atual + passo + total) % total;
         Selecionado = destino == 0 ? null : Terminais[destino - 1];
+    }
+
+    partial void OnSelecionadoChanged(TerminalAberto? oldValue, TerminalAberto? newValue)
+    {
+        if (oldValue is not null) oldValue.Selecionado = false;
+        if (newValue is not null) newValue.Selecionado = true;
     }
 
     private void AoMudarTerminal(object? sender, PropertyChangedEventArgs e)
@@ -132,10 +136,4 @@ public sealed partial class AbasDeTerminal : ObservableObject
     }
 
     private static bool MesmaSessao(TerminalAberto terminal, string? sessaoId) => sessaoId is not null && string.Equals(terminal.SessaoId, sessaoId, StringComparison.OrdinalIgnoreCase);
-
-    partial void OnSelecionadoChanged(TerminalAberto? oldValue, TerminalAberto? newValue)
-    {
-        if (oldValue is not null) oldValue.Selecionado = false;
-        if (newValue is not null) newValue.Selecionado = true;
-    }
 }

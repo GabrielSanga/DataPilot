@@ -7,33 +7,15 @@ namespace DataPilot.Wpf.Painel.LinhaDeSessao;
 
 public sealed partial class SessaoItem : ObservableObject
 {
+    private readonly AcoesDeSessao _acoes;
+
     public string SessionId { get; }
-
-    [ObservableProperty] private string _agente = "";
-    [ObservableProperty] private string _rotulo = "";
-    [ObservableProperty] private string _dica = "";
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TextoAcao), nameof(IconeAcao))]
-    private bool _terminalAberto;
-
-    public string TextoAcao => TerminalAberto ? "Fechar" : "Retomar";
-
-    public string IconeAcao => TerminalAberto ? "\uE711" : "\uE768";
-
-    [ObservableProperty] private bool _podeRetomar;
-    [ObservableProperty] private string _motivo = "";
-    [ObservableProperty] private bool _mostrarMotivo;
-
     public SessaoRegistrada? Registrada { get; private set; }
-
     public Sessao? Lida { get; private set; }
-
     public Agente AgenteDaSessao { get; private set; }
 
     public IRelayCommand RetomarCommand { get; }
     public IRelayCommand ExcluirCommand { get; }
-
-    private readonly AcoesDeSessao _acoes;
 
     internal SessaoItem(string sessionId, AcoesDeSessao acoes)
     {
@@ -42,6 +24,20 @@ public sealed partial class SessaoItem : ObservableObject
         RetomarCommand = new AsyncRelayCommand(() => _acoes.Retomar(this));
         ExcluirCommand = new RelayCommand(() => _acoes.Excluir(this));
     }
+
+    [ObservableProperty] private string _agente = "";
+    [ObservableProperty] private string _rotulo = "";
+    [ObservableProperty] private string _dica = "";
+
+    [ObservableProperty] private bool _podeRetomar;
+    [ObservableProperty] private string _motivo = "";
+    [ObservableProperty] private bool _mostrarMotivo;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TextoAcao), nameof(IconeAcao))]
+    private bool _terminalAberto;
+    public string TextoAcao => TerminalAberto ? "Fechar" : "Retomar";
+    public string IconeAcao => TerminalAberto ? "\uE711" : "\uE768";
 
     public void Atualizar(SessaoNaVisao v)
     {
@@ -72,11 +68,11 @@ public sealed partial class SessaoItem : ObservableObject
         Dica = PrefixoDica() + $"{TextoExibicao.Limpar(s.Cwd)}\nSessão: {TextoExibicao.Limpar(s.SessionId)}" + (pode ? "" : $"\n{Motivo}");
     }
 
-    private string PrefixoDica() => TerminalAberto ? "Terminal aberto\n" : "";
-
     private void Aplicar(bool terminalAberto, Agente agente)
     {
         TerminalAberto = terminalAberto;
         Agente = Agentes.Nome(agente);
     }
+
+    private string PrefixoDica() => TerminalAberto ? "Terminal aberto\n" : "";
 }

@@ -7,16 +7,12 @@ namespace DataPilot.Wpf.Painel.LinhaDeSessao;
 
 public sealed partial class LancamentoItem : ObservableObject
 {
-    public string Id { get; }
+    private readonly AcoesDeSessao _acoes;
 
-    [ObservableProperty] private string _agente = "";
-    [ObservableProperty] private string _rotulo = "";
-    [ObservableProperty] private bool _terminalAberto;
+    public string Id { get; }
 
     public IRelayCommand AbrirCommand { get; }
     public IRelayCommand CancelarCommand { get; }
-
-    private readonly AcoesDeSessao _acoes;
 
     internal LancamentoItem(string id, AcoesDeSessao acoes)
     {
@@ -25,6 +21,10 @@ public sealed partial class LancamentoItem : ObservableObject
         AbrirCommand = new AsyncRelayCommand(() => _acoes.AbrirLancamento(this));
         CancelarCommand = new RelayCommand(() => _acoes.CancelarLancamento(this));
     }
+
+    [ObservableProperty] private string _agente = "";
+    [ObservableProperty] private string _rotulo = "";
+    [ObservableProperty] private bool _terminalAberto;
 
     public void Atualizar(LancamentoNaVisao v)
     {

@@ -14,22 +14,9 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
     private readonly MonitorPasta _monitor;
     private readonly AbasDeTerminal _abas;
 
-    [ObservableProperty] private bool _disponivel = true;
-    [ObservableProperty] private string _avisoDados = "";
-    [ObservableProperty] private bool _pastaIndisponivel;
-    [ObservableProperty] private string _mensagem = "";
-    [ObservableProperty] private bool _temMensagem;
-
     public ArquivoDeDados Arquivo { get; }
-
     public string PastaStatus => _monitor.Pasta;
-
     public string Aviso { get; }
-
-    public EstadoDados Estado { get; private set; } = EstadoDados.Vazio;
-
-    /// <summary>Nulo até a primeira leitura da pasta de status.</summary>
-    public RetratoPasta? Retrato { get; private set; }
 
     public event EventHandler? Mudou;
 
@@ -43,6 +30,17 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
         Aviso = $"Pasta de status indisponível: {TextoExibicao.Limpar(pasta)}";
         Ler();
     }
+
+    [ObservableProperty] private bool _disponivel = true;
+    [ObservableProperty] private string _avisoDados = "";
+    [ObservableProperty] private bool _pastaIndisponivel;
+    [ObservableProperty] private string _mensagem = "";
+    [ObservableProperty] private bool _temMensagem;
+
+    public EstadoDados Estado { get; private set; } = EstadoDados.Vazio;
+
+    /// <summary>Nulo até a primeira leitura da pasta de status.</summary>
+    public RetratoPasta? Retrato { get; private set; }
 
     public void Iniciar() => _monitor.Iniciar();
 
@@ -67,13 +65,6 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
         TemMensagem = true;
     }
 
-    [RelayCommand]
-    private void FecharMensagem()
-    {
-        TemMensagem = false;
-        Mensagem = "";
-    }
-
     internal void Receber(RetratoPasta retrato)
     {
         Retrato = retrato;
@@ -87,6 +78,13 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
             Ler();
         }
         Avisar();
+    }
+
+    [RelayCommand]
+    private void FecharMensagem()
+    {
+        TemMensagem = false;
+        Mensagem = "";
     }
 
     private void Ler()

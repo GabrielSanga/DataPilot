@@ -10,22 +10,14 @@ namespace DataPilot.Wpf.Painel.Sessoes;
 
 public sealed partial class SessoesViewModel : ObservableObject
 {
-    public ObservableCollection<SessaoItem> Itens { get; } = [];
-    public ObservableCollection<LancamentoItem> Lancamentos { get; } = [];
-
-    [ObservableProperty] private string _resumo = "";
-    [ObservableProperty] private int _quantidade;
-    [ObservableProperty] private bool _terminalAberto;
-    [ObservableProperty] private bool _semSessoes;
-    [ObservableProperty] private bool _semSessoesNoFiltro;
-    [ObservableProperty] private string _filtroRotulo = "";
-    [ObservableProperty] private bool _mostrarAntigas;
-
-    public IRelayCommand NovaSessaoCommand { get; }
-
     private readonly DadosDoPainel _dados;
     private readonly AcoesDeSessao _acoes;
     private EntradaSessoes _todas = EntradaSessoes.Vazia;
+
+    public ObservableCollection<SessaoItem> Itens { get; } = [];
+    public ObservableCollection<LancamentoItem> Lancamentos { get; } = [];
+
+    public IRelayCommand NovaSessaoCommand { get; }
 
     internal SessoesViewModel(DadosDoPainel dados, AcoesDeSessao acoes)
     {
@@ -34,9 +26,13 @@ public sealed partial class SessoesViewModel : ObservableObject
         NovaSessaoCommand = new AsyncRelayCommand(_acoes.NovaEmSessoes);
     }
 
-    partial void OnFiltroRotuloChanged(string value) => Filtrar();
-
-    partial void OnMostrarAntigasChanged(bool value) => _dados.Avisar();
+    [ObservableProperty] private string _resumo = "";
+    [ObservableProperty] private int _quantidade;
+    [ObservableProperty] private bool _terminalAberto;
+    [ObservableProperty] private bool _semSessoes;
+    [ObservableProperty] private bool _semSessoesNoFiltro;
+    [ObservableProperty] private string _filtroRotulo = "";
+    [ObservableProperty] private bool _mostrarAntigas;
 
     public void Atualizar(EntradaSessoes todas)
     {
@@ -47,6 +43,10 @@ public sealed partial class SessoesViewModel : ObservableObject
         SemSessoes = todas.Quantidade == 0 && todas.Lancamentos.Count == 0;
         Filtrar();
     }
+
+    partial void OnFiltroRotuloChanged(string value) => Filtrar();
+
+    partial void OnMostrarAntigasChanged(bool value) => _dados.Avisar();
 
     private void Filtrar()
     {

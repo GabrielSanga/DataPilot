@@ -12,9 +12,9 @@ public sealed partial class ConfiguracoesViewModel : DialogoViewModel
 {
     private readonly ConfiguracoesService _service;
 
-    [ObservableProperty]
-    [CustomValidation(typeof(ConfiguracoesViewModel), nameof(ValidarContainer))]
-    private string _container;
+    public string PastaStatus { get; }
+    public string ArquivoTrabalhos { get; }
+    public bool PodeSalvar { get; }
 
     public ConfiguracoesViewModel(ConfiguracoesService service, string pastaStatus, string arquivoTrabalhos, EstadoDados estado)
     {
@@ -27,11 +27,9 @@ public sealed partial class ConfiguracoesViewModel : DialogoViewModel
             ErroGeral = $"Não é possível salvar: o arquivo de dados está ilegível ({TextoExibicao.Limpar(estado.Erro)}).";
     }
 
-    public string PastaStatus { get; }
-
-    public string ArquivoTrabalhos { get; }
-
-    public bool PodeSalvar { get; }
+    [ObservableProperty]
+    [CustomValidation(typeof(ConfiguracoesViewModel), nameof(ValidarContainer))]
+    private string _container;
 
     public static ValidationResult? ValidarContainer(string container) => ValidadorEntrada.ContainerValido(container.Trim()) ? ValidationResult.Success : new ValidationResult(ValidadorEntrada.MensagemContainer);
 
