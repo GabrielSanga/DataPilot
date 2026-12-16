@@ -39,6 +39,11 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public bool MostrandoTrabalhos => Secao == Secao.Trabalhos;
     public bool MostrandoEmBreve => Secao is Secao.Agentes or Secao.Workflows or Secao.Execucoes;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TextoMenu))]
+    private bool _menuExpandido = true;
+    public string TextoMenu => MenuExpandido ? "Retrair menu" : "Expandir menu";
+
     public void Iniciar() => Dados.Iniciar();
 
     [RelayCommand]
@@ -48,6 +53,9 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         Trabalhos.VoltarParaLista();
         Abas.MostrarPainel();
     }
+
+    [RelayCommand]
+    private void AlternarMenu() => MenuExpandido = !MenuExpandido;
 
     [RelayCommand]
     private void AbrirConfiguracoes() => Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(new ConfiguracoesService(Dados.Arquivo), Dados.PastaStatus, Dados.Arquivo.Caminho, Dados.Arquivo.Carregar())));
