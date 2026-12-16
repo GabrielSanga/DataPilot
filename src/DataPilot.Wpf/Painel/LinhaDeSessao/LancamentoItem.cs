@@ -11,7 +11,6 @@ public sealed partial class LancamentoItem : ObservableObject
 
     [ObservableProperty] private string _agente = "";
     [ObservableProperty] private string _rotulo = "";
-    [ObservableProperty] private string _tempo = "";
     [ObservableProperty] private bool _terminalAberto;
 
     public IRelayCommand AbrirCommand { get; }
@@ -32,7 +31,6 @@ public sealed partial class LancamentoItem : ObservableObject
         var l = v.Lancamento;
         Agente = Agentes.Nome(l.Agente);
         Rotulo = l.Rotulo is null ? "" : TextoExibicao.Limpar(l.Rotulo);
-        Tempo = v.Tempo.Length == 0 ? "—" : v.Tempo;
         TerminalAberto = v.TerminalAberto;
     }
 }

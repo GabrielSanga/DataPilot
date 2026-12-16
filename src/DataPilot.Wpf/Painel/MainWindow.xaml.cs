@@ -29,6 +29,20 @@ public partial class MainWindow : Window
 
     #endregion
 
+    #region "ToolBar Buttons"
+
+    private void Minimizar_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+    private void Maximizar_Click(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this);
+        else SystemCommands.MaximizeWindow(this);
+    }
+
+    private void Fechar_Click(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+
+    #endregion
+
     #region "Methods"
 
     private void AbasPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -49,7 +63,6 @@ public partial class MainWindow : Window
 
     #region "Events"
 
-    // Todos os atalhos num ponto só. Marcar a tecla como tratada impede que ela chegue ao terminal.
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
@@ -87,16 +100,6 @@ public partial class MainWindow : Window
     {
         _ViewModel.MostrarSecaoCommand.Execute(Secao.Sessoes);
     }
-
-    private void Minimizar_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
-
-    private void Maximizar_Click(object sender, RoutedEventArgs e)
-    {
-        if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this);
-        else SystemCommands.MaximizeWindow(this);
-    }
-
-    private void Fechar_Click(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
 
     #endregion
 

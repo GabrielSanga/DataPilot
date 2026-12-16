@@ -84,7 +84,7 @@ public class VisaoAgrupadaTests
     {
         var d = Dem("a", false, Repo("X", Reg(IdA, "X", "a", criada: TimeSpan.FromDays(7))));
         var v = Montar([d], [Lida(IdA, TimeSpan.FromDays(7))], antigas: false);
-        Assert.Equal("7 d", Assert.Single(v.Demandas.Single().Cards.Single().Sessoes).Tempo);
+        Assert.Single(v.Demandas.Single().Cards.Single().Sessoes);
     }
 
     [Fact]
@@ -193,22 +193,6 @@ public class VisaoAgrupadaTests
         var item = Montar([Dem("a", false, Repo("X"))], []).Demandas.Single();
         Assert.Equal("1 repositório, nenhuma sessão", item.Resumo);
         Assert.False(item.TerminalAberto);
-    }
-
-    [Fact]
-    public void Tempo_do_trabalho_vem_da_sessao_mais_recente()
-    {
-        var d = Dem("a", false, Repo("X", Reg(IdA, "X", "a", criada: TimeSpan.FromDays(5))), Repo("Y", Reg(IdB, "Y", "a", criada: TimeSpan.FromDays(2))));
-        Assert.Equal("2 d", Montar([d], []).Demandas.Single().Tempo);
-    }
-
-    [Fact]
-    public void Trabalho_sem_sessoes_nao_tem_tempo_mesmo_com_lancamento_pendente()
-    {
-        var repo = new RepositorioCadastrado("X", [], [new LancamentoPendente(IdA, Agente.Codex, Fabrica.Agora - TimeSpan.FromMinutes(5), null)]);
-        var item = Montar([Dem("a", false, repo)], []).Demandas.Single();
-        Assert.Single(item.Cards.Single().Lancamentos);
-        Assert.Equal("", item.Tempo);
     }
 
     [Fact]

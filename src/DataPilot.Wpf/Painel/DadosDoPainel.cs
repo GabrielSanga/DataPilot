@@ -12,7 +12,6 @@ namespace DataPilot.Wpf.Painel;
 public sealed partial class DadosDoPainel : ObservableObject, IDisposable
 {
     private readonly MonitorPasta _monitor;
-    private readonly TimeProvider _relogio;
     private readonly ArquivoDeDados _arquivo;
     private readonly AbasDeTerminal _abas;
 
@@ -31,9 +30,8 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
 
     public event EventHandler? Mudou;
 
-    public DadosDoPainel(string pasta, TimeProvider relogio, Dispatcher dispatcher, ArquivoDeDados arquivo, AbasDeTerminal abas)
+    public DadosDoPainel(string pasta, Dispatcher dispatcher, ArquivoDeDados arquivo, AbasDeTerminal abas)
     {
-        _relogio = relogio;
         _arquivo = arquivo;
         _abas = abas;
         _monitor = new MonitorPasta(pasta);
@@ -79,7 +77,7 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
         PastaIndisponivel = !retrato.Disponivel;
         Ler();
         // Sessões que correspondem a um lançamento pendente entram no card antes de a tela ser montada.
-        if (retrato.Disponivel && VinculoAutomatico.Aplicar(_arquivo, Estado, retrato.Sessoes, _relogio) is { Count: > 0 } vinculos)
+        if (retrato.Disponivel && VinculoAutomatico.Aplicar(_arquivo, Estado, retrato.Sessoes, TimeProvider.System) is { Count: > 0 } vinculos)
         {
             // A aba aberta pelo lançamento passa a ser a da sessão vinculada.
             foreach (var v in vinculos) _abas.TrocarSessao(v.Lancamento.Id, v.Pedido.SessionId);

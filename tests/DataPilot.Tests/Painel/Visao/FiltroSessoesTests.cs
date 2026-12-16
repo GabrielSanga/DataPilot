@@ -6,11 +6,11 @@ namespace DataPilot.Tests.Painel.Visao;
 
 public class FiltroSessoesTests
 {
-    private static SessaoNaVisao Reg(string id, string? rotulo) => new(new SessaoRegistrada(Agente.Claude, id, "Faturamento", rotulo, Fabrica.Agora, "sem-demanda"), null, false, "agora");
+    private static SessaoNaVisao Reg(string id, string? rotulo) => new(new SessaoRegistrada(Agente.Claude, id, "Faturamento", rotulo, Fabrica.Agora, "sem-demanda"), null, false);
 
-    private static LancamentoEmSessoes Lanc(string id, string? rotulo) => new("Faturamento", new LancamentoNaVisao(new LancamentoPendente(id, Agente.Codex, Fabrica.Agora, rotulo), "agora"));
+    private static LancamentoEmSessoes Lanc(string id, string? rotulo) => new("Faturamento", new LancamentoNaVisao(new LancamentoPendente(id, Agente.Codex, Fabrica.Agora, rotulo)));
 
-    private static readonly EntradaSessoes Entrada = new([Reg("a", "Implementação"), Reg("b", "revisão"), Reg("c", null)], [Lanc("l1", "ajuste implementacao"), Lanc("l2", null)], [new SessaoExibida(Fabrica.Sessao(TimeSpan.Zero, "d", Agente.Codex), false, "agora")]);
+    private static readonly EntradaSessoes Entrada = new([Reg("a", "Implementação"), Reg("b", "revisão"), Reg("c", null)], [Lanc("l1", "ajuste implementacao"), Lanc("l2", null)], [new SessaoExibida(Fabrica.Sessao(TimeSpan.Zero, "d", Agente.Codex), false)]);
 
     // Sessões não registradas nunca casam, então só os ids das registradas e dos lançamentos entram.
     private static string[] Ids(string? filtro)

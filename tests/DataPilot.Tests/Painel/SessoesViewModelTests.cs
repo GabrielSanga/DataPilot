@@ -18,8 +18,8 @@ public sealed class SessoesViewModelTests : IDisposable
     {
         var (arquivo, pasta) = ApoioVinculoAutomatico.NovoDados();
         _pasta = pasta;
-        _dados = new DadosDoPainel(pasta.Caminho, TimeProvider.System, Dispatcher.CurrentDispatcher, arquivo, new());
-        _sessoes = new SessoesViewModel(_dados, new AcoesDeSessao(_dados, arquivo, new ProcessosFalso(), new(), pasta.Caminho, TimeProvider.System, Dispatcher.CurrentDispatcher));
+        _dados = new DadosDoPainel(pasta.Caminho, Dispatcher.CurrentDispatcher, arquivo, new());
+        _sessoes = new SessoesViewModel(_dados, new AcoesDeSessao(_dados, arquivo, new ProcessosFalso(), new(), pasta.Caminho, Dispatcher.CurrentDispatcher));
         _sessoes.Atualizar(new EntradaSessoes([Registrada("a", "ajuste"), Registrada("b", "revisão")], [], []));
     }
 
@@ -29,7 +29,7 @@ public sealed class SessoesViewModelTests : IDisposable
         _pasta.Dispose();
     }
 
-    private static SessaoNaVisao Registrada(string id, string rotulo) => new(new SessaoRegistrada(Agente.Claude, id, "Faturamento", rotulo, Fabrica.Agora, "sem-demanda"), null, false, "agora");
+    private static SessaoNaVisao Registrada(string id, string rotulo) => new(new SessaoRegistrada(Agente.Claude, id, "Faturamento", rotulo, Fabrica.Agora, "sem-demanda"), null, false);
 
     private string[] NaLista() => [.. _sessoes.Itens.Select(i => i.SessionId)];
 

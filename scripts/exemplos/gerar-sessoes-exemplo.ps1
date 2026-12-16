@@ -3,7 +3,7 @@
     Gera uma pasta de exemplo com arquivos de status para testar o painel sem o container.
 
 .DESCRIPTION
-    As datas sao relativas a hora atual, entao a ordem e os tempos esperados sempre valem logo apos a geracao.
+    As datas sao relativas a hora atual, entao a ordem esperada sempre vale logo apos a geracao.
     Mistura arquivos validos, invalidos e antigos. Roteiro de conferencia no README.md.
 
 .EXAMPLE

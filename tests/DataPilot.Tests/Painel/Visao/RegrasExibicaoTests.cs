@@ -8,9 +8,6 @@ public class RegrasExibicaoTests
     private static readonly RelogioFalso Relogio = new(Fabrica.Agora);
 
     [Fact]
-    public void DataNoFuturo_TratadaComoAgora() => Assert.Equal(TimeSpan.Zero, RegrasExibicao.Idade(Fabrica.Agora.AddHours(5), Relogio));
-
-    [Fact]
     public void Ordem_MaisRecentePrimeiro_EmpateQuebradoPeloId()
     {
         var sessoes = new[]
@@ -49,19 +46,4 @@ public class RegrasExibicaoTests
         Assert.Single(RegrasExibicao.Montar([Fabrica.Sessao(TimeSpan.FromDays(3))], false, Relogio));
         Assert.Empty(RegrasExibicao.Montar([Fabrica.Sessao(TimeSpan.FromDays(3).Add(TimeSpan.FromSeconds(1)))], false, Relogio));
     }
-
-    [Fact]
-    public void Tempo_ContaDesdeOInicio() => Assert.Equal("2 h", Assert.Single(RegrasExibicao.Montar([Fabrica.Sessao(TimeSpan.FromHours(2))], false, Relogio)).Tempo);
-
-    [Theory]
-    [InlineData(0, "agora")]
-    [InlineData(59, "agora")]
-    [InlineData(60, "1 min")]
-    [InlineData(2 * 60, "2 min")]
-    [InlineData(59 * 60, "59 min")]
-    [InlineData(3600, "1 h")]
-    [InlineData(5 * 3600, "5 h")]
-    [InlineData(86400, "1 d")]
-    [InlineData(7 * 86400, "7 d")]
-    public void TempoDecorrido(int segundos, string esperado) => Assert.Equal(esperado, RegrasExibicao.TempoDecorrido(TimeSpan.FromSeconds(segundos)));
 }

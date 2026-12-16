@@ -17,7 +17,6 @@ public sealed partial class TrabalhosViewModel : ObservableObject
 {
     private readonly DadosDoPainel _dados;
     private readonly ArquivoDeDados _arquivo;
-    private readonly TimeProvider _relogio;
     private readonly ICollectionView _vista;
 
     public ObservableCollection<DemandaItem> Demandas { get; } = [];
@@ -34,12 +33,11 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     [ObservableProperty] private bool _semDemandas;
     [ObservableProperty] private bool _semDemandasNoFiltro;
 
-    internal TrabalhosViewModel(DadosDoPainel dados, ArquivoDeDados arquivo, AcoesDeSessao sessoes, TimeProvider relogio)
+    internal TrabalhosViewModel(DadosDoPainel dados, ArquivoDeDados arquivo, AcoesDeSessao sessoes)
     {
         _dados = dados;
         _arquivo = arquivo;
         Sessoes = sessoes;
-        _relogio = relogio;
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
     }
@@ -94,7 +92,7 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     private void NovaDemanda()
     {
         if (!_dados.Disponivel) return;
-        var viewModel = new DemandaViewModel(ServicoDeDemanda, _relogio);
+        var viewModel = new DemandaViewModel(ServicoDeDemanda, TimeProvider.System);
         if (!Dialogos.Mostrar(new DemandaWindow(viewModel))) return;
         _dados.Recarregar();
         DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == Chave(viewModel.IdCriado!));
@@ -103,7 +101,7 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     public void EditarDemanda(DemandaItem item)
     {
         if (!_dados.Disponivel || item.Demanda is not { } demanda || !RegrasDemanda.PodeEditar(demanda)) return;
-        if (Dialogos.Mostrar(new DemandaWindow(new DemandaViewModel(ServicoDeDemanda, _relogio, demanda))))
+        if (Dialogos.Mostrar(new DemandaWindow(new DemandaViewModel(ServicoDeDemanda, TimeProvider.System, demanda))))
             _dados.Recarregar();
     }
 

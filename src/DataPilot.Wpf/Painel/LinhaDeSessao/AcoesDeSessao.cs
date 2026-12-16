@@ -15,21 +15,19 @@ public sealed class AcoesDeSessao : ITerminais
     private readonly IProcessos _processos;
     private readonly AbasDeTerminal _abas;
     private readonly string _raiz;
-    private readonly TimeProvider _relogio;
     private readonly Dispatcher _dispatcher;
 
-    public AcoesDeSessao(DadosDoPainel dados, ArquivoDeDados arquivo, IProcessos processos, AbasDeTerminal abas, string raiz, TimeProvider relogio, Dispatcher dispatcher)
+    public AcoesDeSessao(DadosDoPainel dados, ArquivoDeDados arquivo, IProcessos processos, AbasDeTerminal abas, string raiz, Dispatcher dispatcher)
     {
         _dados = dados;
         _arquivo = arquivo;
         _processos = processos;
         _abas = abas;
         _raiz = raiz;
-        _relogio = relogio;
         _dispatcher = dispatcher;
     }
 
-    private AbrirSessaoService Servico => new(_arquivo, _processos, this, _relogio);
+    private AbrirSessaoService Servico => new(_arquivo, _processos, this, TimeProvider.System);
 
     private RemoverSessaoService Remocao => new(_arquivo);
 
@@ -127,7 +125,7 @@ public sealed class AcoesDeSessao : ITerminais
         if (!Dialogos.Confirmar("Excluir esta sessão?", "A conversa não é apagada, mas a sessão some do painel e não volta a aparecer.", "Excluir sessão"))
             return;
 
-        _dados.Concluir(Remocao.Excluir(item.AgenteDaSessao, item.SessionId, _relogio.GetUtcNow()));
+        _dados.Concluir(Remocao.Excluir(item.AgenteDaSessao, item.SessionId, DateTimeOffset.UtcNow));
     }
 
     public void CancelarLancamento(LancamentoItem item)

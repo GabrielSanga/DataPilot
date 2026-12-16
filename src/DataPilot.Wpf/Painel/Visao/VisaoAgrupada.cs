@@ -2,9 +2,9 @@ using DataPilot.Core;
 
 namespace DataPilot.Wpf.Painel.Visao;
 
-public sealed record SessaoNaVisao(SessaoRegistrada Registrada, Sessao? Lida, bool TerminalAberto, string Tempo);
+public sealed record SessaoNaVisao(SessaoRegistrada Registrada, Sessao? Lida, bool TerminalAberto);
 
-public sealed record LancamentoNaVisao(LancamentoPendente Lancamento, string Tempo, bool TerminalAberto = false);
+public sealed record LancamentoNaVisao(LancamentoPendente Lancamento, bool TerminalAberto = false);
 
 public sealed record CardNaVisao(string Pasta, IReadOnlyList<SessaoNaVisao> Sessoes, IReadOnlyList<LancamentoNaVisao> Lancamentos)
 {
@@ -13,7 +13,7 @@ public sealed record CardNaVisao(string Pasta, IReadOnlyList<SessaoNaVisao> Sess
     public bool TerminalAberto => Sessoes.Any(s => s.TerminalAberto) || Lancamentos.Any(l => l.TerminalAberto);
 }
 
-public sealed record DemandaNaVisao(Demanda Demanda, IReadOnlyList<CardNaVisao> Cards, int QuantidadeRepositorios, int QuantidadeSessoes, string Resumo, string Tempo)
+public sealed record DemandaNaVisao(Demanda Demanda, IReadOnlyList<CardNaVisao> Cards, int QuantidadeRepositorios, int QuantidadeSessoes, string Resumo)
 {
     public bool TerminalAberto => Cards.Any(c => c.TerminalAberto);
 }
@@ -83,8 +83,7 @@ public static class VisaoAgrupada
     {
         var cards = MontarCards(d, lidas, excluidas, relogio, abertas);
         var sessoes = cards.Sum(c => c.Sessoes.Count);
-        var tempo = sessoes == 0 ? "" : RegrasExibicao.TempoDecorrido(RegrasExibicao.Idade(MaisRecente(cards), relogio));
-        return new DemandaNaVisao(d, cards, cards.Count, sessoes, TextoResumo(cards.Count, sessoes), tempo);
+        return new DemandaNaVisao(d, cards, cards.Count, sessoes, TextoResumo(cards.Count, sessoes));
     }
 
     public static string TextoResumo(int repositorios, int sessoes)
@@ -104,7 +103,7 @@ public static class VisaoAgrupada
             {
                 var chave = ChaveSessao.De(r.Agente, r.SessionId);
                 if (excluidas.Contains(chave)) continue;
-                sessoes.Add(new SessaoNaVisao(r, lidas.GetValueOrDefault(chave), abertas.Contains(r.SessionId), RegrasExibicao.TempoDecorrido(RegrasExibicao.Idade(r.CriadaEm, relogio))));
+                sessoes.Add(new SessaoNaVisao(r, lidas.GetValueOrDefault(chave), abertas.Contains(r.SessionId)));
             }
             sessoes.Sort((a, b) => RegrasExibicao.ComparaSessoes(Chave(a), Chave(b)));
             cards.Add(new CardNaVisao(repo.Pasta, sessoes, MontarLancamentos(d, repo, relogio, abertas)));
@@ -115,7 +114,7 @@ public static class VisaoAgrupada
     private static List<LancamentoNaVisao> MontarLancamentos(Demanda d, RepositorioCadastrado repo, TimeProvider relogio, IReadOnlySet<string> abertas)
     {
         var agora = relogio.GetUtcNow();
-        return repo.Lancamentos.Where(l => RegrasDemanda.LancamentoValido(d, l, agora)).OrderByDescending(l => l.CriadoEm).ThenBy(l => l.Id, StringComparer.Ordinal).Select(l => new LancamentoNaVisao(l, RegrasExibicao.TempoDecorrido(RegrasExibicao.Idade(l.CriadoEm, relogio)), abertas.Contains(l.Id))).ToList();
+        return repo.Lancamentos.Where(l => RegrasDemanda.LancamentoValido(d, l, agora)).OrderByDescending(l => l.CriadoEm).ThenBy(l => l.Id, StringComparer.Ordinal).Select(l => new LancamentoNaVisao(l, abertas.Contains(l.Id))).ToList();
     }
 
     private static (DateTimeOffset, string) Chave(SessaoNaVisao s) => (s.Registrada.CriadaEm, s.Registrada.SessionId);

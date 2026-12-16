@@ -24,7 +24,7 @@ public class LancamentoNaVisaoTests
     // ---------- Lançamento pendente no card ----------
 
     [Fact]
-    public void Codex_recem_aberto_aparece_no_card_com_agente_rotulo_e_tempo()
+    public void Codex_recem_aberto_aparece_no_card_com_agente_e_rotulo()
     {
         var v = Montar([Dem("a", false, [], Lanc(L1, TimeSpan.FromMinutes(5), "ajuste"))]);
 
@@ -33,7 +33,6 @@ public class LancamentoNaVisaoTests
         Assert.Equal(L1, l.Lancamento.Id);
         Assert.Equal(Agente.Codex, l.Lancamento.Agente);
         Assert.Equal("ajuste", l.Lancamento.Rotulo);
-        Assert.Equal("5 min", l.Tempo);
         Assert.Empty(card.Sessoes);
     }
 
@@ -80,10 +79,10 @@ public class LancamentoNaVisaoTests
     }
 
     [Fact]
-    public void Lancamento_com_data_no_futuro_conta_como_agora()
+    public void Lancamento_com_data_no_futuro_aparece()
     {
         var v = Montar([Dem("a", false, [], Lanc(L1, TimeSpan.FromMinutes(-10)))]);
-        Assert.Equal("agora", v.Demandas.Single().Cards.Single().Lancamentos.Single().Tempo);
+        Assert.Single(v.Demandas.Single().Cards.Single().Lancamentos);
     }
 
     [Fact]

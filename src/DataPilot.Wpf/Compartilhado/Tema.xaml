@@ -73,11 +73,6 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Margin" Value="0,0,0,4"/>
     </Style>
-    <Style x:Key="TextoNumero" TargetType="TextBlock">
-        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
-        <Setter Property="Typography.NumeralStyle" Value="Lining"/>
-        <Setter Property="TextAlignment" Value="Right"/>
-    </Style>
     <Style x:Key="Icone" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FonteIcones}"/>
         <Setter Property="FontSize" Value="14"/>

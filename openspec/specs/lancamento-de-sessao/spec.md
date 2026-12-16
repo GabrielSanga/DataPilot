@@ -108,7 +108,7 @@ O painel SHALL permitir abrir de novo o agente de um lançamento pendente, pela 
 
 #### Scenario: Aba fechada sem mensagem
 - **WHEN** o usuário abre uma sessão nova do Codex pelo card, fecha a aba sem enviar mensagem e aciona "Abrir" na linha do lançamento
-- **THEN** abre uma aba do Codex nesse repositório, com o mesmo título, e o card continua com uma só linha para esse lançamento, com o tempo decorrido recomeçando
+- **THEN** abre uma aba do Codex nesse repositório, com o mesmo título, e o card continua com uma só linha para esse lançamento, com a data dele atualizada
 
 #### Scenario: Primeira mensagem depois de abrir de novo
 - **WHEN** o usuário envia a primeira mensagem na aba aberta por "Abrir"

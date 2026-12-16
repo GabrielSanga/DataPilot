@@ -173,7 +173,7 @@ O painel é uma janela WPF que organiza e lança; os agentes rodam em terminais 
 ### Janela do painel
 
 - **Coluna esquerda:** lista de demandas com o resumo (repositórios e sessões) e o indicador verde quando alguma tem terminal aberto, a de sessão iniciada mais recentemente primeiro; botão "Nova demanda"; filtro de arquivadas.
-- **Área direita (demanda selecionada):** título; um card por repositório com as sessões (indicador de terminal aberto, agente, rótulo, tempo desde o início, botão "Abrir"); botões "Nova sessão" e "Vincular repositório"; sessões não vinculadas aparecem com botão "Vincular".
+- **Área direita (demanda selecionada):** título; um card por repositório com as sessões (indicador de terminal aberto, agente, rótulo, botão "Abrir"); botões "Nova sessão" e "Vincular repositório"; sessões não vinculadas aparecem com botão "Vincular".
 - **Indicador:** verde = terminal da sessão aberto no painel; cinza = sem terminal aberto.
 
 ### Botão "Abrir" / "Nova sessão"

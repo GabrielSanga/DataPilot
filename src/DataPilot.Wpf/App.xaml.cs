@@ -43,7 +43,7 @@ public partial class App : Application
         var dados = new ArquivoDeDados(caminhoTrabalhos ?? ArquivoDeDados.CaminhoPadrao);
 
         // Cria a ViewModel principal
-        _ViewModel = new PainelViewModel(pasta, TimeProvider.System, Dispatcher, dados, new Processos(), caminhoFontes ?? Constantes.RaizFontesPadrao);
+        _ViewModel = new PainelViewModel(pasta, Dispatcher, dados, new Processos(), caminhoFontes ?? Constantes.RaizFontesPadrao);
 
         // Cria o WPF principal com a ViewModel
         var janela = new MainWindow { DataContext = _ViewModel };

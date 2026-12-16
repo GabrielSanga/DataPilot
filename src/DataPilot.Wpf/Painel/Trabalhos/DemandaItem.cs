@@ -16,7 +16,6 @@ public sealed partial class DemandaItem : ObservableObject
 
     [ObservableProperty] private string _titulo = "";
     [ObservableProperty] private string _resumo = "";
-    [ObservableProperty] private string _tempo = "";
     [ObservableProperty] private bool _terminalAberto;
     [ObservableProperty] private bool _arquivada;
     [ObservableProperty] private bool _semRepositorios;
@@ -54,7 +53,6 @@ public sealed partial class DemandaItem : ObservableObject
         Demanda = d;
         Titulo = TextoExibicao.Limpar(d.Titulo);
         Resumo = v.Resumo + (d.Arquivada ? ", arquivado" : "");
-        Tempo = v.Tempo;
         TerminalAberto = v.TerminalAberto;
         Arquivada = d.Arquivada;
         SemRepositorios = v.Cards.Count == 0;

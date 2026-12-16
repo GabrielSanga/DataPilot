@@ -19,7 +19,7 @@ public sealed class DadosDoPainelTests : IDisposable
 
     public void Dispose() => _pasta.Dispose();
 
-    private DadosDoPainel Novo() => new(_pasta.Caminho, new RelogioFalso(ApoioVinculoAutomatico.Base.AddMinutes(5)), Dispatcher.CurrentDispatcher, _arquivo, _abas);
+    private DadosDoPainel Novo() => new(_pasta.Caminho, Dispatcher.CurrentDispatcher, _arquivo, _abas);
 
     [Fact]
     public void Arquivo_ilegivel_deixa_indisponivel_com_o_aviso()
@@ -58,7 +58,7 @@ public sealed class DadosDoPainelTests : IDisposable
     [Fact]
     public void Falha_no_vinculo_nao_impede_a_tela_de_recarregar()
     {
-        _arquivo.RegistrarLancamento("alfa", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base);
+        _arquivo.RegistrarLancamento("alfa", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, DateTimeOffset.UtcNow.AddMinutes(-5));
         using var dados = Novo();
         Assert.ThrowsAny<Exception>(() => dados.Receber(new RetratoPasta(true, [null!])));
         Assert.NotNull(dados.Retrato);
@@ -79,13 +79,13 @@ public sealed class DadosDoPainelTests : IDisposable
     [Fact]
     public void Retrato_com_sessao_vinculavel_avisa_uma_vez_com_a_aba_na_sessao_nova()
     {
-        _arquivo.RegistrarLancamento("alfa", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base);
+        _arquivo.RegistrarLancamento("alfa", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, DateTimeOffset.UtcNow.AddMinutes(-5));
         using var dados = Novo();
         _abas.Abrir(new ComandoTerminal("A", ["exec"], "datapilot-agente", ApoioVinculoAutomatico.L1));
         var vistos = new List<string?>();
         dados.Mudou += (_, _) => vistos.Add(_abas.Terminais[0].SessaoId);
 
-        dados.Receber(new RetratoPasta(true, [ApoioVinculoAutomatico.Codex(ApoioVinculoAutomatico.S1, ApoioVinculoAutomatico.Base.AddMinutes(1))]));
+        dados.Receber(new RetratoPasta(true, [ApoioVinculoAutomatico.Codex(ApoioVinculoAutomatico.S1, DateTimeOffset.UtcNow.AddMinutes(-4))]));
 
         Assert.Equal([ApoioVinculoAutomatico.S1], vistos);
     }

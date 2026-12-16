@@ -47,7 +47,6 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="34"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="56"/>
                                 <ColumnDefinition Width="20"/>
                                 <ColumnDefinition Width="40"/>
                                 <ColumnDefinition Width="20"/>
@@ -57,9 +56,8 @@
                                 <TextBlock Text="{Binding Titulo}" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding Resumo}" Style="{StaticResource TextoMeta}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                             </StackPanel>
-                            <TextBlock Grid.Column="2" Text="{Binding Tempo}" Style="{StaticResource TextoNumero}" Foreground="{DynamicResource TextoApagado}" VerticalAlignment="Center"/>
-                            <Ellipse Grid.Column="3" Style="{StaticResource PontoTerminal}" Visibility="{Binding TerminalAberto, Converter={StaticResource BoolParaVisibilidade}}"/>
-                            <TextBlock Grid.Column="5" Style="{StaticResource Icone}" Text="&#xE76C;" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextoApagado}"/>
+                            <Ellipse Grid.Column="2" Style="{StaticResource PontoTerminal}" Visibility="{Binding TerminalAberto, Converter={StaticResource BoolParaVisibilidade}}"/>
+                            <TextBlock Grid.Column="4" Style="{StaticResource Icone}" Text="&#xE76C;" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextoApagado}"/>
                         </Grid>
                     </Button>
                     <!-- Irmão do botão da linha, na coluna que ele deixa vazia (margem = padding + seta). -->
