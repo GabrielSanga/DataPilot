@@ -74,7 +74,7 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        if (!e.Cancel && !_ViewModel.ConfirmarFechamento()) e.Cancel = true;
+        if (!e.Cancel && !_ViewModel.Abas.ConfirmarFechamento()) e.Cancel = true;
     }
 
     private void Inicio_Click(object sender, RoutedEventArgs e)

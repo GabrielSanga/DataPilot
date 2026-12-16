@@ -2,7 +2,7 @@
     <Border Padding="18,0" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1">
         <DockPanel>
             <Border DockPanel.Dock="Left" Style="{StaticResource MolduraAba}" Tag="{Binding Abas.MostrandoPainel}">
-                <Button x:Name="BotaoPainel" Style="{StaticResource BotaoAba}" Command="{Binding MostrarPainelCommand}" AutomationProperties.Name="{Binding TituloSecao}">
+                <Button x:Name="BotaoPainel" Style="{StaticResource BotaoAba}" Command="{Binding Abas.MostrarPainelCommand}" AutomationProperties.Name="{Binding TituloSecao}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Icone}" Text="{Binding IconeSecao}" FontSize="12" Margin="0,0,7,0"/>
                         <TextBlock Text="{Binding TituloSecao}"/>
@@ -20,7 +20,7 @@
                     <DataTemplate DataType="{x:Type terminais:TerminalAberto}">
                         <Border Style="{StaticResource MolduraAba}" Tag="{Binding Selecionado}">
                             <Grid>
-                                <Button Command="{Binding DataContext.MostrarAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" ToolTip="{Binding Titulo}" AutomationProperties.Name="{Binding Titulo}">
+                                <Button Command="{Binding DataContext.Abas.SelecionarCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" ToolTip="{Binding Titulo}" AutomationProperties.Name="{Binding Titulo}">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource BotaoAba}">
                                             <!-- 24 de cada lado (a bolinha e o botão de fechar), para o título ficar no centro da aba. -->
@@ -40,7 +40,7 @@
                                         </DockPanel>
                                     </DockPanel>
                                 </Button>
-                                <Button HorizontalAlignment="Right" Style="{StaticResource BotaoIcone}" Width="20" Height="24" MinHeight="24" Margin="0,0,2,0" VerticalAlignment="Center" Command="{Binding DataContext.FecharAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Titulo, StringFormat=Fechar terminal {0}}" ToolTip="Fechar terminal">
+                                <Button HorizontalAlignment="Right" Style="{StaticResource BotaoIcone}" Width="20" Height="24" MinHeight="24" Margin="0,0,2,0" VerticalAlignment="Center" Command="{Binding DataContext.Abas.FecharAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Titulo, StringFormat=Fechar terminal {0}}" ToolTip="Fechar terminal">
                                     <TextBlock Style="{StaticResource Icone}" Text="&#xE711;" FontSize="10"/>
                                 </Button>
                             </Grid>

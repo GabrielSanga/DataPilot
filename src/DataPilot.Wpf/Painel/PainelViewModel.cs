@@ -8,6 +8,8 @@ using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Painel.Itens;
+using DataPilot.Wpf.Features.Terminais;
+using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Features.PastaDeStatus;
 using DataPilot.Wpf.Features.ProgressoOpenspec;
 using DataPilot.Wpf.Painel.Visao;
@@ -17,10 +19,8 @@ namespace DataPilot.Wpf.Painel;
 public sealed partial class PainelViewModel : ObservableObject, IDisposable
 {
     private readonly TimeProvider _relogio;
-    private readonly Dispatcher _dispatcher;
     private readonly ArquivoDeDados _dados;
     private readonly string _pastaStatus;
-    private readonly IProcessos _processos;
     private readonly LeitorTasks _leitorTasks;
     private readonly ICollectionView _vista;
     public ObservableCollection<DemandaItem> Demandas { get; } = [];
@@ -28,6 +28,8 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public SessoesItem Sessoes { get; }
     public DadosDoPainel Dados { get; }
     public FaixaDeMensagem Faixa { get; } = new();
+    public AbasDeTerminal Abas { get; } = new();
+    internal AcoesDeSessao Acoes { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TituloSecao), nameof(IconeSecao), nameof(MostrandoSessoes), nameof(MostrandoListaDeTrabalhos), nameof(MostrandoDetalheDoTrabalho), nameof(MostrandoEmBreve))]
@@ -49,15 +51,14 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         _leitorTasks = leitorTasks;
         _relogio = relogio;
         _dados = dados;
-        _processos = processos;
-        Sessoes = new SessoesItem(this);
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
 
-        _dispatcher = dispatcher;
         _pastaStatus = pasta;
         Dados = new DadosDoPainel(pasta, relogio, dispatcher, dados, Abas, Faixa);
         Dados.Mudou += (_, _) => Atualizar();
+        Acoes = new AcoesDeSessao(Dados, dados, processos, Abas, Faixa, leitorTasks.Raiz, relogio, dispatcher);
+        Sessoes = new SessoesItem(Acoes);
     }
 
     public void Iniciar() => Dados.Iniciar();

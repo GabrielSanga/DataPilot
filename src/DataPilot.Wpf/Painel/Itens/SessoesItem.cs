@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
+using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Painel.Visao;
 
 namespace DataPilot.Wpf.Painel.Itens;
@@ -20,12 +21,12 @@ public sealed partial class SessoesItem : ObservableObject
 
     public IRelayCommand NovaSessaoCommand { get; }
 
-    private readonly PainelViewModel _painel;
+    private readonly AcoesDeSessao _acoes;
 
-    internal SessoesItem(PainelViewModel painel)
+    internal SessoesItem(AcoesDeSessao acoes)
     {
-        _painel = painel;
-        NovaSessaoCommand = new AsyncRelayCommand(_painel.NovaSessaoEmSessoes);
+        _acoes = acoes;
+        NovaSessaoCommand = new AsyncRelayCommand(_acoes.NovaEmSessoes);
     }
 
     public void Atualizar(EntradaSessoes todas, string filtroRotulo)
@@ -39,12 +40,12 @@ public sealed partial class SessoesItem : ObservableObject
         SemSessoesNoFiltro = !SemSessoes && e.Quantidade == 0 && e.Lancamentos.Count == 0;
         var linhas = e.Registradas.Select(r => new LinhaSessoes(r.Registrada.SessionId, r, null)).Concat(e.NaoRegistradas.Select(n => new LinhaSessoes(n.Sessao.SessionId, null, n))).ToList();
         linhas.Sort((a, b) => RegrasExibicao.ComparaSessoes((a.Inicio, a.Id), (b.Inicio, b.Id)));
-        SincronizacaoColecao.Sincronizar(Itens, linhas, s => s.SessionId, l => l.Id, l => new SessaoItem(l.Id, _painel), (item, l) =>
+        SincronizacaoColecao.Sincronizar(Itens, linhas, s => s.SessionId, l => l.Id, l => new SessaoItem(l.Id, _acoes), (item, l) =>
             {
                 if (l.Registrada is { } r) item.Atualizar(r);
                 else item.AtualizarNaoRegistrada(l.NaoRegistrada!);
             });
-        SincronizacaoColecao.Sincronizar(Lancamentos, e.Lancamentos, l => l.Id, l => l.Lancamento.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Lancamento.Id, _painel), (item, l) => item.Atualizar(l.Lancamento));
+        SincronizacaoColecao.Sincronizar(Lancamentos, e.Lancamentos, l => l.Id, l => l.Lancamento.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Lancamento.Id, _acoes), (item, l) => item.Atualizar(l.Lancamento));
     }
 
     private sealed record LinhaSessoes(string Id, SessaoNaVisao? Registrada, SessaoExibida? NaoRegistrada)

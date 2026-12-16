@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
 using DataPilot.Wpf.Painel.Visao;
 
-namespace DataPilot.Wpf.Painel.Itens;
+namespace DataPilot.Wpf.Painel.LinhaDeSessao;
 
 public sealed partial class SessaoItem : ObservableObject
 {
@@ -34,14 +34,14 @@ public sealed partial class SessaoItem : ObservableObject
     public IRelayCommand RetomarCommand { get; }
     public IRelayCommand ExcluirCommand { get; }
 
-    private readonly PainelViewModel _painel;
+    private readonly AcoesDeSessao _acoes;
 
-    internal SessaoItem(string sessionId, PainelViewModel painel)
+    internal SessaoItem(string sessionId, AcoesDeSessao acoes)
     {
         SessionId = sessionId;
-        _painel = painel;
-        RetomarCommand = new AsyncRelayCommand(() => _painel.Retomar(this));
-        ExcluirCommand = new RelayCommand(() => _painel.ExcluirSessao(this));
+        _acoes = acoes;
+        RetomarCommand = new AsyncRelayCommand(() => _acoes.Retomar(this));
+        ExcluirCommand = new RelayCommand(() => _acoes.Excluir(this));
     }
 
     public void Atualizar(SessaoNaVisao v)

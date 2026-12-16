@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
+using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 
 namespace DataPilot.Wpf.Features.Terminais;
@@ -60,11 +62,13 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     public TerminalAberto? EmExecucaoDaSessao(string sessaoId) => Terminais.FirstOrDefault(t => t.Ativo && MesmaSessao(t, sessaoId));
 
+    [RelayCommand]
     public void Selecionar(TerminalAberto terminal)
     {
         if (Terminais.Contains(terminal)) Selecionado = terminal;
     }
 
+    [RelayCommand]
     public void MostrarPainel() => Selecionado = null;
 
     public void Seguinte() => Avancar(1);
@@ -79,6 +83,27 @@ public sealed partial class AbasDeTerminal : ObservableObject
         if (Selecionado == terminal) Selecionado = posicao == 0 ? null : Terminais[posicao - 1];
         terminal.Encerrar();
         Terminais.RemoveAt(posicao);
+    }
+
+    /// <summary>Fechar pela tela: com o agente rodando, pergunta antes.</summary>
+    [RelayCommand]
+    private void FecharAba(TerminalAberto terminal)
+    {
+        if (terminal.Ativo && !Dialogos.Confirmar("Fechar o terminal?", "O agente desta aba será encerrado. A conversa pode ser retomada pelo painel.", "Fechar terminal"))
+            return;
+        Fechar(terminal);
+    }
+
+    /// <summary>Pede a confirmação quando há terminal em execução e, confirmada, encerra todos.</summary>
+    public bool ConfirmarFechamento()
+    {
+        var quantidade = QuantidadeEmExecucao;
+        if (quantidade == 0) return true;
+
+        var mensagem = quantidade == 1 ? "1 terminal em execução será encerrado." : $"{quantidade} terminais em execução serão encerrados.";
+        if (!Dialogos.Confirmar("Fechar o painel?", mensagem, "Fechar o painel")) return false;
+        EncerrarTodos();
+        return true;
     }
 
     public void EncerrarTodos()

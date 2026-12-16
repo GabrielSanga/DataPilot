@@ -158,6 +158,16 @@
         </Setter>
     </Style>
 
+    <!-- A linha é um cartão com contorno; usada pelas linhas de sessão, de lançamento e de trabalho. -->
+    <Style x:Key="CartaoLinha" TargetType="Border">
+        <Setter Property="MinHeight" Value="46"/>
+        <Setter Property="Margin" Value="0,8,0,0"/>
+        <Setter Property="Background" Value="{DynamicResource SuperficieRebaixada}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Linha}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RaioControle}"/>
+    </Style>
+
     <Style x:Key="BotaoPrincipal" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Foreground" Value="{DynamicResource SobreDestaque}"/>
         <Setter Property="Background" Value="{DynamicResource Destaque}"/>
