@@ -147,7 +147,7 @@
                     </DockPanel>
                 </Border>
 
-                <terminais:FaixaDeAbas x:Name="FaixaDeAbas" Grid.Row="1"/>
+                <painel:FaixaDeAbas x:Name="FaixaDeAbas" Grid.Row="1"/>
 
                 <painel:Detalhe x:Name="Detalhe" Grid.Row="2" Margin="24">
                     <painel:Detalhe.Style>

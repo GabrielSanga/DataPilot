@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace DataPilot.Wpf.Features.Terminais;
+namespace DataPilot.Wpf.Painel;
 
 public partial class FaixaDeAbas : UserControl
 {

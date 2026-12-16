@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Wpf.Features.Terminais;
 using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Painel.Sessoes;
@@ -57,6 +58,9 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         Trabalhos.VoltarParaLista();
         Abas.MostrarPainel();
     }
+
+    [RelayCommand]
+    private void AbrirConfiguracoes() => Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(new ConfiguracoesService(_dados), _pastaStatus, _dados.Caminho, _dados.Carregar())));
 
     // -------------------- TELA ------------------------------- \\
 

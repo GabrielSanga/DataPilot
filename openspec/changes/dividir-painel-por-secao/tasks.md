@@ -35,8 +35,8 @@ Regras de todo grupo:
 
 ## 5. Painel só com a janela
 
-- [ ] 5.1 Levar `AbrirConfiguracoes` para o `PainelViewModel.cs`, apagar o último `partial` e mover a `FaixaDeAbas` para `Painel`. Verificar que `grep -rn "DataPilot.Wpf.Painel" src/DataPilot.Wpf/Features` e `grep -rn "class PainelViewModel" src/DataPilot.Wpf/Features` não encontram nada
-- [ ] 5.2 Trocar no `docs/arquitetura.md` a seção "Um `partial` do `PainelViewModel` por funcionalidade" pela regra nova: a tela mora no painel, a ação e a regra na funcionalidade, dependência num sentido só, e como nasce uma seção (decisão 1). Ajustar "O molde: Configurações", que cita o `partial`. Verificar com `grep -n "partial" docs/arquitetura.md` que não sobra a regra antiga
+- [x] 5.1 Levar `AbrirConfiguracoes` para o `PainelViewModel.cs`, apagar o último `partial` e mover a `FaixaDeAbas` para `Painel`. Verificar que `grep -rn "DataPilot.Wpf.Painel" src/DataPilot.Wpf/Features` e `grep -rn "class PainelViewModel" src/DataPilot.Wpf/Features` não encontram nada
+- [x] 5.2 Trocar no `docs/arquitetura.md` a seção "Um `partial` do `PainelViewModel` por funcionalidade" pela regra nova: a tela mora no painel, a ação e a regra na funcionalidade, dependência num sentido só, e como nasce uma seção (decisão 1). Ajustar "O molde: Configurações", que cita o `partial`. Verificar com `grep -n "partial" docs/arquitetura.md` que não sobra a regra antiga
 
 ## 6. Conferência geral
 

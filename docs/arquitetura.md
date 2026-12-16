@@ -21,21 +21,21 @@ O código é dividido por funcionalidade, e não por passo técnico: entender um
 
 Regra de formato do arquivo ou de segurança fica num lugar só, mesmo com dois usos. Código trivial sem regra pode ser copiado em cada pasta. Nada vai para o Core "por precaução".
 
-### Um `partial` do `PainelViewModel` por funcionalidade
+### A tela mora no painel; a ação e a regra, na funcionalidade
 
-- `Painel/PainelViewModel.cs` é o único arquivo com campos e construtor: estado da tela, o filtro e a seleção.
-- Cada funcionalidade acrescenta um `PainelViewModel.<Pasta>.cs` na pasta dela, com os commands, e obtém o Service dela por uma propriedade. Os Services não guardam estado.
-- Um `partial` nunca chama o de outra pasta.
-- O `partial` usa o namespace do painel (`DataPilot.Wpf.Painel`), mesmo ficando na pasta da funcionalidade.
-- Os itens da lista chamam o painel ou `AcoesDeSessao` diretamente.
+- A dependência tem um sentido só: `Painel` → `Features` → `Compartilhado` → `Core`. Nenhum arquivo de `Features` cita o painel.
+- `Features/<Pasta>` tem os Services, os diálogos e as regras. Os Services não guardam estado.
+- O ViewModel da tela chama o Service e faz a pergunta de confirmação, ao lado da tela que pergunta.
+- Uma seção nova nasce em `Painel/<Seção>`, com a sua View e o seu ViewModel, criado no construtor do `PainelViewModel`. O `Detalhe` a hospeda ao lado das outras, visível por uma propriedade `Mostrando*`, e o `PainelViewModel.Atualizar` entrega a ela a parte dela da visão.
+- O que duas seções usam fica numa pasta própria do painel (`LinhaDeSessao`), para uma seção não depender de outra.
 
 ### O molde: Configurações
 
-Uma funcionalidade com diálogo que grava tem quatro peças, aqui em `src/DataPilot.Wpf/Features/Configuracoes`:
+Uma funcionalidade com diálogo que grava tem quatro peças, três delas em `src/DataPilot.Wpf/Features/Configuracoes`:
 
 | Arquivo | Papel |
 |---|---|
-| `PainelViewModel.Configuracoes.cs` | O command `AbrirConfiguracoes`, que monta o view model e mostra a janela. |
+| `Painel/PainelViewModel.cs` | O command `AbrirConfiguracoes`, que monta o view model e mostra a janela. |
 | `ConfiguracoesWindow.xaml` e `.xaml.cs` | Os campos ligados por binding; o code-behind só define o `DataContext`, o foco e fecha em `Concluido`. |
 | `ConfiguracoesViewModel.cs` | Valida o formato do campo e chama o Service. Herda de `DialogoViewModel`. |
 | `ConfiguracoesService.cs` | Revalida, abre a edição e grava. |
@@ -116,7 +116,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 | Pasta | O que tem |
 |---|---|
-| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") `PainelViewModel` (a seção à mostra, as abas e a montagem das partes), `DadosDoPainel` (lê o arquivo de dados e a pasta de status e avisa que mudou) e `FaixaDeMensagem` (o erro à mostra). |
+| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `FaixaDeAbas` (a aba fixa da seção e uma por terminal), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") e `PainelViewModel` (a seção à mostra, as abas e a montagem das partes), `DadosDoPainel` (lê o arquivo de dados e a pasta de status e avisa que mudou) e `FaixaDeMensagem` (o erro à mostra). |
 | `Painel/LinhaDeSessao` | O que Sessões e os cards de um trabalho usam: `AcoesDeSessao` (nova, retomar, abrir lançamento, excluir e cancelar, com as perguntas; implementa `ITerminais`), `SessaoItem`, `LancamentoItem`, `LinhaSessao` e `LinhaLancamento`. |
 | `Painel/Sessoes` | A seção **Sessões**: `SessoesViewModel` (lista, filtro por rótulo e "Mostrar antigas") e `SessoesView`. |
 | `Painel/Trabalhos` | A seção **Trabalhos**: `TrabalhosViewModel` (lista, filtro, "Mostrar arquivados", trabalho aberto, progresso e as ações de trabalho e de repositório, com as perguntas), `TrabalhosView`, `DemandaItem` e `CardItem`. |
@@ -132,7 +132,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 | `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
 | `Features/AbrirSessao` | Abrir e retomar sessões: `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
-| `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras das abas, sem controle WPF), `FaixaDeAbas` (a faixa de abas), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar) e `Colagem` (marca o texto colado para o agente). |
+| `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras e commands das abas, sem controle WPF), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar) e `Colagem` (marca o texto colado para o agente). |
 | `Features/RemoverSessao` | Excluir uma sessão e cancelar um lançamento: `RemoverSessaoService`. |
 
 ## Container (`docker/`)
