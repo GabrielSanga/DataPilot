@@ -14,15 +14,10 @@ public sealed partial class SessaoItem : ObservableObject
     public Sessao? Lida { get; private set; }
     public Agente AgenteDaSessao { get; private set; }
 
-    public IRelayCommand RetomarCommand { get; }
-    public IRelayCommand ExcluirCommand { get; }
-
     internal SessaoItem(string sessionId, AcoesDeSessao acoes)
     {
         SessionId = sessionId;
         _acoes = acoes;
-        RetomarCommand = new AsyncRelayCommand(() => _acoes.Retomar(this));
-        ExcluirCommand = new RelayCommand(() => _acoes.Excluir(this));
     }
 
     [ObservableProperty] private string _agente = "";
@@ -67,6 +62,12 @@ public sealed partial class SessaoItem : ObservableObject
         Rotulo = "";
         Dica = PrefixoDica() + $"{TextoExibicao.Limpar(s.Cwd)}\nSessão: {TextoExibicao.Limpar(s.SessionId)}" + (pode ? "" : $"\n{Motivo}");
     }
+
+    [RelayCommand]
+    private Task Retomar() => _acoes.Retomar(this);
+
+    [RelayCommand]
+    private void Excluir() => _acoes.Excluir(this);
 
     private void Aplicar(bool terminalAberto, Agente agente)
     {

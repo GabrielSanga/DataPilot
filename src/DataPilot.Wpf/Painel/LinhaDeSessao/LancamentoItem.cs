@@ -11,15 +11,10 @@ public sealed partial class LancamentoItem : ObservableObject
 
     public string Id { get; }
 
-    public IRelayCommand AbrirCommand { get; }
-    public IRelayCommand CancelarCommand { get; }
-
     internal LancamentoItem(string id, AcoesDeSessao acoes)
     {
         Id = id;
         _acoes = acoes;
-        AbrirCommand = new AsyncRelayCommand(() => _acoes.AbrirLancamento(this));
-        CancelarCommand = new RelayCommand(() => _acoes.CancelarLancamento(this));
     }
 
     [ObservableProperty] private string _agente = "";
@@ -33,4 +28,10 @@ public sealed partial class LancamentoItem : ObservableObject
         Rotulo = l.Rotulo is null ? "" : TextoExibicao.Limpar(l.Rotulo);
         TerminalAberto = v.TerminalAberto;
     }
+
+    [RelayCommand]
+    private Task Abrir() => _acoes.AbrirLancamento(this);
+
+    [RelayCommand]
+    private void Cancelar() => _acoes.CancelarLancamento(this);
 }

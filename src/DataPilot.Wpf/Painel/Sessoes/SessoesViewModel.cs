@@ -17,13 +17,10 @@ public sealed partial class SessoesViewModel : ObservableObject
     public ObservableCollection<SessaoItem> Itens { get; } = [];
     public ObservableCollection<LancamentoItem> Lancamentos { get; } = [];
 
-    public IRelayCommand NovaSessaoCommand { get; }
-
     internal SessoesViewModel(DadosDoPainel dados, AcoesDeSessao acoes)
     {
         _dados = dados;
         _acoes = acoes;
-        NovaSessaoCommand = new AsyncRelayCommand(_acoes.NovaEmSessoes);
     }
 
     [ObservableProperty] private string _resumo = "";
@@ -43,6 +40,9 @@ public sealed partial class SessoesViewModel : ObservableObject
         SemSessoes = todas.Quantidade == 0 && todas.Lancamentos.Count == 0;
         Filtrar();
     }
+
+    [RelayCommand]
+    private Task NovaSessao() => _acoes.NovaEmSessoes();
 
     partial void OnFiltroRotuloChanged(string value) => Filtrar();
 

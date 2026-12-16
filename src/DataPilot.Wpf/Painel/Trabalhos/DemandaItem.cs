@@ -15,21 +15,10 @@ public sealed partial class DemandaItem : ObservableObject
     public Demanda? Demanda { get; private set; }
     public ObservableCollection<CardItem> Cards { get; } = [];
 
-    public IRelayCommand EditarCommand { get; }
-    public IRelayCommand ArquivarCommand { get; }
-    public IRelayCommand DesarquivarCommand { get; }
-    public IRelayCommand DeletarCommand { get; }
-    public IRelayCommand VincularCommand { get; }
-
     internal DemandaItem(string chave, TrabalhosViewModel trabalhos)
     {
         Chave = chave;
         _trabalhos = trabalhos;
-        EditarCommand = new RelayCommand(() => _trabalhos.EditarDemanda(this));
-        ArquivarCommand = new RelayCommand(() => _trabalhos.ArquivarDemanda(this));
-        DesarquivarCommand = new RelayCommand(() => _trabalhos.DesarquivarDemanda(this));
-        DeletarCommand = new RelayCommand(() => _trabalhos.DeletarDemanda(this));
-        VincularCommand = new RelayCommand(() => _trabalhos.VincularRepositorio(this));
     }
 
     [ObservableProperty] private string _titulo = "";
@@ -64,4 +53,19 @@ public sealed partial class DemandaItem : ObservableObject
 
     // É o nome que o leitor de tela anuncia para o item da lista.
     public override string ToString() => Titulo;
+
+    [RelayCommand]
+    private void Editar() => _trabalhos.EditarDemanda(this);
+
+    [RelayCommand]
+    private void Arquivar() => _trabalhos.ArquivarDemanda(this);
+
+    [RelayCommand]
+    private void Desarquivar() => _trabalhos.DesarquivarDemanda(this);
+
+    [RelayCommand]
+    private void Deletar() => _trabalhos.DeletarDemanda(this);
+
+    [RelayCommand]
+    private void Vincular() => _trabalhos.VincularRepositorio(this);
 }
