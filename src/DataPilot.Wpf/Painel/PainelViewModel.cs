@@ -14,38 +14,32 @@ namespace DataPilot.Wpf.Painel;
 
 public sealed partial class PainelViewModel : ObservableObject, IDisposable
 {
-    private readonly ArquivoDeDados _dados;
-    private readonly string _pastaStatus;
-    public SessoesViewModel Sessoes { get; }
-    public TrabalhosViewModel Trabalhos { get; }
     public DadosDoPainel Dados { get; }
     public AbasDeTerminal Abas { get; } = new();
+    public SessoesViewModel Sessoes { get; }
+    public TrabalhosViewModel Trabalhos { get; }
+
+    public PainelViewModel(string pasta, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, string raiz)
+    {
+        Dados = new DadosDoPainel(pasta, dispatcher, dados, Abas);
+        Dados.Mudou += (_, _) => Atualizar();
+
+        var acoes = new AcoesDeSessao(Dados, processos, Abas, raiz, dispatcher);
+
+        Sessoes = new SessoesViewModel(Dados, acoes);
+        Trabalhos = new TrabalhosViewModel(Dados, acoes);
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TituloSecao), nameof(IconeSecao), nameof(MostrandoSessoes), nameof(MostrandoTrabalhos), nameof(MostrandoEmBreve))]
     private Secao _secao = Secao.Sessoes;
-
-    public PainelViewModel(string pasta, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, string raiz)
-    {
-        _dados = dados;
-        _pastaStatus = pasta;
-        Dados = new DadosDoPainel(pasta, dispatcher, dados, Abas);
-        Dados.Mudou += (_, _) => Atualizar();
-        var acoes = new AcoesDeSessao(Dados, dados, processos, Abas, raiz, dispatcher);
-        Sessoes = new SessoesViewModel(Dados, acoes);
-        Trabalhos = new TrabalhosViewModel(Dados, dados, acoes);
-    }
-
-    public void Iniciar() => Dados.Iniciar();
-
     public string TituloSecao => Secao switch { Secao.Sessoes => "Sessões", Secao.Trabalhos => "Trabalhos", Secao.Agentes => "Agentes", Secao.Workflows => "Workflows", Secao.Execucoes => "Execuções", _ => "" };
-
     public string IconeSecao => Secao switch { Secao.Sessoes => "\uE8BD", Secao.Trabalhos => "\uE821", Secao.Agentes => "\uE99A", Secao.Workflows => "\uE9D5", Secao.Execucoes => "\uE768", _ => "" };
-
-    // A tela à mostra: sempre uma só.
     public bool MostrandoSessoes => Secao == Secao.Sessoes;
     public bool MostrandoTrabalhos => Secao == Secao.Trabalhos;
     public bool MostrandoEmBreve => Secao is Secao.Agentes or Secao.Workflows or Secao.Execucoes;
+
+    public void Iniciar() => Dados.Iniciar();
 
     [RelayCommand]
     private void MostrarSecao(Secao secao)
@@ -56,9 +50,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void AbrirConfiguracoes() => Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(new ConfiguracoesService(_dados), _pastaStatus, _dados.Caminho, _dados.Carregar())));
-
-    // -------------------- TELA ------------------------------- \\
+    private void AbrirConfiguracoes() => Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(new ConfiguracoesService(Dados.Arquivo), Dados.PastaStatus, Dados.Arquivo.Caminho, Dados.Arquivo.Carregar())));
 
     private void Atualizar()
     {

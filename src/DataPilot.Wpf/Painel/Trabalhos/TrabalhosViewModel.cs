@@ -16,7 +16,6 @@ namespace DataPilot.Wpf.Painel.Trabalhos;
 public sealed partial class TrabalhosViewModel : ObservableObject
 {
     private readonly DadosDoPainel _dados;
-    private readonly ArquivoDeDados _arquivo;
     private readonly ICollectionView _vista;
 
     public ObservableCollection<DemandaItem> Demandas { get; } = [];
@@ -33,18 +32,17 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     [ObservableProperty] private bool _semDemandas;
     [ObservableProperty] private bool _semDemandasNoFiltro;
 
-    internal TrabalhosViewModel(DadosDoPainel dados, ArquivoDeDados arquivo, AcoesDeSessao sessoes)
+    internal TrabalhosViewModel(DadosDoPainel dados, AcoesDeSessao sessoes)
     {
         _dados = dados;
-        _arquivo = arquivo;
         Sessoes = sessoes;
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
     }
 
-    private DemandaService ServicoDeDemanda => new(_arquivo);
+    private DemandaService ServicoDeDemanda => new(_dados.Arquivo);
 
-    private RepositorioService ServicoDeRepositorio => new(_arquivo);
+    private RepositorioService ServicoDeRepositorio => new(_dados.Arquivo);
 
     public bool MostrandoLista => DemandaSelecionada is null;
     public bool MostrandoDetalhe => DemandaSelecionada is not null;
