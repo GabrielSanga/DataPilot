@@ -16,6 +16,10 @@ public sealed class MonitorPasta : IDisposable
     private FileSystemWatcher? _watcher;
     private bool _lendo, _pendente, _descartado;
 
+    public string Pasta => _leitor.Pasta;
+
+    public event Action<RetratoPasta>? RetratoAtualizado;
+
     public MonitorPasta(string pasta, TimeSpan? intervalo = null, bool usarAviso = true, TimeSpan? espera = null)
     {
         _leitor = new LeitorPasta(pasta);
@@ -23,10 +27,6 @@ public sealed class MonitorPasta : IDisposable
         _usarAviso = usarAviso;
         _espera = espera ?? TimeSpan.FromMilliseconds(200);
     }
-
-    public string Pasta => _leitor.Pasta;
-
-    public event Action<RetratoPasta>? RetratoAtualizado;
 
     public void Iniciar()
     {

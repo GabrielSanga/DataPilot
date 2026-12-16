@@ -12,11 +12,24 @@ public sealed partial class ArquivoDeDados
 
     public sealed class Edicao : IDisposable
     {
+        #region "Variáveis"
+
         public const string ExecucaoContainer = "container";
 
         private readonly ArquivoDeDados _arquivo;
         private bool _gravou;
         private bool _encerrada;
+
+        [MemberNotNullWhen(false, nameof(Erro))]
+        public bool Ok => Erro is null;
+
+        public string? Erro { get; }
+
+        public JsonObject Raiz { get; }
+
+        #endregion
+
+        #region "Construtor"
 
         internal Edicao(ArquivoDeDados arquivo)
         {
@@ -36,12 +49,9 @@ public sealed partial class ArquivoDeDados
             }
         }
 
-        [MemberNotNullWhen(false, nameof(Erro))]
-        public bool Ok => Erro is null;
+        #endregion
 
-        public string? Erro { get; }
-
-        public JsonObject Raiz { get; }
+        #region "Métodos (Public)"
 
         public EstadoDados Estado() => Projetar(Raiz);
 
@@ -69,7 +79,9 @@ public sealed partial class ArquivoDeDados
             _arquivo._trava.Exit();
         }
 
-        // ---------- demandas e repositórios ----------
+        #endregion
+
+        #region "Demandas e repositórios"
 
         public JsonObject? Demanda(string id) => Demandas().FirstOrDefault(d => DemandaCarregavel(d) && string.Equals(Texto(d, "id"), id, StringComparison.OrdinalIgnoreCase));
 
@@ -103,7 +115,9 @@ public sealed partial class ArquivoDeDados
             return novo;
         }
 
-        // ---------- sessões e lançamentos ----------
+        #endregion
+
+        #region "Sessões e lançamentos"
 
         public static void AdicionarSessao(JsonObject repo, Agente agente, string sessionId, string? rotulo, DateTimeOffset criadaEm, DateTimeOffset? vinculadaEm)
         {
@@ -130,7 +144,9 @@ public sealed partial class ArquivoDeDados
 
         public bool RetirarLancamento(string id) => Retirar("lancamentos", l => LancamentoIgual(l, id));
 
-        // ---------- campos ----------
+        #endregion
+
+        #region "Campos"
 
         public static string? Texto(JsonObject no, string campo) => no[campo] is JsonValue v && v.TryGetValue<string>(out var t) ? t : null;
 
@@ -170,5 +186,7 @@ public sealed partial class ArquivoDeDados
             }
             return removido;
         }
+
+        #endregion
     }
 }

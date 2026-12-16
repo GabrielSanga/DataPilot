@@ -9,7 +9,6 @@ namespace DataPilot.Wpf.Painel;
 
 public partial class MainWindow : Window
 {
-
     #region "Variáveis"
 
     private PainelViewModel _ViewModel => (PainelViewModel)DataContext;
@@ -19,17 +18,17 @@ public partial class MainWindow : Window
     #region "Construtor"
 
     public MainWindow()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, e) =>
         {
-            InitializeComponent();
-            DataContextChanged += (_, e) =>
-            {
-                if (e.NewValue is PainelViewModel painel) painel.Abas.PropertyChanged += AbasPropertyChanged;
-            };
-        }
+            if (e.NewValue is PainelViewModel painel) painel.Abas.PropertyChanged += AbasPropertyChanged;
+        };
+    }
 
     #endregion
 
-    #region "ToolBar Buttons"
+    #region "Botões da barra de título"
 
     private void Minimizar_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
 
@@ -43,7 +42,7 @@ public partial class MainWindow : Window
 
     #endregion
 
-    #region "Methods"
+    #region "Métodos (Private)"
 
     private void AbasPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -61,7 +60,7 @@ public partial class MainWindow : Window
 
     #endregion
 
-    #region "Events"
+    #region "Eventos"
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
@@ -102,5 +101,4 @@ public partial class MainWindow : Window
     }
 
     #endregion
-
 }

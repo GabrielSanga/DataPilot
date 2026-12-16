@@ -17,9 +17,9 @@ public sealed class LeitorPasta
     private readonly string _pasta;
     private readonly Dictionary<string, (DateTime Modificado, DateTime Criado, long Tamanho, Sessao? Sessao)> _cache = new(StringComparer.OrdinalIgnoreCase);
 
-    public LeitorPasta(string pasta) => _pasta = pasta;
-
     public string Pasta => _pasta;
+
+    public LeitorPasta(string pasta) => _pasta = pasta;
 
     public RetratoPasta Ler()
     {

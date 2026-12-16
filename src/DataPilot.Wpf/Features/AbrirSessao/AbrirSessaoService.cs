@@ -8,8 +8,14 @@ namespace DataPilot.Wpf.Features.AbrirSessao;
 
 public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos processos, ITerminais terminais, TimeProvider relogio, Func<Guid>? gerarGuid = null)
 {
+    #region "Variáveis"
+
     private readonly Terminal _terminal = new(processos, terminais);
     private readonly Func<Guid> _gerarGuid = gerarGuid ?? Guid.NewGuid;
+
+    #endregion
+
+    #region "Métodos (Public)"
 
     public Resultado Nova(string demandaId, string pasta, Agente agente, string? rotulo) => RegistrarEAbrir(demandaId, pasta, agente, rotulo, emSessoes: false);
 
@@ -44,13 +50,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if (!gravou.Ok) return gravou;
         }
 
-        var abriu = _terminal.Abrir(comando);
-        if (!abriu.Ok)
-        {
-            using var edicao = arquivo.Editar();
-            if (edicao.Ok && edicao.RetirarSessoes(pedido.SessionId)) edicao.Gravar();
-        }
-        return abriu;
+        return AbrirOuDesfazer(comando, e => e.RetirarSessoes(pedido.SessionId));
     }
 
     public Resultado ReabrirLancamento(string lancamentoId)
@@ -83,14 +83,12 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if (!gravou.Ok) return gravou;
         }
 
-        var abriu = _terminal.Abrir(comando);
-        if (!abriu.Ok)
-        {
-            using var edicao = arquivo.Editar();
-            if (edicao.Ok && Datar(edicao, anterior.Id, anterior.CriadoEm)) edicao.Gravar();
-        }
-        return abriu;
+        return AbrirOuDesfazer(comando, e => Datar(e, anterior.Id, anterior.CriadoEm));
     }
+
+    #endregion
+
+    #region "Métodos (Private)"
 
     private Resultado RegistrarEAbrir(string demandaId, string pasta, Agente agente, string? rotulo, bool emSessoes)
     {
@@ -122,11 +120,16 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if (!gravou.Ok) return gravou;
         }
 
+        return AbrirOuDesfazer(comando, e => claude ? e.RetirarSessoes(id) : e.RetirarLancamento(id));
+    }
+
+    private Resultado AbrirOuDesfazer(ComandoTerminal comando, Func<ArquivoDeDados.Edicao, bool> desfazer)
+    {
         var abriu = _terminal.Abrir(comando);
         if (!abriu.Ok)
         {
             using var edicao = arquivo.Editar();
-            if (edicao.Ok && (claude ? edicao.RetirarSessoes(id) : edicao.RetirarLancamento(id))) edicao.Gravar();
+            if (edicao.Ok && desfazer(edicao)) edicao.Gravar();
         }
         return abriu;
     }
@@ -170,4 +173,6 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         lancamento["criadoEm"] = criadoEm.ToString("o", CultureInfo.InvariantCulture);
         return true;
     }
+
+    #endregion
 }

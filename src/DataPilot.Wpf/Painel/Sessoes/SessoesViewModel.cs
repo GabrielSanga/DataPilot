@@ -10,8 +10,18 @@ namespace DataPilot.Wpf.Painel.Sessoes;
 
 public sealed partial class SessoesViewModel : ObservableObject
 {
+    private readonly DadosDoPainel _dados;
+    private readonly AcoesDeSessao _acoes;
+    private EntradaSessoes _todas = EntradaSessoes.Vazia;
+
     public ObservableCollection<SessaoItem> Itens { get; } = [];
     public ObservableCollection<LancamentoItem> Lancamentos { get; } = [];
+
+    internal SessoesViewModel(DadosDoPainel dados, AcoesDeSessao acoes)
+    {
+        _dados = dados;
+        _acoes = acoes;
+    }
 
     [ObservableProperty] private string _resumo = "";
     [ObservableProperty] private int _quantidade;
@@ -20,23 +30,6 @@ public sealed partial class SessoesViewModel : ObservableObject
     [ObservableProperty] private bool _semSessoesNoFiltro;
     [ObservableProperty] private string _filtroRotulo = "";
     [ObservableProperty] private bool _mostrarAntigas;
-
-    public IRelayCommand NovaSessaoCommand { get; }
-
-    private readonly DadosDoPainel _dados;
-    private readonly AcoesDeSessao _acoes;
-    private EntradaSessoes _todas = EntradaSessoes.Vazia;
-
-    internal SessoesViewModel(DadosDoPainel dados, AcoesDeSessao acoes)
-    {
-        _dados = dados;
-        _acoes = acoes;
-        NovaSessaoCommand = new AsyncRelayCommand(_acoes.NovaEmSessoes);
-    }
-
-    partial void OnFiltroRotuloChanged(string value) => Filtrar();
-
-    partial void OnMostrarAntigasChanged(bool value) => _dados.Avisar();
 
     public void Atualizar(EntradaSessoes todas)
     {
@@ -47,6 +40,13 @@ public sealed partial class SessoesViewModel : ObservableObject
         SemSessoes = todas.Quantidade == 0 && todas.Lancamentos.Count == 0;
         Filtrar();
     }
+
+    [RelayCommand]
+    private Task NovaSessao() => _acoes.NovaEmSessoes();
+
+    partial void OnFiltroRotuloChanged(string value) => Filtrar();
+
+    partial void OnMostrarAntigasChanged(bool value) => _dados.Avisar();
 
     private void Filtrar()
     {

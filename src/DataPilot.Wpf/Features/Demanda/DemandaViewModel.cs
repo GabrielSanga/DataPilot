@@ -14,9 +14,9 @@ public sealed partial class DemandaViewModel : DialogoViewModel
     private readonly TimeProvider _relogio;
     private readonly Demanda? _atual;
 
-    [ObservableProperty]
-    [CustomValidation(typeof(DemandaViewModel), nameof(ValidarTitulo))]
-    private string _titulo;
+    public string TituloJanela => _atual is null ? "Novo trabalho" : "Editar trabalho";
+    public string Acao => _atual is null ? "Criar trabalho" : "Salvar trabalho";
+    public string? IdCriado { get; private set; }
 
     public DemandaViewModel(DemandaService service, TimeProvider relogio, Demanda? atual = null)
     {
@@ -26,11 +26,9 @@ public sealed partial class DemandaViewModel : DialogoViewModel
         _titulo = atual?.Titulo ?? "";
     }
 
-    public string TituloJanela => _atual is null ? "Novo trabalho" : "Editar trabalho";
-
-    public string Acao => _atual is null ? "Criar trabalho" : "Salvar trabalho";
-
-    public string? IdCriado { get; private set; }
+    [ObservableProperty]
+    [CustomValidation(typeof(DemandaViewModel), nameof(ValidarTitulo))]
+    private string _titulo;
 
     public static ValidationResult? ValidarTitulo(string titulo) => ValidadorEntrada.TituloValido(titulo.Trim()) ? ValidationResult.Success : new ValidationResult(ValidadorEntrada.MensagemTitulo);
 

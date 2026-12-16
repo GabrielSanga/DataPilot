@@ -7,41 +7,35 @@ namespace DataPilot.Wpf.Painel.LinhaDeSessao;
 
 public sealed partial class SessaoItem : ObservableObject
 {
-    public string SessionId { get; }
-
-    [ObservableProperty] private string _agente = "";
-    [ObservableProperty] private string _rotulo = "";
-    [ObservableProperty] private string _dica = "";
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TextoAcao), nameof(IconeAcao))]
-    private bool _terminalAberto;
-
-    public string TextoAcao => TerminalAberto ? "Fechar" : "Retomar";
-
-    public string IconeAcao => TerminalAberto ? "\uE711" : "\uE768";
-
-    [ObservableProperty] private bool _podeRetomar;
-    [ObservableProperty] private string _motivo = "";
-    [ObservableProperty] private bool _mostrarMotivo;
-
-    public SessaoRegistrada? Registrada { get; private set; }
-
-    public Sessao? Lida { get; private set; }
-
-    public Agente AgenteDaSessao { get; private set; }
-
-    public IRelayCommand RetomarCommand { get; }
-    public IRelayCommand ExcluirCommand { get; }
-
     private readonly AcoesDeSessao _acoes;
+
+    public string SessionId { get; }
+    public SessaoRegistrada? Registrada { get; private set; }
+    public Sessao? Lida { get; private set; }
+    public Agente AgenteDaSessao { get; private set; }
 
     internal SessaoItem(string sessionId, AcoesDeSessao acoes)
     {
         SessionId = sessionId;
         _acoes = acoes;
-        RetomarCommand = new AsyncRelayCommand(() => _acoes.Retomar(this));
-        ExcluirCommand = new RelayCommand(() => _acoes.Excluir(this));
     }
+
+    [ObservableProperty] private string _agente = "";
+    [ObservableProperty] private string _rotulo = "";
+    [ObservableProperty] private string _dica = "";
+
+    [ObservableProperty] private bool _podeRetomar;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MostrarMotivo))]
+    private string _motivo = "";
+    public bool MostrarMotivo => Motivo != "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TextoAcao), nameof(IconeAcao))]
+    private bool _terminalAberto;
+    public string TextoAcao => TerminalAberto ? "Fechar" : "Retomar";
+    public string IconeAcao => TerminalAberto ? "\uE711" : "\uE768";
 
     public void Atualizar(SessaoNaVisao v)
     {
@@ -51,7 +45,6 @@ public sealed partial class SessaoItem : ObservableObject
         AgenteDaSessao = r.Agente;
         PodeRetomar = true;
         Motivo = "";
-        MostrarMotivo = false;
         Aplicar(v.TerminalAberto, r.Agente);
         Rotulo = r.Rotulo is null ? "" : TextoExibicao.Limpar(r.Rotulo);
         Dica = PrefixoDica() + (v.Lida is null ? "" : $"{TextoExibicao.Limpar(v.Lida.Cwd)}\n") + $"Sessão: {TextoExibicao.Limpar(r.SessionId)}\nRetomar abre em: {r.Pasta}";
@@ -66,17 +59,22 @@ public sealed partial class SessaoItem : ObservableObject
         var pode = PedidoVinculo.Criar(s).Ok;
         PodeRetomar = pode;
         Motivo = pode ? "" : RegrasVinculo.MotivoIdentificadorInvalido;
-        MostrarMotivo = !pode;
         Aplicar(e.TerminalAberto, s.Agente);
         Rotulo = "";
         Dica = PrefixoDica() + $"{TextoExibicao.Limpar(s.Cwd)}\nSessão: {TextoExibicao.Limpar(s.SessionId)}" + (pode ? "" : $"\n{Motivo}");
     }
 
-    private string PrefixoDica() => TerminalAberto ? "Terminal aberto\n" : "";
+    [RelayCommand]
+    private Task Retomar() => _acoes.Retomar(this);
+
+    [RelayCommand]
+    private void Excluir() => _acoes.Excluir(this);
 
     private void Aplicar(bool terminalAberto, Agente agente)
     {
         TerminalAberto = terminalAberto;
         Agente = Agentes.Nome(agente);
     }
+
+    private string PrefixoDica() => TerminalAberto ? "Terminal aberto\n" : "";
 }

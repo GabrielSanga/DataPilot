@@ -15,16 +15,39 @@ namespace DataPilot.Wpf.Painel.Trabalhos;
 /// <summary>A seção Trabalhos: a lista, o trabalho aberto e as ações sobre eles.</summary>
 public sealed partial class TrabalhosViewModel : ObservableObject
 {
+    #region "Variáveis"
+
     private readonly DadosDoPainel _dados;
     private readonly ICollectionView _vista;
+    private DemandaService ServicoDeDemanda => new(_dados.Arquivo);
+    private RepositorioService ServicoDeRepositorio => new(_dados.Arquivo);
 
     public ObservableCollection<DemandaItem> Demandas { get; } = [];
     public ICollectionView DemandasFiltradas => _vista;
-    internal AcoesDeSessao Sessoes { get; }
+    internal AcoesDeSessao Acoes { get; }
+
+    #endregion
+
+    #region "Construtor"
+
+    internal TrabalhosViewModel(DadosDoPainel dados, AcoesDeSessao acoes)
+    {
+        _dados = dados;
+        Acoes = acoes;
+        _vista = CollectionViewSource.GetDefaultView(Demandas);
+        _vista.Filter = CasaComFiltro;
+    }
+
+    #endregion
+
+    #region "Estado da tela"
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MostrandoLista), nameof(MostrandoDetalhe))]
     private DemandaItem? _demandaSelecionada;
+    public bool MostrandoLista => DemandaSelecionada is null;
+    public bool MostrandoDetalhe => DemandaSelecionada is not null;
+
     [ObservableProperty] private bool _terminalAberto;
     [ObservableProperty] private int _quantidade;
     [ObservableProperty] private string _filtroTexto = "";
@@ -32,20 +55,9 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     [ObservableProperty] private bool _semDemandas;
     [ObservableProperty] private bool _semDemandasNoFiltro;
 
-    internal TrabalhosViewModel(DadosDoPainel dados, AcoesDeSessao sessoes)
-    {
-        _dados = dados;
-        Sessoes = sessoes;
-        _vista = CollectionViewSource.GetDefaultView(Demandas);
-        _vista.Filter = CasaComFiltro;
-    }
+    #endregion
 
-    private DemandaService ServicoDeDemanda => new(_dados.Arquivo);
-
-    private RepositorioService ServicoDeRepositorio => new(_dados.Arquivo);
-
-    public bool MostrandoLista => DemandaSelecionada is null;
-    public bool MostrandoDetalhe => DemandaSelecionada is not null;
+    #region "Métodos (Public)"
 
     public void Atualizar(IReadOnlyList<DemandaNaVisao> demandas)
     {
@@ -59,41 +71,6 @@ public sealed partial class TrabalhosViewModel : ObservableObject
         // Deletado, ou arquivado com os arquivados ocultos: a tela volta para a lista.
         if (DemandaSelecionada is { } aberto && !Demandas.Contains(aberto)) DemandaSelecionada = null;
         AtualizarFiltro();
-    }
-
-    // ---------------- FILTRO E SELEÇÃO ---------------------- \\
-
-    private bool CasaComFiltro(object o) => o is DemandaItem { Demanda: { } demanda } && FiltroDemandas.Casa(demanda, FiltroTexto);
-
-    [RelayCommand]
-    private void EntrarNoTrabalho(DemandaItem trabalho) => DemandaSelecionada = trabalho;
-
-    [RelayCommand]
-    public void VoltarParaLista() => DemandaSelecionada = null;
-
-    partial void OnFiltroTextoChanged(string value) => AtualizarFiltro();
-
-    private void AtualizarFiltro()
-    {
-        // O Refresh recria as linhas e tira o foco do teclado: só quando o resultado do filtro muda.
-        if (Demandas.Any(d => CasaComFiltro(d) != _vista.Contains(d))) _vista.Refresh();
-        SemDemandasNoFiltro = !SemDemandas && _vista.IsEmpty;
-    }
-
-    partial void OnMostrarArquivadasChanged(bool value) => _dados.Avisar();
-
-    private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
-
-    // -------------------- AÇÕES ------------------------------ \\
-
-    [RelayCommand]
-    private void NovaDemanda()
-    {
-        if (!_dados.Disponivel) return;
-        var viewModel = new DemandaViewModel(ServicoDeDemanda, TimeProvider.System);
-        if (!Dialogos.Mostrar(new DemandaWindow(viewModel))) return;
-        _dados.Recarregar();
-        DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == Chave(viewModel.IdCriado!));
     }
 
     public void EditarDemanda(DemandaItem item)
@@ -129,7 +106,7 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     public void VincularRepositorio(DemandaItem item)
     {
         if (!_dados.Disponivel || item.Demanda is not { } demanda || !RegrasDemanda.PodeVincularRepositorio(demanda)) return;
-        if (Sessoes.EscolherPasta() is { } pasta) _dados.Concluir(ServicoDeRepositorio.Vincular(demanda.Id, pasta));
+        if (Acoes.EscolherPasta() is { } pasta) _dados.Concluir(ServicoDeRepositorio.Vincular(demanda.Id, pasta));
     }
 
     public void RemoverRepositorio(CardItem card)
@@ -143,4 +120,45 @@ public sealed partial class TrabalhosViewModel : ObservableObject
         }
         _dados.Concluir(ServicoDeRepositorio.Remover(card.DemandaId, card.Pasta));
     }
+
+    #endregion
+
+    #region "Comandos"
+
+    [RelayCommand]
+    private void NovaDemanda()
+    {
+        if (!_dados.Disponivel) return;
+        var viewModel = new DemandaViewModel(ServicoDeDemanda, TimeProvider.System);
+        if (!Dialogos.Mostrar(new DemandaWindow(viewModel))) return;
+        _dados.Recarregar();
+        DemandaSelecionada = Demandas.FirstOrDefault(d => d.Chave == Chave(viewModel.IdCriado!));
+    }
+
+    [RelayCommand]
+    private void EntrarNoTrabalho(DemandaItem trabalho) => DemandaSelecionada = trabalho;
+
+    [RelayCommand]
+    public void VoltarParaLista() => DemandaSelecionada = null;
+
+    #endregion
+
+    #region "Métodos (Private)"
+
+    partial void OnFiltroTextoChanged(string value) => AtualizarFiltro();
+
+    partial void OnMostrarArquivadasChanged(bool value) => _dados.Avisar();
+
+    private void AtualizarFiltro()
+    {
+        // O Refresh recria as linhas e tira o foco do teclado: só quando o resultado do filtro muda.
+        if (Demandas.Any(d => CasaComFiltro(d) != _vista.Contains(d))) _vista.Refresh();
+        SemDemandasNoFiltro = !SemDemandas && _vista.IsEmpty;
+    }
+
+    private bool CasaComFiltro(object o) => o is DemandaItem { Demanda: { } demanda } && FiltroDemandas.Casa(demanda, FiltroTexto);
+
+    private static string Chave(string demandaId) => demandaId.ToLowerInvariant();
+
+    #endregion
 }

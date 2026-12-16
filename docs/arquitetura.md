@@ -30,6 +30,20 @@ Regra de formato do arquivo ou de segurança fica num lugar só, mesmo com dois 
 - O que duas seções usam fica numa pasta própria do painel (`LinhaDeSessao`), para uma seção não depender de outra.
 - Parte de tela só vira `UserControl` quando é usada em dois lugares ou tem ViewModel próprio. O resto da janela fica na `MainWindow.xaml`, marcado por comentários.
 
+### A ordem dos membros
+
+Toda classe segue a mesma ordem, para a leitura começar sempre pelo mesmo lugar:
+
+1. Campos privados e os serviços que saem deles.
+2. Partes e coleções recebidas ou criadas na construção, e eventos.
+3. Construtor.
+4. Estado da tela (`[ObservableProperty]`), com as propriedades calculadas ao lado do campo de que dependem.
+5. Métodos públicos.
+6. Commands.
+7. Métodos privados e, por último, o `Dispose`.
+
+Os arquivos grandes (a partir de umas 130 linhas), a `MainWindow` e o `App` marcam esses blocos com `#region "Nome"`, em português. Nos outros a ordem basta.
+
 ### O molde: Configurações
 
 Uma funcionalidade com diálogo que grava tem quatro peças, três delas em `src/DataPilot.Wpf/Features/Configuracoes`:
