@@ -93,7 +93,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Fill" Value="{DynamicResource SinalNeutro}"/>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding TerminalAberto}" Value="True">
+            <DataTrigger Binding="{Binding TerminalAberto, FallbackValue=False}" Value="True">
                 <Setter Property="Fill" Value="{DynamicResource SinalTerminalAberto}"/>
                 <Setter Property="AutomationProperties.Name" Value="terminal aberto"/>
             </DataTrigger>

@@ -42,7 +42,7 @@ Regras de todo grupo:
 
 - [ ] 6.1 Percorrer com os dados de exemplo o "Roteiro do design e da usabilidade" inteiro, no tema escuro e no alto contraste, e comparar com a versão anterior à change
 - [ ] 6.2 **[manual]** Com o container e dois terminais de verdade: abrir sessão nova em Sessões e num trabalho, retomar, retomar uma sessão não registrada, abrir um lançamento do Codex e ver a aba virar a da sessão depois da primeira mensagem, trocar de seção com terminais à mostra e fechar o painel. Nenhum processo `OpenConsole.exe` sobra
-- [ ] 6.3 Rodar `dotnet test DataPilot.slnx` e `openspec validate dividir-painel-por-secao --strict`
+- [x] 6.3 Rodar `dotnet test DataPilot.slnx` e `openspec validate dividir-painel-por-secao --strict`
 
 ## Workflow follow-up
 
