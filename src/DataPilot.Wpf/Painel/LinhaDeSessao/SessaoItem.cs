@@ -25,8 +25,11 @@ public sealed partial class SessaoItem : ObservableObject
     [ObservableProperty] private string _dica = "";
 
     [ObservableProperty] private bool _podeRetomar;
-    [ObservableProperty] private string _motivo = "";
-    [ObservableProperty] private bool _mostrarMotivo;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MostrarMotivo))]
+    private string _motivo = "";
+    public bool MostrarMotivo => Motivo != "";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TextoAcao), nameof(IconeAcao))]
@@ -42,7 +45,6 @@ public sealed partial class SessaoItem : ObservableObject
         AgenteDaSessao = r.Agente;
         PodeRetomar = true;
         Motivo = "";
-        MostrarMotivo = false;
         Aplicar(v.TerminalAberto, r.Agente);
         Rotulo = r.Rotulo is null ? "" : TextoExibicao.Limpar(r.Rotulo);
         Dica = PrefixoDica() + (v.Lida is null ? "" : $"{TextoExibicao.Limpar(v.Lida.Cwd)}\n") + $"Sessão: {TextoExibicao.Limpar(r.SessionId)}\nRetomar abre em: {r.Pasta}";
@@ -57,7 +59,6 @@ public sealed partial class SessaoItem : ObservableObject
         var pode = PedidoVinculo.Criar(s).Ok;
         PodeRetomar = pode;
         Motivo = pode ? "" : RegrasVinculo.MotivoIdentificadorInvalido;
-        MostrarMotivo = !pode;
         Aplicar(e.TerminalAberto, s.Agente);
         Rotulo = "";
         Dica = PrefixoDica() + $"{TextoExibicao.Limpar(s.Cwd)}\nSessão: {TextoExibicao.Limpar(s.SessionId)}" + (pode ? "" : $"\n{Motivo}");

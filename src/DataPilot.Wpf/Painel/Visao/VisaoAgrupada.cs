@@ -59,29 +59,26 @@ public static class VisaoAgrupada
         var sessoes = EntradaSessoes.Vazia with { NaoRegistradas = naoRegistradas };
         foreach (var d in demandas)
         {
-            if (RegrasDemanda.EhImplicita(d.Id))
-            {
-                sessoes = MontarSessoes(d, lidas, excluidasSet, naoRegistradas, relogio, abertas);
-                continue;
-            }
-            if (d.Arquivada && !mostrarArquivadas) continue;
-            itens.Add(MontarDemanda(d, lidas, excluidasSet, relogio, abertas));
+            var implicita = RegrasDemanda.EhImplicita(d.Id);
+            if (d.Arquivada && !mostrarArquivadas && !implicita) continue;
+
+            var cards = MontarCards(d, lidas, excluidasSet, relogio, abertas);
+            if (implicita) sessoes = MontarSessoes(cards, naoRegistradas);
+            else itens.Add(MontarDemanda(d, cards));
         }
         return new Visao(Ordenar(itens), sessoes);
     }
 
-    private static EntradaSessoes MontarSessoes(Demanda d, Dictionary<(Agente, string), Sessao> lidas, HashSet<(Agente, string)> excluidas, IReadOnlyList<SessaoExibida> naoRegistradas, TimeProvider relogio, IReadOnlySet<string> abertas)
+    private static EntradaSessoes MontarSessoes(List<CardNaVisao> cards, IReadOnlyList<SessaoExibida> naoRegistradas)
     {
-        var cards = MontarCards(d, lidas, excluidas, relogio, abertas);
         var registradas = cards.SelectMany(c => c.Sessoes).ToList();
         registradas.Sort((a, b) => RegrasExibicao.ComparaSessoes(Chave(a), Chave(b)));
         var lancamentos = cards.SelectMany(c => c.Lancamentos.Select(l => new LancamentoEmSessoes(c.Pasta, l))).OrderByDescending(x => x.Lancamento.Lancamento.CriadoEm).ThenBy(x => x.Lancamento.Lancamento.Id, StringComparer.Ordinal).ToList();
         return new EntradaSessoes(registradas, lancamentos, naoRegistradas);
     }
 
-    private static DemandaNaVisao MontarDemanda(Demanda d, Dictionary<(Agente, string), Sessao> lidas, HashSet<(Agente, string)> excluidas, TimeProvider relogio, IReadOnlySet<string> abertas)
+    private static DemandaNaVisao MontarDemanda(Demanda d, List<CardNaVisao> cards)
     {
-        var cards = MontarCards(d, lidas, excluidas, relogio, abertas);
         var sessoes = cards.Sum(c => c.Sessoes.Count);
         return new DemandaNaVisao(d, cards, cards.Count, sessoes, TextoResumo(cards.Count, sessoes));
     }

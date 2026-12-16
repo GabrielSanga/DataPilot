@@ -34,8 +34,11 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
     [ObservableProperty] private bool _disponivel = true;
     [ObservableProperty] private string _avisoDados = "";
     [ObservableProperty] private bool _pastaIndisponivel;
-    [ObservableProperty] private string _mensagem = "";
-    [ObservableProperty] private bool _temMensagem;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TemMensagem))]
+    private string _mensagem = "";
+    public bool TemMensagem => Mensagem != "";
 
     public EstadoDados Estado { get; private set; } = EstadoDados.Vazio;
 
@@ -59,11 +62,7 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
 
     public void Avisar() => Mudou?.Invoke(this, EventArgs.Empty);
 
-    public void MostrarErro(string mensagem)
-    {
-        Mensagem = mensagem;
-        TemMensagem = true;
-    }
+    public void MostrarErro(string mensagem) => Mensagem = mensagem;
 
     internal void Receber(RetratoPasta retrato)
     {
@@ -81,11 +80,7 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void FecharMensagem()
-    {
-        TemMensagem = false;
-        Mensagem = "";
-    }
+    private void FecharMensagem() => Mensagem = "";
 
     private void Ler()
     {

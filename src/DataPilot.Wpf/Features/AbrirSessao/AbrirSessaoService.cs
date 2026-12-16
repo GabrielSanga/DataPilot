@@ -50,13 +50,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if (!gravou.Ok) return gravou;
         }
 
-        var abriu = _terminal.Abrir(comando);
-        if (!abriu.Ok)
-        {
-            using var edicao = arquivo.Editar();
-            if (edicao.Ok && edicao.RetirarSessoes(pedido.SessionId)) edicao.Gravar();
-        }
-        return abriu;
+        return AbrirOuDesfazer(comando, e => e.RetirarSessoes(pedido.SessionId));
     }
 
     public Resultado ReabrirLancamento(string lancamentoId)
@@ -89,13 +83,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if (!gravou.Ok) return gravou;
         }
 
-        var abriu = _terminal.Abrir(comando);
-        if (!abriu.Ok)
-        {
-            using var edicao = arquivo.Editar();
-            if (edicao.Ok && Datar(edicao, anterior.Id, anterior.CriadoEm)) edicao.Gravar();
-        }
-        return abriu;
+        return AbrirOuDesfazer(comando, e => Datar(e, anterior.Id, anterior.CriadoEm));
     }
 
     #endregion
@@ -132,11 +120,16 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if (!gravou.Ok) return gravou;
         }
 
+        return AbrirOuDesfazer(comando, e => claude ? e.RetirarSessoes(id) : e.RetirarLancamento(id));
+    }
+
+    private Resultado AbrirOuDesfazer(ComandoTerminal comando, Func<ArquivoDeDados.Edicao, bool> desfazer)
+    {
         var abriu = _terminal.Abrir(comando);
         if (!abriu.Ok)
         {
             using var edicao = arquivo.Editar();
-            if (edicao.Ok && (claude ? edicao.RetirarSessoes(id) : edicao.RetirarLancamento(id))) edicao.Gravar();
+            if (edicao.Ok && desfazer(edicao)) edicao.Gravar();
         }
         return abriu;
     }
