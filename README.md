@@ -47,7 +47,7 @@ Criar um trabalho pede só um título. Para vincular um repositório, basta esco
 Nem toda conversa nasce dentro de um trabalho. A área **Sessões** reúne as sessões avulsas, inclusive as abertas fora do painel, com o repositório de cada uma. Dela você retoma uma conversa, abre uma sessão nova em qualquer repositório ou vincula a sessão a um trabalho quando ela ganhar contexto.
 
 <p align="center">
-  <img src="docs/imagens/sessoes.png" width="880" alt="Área Sessões com quatro sessões avulsas, cada uma com o repositório, o tempo desde o início e o botão Retomar.">
+  <img src="docs/imagens/sessoes.png" width="880" alt="Área Sessões com duas sessões avulsas, cada uma com o agente, o rótulo e o botão Retomar.">
 </p>
 
 ## Abrir, retomar e organizar

@@ -160,7 +160,7 @@ A linha de um trabalho na lista, e as entradas "Sessões" e "Trabalhos" da later
 - **THEN** a entrada "Sessões" da lateral mostra o indicador verde, e "Trabalhos" não
 
 ### Requirement: Ordem e resumo das demandas pela sessão mais recente
-Cada demanda da lista SHALL mostrar a quantidade de repositórios, a quantidade de sessões e o tempo decorrido desde o início da sessão mais recente, sem tempo quando não houver sessões. A lista SHALL ser ordenada pela data de início da sessão mais recente de cada demanda; demandas sem sessões SHALL vir depois, e as arquivadas por último.
+Cada demanda da lista SHALL mostrar a quantidade de repositórios e a quantidade de sessões. A lista SHALL ser ordenada pela data de início da sessão mais recente de cada demanda; demandas sem sessões SHALL vir depois, e as arquivadas por último.
 
 #### Scenario: Demanda com sessão recente
 - **WHEN** uma demanda tem uma sessão iniciada hoje e outra demanda tem a sessão mais recente iniciada ontem
@@ -168,11 +168,7 @@ Cada demanda da lista SHALL mostrar a quantidade de repositórios, a quantidade 
 
 #### Scenario: Demanda sem sessões
 - **WHEN** uma demanda tem um repositório e nenhuma sessão
-- **THEN** o resumo indica 1 repositório e 0 sessões, e a linha não mostra tempo
-
-#### Scenario: Tempo da sessão mais recente
-- **WHEN** a sessão mais recente de um trabalho começou há dois dias
-- **THEN** a linha do trabalho mostra "2 d"
+- **THEN** o resumo indica 1 repositório e 0 sessões
 
 ## REMOVED Requirements
 

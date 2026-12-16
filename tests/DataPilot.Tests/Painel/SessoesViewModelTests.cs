@@ -29,7 +29,7 @@ public sealed class SessoesViewModelTests : IDisposable
         _pasta.Dispose();
     }
 
-    private static SessaoNaVisao Registrada(string id, string rotulo) => new(new SessaoRegistrada(Agente.Claude, id, "Faturamento", rotulo, Fabrica.Agora, "sem-demanda"), null, false, "agora");
+    private static SessaoNaVisao Registrada(string id, string rotulo) => new(new SessaoRegistrada(Agente.Claude, id, "Faturamento", rotulo, Fabrica.Agora, "sem-demanda"), null, false);
 
     private string[] NaLista() => [.. _sessoes.Itens.Select(i => i.SessionId)];
 

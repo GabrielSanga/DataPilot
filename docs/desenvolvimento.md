@@ -36,7 +36,7 @@ dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exempl
 
 Logo após gerar, a janela deve mostrar:
 
-- Em **Sessões**: da sessão iniciada mais recentemente para a mais antiga (`ex-agora` no topo, `ex-1-d` no fim), todas com o indicador cinza, porque nenhuma tem terminal aberto. `ex-formato-antigo`, gravado pelo hook antigo com `status` e `atualizado`, aparece normalmente (`20 min`).
+- Em **Sessões**: da sessão iniciada mais recentemente para a mais antiga (`ex-agora` no topo, `ex-1-d` no fim), todas com o indicador cinza, porque nenhuma tem terminal aberto. `ex-formato-antigo`, gravado pelo hook antigo com `status` e `atualizado`, aparece normalmente.
 - `ex-cwd-longo` com a pasta cortada em 260 caracteres (indicação `…`) e `ex-cwd-controle` sem quebras de linha.
 - Não aparecem: os arquivos inválidos (`ex-json-ruim`, `ex-sem-cwd`, `ex-id-diferente`, `ex-grande`, `.tmp`).
 - Ocultas até marcar **Mostrar antigas** (dentro de **Sessões**): `ex-antiga-7-d` e `ex-antiga-4-d`, iniciadas há mais de 3 dias.
@@ -107,10 +107,10 @@ O SDK do MCP está na versão 2.x, em que o antigo `FastMCP` se chama `MCPServer
 A janela usa o tema escuro Graphite, com azul de destaque, qualquer que seja o modo claro ou escuro do Windows, inclusive na barra de título, que é do próprio painel: a marca **DataPilot** (leva a **Sessões**) e os botões de minimizar, maximizar e fechar, com o arrastar, o duplo clique, o menu do sistema e o encaixe do Windows. Os diálogos mantêm a barra do Windows. Fica calma por padrão: o verde é só do indicador das sessões com terminal aberto. Abaixo da barra há a lateral, a área da seção e um rodapé com a quantidade de terminais em execução.
 
 - **Lateral (à esquerda):** **Nova sessão**, o grupo **IA interativa** (**Sessões** e **Trabalhos**, cada um com a quantidade), o grupo **IA agêntica** (**Agentes**, **Workflows** e **Execuções**, ainda só com "Em breve") e, no pé, **Configurações**. A seção à mostra ganha uma barra azul à esquerda; **Sessões** e **Trabalhos** mostram o indicador verde quando têm terminal aberto. O painel abre em **Sessões**.
-- **Trabalhos:** o título, **Novo trabalho**, o filtro, **Mostrar arquivados** e uma linha por trabalho, com o título, as contagens em frase (`2 repositórios, 3 sessões`), o tempo da sessão mais recente, o indicador verde, "Mais ações" e a seta; o identificador do trabalho nunca aparece. A lista é ordenada pela sessão iniciada mais recentemente (a `criadaEm` do registro); trabalhos sem sessões vêm depois, na ordem do arquivo, e os arquivados por último.
+- **Trabalhos:** o título, **Novo trabalho**, o filtro, **Mostrar arquivados** e uma linha por trabalho, com o título, as contagens em frase (`2 repositórios, 3 sessões`), o indicador verde, "Mais ações" e a seta; o identificador do trabalho nunca aparece. A lista é ordenada pela sessão iniciada mais recentemente (a `criadaEm` do registro); trabalhos sem sessões vêm depois, na ordem do arquivo, e os arquivados por último.
 - **Detalhe de um trabalho:** **Todos os trabalhos** (volta para a lista), o título, **Vincular repositório**, "Mais ações" e um card por repositório: ícone, nome e "Mais ações"; as linhas das sessões; e, embaixo, o botão tracejado **Nova sessão**. Com 1080 de largura ou mais na área (janela por volta de 1400), os cards ficam em duas colunas. **Sessões** tem o mesmo cabeçalho da lista de trabalhos (**Nova sessão**, o filtro e **Mostrar antigas**) e as linhas das sessões, sem card. Erros e mensagens de operação aparecem numa faixa no topo desta área, com um botão para fechá-la.
 
-A **linha da sessão** mostra, nesta ordem, um indicador redondo (verde enquanto o terminal da sessão está em execução numa aba do painel, cinza sem terminal ou com a aba encerrada), o agente (símbolo e nome na cor dele, como no diálogo de nova sessão), o rótulo (em branco quando não há; o que não cabe termina em reticências), o tempo desde o início e as ações. As sessões de um card vêm da iniciada mais recentemente para a mais antiga. "Terminal aberto" fica na dica (ao passar o mouse) e no nome acessível do indicador; com o **alto contraste** do Windows ligado, aparece em texto na linha. A linha do lançamento pendente do Codex segue a mesma regra.
+A **linha da sessão** mostra, nesta ordem, um indicador redondo (verde enquanto o terminal da sessão está em execução numa aba do painel, cinza sem terminal ou com a aba encerrada), o agente (símbolo e nome na cor dele, como no diálogo de nova sessão), o rótulo (em branco quando não há; o que não cabe termina em reticências) e as ações. As sessões de um card vêm da iniciada mais recentemente para a mais antiga. "Terminal aberto" fica na dica (ao passar o mouse) e no nome acessível do indicador; com o **alto contraste** do Windows ligado, aparece em texto na linha. A linha do lançamento pendente do Codex segue a mesma regra.
 
 O trabalho aberto e a rolagem não mudam sozinhos quando um terminal abre ou fecha ou a ordem dos trabalhos muda, nem quando você filtra. Se o trabalho aberto sair da lista (arquivado com os arquivados ocultos, ou deletado), a tela volta para a lista.
 
@@ -144,7 +144,7 @@ Com o **alto contraste** do Windows ligado, a janela e os diálogos passam a usa
 - **Abas de terminal** (à direita da lateral): a aba fixa mostra a seção, com o nome e o ícone dela, e cada terminal ganha uma aba, com o indicador à esquerda e o título no centro. Acionar uma seção na lateral volta para a aba fixa. Os terminais ocultos continuam rodando. Quando o processo termina, a aba fica marcada como **encerrada**, com a última saída visível, até ser fechada. Fechar a aba de um terminal em execução, ou o painel com terminais em execução, pede confirmação e encerra o processo. Sem o processo pronto em 15 segundos, a aba diz que o terminal não iniciou. No terminal, **Tab** e **Shift+Tab** vão para o agente e o foco não sai dele; **Ctrl+C** copia o texto selecionado (sem seleção, vai para o agente), **Ctrl+V** cola e o botão direito copia a seleção ou cola.
 - **Excluir** (lixeira na linha de toda sessão): depois de confirmar, tira a sessão do painel de vez. O registro sai de `demandas.json` e o identificador entra na lista `excluidas`; ela não aparece mais em lugar nenhum nem é vinculada sozinha. A conversa e a pasta de status não são tocadas. Não há "desfazer" na tela: para trazer a sessão de volta, apague o item de `excluidas` no arquivo.
 
-Sessões registradas aparecem sempre no seu trabalho, sem esconder as antigas; as que não têm arquivo de status aparecem normalmente, com o tempo contado da `criadaEm` do registro.
+Sessões registradas aparecem sempre no seu trabalho, sem esconder as antigas; as que não têm arquivo de status aparecem normalmente.
 
 O comando é montado só com dados do arquivo de dados ou da escolha na tela, nunca com valores lidos de arquivos de status, com uma única exceção: o identificador e o agente de uma sessão que você retoma a partir de **Sessões** (ver abaixo). O `docker` é iniciado direto num pseudoconsole, sem shell, e nenhum argumento pode ter espaço nem aspas. Requer o ambiente do container.
 
@@ -192,7 +192,7 @@ dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exempl
 
 Uma sessão que ainda não recebeu a primeira mensagem se comporta de um jeito diferente em cada agente.
 
-**Codex: a linha "aguardando a primeira mensagem".** Entre o clique em **Nova sessão** e a primeira mensagem, o Codex não cria arquivo de status. Nesse intervalo o card mostra uma linha para o lançamento pendente, depois das sessões registradas, com o agente, o rótulo (quando houver), o texto "aguardando a primeira mensagem" e o tempo decorrido. Com vários lançamentos, o mais recente vem primeiro.
+**Codex: a linha "aguardando a primeira mensagem".** Entre o clique em **Nova sessão** e a primeira mensagem, o Codex não cria arquivo de status. Nesse intervalo o card mostra uma linha para o lançamento pendente, depois das sessões registradas, com o agente, o rótulo (quando houver) e o texto "aguardando a primeira mensagem". Com vários lançamentos, o mais recente vem primeiro.
 
 - A linha não é uma sessão: só tem **Abrir** e, no menu "Mais ações", **Cancelar** (sem **Retomar** nem **Excluir**). Ela não entra na quantidade de sessões do trabalho nem na ordem da lista.
 - Quando a primeira mensagem chega e o vínculo automático acontece, a linha dá lugar à sessão na mesma atualização da tela.
@@ -212,8 +212,8 @@ cp "$TEMP/datapilot-exemplo-aguardando.json" "$TEMP/datapilot-aguardando.json"
 dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exemplo" --dados "$TEMP/datapilot-aguardando.json"
 ```
 
-- Em **Trabalhos**, entre em "Ajuste NF-e": o card `Estoque` mostra as duas sessões e, depois delas, duas linhas do Codex "aguardando a primeira mensagem" (`5 min` com o rótulo `aguardando exemplo`, depois `3 h`), cada uma com **Abrir** e, no menu "Mais ações", **Cancelar**. O resumo do trabalho continua `2 repositórios, 3 sessões`.
-- **Cancelar** (menu da linha) a linha de `5 min`: só ela some, a de `3 h` continua, o trabalho continua selecionado e o arquivo copiado perde só aquele lançamento.
+- Em **Trabalhos**, entre em "Ajuste NF-e": o card `Estoque` mostra as duas sessões e, depois delas, duas linhas do Codex "aguardando a primeira mensagem" (primeiro a de rótulo `aguardando exemplo`, depois a sem rótulo), cada uma com **Abrir** e, no menu "Mais ações", **Cancelar**. O resumo do trabalho continua `2 repositórios, 3 sessões`.
+- **Cancelar** (menu da linha) a linha `aguardando exemplo`: só ela some, a sem rótulo continua, o trabalho continua selecionado e o arquivo copiado perde só aquele lançamento.
 - Para ver a substituição pela sessão, com o painel aberto crie na pasta de status um arquivo de uma sessão do Codex com `cwd` `/workspace/Estoque` (GUID novo, com `agente` `codex`, `session_id` e `cwd`): a linha restante é substituída pela sessão, sem o lançamento no arquivo, e o trabalho selecionado não muda.
 - Com `datapilot-exemplo-varias-demandas.json` (sem lançamento) o card `Estoque` não mostra nenhuma linha de lançamento.
 
@@ -272,7 +272,7 @@ dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exempl
 Confira na tela:
 
 - **Sem identificador:** nenhum texto da janela nem dos diálogos mostra o identificador de um trabalho. **Novo trabalho** abre um diálogo só com o título, sem texto de ajuda; um título vazio mostra o erro junto do campo.
-- **Sessões:** a quantidade confere e a sessão excluída não aparece. Cada linha mostra o indicador, o agente, o repositório, o tempo, **Retomar** e a lixeira.
+- **Sessões:** a quantidade confere e a sessão excluída não aparece. Cada linha mostra o indicador, o agente, o repositório, **Retomar** e a lixeira.
 - **Linha de sessão num trabalho:** sem rótulo o lugar fica em branco, só **Retomar** e a lixeira, sem menu. Com o terminal aberto, "Terminal aberto" aparece na dica e, com o alto contraste ligado, em texto.
 - **Excluir:** a lixeira abre a confirmação "Excluir esta sessão?" com os botões **Excluir sessão** e **Cancelar**; **Enter** cancela.
 

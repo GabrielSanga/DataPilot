@@ -7,19 +7,15 @@ Mostra numa única janela todas as sessões do Claude Code e do Codex e o estado
 ## Requirements
 
 ### Requirement: Lista de sessões
-A janela SHALL mostrar cada sessão conhecida com o agente, o nome da pasta (último segmento da pasta de trabalho), o indicador de terminal aberto e o tempo decorrido desde o início da sessão. O início SHALL ser a data de criação do registro no arquivo de dados, para sessões registradas, ou a data de criação do arquivo de status, para as demais. Sessões registradas SHALL aparecer no card do seu repositório, dentro da sua demanda; as demais SHALL aparecer em "Não vinculadas". A pasta de trabalho completa e o identificador da sessão SHALL estar disponíveis para consulta na própria linha.
+A janela SHALL mostrar cada sessão conhecida com o agente, o nome da pasta (último segmento da pasta de trabalho) e o indicador de terminal aberto, sem mostrar há quanto tempo ela foi criada. O início da sessão, usado para ordenar e para ocultar as antigas, SHALL ser a data de criação do registro no arquivo de dados, para sessões registradas, ou a data de criação do arquivo de status, para as demais. Sessões registradas SHALL aparecer no card do seu repositório, dentro da sua demanda; as demais SHALL aparecer em "Não vinculadas". A pasta de trabalho completa e o identificador da sessão SHALL estar disponíveis para consulta na própria linha.
 
 #### Scenario: Sessão do Claude em andamento
 - **WHEN** existe uma sessão do Claude com pasta de trabalho `/workspace/Faturamento`, iniciada há 2 minutos e com a aba em execução no painel
-- **THEN** a linha dela mostra agente Claude, pasta `Faturamento`, o indicador verde e a indicação de 2 minutos
+- **THEN** a linha dela mostra agente Claude, pasta `Faturamento` e o indicador verde, sem indicação de tempo
 
 #### Scenario: Sessões dos dois agentes
 - **WHEN** uma demanda tem sessões do Claude e do Codex registradas
 - **THEN** todas aparecem na mesma demanda, cada uma identificada pelo seu agente
-
-#### Scenario: Início com data no futuro
-- **WHEN** a data de início de uma sessão é posterior à hora atual da máquina
-- **THEN** o tempo decorrido é indicado como "agora"
 
 ### Requirement: Sessões antigas ocultas por padrão
 Em "Não vinculadas", sessões cuja data de início tenha mais de 3 dias SHALL ficar ocultas, a menos que o usuário ative a opção de mostrar sessões antigas ou que a sessão tenha terminal aberto. Sessões ocultas SHALL NOT entrar na contagem de "Não vinculadas".
@@ -135,7 +131,7 @@ Toda sessão registrada SHALL aparecer no card do seu repositório, independente
 
 #### Scenario: Sessão sem arquivo de status
 - **WHEN** uma sessão está registrada no arquivo de dados e não existe arquivo de status para ela
-- **THEN** ela aparece no card do repositório, com o tempo contado do registro, e pode ser retomada
+- **THEN** ela aparece no card do repositório e pode ser retomada
 
 ### Requirement: Seleção preservada nas atualizações
 A demanda selecionada e a posição da lista SHALL ser mantidas quando a tela é atualizada por abertura ou fechamento de terminal, por releitura periódica ou por alteração de outra demanda.
@@ -149,7 +145,7 @@ A demanda selecionada e a posição da lista SHALL ser mantidas quando a tela é
 - **THEN** a demanda que estava selecionada continua selecionada
 
 ### Requirement: Lançamento pendente no card
-O card de um repositório SHALL mostrar, depois das sessões registradas, uma linha para cada lançamento pendente válido desse repositório, do mais recente para o mais antigo, com o agente, o rótulo quando houver, o texto "aguardando a primeira mensagem" e o tempo decorrido desde o lançamento. A linha SHALL oferecer as ações "Abrir" e "Cancelar", e nenhuma outra. Lançamentos vencidos e lançamentos de demanda arquivada SHALL NOT ser mostrados.
+O card de um repositório SHALL mostrar, depois das sessões registradas, uma linha para cada lançamento pendente válido desse repositório, do mais recente para o mais antigo, com o agente, o rótulo quando houver e o texto "aguardando a primeira mensagem". A linha SHALL oferecer as ações "Abrir" e "Cancelar", e nenhuma outra. Lançamentos vencidos e lançamentos de demanda arquivada SHALL NOT ser mostrados.
 
 #### Scenario: Codex recém-aberto
 - **WHEN** o usuário abre uma sessão nova do Codex no card `Faturamento`, com o rótulo `ajuste`, e ainda não enviou mensagem
@@ -274,7 +270,7 @@ A lateral SHALL ter, acima dos trabalhos e sempre à vista, a entrada "Sessões"
 - **THEN** a aba "Trabalho" fica à mostra com as sessões
 
 ### Requirement: Linha da sessão
-A linha de uma sessão SHALL mostrar, nesta ordem, o indicador redondo de terminal aberto, o agente, o rótulo, o tempo decorrido e as ações. Sem rótulo, o lugar dele SHALL ficar em branco.
+A linha de uma sessão SHALL mostrar, nesta ordem, o indicador redondo de terminal aberto, o agente, o rótulo e as ações. Sem rótulo, o lugar dele SHALL ficar em branco.
 
 #### Scenario: Sessão sem rótulo
 - **WHEN** a lista mostra uma sessão sem rótulo
@@ -282,7 +278,7 @@ A linha de uma sessão SHALL mostrar, nesta ordem, o indicador redondo de termin
 
 #### Scenario: Sessão com rótulo
 - **WHEN** a lista mostra uma sessão com o rótulo "implementação"
-- **THEN** a linha mostra o indicador, o agente, "implementação", o tempo e as ações
+- **THEN** a linha mostra o indicador, o agente, "implementação" e as ações
 
 ### Requirement: Indicador de terminal aberto
 A linha de uma sessão SHALL ter o indicador verde enquanto uma aba de terminal deste painel estiver em execução para ela, e neutro, em cinza, nos demais casos. A linha de um lançamento pendente SHALL seguir a mesma regra para a aba aberta por ele. Com o indicador verde, "terminal aberto" SHALL estar na dica da linha e no nome acessível do indicador.
@@ -357,4 +353,4 @@ Os cards de repositório de um trabalho SHALL ocupar a largura da área em uma c
 
 #### Scenario: Rótulo longo
 - **WHEN** uma sessão tem um rótulo que não cabe na linha
-- **THEN** o rótulo termina em reticências, e o tempo e as ações continuam visíveis
+- **THEN** o rótulo termina em reticências, e as ações continuam visíveis
