@@ -19,9 +19,9 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public SessoesViewModel Sessoes { get; }
     public TrabalhosViewModel Trabalhos { get; }
 
-    public PainelViewModel(string pasta, Dispatcher dispatcher, ArquivoDeDados dados, IProcessos processos, string raiz)
+    public PainelViewModel(string pasta, Dispatcher dispatcher, ArquivoDeDados arquivo, IProcessos processos, string raiz)
     {
-        Dados = new DadosDoPainel(pasta, dispatcher, dados, Abas);
+        Dados = new DadosDoPainel(pasta, dispatcher, arquivo, Abas);
         Dados.Mudou += (_, _) => Atualizar();
 
         var acoes = new AcoesDeSessao(Dados, processos, Abas, raiz, dispatcher);

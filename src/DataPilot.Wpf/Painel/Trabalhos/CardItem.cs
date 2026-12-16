@@ -24,7 +24,7 @@ public sealed partial class CardItem : ObservableObject
     {
         Pasta = pasta;
         _trabalhos = trabalhos;
-        _acoes = trabalhos.Sessoes;
+        _acoes = trabalhos.Acoes;
     }
 
     [ObservableProperty] private bool _vazio;

@@ -130,7 +130,7 @@
         <!-- AVISOS E MENSAGEM DE ERRO -->
         <StackPanel Grid.Row="1">
             <Border Margin="12,10,12,0" Padding="12,8" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}" Visibility="{Binding Dados.PastaIndisponivel, Converter={StaticResource BoolParaVisibilidade}}">
-                <TextBlock Text="{Binding Dados.Aviso}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
+                <TextBlock Text="{Binding Dados.AvisoPasta}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
             </Border>
             <Border Margin="12,10,12,0" Padding="12,8" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}">
                 <Border.Style>

@@ -22,12 +22,12 @@ public sealed partial class TrabalhosViewModel : ObservableObject
 
     public ObservableCollection<DemandaItem> Demandas { get; } = [];
     public ICollectionView DemandasFiltradas => _vista;
-    internal AcoesDeSessao Sessoes { get; }
+    internal AcoesDeSessao Acoes { get; }
 
-    internal TrabalhosViewModel(DadosDoPainel dados, AcoesDeSessao sessoes)
+    internal TrabalhosViewModel(DadosDoPainel dados, AcoesDeSessao acoes)
     {
         _dados = dados;
-        Sessoes = sessoes;
+        Acoes = acoes;
         _vista = CollectionViewSource.GetDefaultView(Demandas);
         _vista.Filter = CasaComFiltro;
     }
@@ -92,7 +92,7 @@ public sealed partial class TrabalhosViewModel : ObservableObject
     public void VincularRepositorio(DemandaItem item)
     {
         if (!_dados.Disponivel || item.Demanda is not { } demanda || !RegrasDemanda.PodeVincularRepositorio(demanda)) return;
-        if (Sessoes.EscolherPasta() is { } pasta) _dados.Concluir(ServicoDeRepositorio.Vincular(demanda.Id, pasta));
+        if (Acoes.EscolherPasta() is { } pasta) _dados.Concluir(ServicoDeRepositorio.Vincular(demanda.Id, pasta));
     }
 
     public void RemoverRepositorio(CardItem card)
