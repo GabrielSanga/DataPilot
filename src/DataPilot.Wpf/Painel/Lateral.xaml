@@ -54,11 +54,11 @@
                             <TextBlock Text="Sessões" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </DockPanel>
                     </Button>
-                    <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Trabalhos}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Trabalhos}}" AutomationProperties.Name="Trabalhos" AutomationProperties.HelpText="{Binding QuantidadeTrabalhos}">
+                    <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Trabalhos}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Trabalhos}}" AutomationProperties.Name="Trabalhos" AutomationProperties.HelpText="{Binding Trabalhos.Quantidade}">
                         <DockPanel Margin="12,8,12,8">
                             <TextBlock Style="{StaticResource Icone}" Text="&#xE821;" Width="34" Foreground="{DynamicResource TextoApagado}"/>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding QuantidadeTrabalhos}" Style="{StaticResource TextoMeta}" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                            <Ellipse DockPanel.Dock="Right" Style="{StaticResource PontoTerminal}" Tag="{Binding TrabalhoComTerminal}" Visibility="{Binding TrabalhoComTerminal, Converter={StaticResource BoolParaVisibilidade}}"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Trabalhos.Quantidade}" Style="{StaticResource TextoMeta}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            <Ellipse DockPanel.Dock="Right" Style="{StaticResource PontoTerminal}" Tag="{Binding Trabalhos.TerminalAberto}" Visibility="{Binding Trabalhos.TerminalAberto, Converter={StaticResource BoolParaVisibilidade}}"/>
                             <TextBlock Text="Trabalhos" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </DockPanel>
                     </Button>

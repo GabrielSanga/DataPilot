@@ -6,7 +6,7 @@ using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Painel.Visao;
 using DataPilot.Wpf.Features.ProgressoOpenspec;
 
-namespace DataPilot.Wpf.Painel.Itens;
+namespace DataPilot.Wpf.Painel.Trabalhos;
 
 public sealed partial class DemandaItem : ObservableObject
 {
@@ -33,17 +33,17 @@ public sealed partial class DemandaItem : ObservableObject
     public IRelayCommand DeletarCommand { get; }
     public IRelayCommand VincularCommand { get; }
 
-    private readonly PainelViewModel _painel;
+    private readonly TrabalhosViewModel _trabalhos;
 
-    internal DemandaItem(string chave, PainelViewModel painel)
+    internal DemandaItem(string chave, TrabalhosViewModel trabalhos)
     {
         Chave = chave;
-        _painel = painel;
-        EditarCommand = new RelayCommand(() => _painel.EditarDemanda(this));
-        ArquivarCommand = new RelayCommand(() => _painel.ArquivarDemanda(this));
-        DesarquivarCommand = new RelayCommand(() => _painel.DesarquivarDemanda(this));
-        DeletarCommand = new RelayCommand(() => _painel.DeletarDemanda(this));
-        VincularCommand = new RelayCommand(() => _painel.VincularRepositorio(this));
+        _trabalhos = trabalhos;
+        EditarCommand = new RelayCommand(() => _trabalhos.EditarDemanda(this));
+        ArquivarCommand = new RelayCommand(() => _trabalhos.ArquivarDemanda(this));
+        DesarquivarCommand = new RelayCommand(() => _trabalhos.DesarquivarDemanda(this));
+        DeletarCommand = new RelayCommand(() => _trabalhos.DeletarDemanda(this));
+        VincularCommand = new RelayCommand(() => _trabalhos.VincularRepositorio(this));
     }
 
     // É o nome que o leitor de tela anuncia para o item da lista.
@@ -65,7 +65,7 @@ public sealed partial class DemandaItem : ObservableObject
         PodeDeletar = RegrasDemanda.PodeDeletar(d);
         PodeVincular = RegrasDemanda.PodeVincularRepositorio(d);
 
-        SincronizacaoColecao.Sincronizar(Cards, v.Cards, c => c.Pasta, c => c.Pasta, c => new CardItem(c.Pasta, _painel), (item, dado) => item.Atualizar(dado, d));
+        SincronizacaoColecao.Sincronizar(Cards, v.Cards, c => c.Pasta, c => c.Pasta, c => new CardItem(c.Pasta, _trabalhos), (item, dado) => item.Atualizar(dado, d));
     }
 
     public void AplicarProgresso(IReadOnlyDictionary<string, ProgressoRepositorio> progresso)

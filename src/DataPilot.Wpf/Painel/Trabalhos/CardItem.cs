@@ -7,7 +7,7 @@ using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Painel.Visao;
 using DataPilot.Wpf.Features.ProgressoOpenspec;
 
-namespace DataPilot.Wpf.Painel.Itens;
+namespace DataPilot.Wpf.Painel.Trabalhos;
 
 public sealed partial class CardItem : ObservableObject
 {
@@ -31,18 +31,18 @@ public sealed partial class CardItem : ObservableObject
     public IRelayCommand TrocarChangeCommand { get; }
     public IRelayCommand RemoverRepositorioCommand { get; }
 
-    private readonly PainelViewModel _painel;
+    private readonly TrabalhosViewModel _trabalhos;
     private readonly AcoesDeSessao _acoes;
     private Demanda? _demanda;
 
-    internal CardItem(string pasta, PainelViewModel painel)
+    internal CardItem(string pasta, TrabalhosViewModel trabalhos)
     {
         Pasta = pasta;
-        _painel = painel;
-        _acoes = painel.Acoes;
+        _trabalhos = trabalhos;
+        _acoes = trabalhos.Sessoes;
         NovaSessaoCommand = new AsyncRelayCommand(() => _acoes.NovaNoRepositorio(_demanda!, Pasta));
-        TrocarChangeCommand = new RelayCommand(() => _painel.TrocarChange(this));
-        RemoverRepositorioCommand = new RelayCommand(() => _painel.RemoverRepositorio(this));
+        TrocarChangeCommand = new RelayCommand(() => _trabalhos.TrocarChange(this));
+        RemoverRepositorioCommand = new RelayCommand(() => _trabalhos.RemoverRepositorio(this));
     }
 
     public void Atualizar(CardNaVisao card, Demanda demanda)

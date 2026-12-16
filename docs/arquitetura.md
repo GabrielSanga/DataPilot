@@ -116,9 +116,10 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 | Pasta | O que tem |
 |---|---|
-| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") `PainelViewModel` (estado da tela, seção, filtro e trabalho aberto), `DadosDoPainel` (lê o arquivo de dados e a pasta de status e avisa que mudou) e `FaixaDeMensagem` (o erro à mostra); em `Itens`, os `*Item` (que expõem a visão). |
+| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") `PainelViewModel` (a seção à mostra, as abas e a montagem das partes), `DadosDoPainel` (lê o arquivo de dados e a pasta de status e avisa que mudou) e `FaixaDeMensagem` (o erro à mostra). |
 | `Painel/LinhaDeSessao` | O que Sessões e os cards de um trabalho usam: `AcoesDeSessao` (nova, retomar, abrir lançamento, excluir e cancelar, com as perguntas; implementa `ITerminais`), `SessaoItem`, `LancamentoItem`, `LinhaSessao` e `LinhaLancamento`. |
 | `Painel/Sessoes` | A seção **Sessões**: `SessoesViewModel` (lista, filtro por rótulo e "Mostrar antigas") e `SessoesView`. |
+| `Painel/Trabalhos` | A seção **Trabalhos**: `TrabalhosViewModel` (lista, filtro, "Mostrar arquivados", trabalho aberto, progresso e as ações de trabalho e de repositório, com as perguntas), `TrabalhosView`, `DemandaItem` e `CardItem`. |
 | `Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `FiltroDemandas` e `FiltroSessoes`. |
 
 ## Funcionalidades (`src/DataPilot.Wpf/Features`)
@@ -128,8 +129,8 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 | `Features/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
 | `Features/ProgressoOpenspec` | Progresso das changes: `LocalizadorTasks`, `LeitorTasks` e `ContadorTarefas`. |
 | `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
-| `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs`, `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
-| `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `PainelViewModel.Repositorio.cs`, `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
+| `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
+| `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
 | `Features/AbrirSessao` | Abrir e retomar sessões: `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
 | `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras das abas, sem controle WPF), `FaixaDeAbas` (a faixa de abas), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar) e `Colagem` (marca o texto colado para o agente). |
 | `Features/RemoverSessao` | Excluir uma sessão e cancelar um lançamento: `RemoverSessaoService`. |
