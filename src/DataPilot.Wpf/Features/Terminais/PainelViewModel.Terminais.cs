@@ -4,7 +4,7 @@ using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Terminais;
 
 // Parte do PainelViewModel: o namespace é o do painel, mesmo o arquivo ficando na pasta da funcionalidade.
-namespace DataPilot.Wpf.Features.Painel;
+namespace DataPilot.Wpf.Painel;
 
 public sealed partial class PainelViewModel : ITerminais
 {

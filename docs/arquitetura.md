@@ -8,7 +8,7 @@ O código, o arquivo `demandas.json` e as specs dizem **Demanda**; a tela diz **
 
 ## Organização por funcionalidade
 
-O código é dividido por funcionalidade, e não por passo técnico: entender uma ação é abrir uma pasta e ler o fluxo de cima para baixo (View, command do ViewModel, Service, E/S). São dois projetos, `src/DataPilot.Core` e `src/DataPilot.Wpf`, e um de testes, `tests/DataPilot.Tests`, com as pastas `Core`, `Compartilhado` e `Features`.
+O código é dividido por funcionalidade, e não por passo técnico: entender uma ação é abrir uma pasta e ler o fluxo de cima para baixo (View, command do ViewModel, Service, E/S). São dois projetos, `src/DataPilot.Core` e `src/DataPilot.Wpf`, e um de testes, `tests/DataPilot.Tests`, com as pastas `Core`, `Compartilhado`, `Painel` e `Features`.
 
 ### Onde cada código mora
 
@@ -17,16 +17,17 @@ O código é dividido por funcionalidade, e não por passo técnico: entender um
 | `src/DataPilot.Core` | Regra pura (sem E/S e sem estado de aplicação) usada por duas ou mais funcionalidades ou pela leitura do arquivo de dados. |
 | `src/DataPilot.Wpf/Compartilhado` | E/S, ou regra com E/S, usada por duas ou mais funcionalidades. |
 | `src/DataPilot.Wpf/Features/<Pasta>` | Tudo o que só uma funcionalidade usa. |
+| `src/DataPilot.Wpf/Painel` | O shell: a janela principal, a navegação e a composição das funcionalidades na tela. Não é uma funcionalidade, e por isso fica fora de `Features`. |
 
 Regra de formato do arquivo ou de segurança fica num lugar só, mesmo com dois usos. Código trivial sem regra pode ser copiado em cada pasta. Nada vai para o Core "por precaução".
 
 ### Um `partial` do `PainelViewModel` por funcionalidade
 
-- `Features/Painel/PainelViewModel.cs` é o único arquivo com campos e construtor: estado da tela, o ciclo de leitura, `Recarregar`, `Concluir`, a faixa de mensagem, o filtro e a seleção.
+- `Painel/PainelViewModel.cs` é o único arquivo com campos e construtor: estado da tela, o ciclo de leitura, `Recarregar`, `Concluir`, a faixa de mensagem, o filtro e a seleção.
 - Cada funcionalidade acrescenta um `PainelViewModel.<Pasta>.cs` na pasta dela, com os commands, e obtém o Service dela por uma propriedade. Os Services não guardam estado.
 - Um `partial` nunca chama o de outra pasta.
-- O `partial` usa o namespace do painel (`DataPilot.Wpf.Features.Painel`), mesmo ficando na pasta da funcionalidade.
-- Os itens da lista (`Features/Painel/Itens`) chamam o painel diretamente.
+- O `partial` usa o namespace do painel (`DataPilot.Wpf.Painel`), mesmo ficando na pasta da funcionalidade.
+- Os itens da lista (`Painel/Itens`) chamam o painel diretamente.
 
 ### O molde: Configurações
 
@@ -47,7 +48,7 @@ O caminho de um clique, de cima para baixo:
 4. `ConfiguracoesService.Salvar` confere o container de novo e grava pela `Edicao`.
 5. A recusa vai para `ErroGeral`; o sucesso dispara `Concluido`, e a janela fecha.
 
-Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Configuracoes;` (nos testes, que têm uma pasta `Core`, o nome completo: `DataPilot.Core.Configuracoes`). Pelo mesmo motivo, o método `Repositorio` da edição é chamado com o nome completo: `ArquivoDeDados.Edicao.Repositorio`. Em `Features/Painel/Visao`, a pasta e o tipo `Visao` têm o mesmo nome; fora dela, o mesmo tipo de alias resolve.
+Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Configuracoes;` (nos testes, que têm uma pasta `Core`, o nome completo: `DataPilot.Core.Configuracoes`). Pelo mesmo motivo, o método `Repositorio` da edição é chamado com o nome completo: `ArquivoDeDados.Edicao.Repositorio`. Em `Painel/Visao`, a pasta e o tipo `Visao` têm o mesmo nome; fora dela, o mesmo tipo de alias resolve.
 
 ### Gravação: edição explícita com `using`
 
@@ -94,7 +95,8 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 | `RegrasDemanda.cs` | Restrições de demanda e validade do lançamento. |
 | `ValidadorEntrada.cs` | Regras e mensagens de pasta, rótulo, título, change e identificadores. |
 | `PedidoVinculo.cs` | `PedidoVinculo` (só agente e identificador cruzam do arquivo de status) e `RegrasVinculo`. |
-| `TextoExibicao.cs` | Limpa e corta todo texto não confiável antes de ele ir para a tela. |
+| `TextoExibicao.cs` | Limpa e corta todo texto não confiável antes de ele ir para a tela, e escreve as quantidades ("2 sessões"). |
+| `ChaveSessao.cs` | A chave que identifica uma sessão (agente e identificador, sem diferenciar maiúsculas). |
 
 ## Compartilhado (`src/DataPilot.Wpf/Compartilhado`)
 
@@ -108,16 +110,21 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 | `MaisAcoes.cs` | Abre o menu "Mais ações" alinhado ao botão. |
 | `Tema.xaml`, `Cores.xaml`, `CoresAltoContraste.xaml`, `BarraDeTitulo.cs` | Fontes, raios e estilos; as cores do tema escuro e as do alto contraste (o `App` escolhe uma das duas); e a barra de título escura dos diálogos. |
 
-## Funcionalidades (`src/DataPilot.Wpf/Features`)
+## Painel (`src/DataPilot.Wpf/Painel`)
 
 O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `PainelViewModel`, e trata o erro inesperado.
 
 | Pasta | O que tem |
 |---|---|
-| `Features/Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") e `PainelViewModel` (estado da tela, seção, faixa, filtro e trabalho aberto); em `Itens`, os `*Item` (que expõem a visão). |
-| `Features/Painel/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
-| `Features/Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `ResumoCabecalho`, `FiltroDemandas` e `ChaveSessao`. |
-| `Features/Painel/ProgressoOpenspec` | Progresso das changes: `LocalizadorTasks`, `LeitorTasks` e `ContadorTarefas`. |
+| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") e `PainelViewModel` (estado da tela, seção, faixa, filtro e trabalho aberto); em `Itens`, os `*Item` (que expõem a visão). |
+| `Painel/Visao` | Regras de tela puras: `VisaoAgrupada` monta a visão (tipo `Visao`), com `RegrasExibicao`, `FiltroDemandas` e `FiltroSessoes`. |
+
+## Funcionalidades (`src/DataPilot.Wpf/Features`)
+
+| Pasta | O que tem |
+|---|---|
+| `Features/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
+| `Features/ProgressoOpenspec` | Progresso das changes: `LocalizadorTasks`, `LeitorTasks` e `ContadorTarefas`. |
 | `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
 | `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `PainelViewModel.Demanda.cs`, `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Features/Repositorio` | Vincular, trocar a change e remover repositórios: `PainelViewModel.Repositorio.cs`, `VincularRepositorioWindow`, `VincularRepositorioViewModel`, `RepositorioService` e `ChangesDoRepositorio` (lista as changes ativas). |
@@ -147,4 +154,4 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 4. `VisaoAgrupada.Montar` combina trabalhos, sessões registradas e sessões lidas, com as sessões que têm aba em execução (`AbasDeTerminal.SessoesEmExecucao`), e `RegrasExibicao` calcula a ordem (início mais recente primeiro) e o que fica oculto. Abrir, encerrar ou fechar uma aba (`AbasDeTerminal.Mudou`) refaz este passo.
 5. Os itens de tela são atualizados no lugar a partir da visão, e o progresso das changes do trabalho selecionado é relido (`LeitorTasks`).
 
-Os passos 1 e 3 ficam em `Features/Painel/PastaDeStatus`, o 4 em `Features/Painel/Visao` e a leitura do progresso em `Features/Painel/ProgressoOpenspec`.
+Os passos 1 e 3 ficam em `Features/PastaDeStatus`, o 4 em `Painel/Visao` e a leitura do progresso em `Features/ProgressoOpenspec`.
