@@ -4,7 +4,6 @@ using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.PastaDeStatus;
-using DataPilot.Wpf.Features.ProgressoOpenspec;
 using DataPilot.Wpf.Painel;
 using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Painel.Trabalhos;
@@ -24,7 +23,7 @@ public sealed class TrabalhosViewModelTests : IDisposable
         (_arquivo, _pasta) = ApoioVinculoAutomatico.NovoDados("alfa", "beta");
         _dados = new DadosDoPainel(_pasta.Caminho, TimeProvider.System, Dispatcher.CurrentDispatcher, _arquivo, new());
         var sessoes = new AcoesDeSessao(_dados, _arquivo, new ProcessosFalso(), new(), _pasta.Caminho, TimeProvider.System, Dispatcher.CurrentDispatcher);
-        _trabalhos = new TrabalhosViewModel(_dados, _arquivo, sessoes, new LeitorTasks(_pasta.Caminho), TimeProvider.System);
+        _trabalhos = new TrabalhosViewModel(_dados, _arquivo, sessoes, TimeProvider.System);
         _dados.Mudou += (_, _) => _trabalhos.Atualizar(VisaoAgrupada.Montar(_dados.Estado.Demandas, [], _trabalhos.MostrarArquivadas, false, TimeProvider.System).Demandas);
         _dados.Recarregar();
     }

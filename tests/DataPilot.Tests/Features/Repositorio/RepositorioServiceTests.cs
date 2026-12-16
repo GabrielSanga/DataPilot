@@ -20,7 +20,7 @@ public class RepositorioServiceTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         Assert.True(new RepositorioService(dados).Vincular("A", "Faturamento").Ok);
         Assert.Equal(["Faturamento"], Demanda(dados, "A").Repositorios.Select(r => r.Pasta));
         var repo = JsonNode.Parse(Texto(caminho))!["demandas"]![0]!["repositorios"]![0]!;
@@ -33,7 +33,7 @@ public class RepositorioServiceTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         new RepositorioService(dados).Vincular("A", "Estoque");
         Assert.Equal(["Faturamento", "Estoque"], Demanda(dados, "A").Repositorios.Select(r => r.Pasta));
@@ -50,7 +50,7 @@ public class RepositorioServiceTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         var antes = Texto(caminho);
         var r = new RepositorioService(dados).Vincular("A", nome);
         Assert.False(r.Ok);
@@ -63,7 +63,7 @@ public class RepositorioServiceTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         var antes = Texto(caminho);
         Assert.False(new RepositorioService(dados).Vincular("A", "faturamento").Ok);
@@ -75,8 +75,8 @@ public class RepositorioServiceTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.CriarDemanda("B", "B", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
+        dados.CriarDemanda("B", "B", Fabrica.Agora);
         Assert.True(new RepositorioService(dados).Vincular("A", "Faturamento").Ok);
         Assert.True(new RepositorioService(dados).Vincular("B", "Faturamento").Ok);
         Assert.All(dados.Carregar().Demandas, d => Assert.Equal(["Faturamento"], d.Repositorios.Select(r => r.Pasta)));
@@ -97,7 +97,7 @@ public class RepositorioServiceTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "X");
         new RepositorioService(dados).Vincular("A", "Y");
         Assert.True(new RepositorioService(dados).Remover("A", "x").Ok);
@@ -109,7 +109,7 @@ public class RepositorioServiceTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         Assert.False(new RepositorioService(dados).Remover("A", "B").Ok);
         Assert.False(new RepositorioService(dados).Remover("Z", "B").Ok);
     }
@@ -119,7 +119,7 @@ public class RepositorioServiceTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "X");
         dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora);
         Assert.True(new RepositorioService(dados).Remover("A", "X").Ok);
@@ -131,8 +131,8 @@ public class RepositorioServiceTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
-        dados.CriarDemanda("B", "B", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
+        dados.CriarDemanda("B", "B", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         new RepositorioService(dados).Vincular("B", "Faturamento");
         dados.RegistrarSessao("B", "Faturamento", Agente.Claude, Id2, null, Fabrica.Agora);

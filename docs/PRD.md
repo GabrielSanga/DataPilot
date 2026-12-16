@@ -6,7 +6,7 @@
 
 ## Resumo e status
 
-O Painel de Demandas é um app desktop em WPF (.NET) que organiza sessões do Claude Code e do Codex por **demanda**, mostra quais sessões têm o terminal aberto e o progresso do OpenSpec, e abre ou retoma as sessões em terminais dentro do próprio painel. Os agentes rodam num container Docker isolado.
+O Painel de Demandas é um app desktop em WPF (.NET) que organiza sessões do Claude Code e do Codex por **demanda**, mostra quais sessões têm o terminal aberto e abre ou retoma as sessões em terminais dentro do próprio painel. Os agentes rodam num container Docker isolado.
 
 **Status atual:** painel construído; os agentes rodam só no container.
 
@@ -29,8 +29,7 @@ Dores atuais:
 
 1. Agrupar sessões por demanda, com uma demanda podendo envolver vários repositórios.
 2. Mostrar quais sessões do Claude Code e do Codex têm o terminal aberto no painel; o andamento de cada uma se vê no próprio terminal.
-3. Mostrar o progresso da change do OpenSpec de cada demanda (tarefas concluídas / total).
-4. Abrir uma nova sessão ou retomar uma existente com um clique, num terminal do próprio painel, já no repositório certo, rodando no container.
+3. Abrir uma nova sessão ou retomar uma existente com um clique, num terminal do próprio painel, já no repositório certo, rodando no container.
 
 ### Fora do escopo do MVP
 
@@ -64,10 +63,10 @@ Dores atuais:
 
 | Alternativa | O que resolve | O que falta |
 |---|---|---|
-| Agent View (`claude agents`) | Status e retomada nativos das sessões do Claude | Só Claude; sem demanda nem OpenSpec. Usar durante o período de teste |
+| Agent View (`claude agents`) | Status e retomada nativos das sessões do Claude | Só Claude; sem demanda. Usar durante o período de teste |
 | App Claude Desktop | Sessões paralelas, notificações, diff visual; respeita CLAUDE.md, hooks e settings | Só Claude; agrupa por pasta |
 | App do Codex (Windows) | Threads por projeto para o Codex | Só Codex; outra janela, outra lista |
-| ccmanager, Claude Squad, Agent Deck | Vários agentes com status | Sem demanda nem OpenSpec; risco de cadeia npm (ccmanager); tmux (Squad, Agent Deck) |
+| ccmanager, Claude Squad, Agent Deck | Vários agentes com status | Sem demanda; risco de cadeia npm (ccmanager); tmux (Squad, Agent Deck) |
 
 ## Ambiente
 
@@ -100,7 +99,7 @@ O painel só lê o que os agentes escrevem; os agentes rodam isolados.
         v                               v                               |
   +------------------+         +------------------+    edita   +------------------+
   | Painel WPF       |<--------| C:\Fontes e      |<-----------| Claude Code /    |
-  | sessoes, OpenSpec|   le    | C:\openspec\ERP  |            | Codex            |
+  | sessoes,         |   le    | C:\openspec\ERP  |            | Codex            |
   | botoes           |         |                  |            |                  |
   +------------------+         +------------------+            +------------------+
         |                                                               ^
@@ -113,11 +112,11 @@ O painel só lê o que os agentes escrevem; os agentes rodam isolados.
   +------------------+                                         +------------------+
 ```
 
-O painel lê a pasta de status e o `tasks.md`, mas monta comandos só a partir do `demandas.json`. O único caminho do painel até os agentes é o terminal do painel com `docker exec`, que chama o `abrir.sh`.
+O painel lê a pasta de status, mas monta comandos só a partir do `demandas.json`. O único caminho do painel até os agentes é o terminal do painel com `docker exec`, que chama o `abrir.sh`.
 
 ## Modelo de dados e contratos
 
-Cinco contratos ligam as partes. Os comandos marcados "a confirmar" devem ser checados com `claude --help` e `codex --help` na versão instalada.
+Quatro contratos ligam as partes. Os comandos marcados "a confirmar" devem ser checados com `claude --help` e `codex --help` na versão instalada.
 
 ### 1. demandas.json (painel)
 
@@ -129,7 +128,6 @@ Fonte única para montar comandos. Só o painel escreve.
     {
       "id": "CHG-142",
       "titulo": "Ajuste NF-e",
-      "openspecChange": "ajuste-nfe-v4",
       "criadaEm": "2026-11-13T10:00:00-03:00",
       "arquivada": false,
       "repositorios": [
@@ -168,10 +166,6 @@ Recebe só parâmetros validados, sem shell intermediário: `--agente`, `--repo`
 
 No Claude, o painel gera o GUID da sessão antes de abrir. No Codex, o ID só aparece no hook `SessionStart`: o painel registra um lançamento pendente e vincula a sessão quando ela surge na pasta de status.
 
-### 5. OpenSpec
-
-O progresso vem de `<raiz>\<pasta>\openspec\changes\<openspecChange>\tasks.md`: conta linhas que casam com `^\s*-\s\[( |x|X)\]`, separando marcadas e não marcadas. Changes arquivadas ficam em `openspec\changes\archive\` (a confirmar na versão do OpenSpec usada).
-
 ## Interface
 
 O painel é uma janela WPF que organiza e lança; os agentes rodam em terminais dentro dela, em abas ao lado do detalhe do trabalho.
@@ -179,7 +173,7 @@ O painel é uma janela WPF que organiza e lança; os agentes rodam em terminais 
 ### Janela do painel
 
 - **Coluna esquerda:** lista de demandas com o resumo (repositórios e sessões) e o indicador verde quando alguma tem terminal aberto, a de sessão iniciada mais recentemente primeiro; botão "Nova demanda"; filtro de arquivadas.
-- **Área direita (demanda selecionada):** título, nome da change do OpenSpec e barra de progresso ("7 de 12 tarefas"); um card por repositório com as sessões (indicador de terminal aberto, agente, rótulo, tempo desde o início, botão "Abrir"); botões "Nova sessão" e "Vincular repositório"; sessões não vinculadas aparecem com botão "Vincular".
+- **Área direita (demanda selecionada):** título; um card por repositório com as sessões (indicador de terminal aberto, agente, rótulo, tempo desde o início, botão "Abrir"); botões "Nova sessão" e "Vincular repositório"; sessões não vinculadas aparecem com botão "Vincular".
 - **Indicador:** verde = terminal da sessão aberto no painel; cinza = sem terminal aberto.
 
 ### Botão "Abrir" / "Nova sessão"
@@ -205,9 +199,8 @@ Cada etapa entrega algo usável no dia a dia; só avance quando a anterior estiv
 | 2. Tela de sessões | Solution com `Painel.Core` + `Painel.Wpf`; lista de todas as sessões lidas da pasta de status, com o indicador de terminal aberto | Sessão nova aparece na tela em até 5 s; arquivos inválidos são ignorados sem travar |
 | 3. Abrir e retomar | Botões que montam o comando `wt` + `docker exec` + `abrir.sh` | Nova sessão do Claude abre com GUID gerado pelo painel; retomar abre a conversa certa; aba com título da demanda |
 | 4. Demandas | `demandas.json`; criar, editar e arquivar demandas; vincular repositórios e sessões (inclusive sessões não vinculadas do Codex) | Uma demanda com 2 repositórios e sessões dos 2 agentes aparece agrupada |
-| 5. OpenSpec | Barra de progresso do `tasks.md` | Progresso bate com o `tasks.md` |
 
-Testes unitários em `Painel.Core.Tests` para: parser do `tasks.md`, leitura do arquivo da sessão, validação de GUID e nome de pasta, montagem dos argumentos do `wt`.
+Testes unitários em `Painel.Core.Tests` para: leitura do arquivo da sessão, validação de GUID e nome de pasta, montagem dos argumentos do `wt`.
 
 ## Requisitos de segurança
 

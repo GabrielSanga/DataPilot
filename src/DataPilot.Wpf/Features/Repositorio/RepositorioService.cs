@@ -5,12 +5,10 @@ namespace DataPilot.Wpf.Features.Repositorio;
 
 public sealed class RepositorioService(ArquivoDeDados arquivo)
 {
-    public Resultado Vincular(string demandaId, string pasta, string? openspecChange = null)
+    public Resultado Vincular(string demandaId, string pasta)
     {
         if (!ValidadorEntrada.RepositorioValido(pasta))
             return Resultado.Falha(ValidadorEntrada.MensagemRepositorio);
-        if (!string.IsNullOrEmpty(openspecChange) && !ValidadorEntrada.OpenspecChangeValido(openspecChange))
-            return Resultado.Falha(ValidadorEntrada.MensagemChange);
 
         using var edicao = arquivo.Editar();
         if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
@@ -21,31 +19,7 @@ public sealed class RepositorioService(ArquivoDeDados arquivo)
         if (ArquivoDeDados.Edicao.Repositorio(demanda, pasta) is not null)
             return Resultado.Falha($"O repositório {pasta} já está vinculado a este trabalho.");
 
-        var novo = ArquivoDeDados.Edicao.NovoRepositorio(demanda, pasta);
-        if (!string.IsNullOrEmpty(openspecChange)) novo["openspecChange"] = openspecChange;
-        return edicao.Gravar();
-    }
-
-    public Resultado TrocarChange(string demandaId, string pasta, string? openspecChange)
-    {
-        if (!string.IsNullOrEmpty(openspecChange) && !ValidadorEntrada.OpenspecChangeValido(openspecChange))
-            return Resultado.Falha(ValidadorEntrada.MensagemChange);
-
-        using var edicao = arquivo.Editar();
-        if (!edicao.Ok) return Resultado.Falha(edicao.Erro);
-
-        var demanda = edicao.Demanda(demandaId);
-        if (demanda is null) return Resultado.Falha($"O trabalho {demandaId} não existe.");
-        var repo = ArquivoDeDados.Edicao.Repositorio(demanda, pasta);
-        if (repo is null) return Resultado.Falha($"O repositório {pasta} não está vinculado a este trabalho.");
-
-        if (string.IsNullOrEmpty(openspecChange))
-        {
-            repo.Remove("openspecChange");
-            // "Nenhuma" precisa vencer a change herdada da demanda: o texto vazio no repositório vale como "nenhuma".
-            if (demanda["openspecChange"] is not null) repo["openspecChange"] = "";
-        }
-        else repo["openspecChange"] = openspecChange;
+        ArquivoDeDados.Edicao.NovoRepositorio(demanda, pasta);
         return edicao.Gravar();
     }
 

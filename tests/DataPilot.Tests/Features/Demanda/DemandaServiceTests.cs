@@ -143,7 +143,7 @@ public class DemandaServiceTests
     {
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         Assert.True(new DemandaService(dados).Arquivar("A").Ok);
         Assert.True(Demanda(dados, "A").Arquivada);
         Assert.True(new DemandaService(dados).Desarquivar("A").Ok);
@@ -164,7 +164,7 @@ public class DemandaServiceTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "A", Fabrica.Agora);
         Assert.True(new DemandaService(dados).Arquivar("A").Ok);
         var antes = Texto(caminho);
 

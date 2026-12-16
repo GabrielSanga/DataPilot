@@ -146,14 +146,14 @@ Cada alteração SHALL ser gravada de modo que o arquivo de dados contenha sempr
 - **THEN** o campo desconhecido continua no arquivo depois da gravação
 
 ### Requirement: Campos da demanda
-Cada demanda do arquivo de dados SHALL ter `id`, `titulo`, `arquivada` e `repositorios`, e SHALL poder ter `criadaEm`. Demandas criadas pelo painel SHALL ser gravadas com `criadaEm` e sem `openspecChange`. Na carga, a ausência de `openspecChange`, `criadaEm` ou `arquivada` SHALL ser aceita, tratando `arquivada` ausente como falso, e um `openspecChange` presente SHALL ser preservado ao gravar.
+Cada demanda do arquivo de dados SHALL ter `id`, `titulo`, `arquivada` e `repositorios`, e SHALL poder ter `criadaEm`. Demandas criadas pelo painel SHALL ser gravadas com `criadaEm`. Na carga, a ausência de `criadaEm` ou `arquivada` SHALL ser aceita, tratando `arquivada` ausente como falso. O campo `openspecChange`, gravado por versões anteriores na demanda ou no repositório, SHALL ser ignorado na carga e preservado ao gravar.
 
 #### Scenario: Demanda criada pelo painel
 - **WHEN** o usuário cria um trabalho
-- **THEN** o arquivo de dados passa a ter um objeto com `id` gerado, `titulo`, `criadaEm`, `arquivada` falso e `repositorios` vazio, sem `openspecChange`
+- **THEN** o arquivo de dados passa a ter um objeto com `id` gerado, `titulo`, `criadaEm`, `arquivada` falso e `repositorios` vazio
 
 #### Scenario: Arquivo gravado por versão anterior
-- **WHEN** o arquivo de dados tem a demanda `sem-demanda` sem `criadaEm` nem `openspecChange`
+- **WHEN** o arquivo de dados tem a demanda `sem-demanda` sem `criadaEm`
 - **THEN** a demanda é carregada normalmente, com seus repositórios e as sessões com `execucao` igual a `container`
 
 ### Requirement: Sessão única no arquivo
@@ -168,15 +168,11 @@ Um mesmo identificador de sessão SHALL constar no máximo uma vez entre as sess
 - **THEN** o identificador dela passa a constar apenas no trabalho de destino
 
 ### Requirement: Validação das demandas ao carregar
-Ao carregar o arquivo de dados, o painel SHALL desconsiderar demandas cujo `id` ou `titulo` não sigam as regras ou cujo `id` repita o de uma demanda anterior. Um `openspecChange` inválido, na demanda ou no repositório, SHALL ser tratado como ausente. Demandas desconsideradas SHALL NOT aparecer no painel nem ser usadas em comandos.
+Ao carregar o arquivo de dados, o painel SHALL desconsiderar demandas cujo `id` ou `titulo` não sigam as regras ou cujo `id` repita o de uma demanda anterior. Demandas desconsideradas SHALL NOT aparecer no painel nem ser usadas em comandos.
 
 #### Scenario: Demanda com identificador inválido
 - **WHEN** o arquivo de dados contém uma demanda cujo `id` tem `;`
 - **THEN** essa demanda não aparece no painel e nada dela é usado em comandos
-
-#### Scenario: Change do OpenSpec inválida
-- **WHEN** um repositório do arquivo de dados tem `openspecChange` com caracteres fora do permitido
-- **THEN** o repositório é carregado sem change própria
 
 ### Requirement: Registro de lançamentos pendentes
 O arquivo de dados SHALL guardar, em cada repositório de uma demanda, a lista `lancamentos` dos lançamentos pendentes, cada um com `id`, `agente`, `criadoEm` e, quando informado, `rotulo`. Um lançamento SHALL ser removido na mesma gravação em que vincula uma sessão. Na carga, lançamentos com `id` que não seja um GUID canônico, agente desconhecido, data inválida ou rótulo inválido SHALL ser desconsiderados. Lançamentos com mais de 24 horas SHALL poder ser removidos pelo painel ao gravar.
@@ -196,21 +192,6 @@ O arquivo de dados SHALL guardar, em cada repositório de uma demanda, a lista `
 #### Scenario: Lançamento vencido removido
 - **WHEN** o painel grava um lançamento novo num repositório que tem outro registrado há mais de 24 horas
 - **THEN** o lançamento antigo é removido do arquivo
-
-### Requirement: Change do OpenSpec no repositório
-Cada repositório de uma demanda SHALL poder ter `openspecChange`, validado com a regra de nome de pasta e até 100 caracteres. Na carga, um `openspecChange` inválido no repositório SHALL ser tratado como ausente, e um repositório sem change própria SHALL usar o `openspecChange` válido da demanda, se o arquivo tiver um. O painel SHALL NOT gravar `openspecChange` na demanda.
-
-#### Scenario: Change gravada no repositório
-- **WHEN** o usuário escolhe a change `ajuste-boleto` para o repositório `Faturamento`
-- **THEN** o objeto do repositório no arquivo de dados passa a ter `openspecChange` `ajuste-boleto`, e a demanda não ganha esse campo
-
-#### Scenario: Arquivo com a change na demanda
-- **WHEN** o arquivo de dados, gravado por versão anterior, tem `openspecChange` na demanda e não nos repositórios
-- **THEN** os repositórios da demanda usam essa change
-
-#### Scenario: Repositório com change própria
-- **WHEN** a demanda tem `openspecChange` antiga e o repositório tem a própria
-- **THEN** o repositório usa a própria
 
 ### Requirement: Sessões excluídas
 O arquivo de dados SHALL guardar na lista `excluidas` as sessões excluídas pelo usuário, cada uma com `agente`, `sessionId` e `excluidaEm`, com `sessionId` de 1 a 100 caracteres de `[A-Za-z0-9_-]`. A exclusão e a remoção do registro SHALL acontecer na mesma gravação. Sessões excluídas SHALL NOT aparecer no painel nem ser vinculadas automaticamente. Itens inválidos SHALL ser desconsiderados na carga.

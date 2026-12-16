@@ -14,7 +14,7 @@ public class AbrirSessaoServiceTests
     {
         var pasta = new PastaTemporaria();
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
-        dados.CriarDemanda("CHG-142", "Ajuste NF-e", null, Fabrica.Agora);
+        dados.CriarDemanda("CHG-142", "Ajuste NF-e", Fabrica.Agora);
         if (cadastrar) new RepositorioService(dados).Vincular("CHG-142", "Faturamento");
         var disparador = new TerminaisFalso();
         var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo));

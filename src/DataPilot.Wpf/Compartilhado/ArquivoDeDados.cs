@@ -94,8 +94,6 @@ public sealed partial class ArquivoDeDados(string caminho)
             if (!idsDemanda.Add(id)) continue;
 
             var tituloDemanda = Texto(demanda, "titulo")!;
-            var openspecDemanda = Texto(demanda, "openspecChange");
-            if (!ValidadorEntrada.OpenspecChangeValido(openspecDemanda)) openspecDemanda = null;
 
             var repositorios = new List<RepositorioCadastrado>();
             var pastas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -138,17 +136,14 @@ public sealed partial class ArquivoDeDados(string caminho)
                             lancamentos.Add(new LancamentoPendente(idLancamento!, agenteLancamento, criadoEm, rotuloLancamento));
                         }
                     }
-                    var changeRepo = Texto(repo, "openspecChange");
-                    if (changeRepo == "") changeRepo = null; // "Nenhuma" escolhida pelo usuário: não herda da demanda
-                    else if (!ValidadorEntrada.OpenspecChangeValido(changeRepo)) changeRepo = openspecDemanda;
-                    repositorios.Add(new RepositorioCadastrado(pasta!, sessoes, lancamentos, changeRepo));
+                    repositorios.Add(new RepositorioCadastrado(pasta!, sessoes, lancamentos));
                 }
             }
 
             DateTimeOffset? criadaEm = DateTimeOffset.TryParse(Texto(demanda, "criadaEm"), CultureInfo.InvariantCulture, DateTimeStyles.None, out var cd) ? cd : null;
             var arquivada = EstaArquivada(demanda);
 
-            resultado.Add(new Demanda(id, tituloDemanda, openspecDemanda, criadaEm, arquivada, repositorios));
+            resultado.Add(new Demanda(id, tituloDemanda, criadaEm, arquivada, repositorios));
         }
         return resultado;
     }

@@ -20,7 +20,7 @@ internal static class ApoioVinculoAutomatico
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
         foreach (var d in demandas)
         {
-            dados.CriarDemanda(d, d, null, Base);
+            dados.CriarDemanda(d, d, Base);
             new RepositorioService(dados).Vincular(d, "Faturamento");
         }
         return (dados, pasta);
@@ -28,7 +28,7 @@ internal static class ApoioVinculoAutomatico
 
     internal static Sessao Codex(string id, DateTimeOffset criado, string cwd = "/workspace/Faturamento", Agente agente = Agente.Codex) => new(agente, id, cwd, criado);
 
-    internal static Demanda Demanda(string id, bool arquivada, params LancamentoPendente[] lancamentos) => new(id, id, null, null, arquivada, [new RepositorioCadastrado("Faturamento", [], lancamentos)]);
+    internal static Demanda Demanda(string id, bool arquivada, params LancamentoPendente[] lancamentos) => new(id, id, null, arquivada, [new RepositorioCadastrado("Faturamento", [], lancamentos)]);
 
     internal static LancamentoPendente Lanc(string id, DateTimeOffset criado, string? rotulo = null, Agente agente = Agente.Codex) => new(id, agente, criado, rotulo);
 }

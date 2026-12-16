@@ -7,7 +7,7 @@ namespace DataPilot.Tests.Helpers;
 
 public static class ArquivoDeDadosDeTeste
 {
-    public static Resultado CriarDemanda(this ArquivoDeDados dados, string id, string titulo, string? change, DateTimeOffset criadaEm)
+    public static Resultado CriarDemanda(this ArquivoDeDados dados, string id, string titulo, DateTimeOffset criadaEm)
     {
         using var edicao = dados.Editar();
         if (!edicao.Ok) return Resultado.Falha(edicao.Erro);

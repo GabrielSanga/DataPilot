@@ -16,7 +16,7 @@ public class ExcluirSessaoTests
     private static (ArquivoDeDados Dados, PastaTemporaria Pasta, string Caminho) ComSessao()
     {
         var r = DadosPainelTests.Novo();
-        r.Dados.CriarDemanda("A", "A", null, Fabrica.Agora);
+        r.Dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(r.Dados).Vincular("A", "X");
         r.Dados.RegistrarSessao("A", "X", Agente.Claude, Id1, null, Fabrica.Agora);
         return r;

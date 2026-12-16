@@ -59,7 +59,7 @@ public class DemandaViewModelTests
     {
         var (dados, pasta, _) = DadosPainelTests.Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "Antigo", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "Antigo", Fabrica.Agora);
         var (vm, concluiu) = Novo(dados, dados.Carregar().Demandas.Single());
         Assert.Equal("Antigo", vm.Titulo);
         Assert.Equal("Editar trabalho", vm.TituloJanela);

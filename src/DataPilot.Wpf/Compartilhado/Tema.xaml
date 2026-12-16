@@ -330,51 +330,6 @@
         </Style.Triggers>
     </Style>
 
-    <Style TargetType="ListBoxItem" x:Key="ItemLista">
-        <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
-        <Setter Property="Padding" Value="5,2"/>
-        <Setter Property="FocusVisualStyle" Value="{StaticResource EstiloFocoInterno}"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="Moldura" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="{StaticResource RaioItem}">
-                        <ContentPresenter/>
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource SuperficieElevada}"/>
-                        </Trigger>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource Selecao}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource SobreSelecao}"/>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <Style x:Key="ListaSimples" TargetType="ListBox">
-        <Setter Property="Background" Value="{DynamicResource SuperficieRebaixada}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BordaControle}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="0"/>
-        <Setter Property="ItemContainerStyle" Value="{StaticResource ItemLista}"/>
-        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
-        <!-- O modelo padrão da ListBox tem cantos retos. -->
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ListBox">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource RaioControle}" Padding="1" SnapsToDevicePixels="True">
-                        <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}">
-                            <ItemsPresenter/>
-                        </ScrollViewer>
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <!-- ===== Campo de texto ===== -->
     <Style TargetType="TextBox">
         <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
@@ -542,24 +497,6 @@
                             <Setter Property="Foreground" Value="{DynamicResource Desabilitado}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
-    <!-- ===== Barra de progresso: azul, nunca verde (verde é o indicador de terminal aberto) ===== -->
-    <Style TargetType="ProgressBar">
-        <Setter Property="Height" Value="6"/>
-        <Setter Property="Minimum" Value="0"/>
-        <Setter Property="Maximum" Value="1"/>
-        <Setter Property="Focusable" Value="False"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ProgressBar">
-                    <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="PART_Track" Background="{DynamicResource Linha}" CornerRadius="3"/>
-                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{DynamicResource Destaque}" CornerRadius="3"/>
-                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -2,7 +2,6 @@ using System.Windows.Threading;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Painel;
-using DataPilot.Wpf.Features.ProgressoOpenspec;
 
 namespace DataPilot.Tests.Painel;
 
@@ -15,7 +14,7 @@ public sealed class PainelViewModelTests : IDisposable
     public PainelViewModelTests()
     {
         (_dados, _pasta) = ApoioVinculoAutomatico.NovoDados("alfa", "beta");
-        _painel = new PainelViewModel(_pasta.Caminho, TimeProvider.System, Dispatcher.CurrentDispatcher, _dados, new ProcessosFalso(), new LeitorTasks(_pasta.Caminho));
+        _painel = new PainelViewModel(_pasta.Caminho, TimeProvider.System, Dispatcher.CurrentDispatcher, _dados, new ProcessosFalso(), _pasta.Caminho);
         _painel.Iniciar();
         // A primeira leitura chega por uma thread do monitor e é entregue pela fila do Dispatcher.
         Assert.True(Espera.Ate(() => { Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.Background); return _painel.Trabalhos.Demandas.Count == 2; }, TimeSpan.FromSeconds(10)));

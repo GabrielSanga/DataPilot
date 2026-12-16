@@ -108,7 +108,7 @@ A janela usa o tema escuro Graphite, com azul de destaque, qualquer que seja o m
 
 - **Lateral (à esquerda):** **Nova sessão**, o grupo **IA interativa** (**Sessões** e **Trabalhos**, cada um com a quantidade), o grupo **IA agêntica** (**Agentes**, **Workflows** e **Execuções**, ainda só com "Em breve") e, no pé, **Configurações**. A seção à mostra ganha uma barra azul à esquerda; **Sessões** e **Trabalhos** mostram o indicador verde quando têm terminal aberto. O painel abre em **Sessões**.
 - **Trabalhos:** o título, **Novo trabalho**, o filtro, **Mostrar arquivados** e uma linha por trabalho, com o título, as contagens em frase (`2 repositórios, 3 sessões`), o tempo da sessão mais recente, o indicador verde, "Mais ações" e a seta; o identificador do trabalho nunca aparece. A lista é ordenada pela sessão iniciada mais recentemente (a `criadaEm` do registro); trabalhos sem sessões vêm depois, na ordem do arquivo, e os arquivados por último.
-- **Detalhe de um trabalho:** **Todos os trabalhos** (volta para a lista), o título, **Vincular repositório**, "Mais ações" e um card por repositório: ícone, nome, a **change do OpenSpec** daquele repositório e "Mais ações"; a barra de progresso na largura do card; as linhas das sessões; e, embaixo, o botão tracejado **Nova sessão**. Com 1080 de largura ou mais na área (janela por volta de 1400), os cards ficam em duas colunas. **Sessões** tem o mesmo cabeçalho da lista de trabalhos (**Nova sessão**, o filtro e **Mostrar antigas**) e as linhas das sessões, sem card. Erros e mensagens de operação aparecem numa faixa no topo desta área, com um botão para fechá-la.
+- **Detalhe de um trabalho:** **Todos os trabalhos** (volta para a lista), o título, **Vincular repositório**, "Mais ações" e um card por repositório: ícone, nome e "Mais ações"; as linhas das sessões; e, embaixo, o botão tracejado **Nova sessão**. Com 1080 de largura ou mais na área (janela por volta de 1400), os cards ficam em duas colunas. **Sessões** tem o mesmo cabeçalho da lista de trabalhos (**Nova sessão**, o filtro e **Mostrar antigas**) e as linhas das sessões, sem card. Erros e mensagens de operação aparecem numa faixa no topo desta área, com um botão para fechá-la.
 
 A **linha da sessão** mostra, nesta ordem, um indicador redondo (verde enquanto o terminal da sessão está em execução numa aba do painel, cinza sem terminal ou com a aba encerrada), o agente (símbolo e nome na cor dele, como no diálogo de nova sessão), o rótulo (em branco quando não há; o que não cabe termina em reticências), o tempo desde o início e as ações. As sessões de um card vêm da iniciada mais recentemente para a mais antiga. "Terminal aberto" fica na dica (ao passar o mouse) e no nome acessível do indicador; com o **alto contraste** do Windows ligado, aparece em texto na linha. A linha do lançamento pendente do Codex segue a mesma regra.
 
@@ -116,7 +116,7 @@ O trabalho aberto e a rolagem não mudam sozinhos quando um terminal abre ou fec
 
 ### Filtro
 
-- **Filtro** (**Ctrl+F** leva o foco ao filtro da seção à mostra, **Sessões** ou a lista de **Trabalhos**; **Esc** limpa o texto): o de trabalhos compara com o título, os nomes dos repositórios e as changes deles, sem diferenciar maiúsculas nem acentos (`relatorio` acha "Relatório mensal").
+- **Filtro** (**Ctrl+F** leva o foco ao filtro da seção à mostra, **Sessões** ou a lista de **Trabalhos**; **Esc** limpa o texto): o de trabalhos compara com o título e os nomes dos repositórios, sem diferenciar maiúsculas nem acentos (`relatorio` acha "Relatório mensal").
 
 ### Menus "Mais ações" e atalhos
 
@@ -126,7 +126,7 @@ Cada linha e cada bloco mostra só a ação principal; o resto fica no menu "Mai
 |---|---|---|
 | Sessão | Retomar, Excluir (lixeira) | (sem menu) |
 | Lançamento pendente | Abrir | Cancelar |
-| Repositório | Nova sessão | Trocar change, Remover repositório |
+| Repositório | Nova sessão | Remover repositório |
 | Trabalho | Vincular repositório | Editar, Arquivar ou Desarquivar |
 | Seção Sessões | Nova sessão | (sem menu) |
 
@@ -138,8 +138,7 @@ Com o **alto contraste** do Windows ligado, a janela e os diálogos passam a usa
 
 - **Novo trabalho** (topo de **Trabalhos**): só o título (1 a 80 caracteres). O painel gera o identificador interno (`t` e 8 dígitos hexadecimais), que não aparece na tela. **Editar** (menu do trabalho) altera só o título.
 - **Arquivar** e **Desarquivar** (menu do trabalho). Arquivar um trabalho com terminal aberto pede confirmação. **Mostrar arquivados** (topo de **Trabalhos**) exibe os arquivados; eles não oferecem "Nova sessão" nem "Vincular repositório", mas "Retomar" continua disponível. **Sessões** não pode ser editada nem arquivada.
-- **Vincular repositório** (topo do trabalho): abre a escolha de pasta do Windows, já em `C:\Fontes`, e aceita só pastas dentro de `C:\Fontes` ou `C:\openspec\ERP`, que o container enxerga. Uma pasta **direta** de `C:\Fontes` com nome `[A-Za-z0-9_.-]` é gravada só pelo nome, como antes; outra pasta desses locais é gravada pelo caminho completo (até 260 caracteres, sem atalho nem junção). Uma pasta recusada mostra o erro e nada é vinculado (**Escolher pasta…** tenta de novo; cancelar a escolha fecha o diálogo). Escolhida a pasta, o diálogo lista as **changes ativas** do repositório (`openspec\changes`, sem `archive`) e **Nenhuma**; a escolhida fica gravada no repositório. O mesmo repositório pode estar em vários trabalhos, cada um com as próprias sessões e a própria change. **Remover repositório** (menu do repositório) pede confirmação quando há sessões registradas no trabalho e não afeta o mesmo repositório em outros trabalhos.
-- **Trocar change** (menu do repositório): a mesma lista de changes, para o repositório já vinculado; só o repositório é alterado.
+- **Vincular repositório** (topo do trabalho): abre a escolha de pasta do Windows, já em `C:\Fontes`, e aceita só pastas dentro de `C:\Fontes` ou `C:\openspec\ERP`, que o container enxerga. Uma pasta **direta** de `C:\Fontes` com nome `[A-Za-z0-9_.-]` é gravada só pelo nome, como antes; outra pasta desses locais é gravada pelo caminho completo (até 260 caracteres, sem atalho nem junção). Uma pasta recusada mostra o erro e nada é vinculado. O mesmo repositório pode estar em vários trabalhos, cada um com as próprias sessões. **Remover repositório** (menu do repositório) pede confirmação quando há sessões registradas no trabalho e não afeta o mesmo repositório em outros trabalhos.
 - **Nova sessão** (pé do card do repositório): o diálogo pede só o agente (Claude ou Codex, em dois cards, com uma marca no escolhido) e um rótulo opcional (até 40 caracteres, sem `;`) e abre, numa aba do painel, um terminal que chama o `abrir.sh` no container, pelo `docker exec`. O título da aba é `agente [- rótulo]`, sem o trabalho nem o repositório, também em **Sessões**. A sessão nova do Claude fica registrada no repositório desse trabalho.
 - **Retomar** (linha da sessão): abre a conversa num terminal do painel. Se o terminal dessa sessão já estiver em execução, só mostra a aba dele (o mesmo vale para **Abrir** no lançamento pendente), sem verificar o Docker nem abrir outro processo; uma aba encerrada da mesma sessão dá lugar ao terminal novo.
 - **Abas de terminal** (à direita da lateral): a aba fixa mostra a seção, com o nome e o ícone dela, e cada terminal ganha uma aba, com o indicador à esquerda e o título no centro. Acionar uma seção na lateral volta para a aba fixa. Os terminais ocultos continuam rodando. Quando o processo termina, a aba fica marcada como **encerrada**, com a última saída visível, até ser fechada. Fechar a aba de um terminal em execução, ou o painel com terminais em execução, pede confirmação e encerra o processo. Sem o processo pronto em 15 segundos, a aba diz que o terminal não iniciou. No terminal, **Tab** e **Shift+Tab** vão para o agente e o foco não sai dele; **Ctrl+C** copia o texto selecionado (sem seleção, vai para o agente), **Ctrl+V** cola e o botão direito copia a seleção ou cola.
@@ -224,43 +223,23 @@ dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exempl
 2. No painel, abra uma sessão **nova do Claude** pelo card, feche a aba **sem digitar nada** (não use `/exit`) e acione **Retomar**: o terminal avisa que a conversa ainda não tem mensagens, o Claude abre com o mesmo identificador, a linha do card fica verde e continua valendo.
 3. Numa sessão do Claude com mensagens, feche a aba e acione **Retomar**: a conversa volta com o histórico e não há aviso.
 
-### Change e progresso do OpenSpec
+### Raiz dos fontes
 
-Cada **repositório** de um trabalho pode ter a própria change do OpenSpec (campo `openspecChange` do repositório, escolhido em **Vincular repositório** ou **Trocar change**). Para cada repositório com change, o painel lê o `tasks.md` em `<pasta do repositório>\openspec\changes\<change>\tasks.md` (`C:\Fontes\<nome>` para os repositórios da raiz) e mostra no card dele o nome da change, uma barra e o progresso:
-
-- "4 de 6" (tarefas concluídas e total); não há soma no topo do trabalho, porque cada repositório tem a própria change;
-- "arquivada" quando só existe `openspec\changes\archive\AAAA-MM-DD-<change>` (a mais recente; a change ativa tem prioridade);
-- "change não encontrada" (a pasta da change não existe no repositório), "sem tarefas" (nenhuma linha `- [ ]`/`- [x]`) e "progresso indisponível" (arquivo recusado, acima de 256 KB ou com UTF-8 inválido), cada uma só no card do repositório afetado.
-
-São contadas as linhas `- [ ]`, `- [x]` e `- [X]` (com indentação). O progresso do trabalho selecionado é relido a cada atualização da tela (até 5 segundos), ao trocar de trabalho e ao trocar a change; as pastas dos repositórios não são vigiadas. O `tasks.md` é só lido, nunca gravado, e o painel recusa atalhos e junções em qualquer trecho do caminho. A lista de changes oferecida ao vincular lê os nomes das pastas de `openspec\changes` (só pastas comuns, nome válido, até 200, em ordem alfabética, sem `archive`); os nomes só são exibidos e, escolhido um, passam pela mesma validação antes de gravar. Para usar outra raiz de fontes, sem tocar em `C:\Fontes` (vale também para a escolha de pasta):
+A escolha de pasta abre em `C:\Fontes`, e os repositórios gravados só pelo nome ficam nela. Para usar outra raiz, sem tocar em `C:\Fontes`:
 
 ```bash
 dotnet run --project src/DataPilot.Wpf -- --raiz-fontes "$TEMP/datapilot-exemplo-fontes"
 ```
 
-#### Roteiro do progresso
-
-1. Gere os exemplos: `./scripts/exemplos/gerar-sessoes-exemplo.ps1`. Ele cria a raiz `datapilot-exemplo-fontes` (com changes ativas, uma arquivada e uma junção) e o arquivo `datapilot-exemplo-progresso.json`.
-2. Abra o painel:
-
-```bash
-dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exemplo" --dados "$TEMP/datapilot-exemplo-progresso.json" --raiz-fontes "$TEMP/datapilot-exemplo-fontes"
-```
-
-3. **Ajuste NF-e**: o card **Faturamento** mostra `ajuste-nfe` e "4 de 6"; **Estoque**, `ajuste-nfe` e "3 de 6". O topo do trabalho não mostra soma.
-4. **Relatorio mensal**: **Faturamento** mostra "2 de 2 · arquivada", **Compras** "progresso indisponível" (a pasta da change é uma junção), **Portal** "sem tarefas" e **Estoque** nenhuma change.
-5. **Change que nao existe**: o card **Faturamento** mostra "change não encontrada", sem barra.
-6. Com "Ajuste NF-e" selecionado, troque um `- [ ]` por `- [x]` em `datapilot-exemplo-fontes\Faturamento\openspec\changes\ajuste-nfe\tasks.md`: em até 5 segundos o card passa a "5 de 6", sem mudar o trabalho selecionado.
-
 ### Arquivo de dados
 
-O painel guarda trabalhos, repositórios, sessões abertas por ele e as sessões excluídas em `%APPDATA%\Painel\demandas.json`. O arquivo só é criado na primeira alteração. Cada repositório pode ter `openspecChange`; a lista `excluidas` guarda, para cada sessão excluída, `agente`, `sessionId` e `excluidaEm`. O arquivo gravado pelas versões anteriores é lido sem conversão: a change gravada na demanda continua valendo para os repositórios que não têm a própria (e nunca é gravada de novo), e o arquivo sem `excluidas` é carregado normalmente. Sessões e lançamentos sem `execucao` igual a `container` não são carregados, mas continuam no arquivo. Recomenda-se copiar o arquivo antes do primeiro uso da versão nova. Se existir e não puder ser lido, o painel mostra um aviso com o caminho, não grava nada e desabilita criar e alterar trabalhos, abrir e retomar (a lista continua funcionando). Para usar outro arquivo, sem tocar nos dados reais:
+O painel guarda trabalhos, repositórios, sessões abertas por ele e as sessões excluídas em `%APPDATA%\Painel\demandas.json`. O arquivo só é criado na primeira alteração. A lista `excluidas` guarda, para cada sessão excluída, `agente`, `sessionId` e `excluidaEm`. O arquivo gravado pelas versões anteriores é lido sem conversão: o campo `openspecChange` é ignorado e continua no arquivo, e o arquivo sem `excluidas` é carregado normalmente. Sessões e lançamentos sem `execucao` igual a `container` não são carregados, mas continuam no arquivo. Recomenda-se copiar o arquivo antes do primeiro uso da versão nova. Se existir e não puder ser lido, o painel mostra um aviso com o caminho, não grava nada e desabilita criar e alterar trabalhos, abrir e retomar (a lista continua funcionando). Para usar outro arquivo, sem tocar nos dados reais:
 
 ```bash
 dotnet run --project src/DataPilot.Wpf -- --dados "$TEMP/meus-dados.json"
 ```
 
-Ao carregar, entradas inválidas são desconsideradas: trabalho com `id` ou título fora das regras ou com `id` repetido (vale o primeiro), repositório com pasta inválida ou repetida no mesmo trabalho, sessão com identificador que não seja GUID ou agente desconhecido, identificador de sessão repetido no arquivo (vale a primeira) e item de `excluidas` com agente desconhecido ou identificador fora da regra do hook. Um `openspecChange` inválido é tratado como ausente.
+Ao carregar, entradas inválidas são desconsideradas: trabalho com `id` ou título fora das regras ou com `id` repetido (vale o primeiro), repositório com pasta inválida ou repetida no mesmo trabalho, sessão com identificador que não seja GUID ou agente desconhecido, identificador de sessão repetido no arquivo (vale a primeira) e item de `excluidas` com agente desconhecido ou identificador fora da regra do hook.
 
 ### Roteiro de verificação
 
@@ -282,7 +261,7 @@ Com os dados reais (grupo 6 de `openspec/changes/archive/2026-11-14-etapa-4a-dem
 
 ### Roteiro de trabalhos e sessões
 
-O script também gera `datapilot-exemplo-trabalhos.json`, no formato novo: trabalhos com a change em cada repositório, um trabalho com a change herdada do campo antigo da demanda ("Trabalho antigo"), as sessões de **Sessões** (a sessão `11111111-...`, registrada em `Estoque`, e as lidas da pasta de status) e **uma sessão excluída** (`22222222-3333-4444-5555-666666666666`, do Claude em `Estoque`), que existe na pasta de status mas não aparece em lugar nenhum. Trabalhe numa cópia, porque criar, excluir e vincular gravam no arquivo:
+O script também gera `datapilot-exemplo-trabalhos.json`, no formato novo: trabalhos com repositórios e sessões, as sessões de **Sessões** (a sessão `11111111-...`, registrada em `Estoque`, e as lidas da pasta de status) e **uma sessão excluída** (`22222222-3333-4444-5555-666666666666`, do Claude em `Estoque`), que existe na pasta de status mas não aparece em lugar nenhum. Trabalhe numa cópia, porque criar, excluir e vincular gravam no arquivo:
 
 ```bash
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/exemplos/gerar-sessoes-exemplo.ps1
@@ -295,13 +274,11 @@ Confira na tela:
 - **Sem identificador:** nenhum texto da janela nem dos diálogos mostra o identificador de um trabalho. **Novo trabalho** abre um diálogo só com o título, sem texto de ajuda; um título vazio mostra o erro junto do campo.
 - **Sessões:** a quantidade confere e a sessão excluída não aparece. Cada linha mostra o indicador, o agente, o repositório, o tempo, **Retomar** e a lixeira.
 - **Linha de sessão num trabalho:** sem rótulo o lugar fica em branco, só **Retomar** e a lixeira, sem menu. Com o terminal aberto, "Terminal aberto" aparece na dica e, com o alto contraste ligado, em texto.
-- **Changes por repositório:** "Ajuste NF-e" mostra `ajuste-nfe` e uma barra em cada card, sem soma no topo; "Trabalho antigo" mostra `ajuste-nfe` em `Estoque` (herdada do campo antigo da demanda).
-- **Trocar change** (menu do repositório): lista as changes do repositório e **Nenhuma**.
 - **Excluir:** a lixeira abre a confirmação "Excluir esta sessão?" com os botões **Excluir sessão** e **Cancelar**; **Enter** cancela.
 
 Conferência manual com sessões reais (grupo 5 de `openspec/changes/archive/2026-11-26-trabalhos-e-sessoes/tasks.md`):
 
-1. Crie um trabalho só com o título, vincule um repositório de `C:\Fontes` pela escolha de pasta e escolha uma change: o progresso aparece no card e nenhum identificador aparece.
+1. Crie um trabalho só com o título e vincule um repositório de `C:\Fontes` pela escolha de pasta: o card dele aparece e nenhum identificador aparece.
 2. Tente vincular uma pasta fora de `C:\Fontes` (por exemplo `C:\Windows`): o painel mostra o erro e nada é vinculado.
 3. Em **Sessões**, use **Nova sessão** para abrir uma sessão do Claude e uma do Codex: as duas aparecem lá e **Retomar** abre a conversa certa. Abra uma sessão à mão, pelo `docker exec`, e retome-a por **Sessões** escolhendo o repositório.
 4. Exclua uma sessão de um trabalho e uma de **Sessões**: elas somem do painel, inclusive depois de reabri-lo, e **Enter** na confirmação não exclui.
@@ -321,7 +298,7 @@ dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exempl
 - **Filtro:** em **Trabalhos**, **Ctrl+F** leva ao campo; `estoque` mostra "Ajuste NF-e"; `relatorio` acha "Relatorio mensal"; **Esc** limpa o filtro.
 - **Indicador:** todas as linhas começam cinza; **Abrir** na linha `aguardando a primeira mensagem` deixa ela e o trabalho verdes, e o menu dela tem **Cancelar**.
 - **Cards e sessões:** maximize a janela (monitor de 1920) e os dois cards de "Ajuste NF-e" ficam lado a lado; no tamanho padrão voltam a uma coluna, sem rolagem horizontal. Claude e Codex têm símbolo e cor diferentes nas linhas e no diálogo de nova sessão.
-- **Menus:** com o foco no cabeçalho de um repositório, **Shift+F10** abre "Mais ações" (Trocar change, Remover repositório).
+- **Menus:** com o foco no cabeçalho de um repositório, **Shift+F10** abre "Mais ações" (Remover repositório).
 - **Diálogos:** **Ctrl+N** abre a escolha de pasta da nova sessão; **Esc** cancela.
 - **Confirmação:** a lixeira de uma sessão abre a confirmação com os botões "Excluir sessão" e "Cancelar"; **Enter** cancela.
 - **Faixa de erro:** com `--dados` apontando para um arquivo somente leitura, arquivar um trabalho mostra a faixa de erro no topo da janela, com os avisos, e o botão de fechar, e o resto da janela segue utilizável.

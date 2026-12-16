@@ -5,11 +5,11 @@ namespace DataPilot.Tests.Painel.Visao;
 
 public class FiltroDemandasTests
 {
-    private static Demanda Dem(string id, string titulo, params (string Pasta, string? Change)[] repos) => new(id, titulo, null, null, false, repos.Select(r => new RepositorioCadastrado(r.Pasta, [], [], r.Change)).ToList());
+    private static Demanda Dem(string id, string titulo, params string[] repos) => new(id, titulo, null, false, repos.Select(r => new RepositorioCadastrado(r, [])).ToList());
 
-    private static readonly Demanda Chg142 = Dem("CHG-142", "Ajuste NF-e", ("Faturamento", "ajuste-nfe"), ("Estoque", null));
-    private static readonly Demanda Chg150 = Dem("CHG-150", "Relatório mensal", ("Relatorios", null));
-    private static readonly Demanda Chg160 = Dem("CHG-160", "Migração", ("Faturamento", null));
+    private static readonly Demanda Chg142 = Dem("CHG-142", "Ajuste NF-e", "Faturamento", "Estoque");
+    private static readonly Demanda Chg150 = Dem("CHG-150", "Relatório mensal", "Relatorios");
+    private static readonly Demanda Chg160 = Dem("CHG-160", "Migração", "Faturamento");
 
     private static string[] Ids(string? filtro) => new[] { Chg142, Chg150, Chg160 }.Where(d => FiltroDemandas.Casa(d, filtro)).Select(d => d.Id).ToArray();
 
@@ -27,9 +27,6 @@ public class FiltroDemandasTests
 
     [Fact]
     public void NaoCasaPeloIdentificador() => Assert.Equal([], Ids("chg-150"));
-
-    [Fact]
-    public void PelaChangeDeUmRepositorio() => Assert.Equal(["CHG-142"], Ids("ajuste-nfe"));
 
     [Fact]
     public void PeloTitulo() => Assert.Equal(["CHG-142"], Ids("nf-e"));

@@ -60,7 +60,6 @@ public class DadosPainelTests
         var demanda = Assert.Single(dados.Carregar().Demandas);
         Assert.Equal("sem-demanda", demanda.Id);
         Assert.Equal("Sem demanda", demanda.Titulo);
-        Assert.Null(demanda.OpenspecChange);
         Assert.Null(demanda.CriadaEm);
         Assert.False(demanda.Arquivada);
         Assert.Equal(["Faturamento", "Estoque"], demanda.Repositorios.Select(r => r.Pasta));
@@ -77,11 +76,10 @@ public class DadosPainelTests
     [Fact]
     public void Campos_da_demanda_sao_lidos()
     {
-        var json = """{"demandas":[{"id":"CHG-142","titulo":"Ajuste NF-e","openspecChange":"ajuste-nfe","criadaEm":"2026-11-10T08:00:00-03:00","arquivada":true,"repositorios":[]}]}""";
+        var json = """{"demandas":[{"id":"CHG-142","titulo":"Ajuste NF-e","criadaEm":"2026-11-10T08:00:00-03:00","arquivada":true,"repositorios":[]}]}""";
         var (dados, pasta, _) = Novo(json);
         using var _p = pasta;
         var d = Assert.Single(dados.Carregar().Demandas);
-        Assert.Equal("ajuste-nfe", d.OpenspecChange);
         Assert.Equal(new DateTimeOffset(2026, 11, 10, 8, 0, 0, TimeSpan.FromHours(-3)), d.CriadaEm);
         Assert.True(d.Arquivada);
     }
@@ -94,7 +92,6 @@ public class DadosPainelTests
         var d = Assert.Single(dados.Carregar().Demandas);
         Assert.False(d.Arquivada);
         Assert.Null(d.CriadaEm);
-        Assert.Null(d.OpenspecChange);
         Assert.Empty(d.Repositorios);
     }
 
@@ -187,17 +184,6 @@ public class DadosPainelTests
     }
 
     [Fact]
-    public void Openspec_change_invalido_e_tratado_como_ausente()
-    {
-        var json = """{"demandas":[{"id":"A","titulo":"A","openspecChange":"..\\x"},{"id":"B","titulo":"B","openspecChange":"ok-1"}]}""";
-        var (dados, pasta, _) = Novo(json);
-        using var _p = pasta;
-        var d = dados.Carregar().Demandas;
-        Assert.Null(d[0].OpenspecChange);
-        Assert.Equal("ok-1", d[1].OpenspecChange);
-    }
-
-    [Fact]
     public void Sessao_repetida_em_duas_demandas_aparece_so_na_primeira()
     {
         var json = $$"""
@@ -284,7 +270,7 @@ public class DadosPainelTests
         var (dados, pasta, caminho) = Novo(json);
         using var _p = pasta;
 
-        Assert.True(dados.CriarDemanda("CHG-2", "Y", null, Fabrica.Agora).Ok);
+        Assert.True(dados.CriarDemanda("CHG-2", "Y", Fabrica.Agora).Ok);
         Assert.True(new DemandaService(dados).Criar("Criado pelo painel", Fabrica.Agora).Ok);
         Assert.True(new DemandaService(dados).Editar("CHG-1", "X2").Ok);
         Assert.True(new RepositorioService(dados).Vincular("CHG-2", "B").Ok);
@@ -308,7 +294,7 @@ public class DadosPainelTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        Assert.True(dados.CriarDemanda("A", "A", null, Fabrica.Agora).Ok);
+        Assert.True(dados.CriarDemanda("A", "A", Fabrica.Agora).Ok);
         var antes = File.ReadAllBytes(caminho);
 
         // Um leitor sem compartilhamento de escrita faz a troca falhar.
@@ -328,7 +314,7 @@ public class DadosPainelTests
     {
         var (dados, pasta, caminho) = Novo();
         using var _p = pasta;
-        dados.CriarDemanda("A", "Implementação", null, Fabrica.Agora);
+        dados.CriarDemanda("A", "Implementação", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "X");
         Assert.True(new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso(), new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id1)).Nova("A", "X", Agente.Claude, "implementação").Ok);
         Assert.Single(Directory.GetFiles(Path.GetDirectoryName(caminho)!));

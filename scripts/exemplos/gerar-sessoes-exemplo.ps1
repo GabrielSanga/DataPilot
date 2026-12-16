@@ -17,7 +17,6 @@ param(
     [string]$DadosLancamento = (Join-Path $env:TEMP 'datapilot-exemplo-lancamento.json'),
     [string]$DadosAguardando = (Join-Path $env:TEMP 'datapilot-exemplo-aguardando.json'),
     [string]$RaizFontes = (Join-Path $env:TEMP 'datapilot-exemplo-fontes'),
-    [string]$DadosProgresso = (Join-Path $env:TEMP 'datapilot-exemplo-progresso.json'),
     [string]$DadosTrabalhos = (Join-Path $env:TEMP 'datapilot-exemplo-trabalhos.json')
 )
 
@@ -161,7 +160,6 @@ $variasJson = @"
     {
       "id": "CHG-142",
       "titulo": "Ajuste NF-e",
-      "openspecChange": "ajuste-nfe",
       "criadaEm": "$criada",
       "arquivada": false,
       "repositorios": [
@@ -243,15 +241,7 @@ $aguardandoJson = '"lancamentos": [ ' +
 [System.IO.File]::WriteAllText($DadosAguardando,
     $variasJson.Replace('@@LANCAMENTOS@@', '').Replace('@@LANCAMENTOS_ESTOQUE@@', $aguardandoJson), $utf8)
 
-# Raiz de fontes de exemplo e arquivo de dados para o progresso do OpenSpec (Etapa 5a). Uso:
-#   dotnet run --project src/DataPilot.Wpf -- --pasta-status "$env:TEMP\datapilot-exemplo" `
-#       --dados "$env:TEMP\datapilot-exemplo-progresso.json" --raiz-fontes "$env:TEMP\datapilot-exemplo-fontes"
-# Cada demanda mostra uma indicacao diferente:
-#  - CHG-142 (ajuste-nfe): Faturamento ativa 4 de 6 + Estoque ativa 3 de 6 = "7 de 12 tarefas";
-#  - CHG-150 (relatorio-mensal): Faturamento arquivada 2 de 2, Compras com a pasta da change trocada por juncao
-#    ("progresso indisponivel"), Portal com a change ativa sem tarefas ("sem tarefas") e Estoque sem a change (sem indicacao);
-#  - CHG-160 (change-fantasma): nenhum repositorio tem a change ("change nao encontrada nos repositorios").
-# Para ver a atualizacao: marque uma tarefa em Faturamento\openspec\changes\ajuste-nfe\tasks.md e espere ate 5 segundos.
+# Raiz de fontes de exemplo, com as pastas dos repositorios, para usar com --raiz-fontes.
 function Remover-RaizExemplo([string]$raiz) {
     if (-not (Test-Path -LiteralPath $raiz)) { return }
     if ((Split-Path -Leaf $raiz) -notlike 'datapilot-exemplo*') {
@@ -264,66 +254,10 @@ function Remover-RaizExemplo([string]$raiz) {
     Remove-Item -LiteralPath $raiz -Recurse -Force
 }
 
-function Gravar-Tasks([string]$repo, [string]$caminhoChange, [int]$marcadas, [int]$pendentes) {
-    $dir = Join-Path $RaizFontes "$repo\openspec\changes\$caminhoChange"
-    New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    $linhas = @('# Tasks', '')
-    # 1..0 contaria de tras para frente em PowerShell; por isso os lacos com contagem explicita.
-    for ($i = 1; $i -le $marcadas; $i++) { $linhas += "- [x] 1.$i Tarefa concluida $i" }
-    for ($i = 1; $i -le $pendentes; $i++) { $linhas += "- [ ] 2.$i Tarefa pendente $i" }
-    [System.IO.File]::WriteAllText((Join-Path $dir 'tasks.md'), (($linhas -join "`n") + "`n"), $utf8)
-}
-
 Remover-RaizExemplo $RaizFontes
-New-Item -ItemType Directory -Force -Path $RaizFontes | Out-Null
-Gravar-Tasks 'Faturamento' 'ajuste-nfe' 4 2
-Gravar-Tasks 'Estoque' 'ajuste-nfe' 3 3
-Gravar-Tasks 'Faturamento' 'archive\2026-11-20-relatorio-mensal' 2 0
-Gravar-Tasks 'Compras' '_destino-da-juncao' 5 5
-New-Item -ItemType Junction -Path (Join-Path $RaizFontes 'Compras\openspec\changes\relatorio-mensal') `
-    -Target (Join-Path $RaizFontes 'Compras\openspec\changes\_destino-da-juncao') | Out-Null
-$portal = Join-Path $RaizFontes 'Portal\openspec\changes\relatorio-mensal'
-New-Item -ItemType Directory -Force -Path $portal | Out-Null
-[System.IO.File]::WriteAllText((Join-Path $portal 'tasks.md'), "# Tasks`n`nsem caixas de selecao`n", $utf8)
-New-Item -ItemType Directory -Force -Path (Join-Path $RaizFontes 'Estoque\openspec\changes') | Out-Null
+foreach ($repo in 'Faturamento', 'Estoque', 'Compras', 'Portal') { New-Item -ItemType Directory -Force -Path (Join-Path $RaizFontes $repo) | Out-Null }
 
-# Cada trabalho mostra uma indicacao diferente (a change fica em cada repositorio):
-#  - CHG-142: Faturamento (ajuste-nfe) 4 de 6 e Estoque (ajuste-nfe) 3 de 6, cada um no proprio card, sem soma no topo;
-#  - CHG-150: Faturamento (relatorio-mensal) arquivada 2 de 2, Compras com a pasta da change trocada por juncao
-#    ("progresso indisponivel"), Portal com a change ativa sem tarefas ("sem tarefas") e Estoque sem change;
-#  - CHG-160: Faturamento com a change fantasma ("change nao encontrada").
-$progressoJson = @"
-{
-  "demandas": [
-    {
-      "id": "CHG-142", "titulo": "Ajuste NF-e", "criadaEm": "$criada", "arquivada": false,
-      "repositorios": [
-        { "nome": "Faturamento", "pasta": "Faturamento", "openspecChange": "ajuste-nfe", "sessoes": [] },
-        { "nome": "Estoque", "pasta": "Estoque", "openspecChange": "ajuste-nfe", "sessoes": [] }
-      ]
-    },
-    {
-      "id": "CHG-150", "titulo": "Relatorio mensal", "criadaEm": "$criada", "arquivada": false,
-      "repositorios": [
-        { "nome": "Faturamento", "pasta": "Faturamento", "openspecChange": "relatorio-mensal", "sessoes": [] },
-        { "nome": "Compras", "pasta": "Compras", "openspecChange": "relatorio-mensal", "sessoes": [] },
-        { "nome": "Portal", "pasta": "Portal", "openspecChange": "relatorio-mensal", "sessoes": [] },
-        { "nome": "Estoque", "pasta": "Estoque", "sessoes": [] }
-      ]
-    },
-    {
-      "id": "CHG-160", "titulo": "Change que nao existe", "criadaEm": "$criada", "arquivada": false,
-      "repositorios": [
-        { "nome": "Faturamento", "pasta": "Faturamento", "openspecChange": "change-fantasma", "sessoes": [] }
-      ]
-    }
-  ]
-}
-"@
-[System.IO.File]::WriteAllText($DadosProgresso, $progressoJson, $utf8)
-
-# Arquivo de dados "Trabalhos e Sessoes": o de varias demandas com a change em cada repositorio, sessoes em "Sessoes"
-# (sem-demanda), um trabalho (CHG-170) com a change herdada do campo antigo da demanda e UMA SESSAO EXCLUIDA
+# Arquivo de dados "Trabalhos e Sessoes": o de varias demandas, sessoes em "Sessoes" (sem-demanda) e UMA SESSAO EXCLUIDA
 # (22222222..., do Claude em Estoque): ela existe na pasta de status, mas nao aparece em lugar nenhum do painel.
 # Use uma copia, porque criar, excluir e vincular gravam no arquivo.
 $trabalhosJson = @"
@@ -341,9 +275,9 @@ $trabalhosJson = @"
     {
       "id": "t3f9a1c20", "titulo": "Ajuste NF-e", "criadaEm": "$criada", "arquivada": false,
       "repositorios": [
-        { "nome": "Faturamento", "pasta": "Faturamento", "openspecChange": "ajuste-nfe", "sessoes": [
+        { "nome": "Faturamento", "pasta": "Faturamento", "sessoes": [
             { "agente": "claude", "execucao": "container", "sessionId": "33333333-4444-5555-6666-777777777777", "rotulo": "implementacao", "criadaEm": "$criada" } ] },
-        { "nome": "Estoque", "pasta": "Estoque", "openspecChange": "ajuste-nfe", "sessoes": [
+        { "nome": "Estoque", "pasta": "Estoque", "sessoes": [
             { "agente": "claude", "execucao": "container", "sessionId": "55555555-6666-7777-8888-999999999999", "rotulo": "ajuste de saldo", "criadaEm": "$criada" },
             { "agente": "claude", "execucao": "container", "sessionId": "66666666-7777-8888-9999-aaaaaaaaaaaa", "criadaEm": "$criada" } ] }
       ]
@@ -351,15 +285,9 @@ $trabalhosJson = @"
     {
       "id": "t7b20d4e1", "titulo": "Relatorio mensal", "criadaEm": "$criada", "arquivada": false,
       "repositorios": [
-        { "nome": "Faturamento", "pasta": "Faturamento", "openspecChange": "relatorio-mensal", "sessoes": [
+        { "nome": "Faturamento", "pasta": "Faturamento", "sessoes": [
             { "agente": "claude", "execucao": "container", "sessionId": "77777777-8888-9999-aaaa-bbbbbbbbbbbb", "criadaEm": "$criada" } ] },
-        { "nome": "Portal", "pasta": "Portal", "openspecChange": "relatorio-mensal", "sessoes": [] }
-      ]
-    },
-    {
-      "id": "CHG-170", "titulo": "Trabalho antigo", "openspecChange": "ajuste-nfe", "criadaEm": "$criada", "arquivada": false,
-      "repositorios": [
-        { "nome": "Estoque", "pasta": "Estoque", "sessoes": [] }
+        { "nome": "Portal", "pasta": "Portal", "sessoes": [] }
       ]
     },
     {
@@ -374,8 +302,7 @@ $trabalhosJson = @"
 "@
 [System.IO.File]::WriteAllText($DadosTrabalhos, $trabalhosJson, $utf8)
 
-Write-Output "Raiz de fontes de exemplo (progresso do OpenSpec) criada em: $RaizFontes"
-Write-Output "Arquivo de dados do progresso do OpenSpec criado em: $DadosProgresso"
+Write-Output "Raiz de fontes de exemplo criada em: $RaizFontes"
 Write-Output "Arquivo de dados de trabalhos e sessoes criado em: $DadosTrabalhos"
 Write-Output "Pasta de exemplo criada em: $Pasta"
 Write-Output "Arquivo de dados de exemplo criado em: $Dados"
