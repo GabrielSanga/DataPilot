@@ -36,7 +36,13 @@ public partial class MainWindow : Window
         // Ao voltar para a aba fixa pelo teclado, o foco não pode ficar no terminal escondido.
         // Com o foco na janela nativa do terminal, o WPF não aponta elemento nenhum.
         if (e.PropertyName == nameof(AbasDeTerminal.Selecionado) && _ViewModel.Abas.MostrandoPainel && (Keyboard.FocusedElement is null || Terminais.IsKeyboardFocusWithin))
-            FaixaDeAbas.FocarPainel();
+            BotaoPainel.Focus();
+    }
+
+    private void FocarFiltro()
+    {
+        if (_ViewModel.MostrandoSessoes) TelaSessoes.FocarFiltro();
+        else if (_ViewModel.MostrandoTrabalhos) TelaTrabalhos.FocarFiltro();
     }
 
     #endregion
@@ -62,7 +68,7 @@ public partial class MainWindow : Window
             e.Handled = true;
             _ViewModel.Abas.MostrarPainel();
             // Depois do layout e do foco que a troca de aba põe na faixa.
-            Dispatcher.BeginInvoke(Detalhe.FocarFiltro, DispatcherPriority.Input);
+            Dispatcher.BeginInvoke(FocarFiltro, DispatcherPriority.Input);
         }
         else if (e.Key == Key.N)
         {
@@ -74,7 +80,7 @@ public partial class MainWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        if (!e.Cancel && !_ViewModel.ConfirmarFechamento()) e.Cancel = true;
+        if (!e.Cancel && !_ViewModel.Abas.ConfirmarFechamento()) e.Cancel = true;
     }
 
     private void Inicio_Click(object sender, RoutedEventArgs e)

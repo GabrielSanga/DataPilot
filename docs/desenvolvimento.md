@@ -324,7 +324,7 @@ dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exempl
 - **Menus:** com o foco no cabeçalho de um repositório, **Shift+F10** abre "Mais ações" (Trocar change, Remover repositório).
 - **Diálogos:** **Ctrl+N** abre a escolha de pasta da nova sessão; **Esc** cancela.
 - **Confirmação:** a lixeira de uma sessão abre a confirmação com os botões "Excluir sessão" e "Cancelar"; **Enter** cancela.
-- **Faixa de erro:** com `--dados` apontando para um arquivo somente leitura, arquivar um trabalho mostra a faixa de erro no topo da área, com o botão de fechar, e o resto da janela segue utilizável.
+- **Faixa de erro:** com `--dados` apontando para um arquivo somente leitura, arquivar um trabalho mostra a faixa de erro no topo da janela, com os avisos, e o botão de fechar, e o resto da janela segue utilizável.
 
 Conferência manual (grupo 6 de `openspec/changes/archive/2026-11-18-design-e-usabilidade/tasks.md`):
 

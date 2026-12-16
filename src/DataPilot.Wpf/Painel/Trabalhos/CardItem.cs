@@ -3,10 +3,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
+using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Painel.Visao;
 using DataPilot.Wpf.Features.ProgressoOpenspec;
 
-namespace DataPilot.Wpf.Painel.Itens;
+namespace DataPilot.Wpf.Painel.Trabalhos;
 
 public sealed partial class CardItem : ObservableObject
 {
@@ -30,19 +31,23 @@ public sealed partial class CardItem : ObservableObject
     public IRelayCommand TrocarChangeCommand { get; }
     public IRelayCommand RemoverRepositorioCommand { get; }
 
-    private readonly PainelViewModel _painel;
+    private readonly TrabalhosViewModel _trabalhos;
+    private readonly AcoesDeSessao _acoes;
+    private Demanda? _demanda;
 
-    internal CardItem(string pasta, PainelViewModel painel)
+    internal CardItem(string pasta, TrabalhosViewModel trabalhos)
     {
         Pasta = pasta;
-        _painel = painel;
-        NovaSessaoCommand = new AsyncRelayCommand(() => _painel.NovaSessao(this));
-        TrocarChangeCommand = new RelayCommand(() => _painel.TrocarChange(this));
-        RemoverRepositorioCommand = new RelayCommand(() => _painel.RemoverRepositorio(this));
+        _trabalhos = trabalhos;
+        _acoes = trabalhos.Sessoes;
+        NovaSessaoCommand = new AsyncRelayCommand(() => _acoes.NovaNoRepositorio(_demanda!, Pasta));
+        TrocarChangeCommand = new RelayCommand(() => _trabalhos.TrocarChange(this));
+        RemoverRepositorioCommand = new RelayCommand(() => _trabalhos.RemoverRepositorio(this));
     }
 
     public void Atualizar(CardNaVisao card, Demanda demanda)
     {
+        _demanda = demanda;
         DemandaId = demanda.Id;
         PodeNovaSessao = !demanda.Arquivada;
         Vazio = card.Sessoes.Count == 0 && card.Lancamentos.Count == 0;
@@ -50,8 +55,8 @@ public sealed partial class CardItem : ObservableObject
         Change = repo?.OpenspecChange is null ? "" : TextoExibicao.Limpar(repo.OpenspecChange);
         TemChange = Change.Length > 0;
         if (!TemChange) AplicarProgresso(null);
-        SincronizacaoColecao.Sincronizar(Sessoes, card.Sessoes, s => s.SessionId, s => s.Registrada.SessionId, s => new SessaoItem(s.Registrada.SessionId, _painel), (item, dado) => item.Atualizar(dado));
-        SincronizacaoColecao.Sincronizar(Lancamentos, card.Lancamentos, l => l.Id, l => l.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Id, _painel), (item, dado) => item.Atualizar(dado));
+        SincronizacaoColecao.Sincronizar(Sessoes, card.Sessoes, s => s.SessionId, s => s.Registrada.SessionId, s => new SessaoItem(s.Registrada.SessionId, _acoes), (item, dado) => item.Atualizar(dado));
+        SincronizacaoColecao.Sincronizar(Lancamentos, card.Lancamentos, l => l.Id, l => l.Lancamento.Id, l => new LancamentoItem(l.Lancamento.Id, _acoes), (item, dado) => item.Atualizar(dado));
     }
 
     public void AplicarProgresso(ProgressoRepositorio? p)

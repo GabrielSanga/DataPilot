@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
 using DataPilot.Wpf.Painel.Visao;
 
-namespace DataPilot.Wpf.Painel.Itens;
+namespace DataPilot.Wpf.Painel.LinhaDeSessao;
 
 public sealed partial class LancamentoItem : ObservableObject
 {
@@ -17,14 +17,14 @@ public sealed partial class LancamentoItem : ObservableObject
     public IRelayCommand AbrirCommand { get; }
     public IRelayCommand CancelarCommand { get; }
 
-    private readonly PainelViewModel _painel;
+    private readonly AcoesDeSessao _acoes;
 
-    internal LancamentoItem(string id, PainelViewModel painel)
+    internal LancamentoItem(string id, AcoesDeSessao acoes)
     {
         Id = id;
-        _painel = painel;
-        AbrirCommand = new AsyncRelayCommand(() => _painel.AbrirLancamento(this));
-        CancelarCommand = new RelayCommand(() => _painel.CancelarLancamento(this));
+        _acoes = acoes;
+        AbrirCommand = new AsyncRelayCommand(() => _acoes.AbrirLancamento(this));
+        CancelarCommand = new RelayCommand(() => _acoes.CancelarLancamento(this));
     }
 
     public void Atualizar(LancamentoNaVisao v)

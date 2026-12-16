@@ -1,0 +1,43 @@
+﻿<UserControl x:Class="DataPilot.Wpf.Painel.Sessoes.SessoesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sessoes="clr-namespace:DataPilot.Wpf.Painel.Sessoes" xmlns:linhas="clr-namespace:DataPilot.Wpf.Painel.LinhaDeSessao" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=sessoes:SessoesViewModel}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="LinhaSessao">
+            <linhas:LinhaSessao/>
+        </DataTemplate>
+
+        <DataTemplate x:Key="LinhaLancamento">
+            <linhas:LinhaLancamento/>
+        </DataTemplate>
+    </UserControl.Resources>
+    <DockPanel>
+        <Grid DockPanel.Dock="Top" Margin="0,0,12,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="Sessões" VerticalAlignment="Center" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
+            <Button Grid.Column="1" Style="{StaticResource BotaoPrincipal}" AutomationProperties.Name="Nova sessão" VerticalAlignment="Center" Command="{Binding NovaSessaoCommand}" IsEnabled="{Binding DataContext.Dados.Disponivel, RelativeSource={RelativeSource AncestorType=Window}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="11" Margin="0,0,7,0"/>
+                    <TextBlock Text="Nova sessão"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,12,12,6">
+            <Grid Width="330" Margin="0,3,24,3" VerticalAlignment="Center">
+                <TextBox x:Name="CampoFiltroRotulo" Tag="Filtrar por rótulo" Padding="30,5,8,5" PreviewKeyDown="CampoFiltro_PreviewKeyDown" Text="{Binding FiltroRotulo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Filtrar por rótulo" ToolTip="Mostra só as sessões com esse texto no rótulo (Esc limpa)"/>
+                <TextBlock Style="{StaticResource Icone}" Text="&#xE71C;" FontSize="12" HorizontalAlignment="Left" Margin="11,0,0,0" Foreground="{DynamicResource TextoApagado}" IsHitTestVisible="False"/>
+            </Grid>
+            <CheckBox Content="Mostrar antigas" VerticalAlignment="Center" Margin="0,3" IsChecked="{Binding MostrarAntigas}" ToolTip="Inclui as sessões encerradas ou inativas há mais de 3 dias"/>
+        </WrapPanel>
+        <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel Margin="0,0,12,0">
+                    <ItemsControl ItemsSource="{Binding Itens}" ItemTemplate="{StaticResource LinhaSessao}" Focusable="False"/>
+                    <ItemsControl ItemsSource="{Binding Lancamentos}" ItemTemplate="{StaticResource LinhaLancamento}" Focusable="False"/>
+                </StackPanel>
+            </ScrollViewer>
+            <TextBlock Text="Nenhuma sessão! Use &quot;Nova sessão&quot; para começar." Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SemSessoes, Converter={StaticResource BoolParaVisibilidade}}"/>
+            <TextBlock Text="Nenhuma sessão com esse rótulo!" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding SemSessoesNoFiltro, Converter={StaticResource BoolParaVisibilidade}}"/>
+        </Grid>
+    </DockPanel>
+</UserControl>

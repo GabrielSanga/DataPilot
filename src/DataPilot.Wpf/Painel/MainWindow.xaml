@@ -1,4 +1,4 @@
-﻿<Window x:Class="DataPilot.Wpf.Painel.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:painel="clr-namespace:DataPilot.Wpf.Painel" xmlns:terminais="clr-namespace:DataPilot.Wpf.Features.Terminais" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=painel:PainelViewModel}" Style="{StaticResource EstiloJanela}" Icon="/Assets/aviao.png" Title="DataPilot" Height="680" Width="1140" MinWidth="820" MinHeight="420">
+﻿<Window x:Class="DataPilot.Wpf.Painel.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:painel="clr-namespace:DataPilot.Wpf.Painel" xmlns:sessoes="clr-namespace:DataPilot.Wpf.Painel.Sessoes" xmlns:trabalhos="clr-namespace:DataPilot.Wpf.Painel.Trabalhos" xmlns:conv="clr-namespace:DataPilot.Wpf.Compartilhado" xmlns:terminais="clr-namespace:DataPilot.Wpf.Features.Terminais" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=painel:PainelViewModel}" Style="{StaticResource EstiloJanela}" Icon="/Assets/aviao.png" Title="DataPilot" Height="680" Width="1140" MinWidth="820" MinHeight="420">
     <!-- TELAS SECUNDARIAS -->
     <Window.Resources>
         <!-- Botões de minimizar, maximizar e fechar: fora do Tab, como os do Windows. -->
@@ -39,9 +39,35 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Entrada da navegação; a Tag diz se é a seção à mostra. -->
+        <Style x:Key="BotaoNavegacao" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource EstiloFocoInterno}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="Moldura" CornerRadius="{StaticResource RaioItem}" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" SnapsToDevicePixels="True">
+                                <ContentPresenter/>
+                            </Border>
+                            <Border x:Name="Barra" Width="3" HorizontalAlignment="Left" Margin="0,6" CornerRadius="1.5" Background="{DynamicResource Destaque}" Visibility="Collapsed"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource SuperficieElevada}"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
+                                <Setter TargetName="Moldura" Property="Background" Value="{DynamicResource TrilhoSelecionado}"/>
+                                <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource SelecaoBorda}"/>
+                                <Setter TargetName="Barra" Property="Visibility" Value="Visible"/>
+                                <Setter Property="AutomationProperties.ItemStatus" Value="selecionada"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
     <WindowChrome.WindowChrome>
-        <!-- CaptionHeight + ResizeBorderThickness = os 48 da barra. UseAeroCaptionButtons desligado: os botões são os do painel. -->
         <WindowChrome CaptionHeight="42" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
     <!-- TELA PRINCIPAL -->
@@ -49,7 +75,6 @@
         <Grid.Style>
             <Style TargetType="Grid">
                 <Style.Triggers>
-                    <!-- Maximizada, a janela passa da área do monitor. -->
                     <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
                         <Setter Property="Margin" Value="8"/>
                     </DataTrigger>
@@ -63,6 +88,7 @@
             <RowDefinition Height="26"/>
         </Grid.RowDefinitions>
 
+        <!-- BARRA DE TÍTULO -->
         <Border Grid.Row="0" Background="{DynamicResource Fundo}" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource BotaoFechar}" Click="Fechar_Click" AutomationProperties.Name="Fechar" ToolTip="Fechar">
@@ -101,22 +127,31 @@
             </DockPanel>
         </Border>
 
+        <!-- AVISOS E MENSAGEM DE ERRO -->
         <StackPanel Grid.Row="1">
-            <Border Margin="12,10,12,0" Padding="12,8" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}" Visibility="{Binding PastaIndisponivel, Converter={StaticResource BoolParaVisibilidade}}">
-                <TextBlock Text="{Binding Aviso}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
+            <Border Margin="12,10,12,0" Padding="12,8" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}" Visibility="{Binding Dados.PastaIndisponivel, Converter={StaticResource BoolParaVisibilidade}}">
+                <TextBlock Text="{Binding Dados.Aviso}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
             </Border>
             <Border Margin="12,10,12,0" Padding="12,8" Background="{DynamicResource AvisoFundo}" BorderBrush="{DynamicResource AvisoBorda}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}">
                 <Border.Style>
                     <Style TargetType="Border">
                         <Setter Property="Visibility" Value="Collapsed"/>
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding DadosDisponiveis}" Value="False">
+                            <DataTrigger Binding="{Binding Dados.Disponivel}" Value="False">
                                 <Setter Property="Visibility" Value="Visible"/>
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <TextBlock Text="{Binding AvisoDados}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
+                <TextBlock Text="{Binding Dados.AvisoDados}" TextWrapping="Wrap" Foreground="{DynamicResource AvisoTexto}"/>
+            </Border>
+            <Border Margin="12,10,12,0" Padding="12,8,6,8" CornerRadius="{StaticResource RaioControle}" BorderThickness="1" Visibility="{Binding Dados.TemMensagem, Converter={StaticResource BoolParaVisibilidade}}" AutomationProperties.LiveSetting="Assertive" Background="{DynamicResource ErroFundo}" BorderBrush="{DynamicResource ErroBorda}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotaoIcone}" Width="26" Height="26" MinHeight="26" Command="{Binding Dados.FecharMensagemCommand}" VerticalAlignment="Top" AutomationProperties.Name="Fechar mensagem" ToolTip="Fechar">
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xE711;" FontSize="11"/>
+                    </Button>
+                    <TextBlock Text="{Binding Dados.Mensagem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource ErroTexto}"/>
+                </DockPanel>
             </Border>
         </StackPanel>
 
@@ -127,65 +162,158 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <painel:Lateral Grid.Column="0"/>
+            <!-- MENU -->
+            <Border Grid.Column="0" Background="{DynamicResource Navegacao}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <StackPanel Margin="0,0,0,8">
+                            <Button Margin="14,14,14,4" Style="{StaticResource BotaoPrincipal}" Command="{Binding Sessoes.NovaSessaoCommand}" IsEnabled="{Binding Dados.Disponivel}" ToolTip="Nova sessão (Ctrl+N)" AutomationProperties.Name="Nova sessão">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE710;" FontSize="12" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Nova sessão"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="IA INTERATIVA" Style="{StaticResource TextoMeta}" FontWeight="SemiBold" Margin="16,14,16,6"/>
+                            <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Sessoes}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Sessoes}}" AutomationProperties.Name="Sessões" AutomationProperties.HelpText="{Binding Sessoes.Resumo}">
+                                <DockPanel Margin="12,8,12,8">
+                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE8BD;" Width="34" Foreground="{DynamicResource TextoApagado}"/>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Sessoes.Quantidade}" Style="{StaticResource TextoMeta}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    <Ellipse DockPanel.Dock="Right" Style="{StaticResource PontoTerminal}" Tag="{Binding Sessoes.TerminalAberto}" Visibility="{Binding Sessoes.TerminalAberto, Converter={StaticResource BoolParaVisibilidade}}"/>
+                                    <TextBlock Text="Sessões" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Button>
+                            <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Trabalhos}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Trabalhos}}" AutomationProperties.Name="Trabalhos" AutomationProperties.HelpText="{Binding Trabalhos.Quantidade}">
+                                <DockPanel Margin="12,8,12,8">
+                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE821;" Width="34" Foreground="{DynamicResource TextoApagado}"/>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Trabalhos.Quantidade}" Style="{StaticResource TextoMeta}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                    <Ellipse DockPanel.Dock="Right" Style="{StaticResource PontoTerminal}" Tag="{Binding Trabalhos.TerminalAberto}" Visibility="{Binding Trabalhos.TerminalAberto, Converter={StaticResource BoolParaVisibilidade}}"/>
+                                    <TextBlock Text="Trabalhos" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Button>
+                            <TextBlock Text="IA AGÊNTICA" Style="{StaticResource TextoMeta}" FontWeight="SemiBold" Margin="16,14,16,6"/>
+                            <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Agentes}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Agentes}}" AutomationProperties.Name="Agentes">
+                                <DockPanel Margin="12,8,12,8">
+                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE99A;" Width="34" Foreground="{DynamicResource TextoApagado}"/>
+                                    <TextBlock Text="Agentes" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Button>
+                            <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Workflows}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Workflows}}" AutomationProperties.Name="Workflows">
+                                <DockPanel Margin="12,8,12,8">
+                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE9D5;" Width="34" Foreground="{DynamicResource TextoApagado}"/>
+                                    <TextBlock Text="Workflows" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Button>
+                            <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Execucoes}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Execucoes}}" AutomationProperties.Name="Execuções">
+                                <DockPanel Margin="12,8,12,8">
+                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE768;" Width="34" Foreground="{DynamicResource TextoApagado}"/>
+                                    <TextBlock Text="Execuções" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="1" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="8">
+                        <Button Style="{StaticResource BotaoDiscreto}" HorizontalAlignment="Left" Command="{Binding AbrirConfiguracoesCommand}" AutomationProperties.Name="Configurações">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icone}" Text="&#xE713;" Margin="0,0,8,0"/>
+                                <TextBlock Text="Configurações"/>
+                            </StackPanel>
+                        </Button>
+                    </Border>
+                </Grid>
+            </Border>
 
             <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ShowsPreview="False" Focusable="False"/>
 
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Border Grid.Row="0" Margin="22,14,18,8" Padding="12,8,6,8" CornerRadius="{StaticResource RaioControle}" BorderThickness="1" Visibility="{Binding TemMensagem, Converter={StaticResource BoolParaVisibilidade}}" AutomationProperties.LiveSetting="Assertive">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="Background" Value="{DynamicResource Superficie}"/>
-                            <Setter Property="BorderBrush" Value="{DynamicResource BordaControle}"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding MensagemEhErro}" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource ErroFundo}"/>
-                                    <Setter Property="BorderBrush" Value="{DynamicResource ErroBorda}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
+                <!-- ABAS -->
+                <Border Grid.Row="0" Padding="18,0" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource BotaoIcone}" Width="26" Height="26" MinHeight="26" Command="{Binding FecharMensagemCommand}" VerticalAlignment="Top" AutomationProperties.Name="Fechar mensagem" ToolTip="Fechar">
-                            <TextBlock Style="{StaticResource Icone}" Text="&#xE711;" FontSize="11"/>
-                        </Button>
-                        <TextBlock Text="{Binding Mensagem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding MensagemEhErro}" Value="True">
-                                            <Setter Property="Foreground" Value="{DynamicResource ErroTexto}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                        <!-- FIXA -->
+                        <Border DockPanel.Dock="Left" Style="{StaticResource MolduraAba}" Tag="{Binding Abas.MostrandoPainel}">
+                            <Button x:Name="BotaoPainel" Style="{StaticResource BotaoAba}" Command="{Binding Abas.MostrarPainelCommand}" AutomationProperties.Name="{Binding TituloSecao}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Icone}" Text="{Binding IconeSecao}" FontSize="12" Margin="0,0,7,0"/>
+                                    <TextBlock Text="{Binding TituloSecao}"/>
+                                </StackPanel>
+                            </Button>
+                        </Border>
+                        <!-- TERMINAIS -->
+                        <ItemsControl ItemsSource="{Binding Abas.Terminais}" HorizontalAlignment="Left" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type terminais:TerminalAberto}">
+                                    <Border Style="{StaticResource MolduraAba}" Tag="{Binding Selecionado}">
+                                        <Grid>
+                                            <Button Command="{Binding DataContext.Abas.SelecionarCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" ToolTip="{Binding Titulo}" AutomationProperties.Name="{Binding Titulo}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource BotaoAba}">
+                                                        <Setter Property="Padding" Value="8,0,24,0"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Encerrada}" Value="True">
+                                                                <Setter Property="AutomationProperties.HelpText" Value="encerrada"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                                <DockPanel>
+                                                    <Ellipse DockPanel.Dock="Left" Style="{StaticResource PontoTerminal}" Tag="{Binding Ativo}" Margin="0,0,8,0"/>
+                                                    <DockPanel HorizontalAlignment="Center">
+                                                        <TextBlock DockPanel.Dock="Right" Text="encerrada" Style="{StaticResource TextoMeta}" VerticalAlignment="Center" Margin="6,0,0,0" Visibility="{Binding Encerrada, Converter={StaticResource BoolParaVisibilidade}}"/>
+                                                        <TextBlock Text="{Binding Titulo}" MaxWidth="220" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    </DockPanel>
+                                                </DockPanel>
+                                            </Button>
+                                            <Button HorizontalAlignment="Right" Style="{StaticResource BotaoIcone}" Width="20" Height="24" MinHeight="24" Margin="0,0,2,0" VerticalAlignment="Center" Command="{Binding DataContext.Abas.FecharAbaCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Titulo, StringFormat=Fechar terminal {0}}" ToolTip="Fechar terminal">
+                                                <TextBlock Style="{StaticResource Icone}" Text="&#xE711;" FontSize="10"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </DockPanel>
                 </Border>
 
-                <terminais:FaixaDeAbas x:Name="FaixaDeAbas" Grid.Row="1"/>
-
-                <painel:Detalhe x:Name="Detalhe" Grid.Row="2" Margin="24">
-                    <painel:Detalhe.Style>
-                        <Style TargetType="painel:Detalhe">
+                <!-- CONTEUDO PRINCIPAL -->
+                <Grid Grid.Row="1" Margin="24">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Abas.MostrandoPainel}" Value="False">
                                     <Setter Property="Visibility" Value="Hidden"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </painel:Detalhe.Style>
-                </painel:Detalhe>
+                    </Grid.Style>
+                    <Border Visibility="{Binding MostrandoSessoes, Converter={StaticResource BoolParaVisibilidade}}">
+                        <sessoes:SessoesView x:Name="TelaSessoes" DataContext="{Binding Sessoes}"/>
+                    </Border>
+                    <Border Visibility="{Binding MostrandoTrabalhos, Converter={StaticResource BoolParaVisibilidade}}">
+                        <trabalhos:TrabalhosView x:Name="TelaTrabalhos" DataContext="{Binding Trabalhos}"/>
+                    </Border>
+                    <StackPanel Visibility="{Binding MostrandoEmBreve, Converter={StaticResource BoolParaVisibilidade}}">
+                        <TextBlock Text="{Binding TituloSecao}" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
+                        <TextBlock Text="Em breve" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </Grid>
 
-                <!-- A folga à direita deixa a borda da janela fora da janela nativa do terminal, para poder redimensionar. -->
-                <terminais:AreaTerminais x:Name="Terminais" Grid.Row="2" Margin="0,0,6,0" DataContext="{Binding Abas}">
+                <!-- TERMINAL -->
+                <terminais:AreaTerminais x:Name="Terminais" Grid.Row="1" Margin="0,0,6,0" DataContext="{Binding Abas}">
                     <terminais:AreaTerminais.Style>
                         <Style TargetType="terminais:AreaTerminais">
                             <Style.Triggers>
@@ -199,6 +327,7 @@
             </Grid>
         </Grid>
 
+        <!-- RODAPÉ -->
         <Border Grid.Row="3" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="14,0">
             <TextBlock Text="{Binding Abas.TextoContagem}" Style="{StaticResource TextoMeta}" VerticalAlignment="Center"/>
         </Border>

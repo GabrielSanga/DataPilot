@@ -93,7 +93,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Fill" Value="{DynamicResource SinalNeutro}"/>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding TerminalAberto}" Value="True">
+            <DataTrigger Binding="{Binding TerminalAberto, FallbackValue=False}" Value="True">
                 <Setter Property="Fill" Value="{DynamicResource SinalTerminalAberto}"/>
                 <Setter Property="AutomationProperties.Name" Value="terminal aberto"/>
             </DataTrigger>
@@ -156,6 +156,16 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- A linha é um cartão com contorno; usada pelas linhas de sessão, de lançamento e de trabalho. -->
+    <Style x:Key="CartaoLinha" TargetType="Border">
+        <Setter Property="MinHeight" Value="46"/>
+        <Setter Property="Margin" Value="0,8,0,0"/>
+        <Setter Property="Background" Value="{DynamicResource SuperficieRebaixada}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Linha}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RaioControle}"/>
     </Style>
 
     <Style x:Key="BotaoPrincipal" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">

@@ -6,18 +6,17 @@ using System.Windows.Input;
 using System.Windows.Threading;
 using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Wpf.Painel;
+namespace DataPilot.Wpf.Painel.Trabalhos;
 
-public partial class Detalhe : UserControl
+public partial class TrabalhosView : UserControl
 {
-    public Detalhe() => InitializeComponent();
+    public TrabalhosView() => InitializeComponent();
 
     public void FocarFiltro()
     {
-        var painel = (PainelViewModel)DataContext;
-        var campo = painel.MostrandoSessoes ? CampoFiltroRotulo : painel.MostrandoListaDeTrabalhos ? CampoFiltroTrabalhos : null;
-        campo?.Focus();
-        campo?.SelectAll();
+        if (!((TrabalhosViewModel)DataContext).MostrandoLista) return;
+        CampoFiltroTrabalhos.Focus();
+        CampoFiltroTrabalhos.SelectAll();
     }
 
     // O botão acionado some junto com a tela dele; sem isto o foco do teclado se perde.

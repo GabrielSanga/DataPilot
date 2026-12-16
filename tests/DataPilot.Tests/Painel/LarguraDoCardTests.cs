@@ -1,5 +1,5 @@
 using System.Globalization;
-using DataPilot.Wpf.Painel;
+using DataPilot.Wpf.Painel.Trabalhos;
 
 namespace DataPilot.Tests.Painel;
 
