@@ -5,9 +5,9 @@ namespace DataPilot.Tests.Features.AbrirSessao;
 
 public class NovaSessaoViewModelTests
 {
-    private static (NovaSessaoViewModel Vm, Func<bool> Concluiu) Novo()
+    private static (NovaSessaoViewModel Vm, Func<bool> Concluiu) Novo(string? raiz = null)
     {
-        var vm = new NovaSessaoViewModel();
+        var vm = new NovaSessaoViewModel(raiz);
         var concluiu = false;
         vm.Concluido += () => concluiu = true;
         return (vm, () => concluiu);
@@ -51,6 +51,39 @@ public class NovaSessaoViewModelTests
         vm.ConfirmarCommand.Execute(null);
 
         Assert.True(concluiu());
+        Assert.Equal("revisão", vm.RotuloEscolhido);
+    }
+
+    [Fact]
+    public void Sem_pasta_escolhida_marca_o_campo_e_nao_conclui()
+    {
+        var (vm, concluiu) = Novo(@"C:\Fontes");
+
+        vm.Rotulo = "revisão";
+        vm.ConfirmarCommand.Execute(null);
+
+        Assert.Single(vm.GetErrors(nameof(vm.Pasta)));
+        Assert.Empty(vm.GetErrors(nameof(vm.Rotulo)));
+        Assert.False(concluiu());
+    }
+
+    [Fact]
+    public void Pasta_recusada_mostra_o_motivo_e_outra_valida_o_tira_sem_perder_o_rotulo()
+    {
+        var (vm, concluiu) = Novo(@"C:\Fontes");
+        vm.Rotulo = "revisão";
+
+        vm.Pasta = @"C:\Windows";
+        Assert.Equal(LocaisContainer.MensagemFora, Assert.Single(vm.GetErrors(nameof(vm.Pasta))).ErrorMessage);
+        vm.ConfirmarCommand.Execute(null);
+        Assert.False(concluiu());
+
+        vm.Pasta = @"C:\Fontes\Estoque";
+        Assert.Empty(vm.GetErrors(nameof(vm.Pasta)));
+        vm.ConfirmarCommand.Execute(null);
+
+        Assert.True(concluiu());
+        Assert.Equal("Estoque", vm.PastaEscolhida);
         Assert.Equal("revisão", vm.RotuloEscolhido);
     }
 

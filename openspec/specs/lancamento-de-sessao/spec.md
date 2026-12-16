@@ -7,7 +7,7 @@ Abre sessões novas e retoma sessões conhecidas do Claude Code e do Codex a par
 ## Requirements
 
 ### Requirement: Nova sessão
-O painel SHALL oferecer a ação de abrir uma sessão nova no card de cada repositório de uma demanda e na área "Sessões", em que o usuário escolhe o agente e, opcionalmente, um rótulo; em "Sessões", escolhe antes a pasta do repositório. A ação SHALL abrir, numa aba do painel, um terminal que inicia o agente nesse repositório, dentro do container. Uma sessão nova do Claude SHALL ser registrada nesse repositório dessa demanda, ou da `sem-demanda`.
+O painel SHALL oferecer a ação de abrir uma sessão nova no card de cada repositório de uma demanda e na área "Sessões", em que o usuário escolhe o agente e informa um rótulo; em "Sessões", escolhe também, no mesmo diálogo, a pasta do repositório. A ação SHALL abrir, numa aba do painel, um terminal que inicia o agente nesse repositório, dentro do container. Uma sessão nova do Claude SHALL ser registrada nesse repositório dessa demanda, ou da `sem-demanda`.
 
 #### Scenario: Nova sessão do Claude
 - **WHEN** o usuário aciona "Nova sessão" no card `Faturamento` de um trabalho, escolhe o agente Claude e confirma
@@ -127,11 +127,27 @@ O painel SHALL permitir abrir de novo o agente de um lançamento pendente, pela 
 - **THEN** nenhuma aba é aberta e o arquivo de dados não é alterado
 
 ### Requirement: Diálogo de nova sessão
-O diálogo de nova sessão SHALL pedir só o agente e, opcionalmente, o rótulo, sem mostrar o trabalho nem o repositório.
+Aberto do card de um repositório, o diálogo de nova sessão SHALL pedir só o agente e o rótulo, sem mostrar o trabalho nem o repositório. Aberto de "Sessões", SHALL pedir também a pasta do repositório, com um campo só de leitura e um botão que abre a escolha de pasta do Windows na raiz dos fontes. A pasta escolhida SHALL aparecer no campo e seguir a mesma regra de "Vincular repositório".
 
 #### Scenario: Abrir o diálogo
 - **WHEN** o usuário aciona "Nova sessão" no card `Faturamento` de um trabalho
 - **THEN** o diálogo mostra a escolha do agente e o campo de rótulo, e nenhum texto com o trabalho ou o repositório
+
+#### Scenario: Escolher a pasta no diálogo
+- **WHEN** o usuário aciona "Nova sessão" em "Sessões", aciona "Escolher..." e escolhe a pasta `Estoque`
+- **THEN** o diálogo continua aberto e mostra o caminho de `Estoque` no campo da pasta
+
+#### Scenario: Pasta fora dos locais do container
+- **WHEN** o usuário escolhe, no diálogo, uma pasta que o container não enxerga
+- **THEN** o motivo aparece abaixo do campo da pasta, o agente e o rótulo continuam como estavam e nenhuma sessão é aberta
+
+#### Scenario: Confirmar sem pasta
+- **WHEN** o usuário confirma o diálogo aberto de "Sessões" sem escolher a pasta
+- **THEN** o diálogo continua aberto e pede a pasta do repositório
+
+#### Scenario: Cancelar a escolha de pasta
+- **WHEN** o usuário cancela a escolha de pasta do Windows
+- **THEN** o diálogo continua aberto, com a pasta que já estava no campo
 
 ### Requirement: Composição do comando no container
 O painel SHALL iniciar, num terminal do painel, o `docker` com os argumentos, nesta ordem e cada um separado: `exec`, `--interactive`, `--tty`, o nome do container, `/opt/painel/abrir.sh`, `--agente`, o agente, `--repo` e a pasta (ou, para um repositório cadastrado por caminho completo, `--caminho` e o caminho no container em Base64), `--sessao` e o identificador quando houver, `--modo` e o modo. Nenhum shell SHALL intermediar a chamada.

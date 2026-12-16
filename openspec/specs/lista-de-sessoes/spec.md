@@ -247,7 +247,7 @@ Sessões SHALL mostrar "Retomar" e "Excluir", e SHALL NOT ter menu. Lançamento 
 - **THEN** "Retomar" fica indisponível, o motivo aparece em texto na linha e "Excluir" continua disponível
 
 ### Requirement: Entrada "Sessões"
-A lateral SHALL ter, acima dos trabalhos e sempre à vista, a entrada "Sessões", com a quantidade de sessões. Ela SHALL reunir as sessões registradas na demanda `sem-demanda`, com o repositório de cada uma, os lançamentos pendentes dela e as sessões da pasta de status não registradas em nenhuma demanda nem excluídas. A área SHALL oferecer "Nova sessão", que pede a pasta do repositório antes do agente.
+A lateral SHALL ter, acima dos trabalhos e sempre à vista, a entrada "Sessões", com a quantidade de sessões. Ela SHALL reunir as sessões registradas na demanda `sem-demanda`, com o repositório de cada uma, os lançamentos pendentes dela e as sessões da pasta de status não registradas em nenhuma demanda nem excluídas. A área SHALL oferecer "Nova sessão", que pede o agente, o rótulo e a pasta do repositório no mesmo diálogo.
 
 #### Scenario: Sessão do Codex aberta fora do painel
 - **WHEN** existe uma sessão do Codex na pasta de status que o painel não registrou
