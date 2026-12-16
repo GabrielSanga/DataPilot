@@ -14,13 +14,12 @@ public sealed class DadosDoPainelTests : IDisposable
     private readonly ArquivoDeDados _arquivo;
     private readonly PastaTemporaria _pasta;
     private readonly AbasDeTerminal _abas = new();
-    private readonly FaixaDeMensagem _faixa = new();
 
     public DadosDoPainelTests() => (_arquivo, _pasta) = ApoioVinculoAutomatico.NovoDados("alfa");
 
     public void Dispose() => _pasta.Dispose();
 
-    private DadosDoPainel Novo() => new(_pasta.Caminho, new RelogioFalso(ApoioVinculoAutomatico.Base.AddMinutes(5)), Dispatcher.CurrentDispatcher, _arquivo, _abas, _faixa);
+    private DadosDoPainel Novo() => new(_pasta.Caminho, new RelogioFalso(ApoioVinculoAutomatico.Base.AddMinutes(5)), Dispatcher.CurrentDispatcher, _arquivo, _abas);
 
     [Fact]
     public void Arquivo_ilegivel_deixa_indisponivel_com_o_aviso()
@@ -38,7 +37,21 @@ public sealed class DadosDoPainelTests : IDisposable
         _arquivo.CriarDemanda("beta", "beta", null, ApoioVinculoAutomatico.Base);
         dados.Concluir(Resultado.Falha("falhou"));
         Assert.Equal(2, dados.Estado.Demandas.Count);
-        Assert.Equal("falhou", _faixa.Mensagem);
+        Assert.True(dados.TemMensagem);
+        Assert.Equal("falhou", dados.Mensagem);
+
+        dados.FecharMensagemCommand.Execute(null);
+        Assert.False(dados.TemMensagem);
+        Assert.Equal("", dados.Mensagem);
+    }
+
+    [Fact]
+    public void Falha_no_vinculo_nao_impede_a_tela_de_recarregar()
+    {
+        _arquivo.RegistrarLancamento("alfa", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, ApoioVinculoAutomatico.Base);
+        using var dados = Novo();
+        Assert.ThrowsAny<Exception>(() => dados.Receber(new RetratoPasta(true, [null!])));
+        Assert.NotNull(dados.Retrato);
     }
 
     [Fact]
@@ -60,8 +73,7 @@ public sealed class DadosDoPainelTests : IDisposable
         using var dados = Novo();
         _abas.Abrir(new ComandoTerminal("A", ["exec"], "datapilot-agente", ApoioVinculoAutomatico.L1));
         var vistos = new List<string?>();
-        // Como no PainelViewModel: aviso sem retrato não monta a tela.
-        dados.Mudou += (_, _) => { if (dados.Retrato is not null) vistos.Add(_abas.Terminais[0].SessaoId); };
+        dados.Mudou += (_, _) => vistos.Add(_abas.Terminais[0].SessaoId);
 
         dados.Receber(new RetratoPasta(true, [ApoioVinculoAutomatico.Codex(ApoioVinculoAutomatico.S1, ApoioVinculoAutomatico.Base.AddMinutes(1))]));
 

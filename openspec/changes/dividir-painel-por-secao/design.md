@@ -30,10 +30,9 @@ Motivação e escopo: ver `proposal.md`.
 
 ```
 Painel/
-  MainWindow, Lateral, Detalhe, FaixaDeAbas
+  MainWindow              a janela inteira: menu, abas, mensagem e a seção à mostra
   PainelViewModel.cs      seção à mostra, abas, montagem e distribuição
-  DadosDoPainel.cs        leitura, estado atual e aviso de mudança
-  FaixaDeMensagem.cs      o erro à mostra
+  DadosDoPainel.cs        leitura, estado atual, aviso de mudança e o erro à mostra
   Sessoes/                SessoesViewModel, SessoesView
   Trabalhos/              TrabalhosViewModel, TrabalhosView, DemandaItem, CardItem
   LinhaDeSessao/          AcoesDeSessao, SessaoItem, LancamentoItem, LinhaSessao, LinhaLancamento
@@ -44,7 +43,7 @@ Features/
 
 `LinhaDeSessao` é o que as duas telas usam. Ela existe para Trabalhos não depender de Sessões.
 
-A `FaixaDeAbas` vai para o painel porque mostra a aba fixa, com o nome e o ícone da seção. Com ela e sem os `partial`, nenhum arquivo de `Features` cita `DataPilot.Wpf.Painel`, e um `grep` confere a regra.
+As abas ficam na janela porque a aba fixa mostra o nome e o ícone da seção. Com isso e sem os `partial`, nenhum arquivo de `Features` cita `DataPilot.Wpf.Painel`, e um `grep` confere a regra.
 
 Quando Agentes, Workflows ou Execuções ganhar tela, a View e o ViewModel ficam em `Painel/<Seção>`, e as ações e regras, em `Features`.
 
@@ -81,7 +80,7 @@ O filtro por rótulo deixa de refazer a visão inteira: o `SessoesViewModel` gua
 
 ### 3. `AcoesDeSessao`: o que se faz com uma sessão, de qualquer tela
 
-Recebe `DadosDoPainel`, `ArquivoDeDados`, `IProcessos`, `AbasDeTerminal`, `FaixaDeMensagem`, a raiz dos fontes, o relógio e o `Dispatcher`. Tem `NovaEmSessoes`, `NovaNoRepositorio(demanda, pasta)`, `Retomar`, `AbrirLancamento`, `Excluir` e `CancelarLancamento`, com o corpo de hoje.
+Recebe `DadosDoPainel`, `ArquivoDeDados`, `IProcessos`, `AbasDeTerminal`, a raiz dos fontes, o relógio e o `Dispatcher`. Tem `NovaEmSessoes`, `NovaNoRepositorio(demanda, pasta)`, `Retomar`, `AbrirLancamento`, `Excluir` e `CancelarLancamento`, com o corpo de hoje.
 
 - Implementa `ITerminais` no lugar do `PainelViewModel`, com o mesmo `Dispatcher.Invoke` síncrono.
 - `SessaoItem` e `LancamentoItem` recebem `AcoesDeSessao`, e não mais o painel.
@@ -89,18 +88,18 @@ Recebe `DadosDoPainel`, `ArquivoDeDados`, `IProcessos`, `AbasDeTerminal`, `Faixa
 
 ### 4. As abas respondem pelos próprios commands
 
-`AbasDeTerminal` ganha `SelecionarCommand`, `MostrarPainelCommand`, `FecharAbaCommand` (com a confirmação de hoje) e `ConfirmarFechamento`, que saem do `partial` de Terminais. A `FaixaDeAbas` continua com o `DataContext` da janela e liga em `Abas.<Command>`.
+`AbasDeTerminal` ganha `SelecionarCommand`, `MostrarPainelCommand`, `FecharAbaCommand` (com a confirmação de hoje) e `ConfirmarFechamento`, que saem do `partial` de Terminais. A janela liga em `Abas.<Command>`.
 
 `Fechar`, sem pergunta, continua público, e os testes atuais não mudam.
 
 ### 5. Seções como propriedades do painel, com as Views sempre vivas
 
-O `PainelViewModel` expõe `Sessoes`, `Trabalhos`, `Abas`, `Dados` e `Faixa`, criados no construtor, que mantém a assinatura atual. O `Detalhe.xaml` fica com três irmãos: `SessoesView` (`DataContext="{Binding Sessoes}"`), `TrabalhosView` (`DataContext="{Binding Trabalhos}"`) e "Em breve", cada um visível pela propriedade `Mostrando*` do painel.
+O `PainelViewModel` expõe `Sessoes`, `Trabalhos`, `Abas` e `Dados`, criados no construtor, que mantém a assinatura atual. A `MainWindow.xaml` hospeda três irmãos: `SessoesView` (`DataContext="{Binding Sessoes}"`), `TrabalhosView` (`DataContext="{Binding Trabalhos}"`) e "Em breve", cada um visível pela propriedade `Mostrando*` do painel.
 
 - A lista e o detalhe do trabalho são estados do `TrabalhosViewModel` (`MostrandoLista`, `MostrandoDetalhe`); o painel só sabe `MostrandoTrabalhos`.
 - `MostrarSecao` troca a seção, chama `Trabalhos.VoltarParaLista()` e mostra a aba fixa.
 - Criar um trabalho só o seleciona. Trocar de seção e de aba, como hoje, é desnecessário: o command só existe na lista de trabalhos à mostra.
-- Cada View tem o seu `FocarFiltro()`, e o `Detalhe.FocarFiltro()` chama o da seção à mostra.
+- Cada View tem o seu `FocarFiltro()`, e a `MainWindow` chama o da seção à mostra.
 - Os modelos continuam buscando na janela o que é dela: `DataContext.DadosDisponiveis` vira `DataContext.Dados.Disponivel`.
 
 *Alternativa descartada:* um `ContentControl` com a seção atual e um `DataTemplate` por tipo de ViewModel, que é o mais comum em WPF. Ele recria a View a cada troca, perdendo a rolagem, e foi trocado por painéis irmãos na change anterior por causa do Ctrl+F.
@@ -111,16 +110,22 @@ As duas telas passam a estar em arquivos diferentes e precisam dos mesmos modelo
 
 O estilo `CartaoLinha`, usado pelas duas linhas e pela linha do trabalho, vai para o `Tema.xaml`.
 
-### 7. `FaixaDeMensagem` só com erro
+### 7. A mensagem é só de erro e fica no `DadosDoPainel`
 
-Tem `Mensagem`, `TemMensagem`, `MostrarErro` e `FecharCommand`. `MostrarInformacao` e `MensagemEhErro` são apagados, e as cores de erro do `MainWindow.xaml` deixam de depender de gatilho.
+Ele tem `Mensagem`, `TemMensagem`, `MostrarErro` e `FecharMensagemCommand`, porque `Concluir` já mostra o erro e quem mostra erro já o recebe. `MostrarInformacao` e `MensagemEhErro` são apagados, e as cores de erro do `MainWindow.xaml` deixam de depender de gatilho.
+
+### 8. Um arquivo só para a janela
+
+Parte de tela só vira `UserControl` quando é usada em dois lugares (`LinhaSessao`) ou tem ViewModel próprio (`SessoesView`). `Lateral`, `FaixaDeAbas` e `Detalhe` eram usados uma vez, com o mesmo `DataContext` da janela, e o code-behind de dois deles só existia para ela alcançar um elemento de dentro. A primeira versão desta change os manteve, com uma classe `FaixaDeMensagem` à parte; a revisão juntou tudo.
+
+O custo é a `MainWindow.xaml` passar de 183 para cerca de 340 linhas, com cada área marcada por um comentário.
 
 ## Risks / Trade-offs
 
 - [Um binding errado não quebra o build: o texto some ou o botão não responde] → Cada grupo termina abrindo o app com os dados de exemplo e sem nenhuma linha `System.Windows.Data Error` na saída de depuração.
 - [Foco do teclado se perde ao entrar e sair de um trabalho, porque `Navegar_Click` move o foco dentro do controle em que está] → Vai para o `TrabalhosView` sem mudança e é conferido pelo teclado.
 - [Ordem do vínculo automático: se `Mudou` vier antes da troca da sessão da aba, o indicador pisca cinza] → `Receber` dispara um aviso só, no fim, e um teste confere a ordem.
-- [Mais arquivos do que hoje] → Aceito: cada um tem um papel, e os `partial` e o `SessoesItem` saem.
+- [Mais arquivos do que hoje] → Reduzido na revisão (decisão 8). Os que ficam têm um papel cada, e os `partial` e o `SessoesItem` saem.
 - [A linha de sessão passa a ser um `UserControl`, mais pesado que um modelo] → A lista tem dezenas de linhas, e elas são atualizadas no lugar, não recriadas.
 - [Conflito com as duas tarefas de conferência abertas em `reorganizar-navegacao-do-painel`] → São só de verificação na tela. Devem ser feitas antes desta change, para não misturar a origem de um defeito.
 

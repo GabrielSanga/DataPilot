@@ -26,8 +26,9 @@ Regra de formato do arquivo ou de segurança fica num lugar só, mesmo com dois 
 - A dependência tem um sentido só: `Painel` → `Features` → `Compartilhado` → `Core`. Nenhum arquivo de `Features` cita o painel.
 - `Features/<Pasta>` tem os Services, os diálogos e as regras. Os Services não guardam estado.
 - O ViewModel da tela chama o Service e faz a pergunta de confirmação, ao lado da tela que pergunta.
-- Uma seção nova nasce em `Painel/<Seção>`, com a sua View e o seu ViewModel, criado no construtor do `PainelViewModel`. O `Detalhe` a hospeda ao lado das outras, visível por uma propriedade `Mostrando*`, e o `PainelViewModel.Atualizar` entrega a ela a parte dela da visão.
+- Uma seção nova nasce em `Painel/<Seção>`, com a sua View e o seu ViewModel, criado no construtor do `PainelViewModel`. A `MainWindow` a hospeda ao lado das outras, visível por uma propriedade `Mostrando*`, e o `PainelViewModel.Atualizar` entrega a ela a parte dela da visão.
 - O que duas seções usam fica numa pasta própria do painel (`LinhaDeSessao`), para uma seção não depender de outra.
+- Parte de tela só vira `UserControl` quando é usada em dois lugares ou tem ViewModel próprio. O resto da janela fica na `MainWindow.xaml`, marcado por comentários.
 
 ### O molde: Configurações
 
@@ -116,7 +117,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 
 | Pasta | O que tem |
 |---|---|
-| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (barra de título, mensagens, terminais e rodapé), `FaixaDeAbas` (a aba fixa da seção e uma por terminal), `Lateral` (a navegação entre as seções, em `Secao`), `Detalhe` (a tela da seção: **Sessões**, a lista ou o detalhe de um trabalho, ou "Em breve") e `PainelViewModel` (a seção à mostra, as abas e a montagem das partes), `DadosDoPainel` (lê o arquivo de dados e a pasta de status e avisa que mudou) e `FaixaDeMensagem` (o erro à mostra). |
+| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (a janela inteira: barra de título, avisos e mensagem de erro, menu das seções, abas, a tela da seção ou "Em breve", terminais e rodapé), `PainelViewModel` (a seção à mostra, em `Secao`, as abas e a montagem das partes) e `DadosDoPainel` (lê o arquivo de dados e a pasta de status, avisa que mudou e guarda o erro à mostra). |
 | `Painel/LinhaDeSessao` | O que Sessões e os cards de um trabalho usam: `AcoesDeSessao` (nova, retomar, abrir lançamento, excluir e cancelar, com as perguntas; implementa `ITerminais`), `SessaoItem`, `LancamentoItem`, `LinhaSessao` e `LinhaLancamento`. |
 | `Painel/Sessoes` | A seção **Sessões**: `SessoesViewModel` (lista, filtro por rótulo e "Mostrar antigas") e `SessoesView`. |
 | `Painel/Trabalhos` | A seção **Trabalhos**: `TrabalhosViewModel` (lista, filtro, "Mostrar arquivados", trabalho aberto, progresso e as ações de trabalho e de repositório, com as perguntas), `TrabalhosView`, `DemandaItem` e `CardItem`. |
@@ -154,7 +155,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos`, o `LeitorTasks` e o `Pai
 Tudo o que muda a tela passa por `DadosDoPainel` e termina no evento `Mudou`:
 
 - a pasta de status mudou: `Receber`;
-- uma ação terminou: `Concluir` (relê e, se falhou, mostra o erro na `FaixaDeMensagem`);
+- uma ação terminou: `Concluir` (relê e, se falhou, mostra o erro);
 - o erro inesperado: `Recarregar`;
 - uma aba ou uma opção de tela mudou: `Avisar`, sem reler o arquivo.
 

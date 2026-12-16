@@ -44,6 +44,13 @@ Regras de todo grupo:
 - [ ] 6.2 **[manual]** Com o container e dois terminais de verdade: abrir sessão nova em Sessões e num trabalho, retomar, retomar uma sessão não registrada, abrir um lançamento do Codex e ver a aba virar a da sessão depois da primeira mensagem, trocar de seção com terminais à mostra e fechar o painel. Nenhum processo `OpenConsole.exe` sobra
 - [x] 6.3 Rodar `dotnet test DataPilot.slnx` e `openspec validate dividir-painel-por-secao --strict`
 
+## 7. Ajustes da revisão
+
+- [x] 7.1 Juntar `Lateral`, `FaixaDeAbas` e `Detalhe` à `MainWindow` (decisão 8). Verificar que os três não existem mais em `src` e, no app, o menu, a aba fixa, as abas de terminal, Ctrl+F e Ctrl+Tab, sem erro de binding
+- [x] 7.2 Juntar `FaixaDeMensagem` ao `DadosDoPainel` (decisão 7), com o teste dela em `DadosDoPainelTests`. Verificar com `grep -rn "FaixaDeMensagem" src tests` vazio
+- [x] 7.3 Guardar o retrato no começo do `Receber`, para uma falha no vínculo automático não impedir a tela de recarregar. Coberto em `DadosDoPainelTests`
+- [x] 7.4 Levar a mensagem de erro para o painel de avisos, no topo da janela, com a cor de erro e o botão de fechar. Verificar no app a mensagem junto de um aviso, e que o botão a fecha
+
 ## Workflow follow-up
 
 - Arquivar a change com `openspec-archive-change` depois da conferência manual.

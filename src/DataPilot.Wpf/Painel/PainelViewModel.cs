@@ -21,7 +21,6 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public SessoesViewModel Sessoes { get; }
     public TrabalhosViewModel Trabalhos { get; }
     public DadosDoPainel Dados { get; }
-    public FaixaDeMensagem Faixa { get; } = new();
     public AbasDeTerminal Abas { get; } = new();
 
     [ObservableProperty]
@@ -33,9 +32,9 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         _relogio = relogio;
         _dados = dados;
         _pastaStatus = pasta;
-        Dados = new DadosDoPainel(pasta, relogio, dispatcher, dados, Abas, Faixa);
+        Dados = new DadosDoPainel(pasta, relogio, dispatcher, dados, Abas);
         Dados.Mudou += (_, _) => Atualizar();
-        var acoes = new AcoesDeSessao(Dados, dados, processos, Abas, Faixa, leitorTasks.Raiz, relogio, dispatcher);
+        var acoes = new AcoesDeSessao(Dados, dados, processos, Abas, leitorTasks.Raiz, relogio, dispatcher);
         Sessoes = new SessoesViewModel(Dados, acoes);
         Trabalhos = new TrabalhosViewModel(Dados, dados, acoes, leitorTasks, relogio);
     }
@@ -46,7 +45,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
     public string IconeSecao => Secao switch { Secao.Sessoes => "\uE8BD", Secao.Trabalhos => "\uE821", Secao.Agentes => "\uE99A", Secao.Workflows => "\uE9D5", Secao.Execucoes => "\uE768", _ => "" };
 
-    // A tela à mostra no Detalhe: sempre uma só.
+    // A tela à mostra: sempre uma só.
     public bool MostrandoSessoes => Secao == Secao.Sessoes;
     public bool MostrandoTrabalhos => Secao == Secao.Trabalhos;
     public bool MostrandoEmBreve => Secao is Secao.Agentes or Secao.Workflows or Secao.Execucoes;

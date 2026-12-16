@@ -102,7 +102,7 @@ public partial class App : Application
         if (Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)?.DataContext is DialogoViewModel dialogo)
             dialogo.ErroGeral = mensagem;
         else
-            _ViewModel!.Faixa.MostrarErro(mensagem);
+            _ViewModel!.Dados.MostrarErro(mensagem);
         // shortcut: se a própria releitura for o que falha, o app encerra como antes; tratar aqui se isso acontecer.
         _ViewModel!.Dados.Recarregar();
     }

@@ -14,18 +14,16 @@ public sealed class AcoesDeSessao : ITerminais
     private readonly ArquivoDeDados _arquivo;
     private readonly IProcessos _processos;
     private readonly AbasDeTerminal _abas;
-    private readonly FaixaDeMensagem _faixa;
     private readonly string _raiz;
     private readonly TimeProvider _relogio;
     private readonly Dispatcher _dispatcher;
 
-    public AcoesDeSessao(DadosDoPainel dados, ArquivoDeDados arquivo, IProcessos processos, AbasDeTerminal abas, FaixaDeMensagem faixa, string raiz, TimeProvider relogio, Dispatcher dispatcher)
+    public AcoesDeSessao(DadosDoPainel dados, ArquivoDeDados arquivo, IProcessos processos, AbasDeTerminal abas, string raiz, TimeProvider relogio, Dispatcher dispatcher)
     {
         _dados = dados;
         _arquivo = arquivo;
         _processos = processos;
         _abas = abas;
-        _faixa = faixa;
         _raiz = raiz;
         _relogio = relogio;
         _dispatcher = dispatcher;
@@ -54,7 +52,7 @@ public sealed class AcoesDeSessao : ITerminais
         var pasta = EscolhaDePasta.Validar(_raiz, caminho);
         if (!pasta.Ok)
         {
-            _faixa.MostrarErro(pasta.Erro);
+            _dados.MostrarErro(pasta.Erro);
             return;
         }
         if (PedirNovaSessao() is not { } escolha) return;
@@ -83,14 +81,14 @@ public sealed class AcoesDeSessao : ITerminais
         var pedido = PedidoVinculo.Criar(lida);
         if (!pedido.Ok)
         {
-            _faixa.MostrarErro(pedido.Erro);
+            _dados.MostrarErro(pedido.Erro);
             return;
         }
 
         var pastas = EscolhaDePasta.PastasDaRaiz(_raiz);
         if (pastas.Count == 0)
         {
-            _faixa.MostrarErro($"Nenhuma pasta encontrada em {TextoExibicao.Limpar(_raiz)}.");
+            _dados.MostrarErro($"Nenhuma pasta encontrada em {TextoExibicao.Limpar(_raiz)}.");
             return;
         }
         var sugerida = pastas.FirstOrDefault(p => RegrasVinculo.PastaCoincide(lida.Cwd, p));
