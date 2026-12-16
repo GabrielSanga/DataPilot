@@ -1,10 +1,10 @@
 using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
-using DataPilot.Wpf.Features.Painel.Itens;
+using DataPilot.Wpf.Painel.Itens;
 using DataPilot.Wpf.Features.Repositorio;
 
 // Parte do PainelViewModel: o namespace é o do painel, mesmo o arquivo ficando na pasta da funcionalidade.
-namespace DataPilot.Wpf.Features.Painel;
+namespace DataPilot.Wpf.Painel;
 
 public sealed partial class PainelViewModel
 {

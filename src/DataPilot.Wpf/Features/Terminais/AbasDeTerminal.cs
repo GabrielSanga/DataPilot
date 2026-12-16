@@ -1,8 +1,8 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using DataPilot.Core;
 using DataPilot.Wpf.Features.AbrirSessao;
-using DataPilot.Wpf.Features.Painel.Visao;
 
 namespace DataPilot.Wpf.Features.Terminais;
 
@@ -19,7 +19,7 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     public int QuantidadeEmExecucao => Terminais.Count(t => t.Ativo);
 
-    public string TextoContagem => RegrasExibicao.Quantidade(QuantidadeEmExecucao, "terminal aberto", "terminais abertos", "Nenhum");
+    public string TextoContagem => TextoExibicao.Quantidade(QuantidadeEmExecucao, "terminal aberto", "terminais abertos", "Nenhum");
 
     /// <summary>Um terminal entrou, saiu ou mudou de estado.</summary>
     public event EventHandler? Mudou;

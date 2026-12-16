@@ -2,8 +2,8 @@ using DataPilot.Core;
 using DataPilot.Tests.Helpers;
 using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.RemoverSessao;
-using DataPilot.Wpf.Features.Painel.PastaDeStatus;
-using DataPilot.Wpf.Features.Painel.Visao;
+using DataPilot.Wpf.Features.PastaDeStatus;
+using DataPilot.Wpf.Painel.Visao;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.RemoverSessao;

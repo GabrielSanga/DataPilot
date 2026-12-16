@@ -1,6 +1,6 @@
 using System.Globalization;
 using DataPilot.Wpf.Compartilhado;
-using DataPilot.Wpf.Features.Painel;
+using DataPilot.Wpf.Painel;
 
 namespace DataPilot.Tests.Compartilhado;
 

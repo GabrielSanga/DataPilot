@@ -36,4 +36,6 @@ public static class TextoExibicao
         var i = aparado.LastIndexOfAny(['\\', '/']);
         return i < 0 ? aparado : aparado[(i + 1)..];
     }
+
+    public static string Quantidade(int n, string singular, string plural, string nenhum) => n switch { 0 => $"{nenhum} {singular}", 1 => $"1 {singular}", _ => $"{n} {plural}" };
 }

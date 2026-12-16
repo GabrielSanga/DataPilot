@@ -6,8 +6,8 @@ using System.Windows.Threading;
 using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
-using DataPilot.Wpf.Features.Painel;
-using DataPilot.Wpf.Features.Painel.ProgressoOpenspec;
+using DataPilot.Wpf.Painel;
+using DataPilot.Wpf.Features.ProgressoOpenspec;
 
 namespace DataPilot.Wpf;
 
