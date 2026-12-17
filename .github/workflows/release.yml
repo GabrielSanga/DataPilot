@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    name: Publicar no GitHub Releases
+    needs: ci
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      REPOSITORIO: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Gerar o executável
+        run: |
+          echo "VERSAO=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          dotnet publish src/DataPilot.Wpf -c Release -r win-x64 --self-contained -p:Version="${GITHUB_REF_NAME#v}" -p:RestoreLockedMode=true -o publish
+      - name: Separar as novidades
+        run: |
+          touch NOVIDADES.md
+          LC_ALL=C awk -v versao="$VERSAO" '{ sub(/^\xef\xbb\xbf/, "") } /^(#+ *)?v?[0-9]+\.[0-9]+\.[0-9]+[ \r]*$/ { gsub(/[^0-9.]/, ""); achou = $0 == versao; next } achou' NOVIDADES.md > novidades.txt
+          cat novidades.txt
+      - name: Empacotar
+        # A versão do vpk tem de ser a do pacote Velopack do DataPilot.Wpf.csproj. O download traz a versão anterior, para gerar a atualização parcial.
+        run: |
+          dotnet tool install -g vpk --version 1.2.161
+          vpk download github --repoUrl "$REPOSITORIO"
+          vpk pack --packId DataPilot --packVersion "$VERSAO" --packDir publish --runtime win-x64 --mainExe DataPilot.exe --icon assets/datapilot.ico --releaseNotes novidades.txt --noPortable
+        env:
+          VPK_TOKEN: ${{ github.token }}
+      - name: Publicar
+        run: vpk upload github --repoUrl "$REPOSITORIO" --publish --releaseName "DataPilot $VERSAO" --tag "$GITHUB_REF_NAME"
+        env:
+          VPK_TOKEN: ${{ github.token }}
