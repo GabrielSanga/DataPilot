@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -20,6 +21,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        // Pop-up de atualização
+        PainelAtualizacao.CustomPopupPlacementCallback = (painel, sino, _) => [new CustomPopupPlacement(new Point(sino.Width - painel.Width, -painel.Height), PopupPrimaryAxis.Horizontal)];
+
         DataContextChanged += (_, e) =>
         {
             if (e.NewValue is PainelViewModel painel) painel.Abas.PropertyChanged += AbasPropertyChanged;
@@ -98,6 +103,21 @@ public partial class MainWindow : Window
     private void Inicio_Click(object sender, RoutedEventArgs e)
     {
         _ViewModel.MostrarSecaoCommand.Execute(Secao.Sessoes);
+    }
+
+    private void Sino_Click(object sender, RoutedEventArgs e) => PainelAtualizacao.IsOpen = true;
+    private void PainelAtualizacao_Opened(object? sender, EventArgs e)
+    {
+        Sino.IsHitTestVisible = false;
+        ConteudoAtualizacao.Focus();
+    }
+    private void PainelAtualizacao_Closed(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => Sino.IsHitTestVisible = true, DispatcherPriority.Input);
+    private void ConteudoAtualizacao_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        e.Handled = true;
+        PainelAtualizacao.IsOpen = false;
+        Sino.Focus();
     }
 
     #endregion

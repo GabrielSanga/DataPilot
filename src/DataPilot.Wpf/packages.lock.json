@@ -30,6 +30,12 @@
         "resolved": "1.25.261109001",
         "contentHash": "FH1MRt/Tp3fbu+9qKs02YPZC5I7x5gx/1MmARdiHHAmkjklDdpIDgfwW1A3d70LbeIgx5KgMcLjzipwbquKViw=="
       },
+      "Velopack": {
+        "type": "Direct",
+        "requested": "[1.2.161, 1.2.161]",
+        "resolved": "1.2.161",
+        "contentHash": "OpHNacIumnkhaaX3ZlQ/TCR4YPOJvud2/PAOoWb6o+mIrLwIVA275I5wAgt4q/1O2VrJeDwR1qFQyqzG4lUArg=="
+      },
       "datapilot.core": {
         "type": "Project"
       }
