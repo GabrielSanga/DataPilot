@@ -42,6 +42,12 @@ Logo após gerar, a janela deve mostrar:
 - Ocultas até marcar **Mostrar antigas** (dentro de **Sessões**): `ex-antiga-7-d` e `ex-antiga-4-d`, iniciadas há mais de 3 dias.
 - Passar o mouse sobre uma linha mostra a pasta completa e o identificador (e "Terminal aberto", quando há).
 
+## Integração contínua (CI)
+
+Todo pull request e todo push na `main` rodam o [ci.yml](../.github/workflows/ci.yml) no GitHub Actions: build e testes do painel no Windows, com o SDK do .NET 10, e testes do MCP do TFS no Docker. Os comandos são os mesmos deste guia.
+
+O restore usa `--locked-mode`: se um pacote do painel mudar sem o `packages.lock.json` novo no commit, o CI falha.
+
 ## Dependências do terminal
 
 O terminal dentro do painel usa três pacotes, com versão exata no `DataPilot.Wpf.csproj` e hash fixado no `packages.lock.json`:
