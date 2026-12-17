@@ -48,6 +48,35 @@ Todo pull request e todo push na `main` rodam o [ci.yml](../.github/workflows/ci
 
 O restore usa `--locked-mode`: se um pacote do painel mudar sem o `packages.lock.json` novo no commit, o CI falha.
 
+## Publicar uma versão
+
+Com a `main` verde, crie a tag e envie. O número segue o padrão `vMAIOR.MENOR.CORREÇÃO`:
+
+```powershell
+git switch main
+git pull
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+O [release.yml](../.github/workflows/release.yml) repete o CI, gera o executável com o .NET incluído, empacota com o Velopack e publica no GitHub Releases. Se algo falhar, nada é publicado.
+
+As novidades que o usuário lê no sino vêm do [NOVIDADES.md](../NOVIDADES.md): o texto abaixo do número da versão publicada. Antes da tag, acrescente a versão no topo e deixe as anteriores:
+
+```text
+## 1.2.0
+
+- O que mudou, para quem usa
+
+## 1.1.0
+
+- ...
+```
+
+É opcional: sem o número da versão no arquivo, ela sai sem novidades.
+
+Uma versão publicada não se refaz: para corrigir, publique a seguinte. Mudanças em `docker/` não vão na atualização, e quem usa precisa recriar o ambiente ([instalacao-container.md](instalacao-container.md)).
+
 ## Atualização automática
 
 O painel instalado procura uma versão nova nos releases do GitHub ao abrir, com o [Velopack](https://docs.velopack.io/), baixa em segundo plano e marca o sino do rodapé com um ponto amarelo. O sino abre as novidades da versão e o botão **Reiniciar e atualizar**; sem versão nova, mostra a versão em uso. Quem ignora o sino recebe a versão na próxima abertura. Compilado e aberto direto da pasta, o painel não procura atualização.

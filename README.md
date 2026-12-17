@@ -85,6 +85,12 @@ Os diálogos são diretos: pedem só o que é necessário e mostram o erro junto
 - Windows 10 ou 11 (x64)
 - Docker Desktop com WSL2: o ambiente já traz o Claude Code e o Codex
 
+## Instalação
+
+Baixe o `DataPilot-win-Setup.exe` da [última versão](https://github.com/GabrielSanga/DataPilot/releases/latest) e execute.
+
+As versões seguintes chegam sozinhas: o sino do rodapé avisa e mostra as novidades.
+
 A preparação do ambiente está em [docs/instalacao-container.md](docs/instalacao-container.md). A compilação, os dados de exemplo e os roteiros de verificação estão em [docs/desenvolvimento.md](docs/desenvolvimento.md). O mapa do código está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Licença
