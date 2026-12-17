@@ -360,8 +360,30 @@
         </Grid>
 
         <!-- RODAPÉ -->
-        <Border Grid.Row="3" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="14,0">
-            <TextBlock Text="{Binding Abas.TextoContagem}" Style="{StaticResource TextoMeta}" VerticalAlignment="Center"/>
+        <Border Grid.Row="3" BorderBrush="{DynamicResource Linha}" BorderThickness="0,1,0,0" Padding="14,0,8,0">
+            <DockPanel>
+                <Button x:Name="Sino" DockPanel.Dock="Right" Style="{StaticResource BotaoIcone}" Width="28" Height="24" MinHeight="24" FocusVisualStyle="{StaticResource EstiloFocoInterno}" Click="Sino_Click" AutomationProperties.Name="{Binding TituloAtualizacao}" ToolTip="{Binding TituloAtualizacao}">
+                    <Grid>
+                        <TextBlock Style="{StaticResource Icone}" Text="&#xEA8F;" FontSize="13"/>
+                        <Ellipse Width="7" Height="7" Margin="0,0,-3,0" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="{DynamicResource AvisoBorda}" Visibility="{Binding TemAtualizacao, Converter={StaticResource BoolParaVisibilidade}}"/>
+                    </Grid>
+                </Button>
+                <Popup x:Name="PainelAtualizacao" PlacementTarget="{Binding ElementName=Sino}" Placement="Custom" StaysOpen="False" AllowsTransparency="True" Opened="PainelAtualizacao_Opened" Closed="PainelAtualizacao_Closed">
+                    <Border x:Name="ConteudoAtualizacao" Width="320" Margin="0,0,0,6" Padding="16,14" Background="{DynamicResource Superficie}" BorderBrush="{DynamicResource BordaControle}" BorderThickness="1" CornerRadius="{StaticResource RaioControle}" Focusable="True" FocusVisualStyle="{x:Null}" KeyDown="ConteudoAtualizacao_KeyDown" AutomationProperties.Name="{Binding TituloAtualizacao}">
+                        <StackPanel TextElement.Foreground="{DynamicResource Texto}">
+                            <TextBlock Text="{Binding TituloAtualizacao}" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding TextoAtualizacao}" Style="{StaticResource TextoSecundario}" Margin="0,4,0,0"/>
+                            <StackPanel Visibility="{Binding TemAtualizacao, Converter={StaticResource BoolParaVisibilidade}}">
+                                <ScrollViewer MaxHeight="220" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto">
+                                    <TextBlock Text="{Binding VersaoNova.Novidades}" TextWrapping="Wrap"/>
+                                </ScrollViewer>
+                                <Button Style="{StaticResource BotaoPrincipal}" Content="Reiniciar e atualizar" HorizontalAlignment="Right" Margin="0,12,0,0" Command="{Binding ReiniciarParaAtualizarCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+                <TextBlock Text="{Binding Abas.TextoContagem}" Style="{StaticResource TextoMeta}" VerticalAlignment="Center"/>
+            </DockPanel>
         </Border>
     </Grid>
 </Window>

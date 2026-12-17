@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.Atualizacao;
 using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Wpf.Features.Terminais;
 using DataPilot.Wpf.Painel.LinhaDeSessao;
@@ -19,8 +20,10 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public SessoesViewModel Sessoes { get; }
     public TrabalhosViewModel Trabalhos { get; }
 
-    public PainelViewModel(string pasta, Dispatcher dispatcher, ArquivoDeDados arquivo, IProcessos processos, string raiz)
+    public PainelViewModel(string pasta, Dispatcher dispatcher, ArquivoDeDados arquivo, IProcessos processos, string raiz, IAtualizador atualizador)
     {
+        _atualizador = atualizador;
+
         Dados = new DadosDoPainel(pasta, dispatcher, arquivo, Abas);
         Dados.Mudou += (_, _) => Atualizar();
 
@@ -28,6 +31,12 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
 
         Sessoes = new SessoesViewModel(Dados, acoes);
         Trabalhos = new TrabalhosViewModel(Dados, acoes);
+    }
+
+    public void Iniciar()
+    {
+        Dados.Iniciar();
+        _ = ProcurarAtualizacao();
     }
 
     [ObservableProperty]
@@ -44,7 +53,25 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private bool _menuExpandido = true;
     public string TextoMenu => MenuExpandido ? "Retrair menu" : "Expandir menu";
 
-    public void Iniciar() => Dados.Iniciar();
+    private static readonly string VersaoAtual = typeof(App).Assembly.GetName().Version!.ToString(3);
+    private readonly IAtualizador _atualizador;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TemAtualizacao), nameof(TituloAtualizacao), nameof(TextoAtualizacao))]
+    private VersaoNova? _versaoNova;
+    public bool TemAtualizacao => VersaoNova is not null;
+    public string TituloAtualizacao => VersaoNova is null ? $"DataPilot {VersaoAtual}" : "Atualização disponível";
+    public string TextoAtualizacao => VersaoNova is null ? "Nenhuma atualização encontrada." : $"Versão {VersaoNova.Numero}";
+
+    private async Task ProcurarAtualizacao() => VersaoNova = await _atualizador.Baixar();
+
+    [RelayCommand]
+    private void ReiniciarParaAtualizar()
+    {
+        if (Abas.ConfirmarFechamento()) _atualizador.Reiniciar();
+    }
+
+
 
     [RelayCommand]
     private void MostrarSecao(Secao secao)

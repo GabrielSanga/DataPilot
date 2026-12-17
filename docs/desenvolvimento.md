@@ -48,6 +48,31 @@ Todo pull request e todo push na `main` rodam o [ci.yml](../.github/workflows/ci
 
 O restore usa `--locked-mode`: se um pacote do painel mudar sem o `packages.lock.json` novo no commit, o CI falha.
 
+## Atualização automática
+
+O painel instalado procura uma versão nova nos releases do GitHub ao abrir, com o [Velopack](https://docs.velopack.io/), baixa em segundo plano e marca o sino do rodapé com um ponto amarelo. O sino abre as novidades da versão e o botão **Reiniciar e atualizar**; sem versão nova, mostra a versão em uso. Quem ignora o sino recebe a versão na próxima abertura. Compilado e aberto direto da pasta, o painel não procura atualização.
+
+### Como testar sem publicar
+
+Gere duas versões com um nome de teste, para não mexer no DataPilot instalado. O `vpk` tem de ser da mesma versão do pacote `Velopack` do `.csproj`.
+
+```powershell
+dotnet tool install -g vpk --version 1.2.161
+foreach ($v in '1.1.0', '1.2.0') {
+  dotnet publish src\DataPilot.Wpf -c Release -r win-x64 --self-contained -p:Version=$v -o "$env:TEMP\datapilot-$v"
+  vpk pack --packId DataPilotTeste --packVersion $v --packDir "$env:TEMP\datapilot-$v" --mainExe DataPilot.exe --shortcuts None -o "$env:TEMP\datapilot-versoes-$v"
+}
+```
+
+Instale a primeira e abra o painel apontando para a pasta da segunda. O sino deve ganhar o ponto amarelo, e o botão deve abrir a 1.2.0. As novidades só aparecem se o `vpk pack` receber um arquivo de texto em `--releaseNotes`:
+
+```powershell
+& "$env:TEMP\datapilot-versoes-1.1.0\DataPilotTeste-win-Setup.exe" --silent | Out-Null
+& "$env:LOCALAPPDATA\DataPilotTeste\current\DataPilot.exe" --versoes "$env:TEMP\datapilot-versoes-1.2.0" --dados "$env:TEMP\datapilot-teste.json"
+```
+
+No fim, remova-o em **Aplicativos e recursos** do Windows.
+
 ## Dependências do terminal
 
 O terminal dentro do painel usa três pacotes, com versão exata no `DataPilot.Wpf.csproj` e hash fixado no `packages.lock.json`:

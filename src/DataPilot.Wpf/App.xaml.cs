@@ -6,7 +6,9 @@ using System.Windows.Threading;
 using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.Atualizacao;
 using DataPilot.Wpf.Painel;
+using Velopack;
 
 namespace DataPilot.Wpf;
 
@@ -15,6 +17,20 @@ public partial class App : Application
     #region "Variáveis"
 
     private PainelViewModel? _ViewModel;
+
+    #endregion
+
+    #region "Entrada"
+
+    [STAThread]
+    private static void Main()
+    {
+        VelopackApp.Build().Run();
+
+        var app = new App();
+        app.InitializeComponent();
+        app.Run();
+    }
 
     #endregion
 
@@ -35,6 +51,7 @@ public partial class App : Application
         var caminhoSessoes = LerParametro(e.Args, "--pasta-status");
         var caminhoTrabalhos = LerParametro(e.Args, "--dados");
         var caminhoFontes = LerParametro(e.Args, "--raiz-fontes");
+        var caminhoVersoes = LerParametro(e.Args, "--versoes");
 
         // Montando os objetos
         var pasta = caminhoSessoes ?? Constantes.PastaStatusPadrao;
@@ -43,7 +60,7 @@ public partial class App : Application
         var dados = new ArquivoDeDados(caminhoTrabalhos ?? ArquivoDeDados.CaminhoPadrao);
 
         // Cria a ViewModel principal
-        _ViewModel = new PainelViewModel(pasta, Dispatcher, dados, new Processos(), caminhoFontes ?? Constantes.RaizFontesPadrao);
+        _ViewModel = new PainelViewModel(pasta, Dispatcher, dados, new Processos(), caminhoFontes ?? Constantes.RaizFontesPadrao, new Atualizador(caminhoVersoes));
 
         // Cria o WPF principal com a ViewModel
         var janela = new MainWindow { DataContext = _ViewModel };
