@@ -6,7 +6,7 @@ namespace DataPilot.Tests.Features.AbrirSessao;
 
 public class TerminalTests
 {
-    private static readonly ComandoTerminal NoContainer = new("Ajuste · App", ["exec"], "datapilot-agente", null);
+    private static readonly ComandoTerminal NoContainer = new("Ajuste · App", ["exec"], null);
 
     private static ResultadoProcesso Ok(string saida = "") => new(0, saida, "");
     private static ResultadoProcesso Erro(string erro) => new(1, "", erro);

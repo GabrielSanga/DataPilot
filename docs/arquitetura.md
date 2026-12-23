@@ -44,26 +44,26 @@ Toda classe segue a mesma ordem, para a leitura começar sempre pelo mesmo lugar
 
 Os arquivos grandes (a partir de umas 130 linhas), a `MainWindow` e o `App` marcam esses blocos com `#region "Nome"`, em português. Nos outros a ordem basta.
 
-### O molde: Configurações
+### O molde: Trabalho
 
-Uma funcionalidade com diálogo que grava tem quatro peças, três delas em `src/DataPilot.Wpf/Features/Configuracoes`:
+Uma funcionalidade com diálogo que grava tem quatro peças, três delas em `src/DataPilot.Wpf/Features/Demanda` (na tela, a demanda é o trabalho):
 
 | Arquivo | Papel |
 |---|---|
-| `Painel/PainelViewModel.cs` | O command `AbrirConfiguracoes`, que monta o view model e mostra a janela. |
-| `ConfiguracoesWindow.xaml` e `.xaml.cs` | Os campos ligados por binding; o code-behind só define o `DataContext`, o foco e fecha em `Concluido`. |
-| `ConfiguracoesViewModel.cs` | Valida o formato do campo e chama o Service. Herda de `DialogoViewModel`. |
-| `ConfiguracoesService.cs` | Revalida, abre a edição e grava. |
+| `Painel/Trabalhos/TrabalhosViewModel.cs` | O command `NovaDemanda`, que monta o view model e mostra a janela. |
+| `DemandaWindow.xaml` e `.xaml.cs` | Os campos ligados por binding; o code-behind só define o `DataContext`, o foco e fecha em `Concluido`. |
+| `DemandaViewModel.cs` | Valida o formato do campo e chama o Service. Herda de `DialogoViewModel`. |
+| `DemandaService.cs` | Revalida, abre a edição e grava. |
 
 O caminho de um clique, de cima para baixo:
 
-1. O botão de configurações (`MainWindow.xaml`) aciona `AbrirConfiguracoesCommand`.
-2. `AbrirConfiguracoes` cria o `ConfiguracoesViewModel` e chama `Dialogos.Mostrar`.
-3. Enter ou "Salvar" aciona `SalvarCommand`: `ValidateAllProperties`; com erro, o texto aparece abaixo do campo e o diálogo continua aberto.
-4. `ConfiguracoesService.Salvar` confere o container de novo e grava pela `Edicao`.
+1. O botão **Novo trabalho** aciona `NovaDemandaCommand`.
+2. `NovaDemanda` cria o `DemandaViewModel` e chama `Dialogos.Mostrar`.
+3. Enter ou "Criar trabalho" aciona `SalvarCommand`: `ValidateAllProperties`; com erro, o texto aparece abaixo do campo e o diálogo continua aberto.
+4. `DemandaService.Criar` confere o título de novo e grava pela `Edicao`.
 5. A recusa vai para `ErroGeral`; o sucesso dispara `Concluido`, e a janela fecha.
 
-Quando a pasta tem o nome de um tipo (`Configuracoes`, `Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Configuracoes = Core.Configuracoes;` (nos testes, que têm uma pasta `Core`, o nome completo: `DataPilot.Core.Configuracoes`). Pelo mesmo motivo, o método `Repositorio` da edição é chamado com o nome completo: `ArquivoDeDados.Edicao.Repositorio`. Em `Painel/Visao`, a pasta e o tipo `Visao` têm o mesmo nome; fora dela, o mesmo tipo de alias resolve.
+Quando a pasta tem o nome de um tipo (`Demanda`), o nome curto aponta para o namespace. Onde o tipo é usado, um alias **depois** da linha do `namespace` resolve: `using Demanda = Core.Demanda;` (nos testes, que têm uma pasta `Core`, o nome completo: `DataPilot.Core.Demanda`). Pelo mesmo motivo, o método `Repositorio` da edição é chamado com o nome completo: `ArquivoDeDados.Edicao.Repositorio`. Em `Painel/Visao`, a pasta e o tipo `Visao` têm o mesmo nome; fora dela, o mesmo tipo de alias resolve.
 
 ### Gravação: edição explícita com `using`
 
@@ -104,7 +104,7 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 | `Sessao.cs` | A sessão lida de um arquivo de status (agente, identificador, pasta de trabalho e data de início) e o enum de agente. |
 | `Demanda.cs` | Os registros do arquivo de dados (`Demanda`, repositório, sessão, lançamento, excluída) e o `EstadoDados`. |
 | `Resultado.cs` | `Resultado` e `Resultado<T>`. |
-| `Constantes.cs`, `Configuracoes.cs` | Os caminhos padrão, o container padrão e a configuração do nome do container. |
+| `Constantes.cs` | Os caminhos padrão e o nome do container dos agentes. |
 | `LocaisContainer.cs` | As pastas do Windows que o container enxerga. |
 | `Agentes.cs` | O nome do agente no arquivo. |
 | `RegrasDemanda.cs` | Restrições de demanda e validade do lançamento. |
@@ -142,8 +142,8 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e 
 | Pasta | O que tem |
 |---|---|
 | `Features/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
-| `Features/Configuracoes` | A funcionalidade de configurações (veja "O molde"). |
-| `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos: `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
+| `Features/Configuracoes` | Mostra a pasta de status e o arquivo de trabalhos em uso, só para leitura. |
+| `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos (veja "O molde"): `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Features/Repositorio` | Vincular e remover repositórios: `RepositorioService`. A pasta é escolhida em `AcoesDeSessao.EscolherPasta`. |
 | `Features/AbrirSessao` | Abrir e retomar sessões: `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
 | `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras e commands das abas, sem controle WPF), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar) e `Colagem` (marca o texto colado para o agente). |

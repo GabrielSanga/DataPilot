@@ -24,7 +24,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
     public Resultado Retomar(SessaoRegistrada sessao)
     {
         var formato = ConferirFormato(sessao.Pasta, sessao.Rotulo, sessao.SessionId);
-        return formato.Ok ? _terminal.Abrir(ComandoTerminal.Retomar(sessao, arquivo.Carregar().Configuracoes)) : formato;
+        return formato.Ok ? _terminal.Abrir(ComandoTerminal.Retomar(sessao)) : formato;
     }
 
     public Resultado RetomarNaoRegistrada(PedidoVinculo pedido, string pasta)
@@ -43,7 +43,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if (edicao.SessoesComId(pedido.SessionId).Any()) return Resultado.Falha("Esta sessão já está registrada.");
             var repo = ArquivoDeDados.Edicao.Repositorio(demanda, pasta) ?? NovoRepositorio(demanda, pasta);
 
-            comando = ComandoTerminal.Retomar(new SessaoRegistrada(pedido.Agente, pedido.SessionId, pasta, null, agora, RegrasDemanda.IdDemandaImplicita, RegrasDemanda.TituloDemandaImplicita), edicao.Estado().Configuracoes);
+            comando = ComandoTerminal.Retomar(new SessaoRegistrada(pedido.Agente, pedido.SessionId, pasta, null, agora, RegrasDemanda.IdDemandaImplicita, RegrasDemanda.TituloDemandaImplicita));
             AdicionarSessao(repo, pedido.Agente, pedido.SessionId, null, agora, agora);
 
             var gravou = edicao.Gravar();
@@ -76,7 +76,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if (!formato.Ok) return formato;
 
             anterior = lancamento;
-            comando = ComandoTerminal.Novo(demanda.Id, demanda.Titulo, repo, lancamento.Agente, null, lancamento.Rotulo, estado.Configuracoes) with { SessaoId = lancamento.Id };
+            comando = ComandoTerminal.Novo(demanda.Id, demanda.Titulo, repo, lancamento.Agente, null, lancamento.Rotulo) with { SessaoId = lancamento.Id };
             Datar(edicao, lancamento.Id, agora);
 
             var gravou = edicao.Gravar();
@@ -112,7 +112,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if ((claude ? edicao.SessoesComId(id) : edicao.LancamentosComId(id)).Any())
                 return Resultado.Falha(claude ? "Esta sessão já está registrada." : "Este lançamento já está registrado.");
 
-            comando = ComandoTerminal.Novo(Texto(demanda, "id")!, Texto(demanda, "titulo"), new RepositorioCadastrado(Texto(repo, "pasta")!, []), agente, claude ? id : null, rotulo, edicao.Estado().Configuracoes) with { SessaoId = id };
+            comando = ComandoTerminal.Novo(Texto(demanda, "id")!, Texto(demanda, "titulo"), new RepositorioCadastrado(Texto(repo, "pasta")!, []), agente, claude ? id : null, rotulo) with { SessaoId = id };
             if (claude) AdicionarSessao(repo, agente, id, rotulo, agora, vinculadaEm: null);
             else AdicionarLancamento(repo, agente, id, rotulo, agora);
 

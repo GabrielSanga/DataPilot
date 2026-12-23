@@ -18,6 +18,4 @@ public sealed record EstadoDados(bool Disponivel, IReadOnlyList<Demanda> Demanda
     public static EstadoDados Vazio { get; } = new(true, [], null);
 
     public IReadOnlyList<SessaoExcluida> Excluidas { get; init; } = [];
-
-    public Configuracoes Configuracoes { get; init; } = Configuracoes.Padrao;
 }

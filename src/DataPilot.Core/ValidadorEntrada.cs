@@ -12,13 +12,6 @@ public static partial class ValidadorEntrada
     public const string MensagemRotulo = "Rótulo inválido: use até 40 caracteres, sem \";\" nem caracteres de controle.";
     public const string MensagemTitulo = "Título inválido: use de 1 a 80 caracteres, sem caracteres de controle.";
 
-    public const string MensagemContainer = "Nome do container inválido: use de 1 a 63 caracteres entre letras, dígitos, \"_\", \".\" e \"-\", começando por letra ou dígito.";
-
-    [GeneratedRegex(@"\A[A-Za-z0-9][A-Za-z0-9_.-]{0,62}\z")]
-    private static partial Regex PadraoContainer();
-
-    public static bool ContainerValido(string? nome) => nome is not null && PadraoContainer().IsMatch(nome);
-
     // As duas primeiras repetem as regras do abrir.sh; \z evita aceitar uma quebra de linha final.
     [GeneratedRegex(@"\A[A-Za-z0-9_.-]+\z")]
     private static partial Regex PadraoPasta();

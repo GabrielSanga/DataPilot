@@ -212,7 +212,7 @@ O painel roda no Windows, com acesso aos servidores da empresa. Nada escrito pel
 4. **RS-4:** o painel nunca escreve na pasta de status; o agente não alcança o `demandas.json` nem altera os scripts do painel na imagem.
 5. **RS-5:** ler arquivos de status com limite de tamanho (ex.: 16 KB) e ignorar os inválidos.
 6. **RS-6:** hooks sem saída padrão e com `exit 0` sempre; sem segredos nos arquivos de status.
-7. **RS-7:** o agente roda no container, sem privilégios nem capabilities, numa rede sem saída direta; só vê `C:\Fontes`, `C:\openspec\ERP`, a pasta de status e os próprios volumes, nunca o socket do Docker nem o perfil do Windows; o proxy libera só a lista de destinos; scripts e hooks do Claude ficam na imagem, sem escrita para o agente; o nome do container é validado (`[A-Za-z0-9][A-Za-z0-9_.-]{0,62}`) antes de entrar no comando.
+7. **RS-7:** o agente roda no container, sem privilégios nem capabilities, numa rede sem saída direta; só vê `C:\Fontes`, `C:\openspec\ERP`, a pasta de status e os próprios volumes, nunca o socket do Docker nem o perfil do Windows; o proxy libera só a lista de destinos; scripts e hooks do Claude ficam na imagem, sem escrita para o agente; o nome do container é fixo no painel (`datapilot-agente`).
 8. **RS-8:** o agente escreve nas pastas montadas: revisar o diff antes de compilar no Windows, com atenção a `.csproj`, `Directory.Build.props`, `.targets`, `nuget.config`, scripts `.ps1`, `.git/hooks` e `.vscode/tasks.json`.
 9. **RS-9:** apresentar o desenho à TI ou à segurança da empresa.
 
