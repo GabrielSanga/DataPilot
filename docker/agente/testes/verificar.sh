@@ -1,7 +1,7 @@
 #!/bin/bash
 # Verificacao dos scripts do container (abrir.sh e hook.mjs). Roda dentro do container:
 #
-#   docker cp docker/testes/verificar.sh datapilot-agente:/tmp/verificar.sh
+#   docker cp docker/agente/testes/verificar.sh datapilot-agente:/tmp/verificar.sh
 #   docker exec datapilot-agente bash /tmp/verificar.sh
 #
 # O primeiro parametro troca a pasta dos scripts (padrao: /opt/painel). Nenhum agente real e

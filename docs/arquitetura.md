@@ -148,21 +148,30 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e 
 | `Features/AbrirSessao` | Abrir e retomar sessões: `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
 | `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras e commands das abas, sem controle WPF), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar) e `Colagem` (marca o texto colado para o agente). |
 | `Features/Atualizacao` | `Atualizador` (`IAtualizador`): procura, baixa e instala a versão nova pelo Velopack. O `Main` do `App.xaml.cs` roda o Velopack antes do WPF, e o sino do rodapé (`MainWindow` e `PainelViewModel`) mostra a versão e as novidades. |
+| `Features/Ambiente` | `PreparadorDoAmbiente`: no painel instalado, roda `docker compose up` com o `compose.yml` do pacote, as imagens da versão instalada e a configuração local de `C:\ProgramData\Painel\ambiente`. O rodapé mostra "Preparando o ambiente..." enquanto isso. |
 | `Features/RemoverSessao` | Excluir uma sessão e cancelar um lançamento: `RemoverSessaoService`. |
 
 ## Container (`docker/`)
 
 | Caminho | O que é |
 |---|---|
-| `Dockerfile`, `compose.yml`, `entrypoint.sh` | Imagem do agente (CLIs fixados por versão) e os serviços `agente`, `proxy` e `mcp-tfs`, com a rede interna (faixa fixa; o `mcp-tfs` tem IP fixo) e as montagens. |
-| `proxy/squid.conf` | Destinos liberados. Inclui as regras locais de `proxy/local/` e recusa ao `mcp-tfs` qualquer destino que elas não liberem. |
-| `proxy/local/` | Regras locais do proxy. O `tfs.conf` (fora do git, a partir do `tfs.conf.exemplo`) libera o TFS só para o IP do `mcp-tfs`. |
-| `mcp-tfs/` | Servidor MCP de leitura do TFS, em Python e em camadas: `tools` (funções MCP, validação dos parâmetros e registro das chamadas), `services` (regras: período, SL, diff, decodificação, limites), `tfs` (o único que fala HTTP, com NTLM pelo proxy) e `models`. Testes no estágio `teste` do Dockerfile. |
-| `segredos/` | Senha do usuário de serviço do TFS (`tfs_senha`, fora do git), montada só no `mcp-tfs`. |
-| `painel/abrir.sh`, `painel/hook.mjs` | Abertura e retomada das sessões e o hook do `SessionStart`, que cria `<id>.json` uma vez só, sem regravar; a data de criação desse arquivo é a data de início da sessão. |
-| `painel/claude-managed-settings.json`, `painel/codex-hooks.json` | Configuração dos hooks. |
-| `painel/claude-managed-mcp.json` | Servidor MCP do TFS para o Claude Code, em `/etc/claude-code` (com controle exclusivo dos servidores MCP). O Codex recebe o mesmo servidor pelo `abrir.sh` (`-c mcp_servers.tfs.url=...`). |
-| `testes/verificar.sh` | Verificação dos scripts, dentro do container. |
+| `compose.yml` | Os serviços `agente`, `proxy` e `mcp-tfs`, com a rede interna (faixa fixa; o `mcp-tfs` tem IP fixo) e as montagens. As imagens são `ghcr.io/gabrielsanga/<nome>:<versão>`, publicadas pelo `release.yml`; sem `DATAPILOT_VERSAO`, a tag é `local`, construída com `--build`. |
+| `agente/Dockerfile`, `agente/entrypoint.sh` | Imagem do agente, com os CLIs fixados por versão. |
+| `proxy/Dockerfile`, `proxy/squid.conf` | Imagem do proxy, com os destinos liberados. Inclui as regras locais de `local/proxy/` e recusa ao `mcp-tfs` qualquer destino que elas não liberem. |
+| `local/proxy/` | Regras locais do proxy. O `tfs.conf` (fora do git, modelo em [instalacao-container.md](instalacao-container.md)) libera o TFS só para o IP do `mcp-tfs`. |
+| `local/segredos/` | Senha do usuário de serviço do TFS (`tfs_senha`, fora do git), montada só no `mcp-tfs`. No painel instalado, `.env`, `segredos/` e `proxy/` ficam em `C:\ProgramData\Painel\ambiente` (`PASTA_AMBIENTE`). |
+| `agente/abrir.sh`, `agente/hook.mjs` | Abertura e retomada das sessões e o hook do `SessionStart`, que cria `<id>.json` uma vez só, sem regravar; a data de criação desse arquivo é a data de início da sessão. |
+| `agente/claude-managed-settings.json`, `agente/codex-hooks.json` | Configuração dos hooks. |
+| `agente/claude-managed-mcp.json` | Servidor MCP do TFS para o Claude Code, em `/etc/claude-code` (com controle exclusivo dos servidores MCP). O Codex recebe o mesmo servidor pelo `abrir.sh` (`-c mcp_servers.tfs.url=...`). |
+| `agente/testes/verificar.sh` | Verificação dos scripts, dentro do container. |
+
+## Servidores MCP (`mcps/`)
+
+Cada servidor tem o código, os testes e o Dockerfile na própria pasta. O `docker/compose.yml` só os sobe.
+
+| Caminho | O que é |
+|---|---|
+| `tfs/` | Servidor MCP de leitura do TFS, em Python e em camadas: `tools` (funções MCP, validação dos parâmetros e registro das chamadas), `services` (regras: período, SL, diff, decodificação, limites), `tfs` (o único que fala HTTP, com NTLM pelo proxy) e `models`. Tem o próprio Dockerfile; os testes rodam no estágio `teste`. |
 
 ## Um ciclo de leitura
 

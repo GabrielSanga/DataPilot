@@ -59,7 +59,9 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-O [release.yml](../.github/workflows/release.yml) repete o CI, gera o executável com o .NET incluído, empacota com o Velopack e publica no GitHub Releases. Se algo falhar, nada é publicado.
+O [release.yml](../.github/workflows/release.yml) repete o CI, publica as imagens do ambiente (`datapilot-agente`, `datapilot-proxy` e `datapilot-mcp-tfs`) no GHCR com a tag da versão, gera o executável com o .NET incluído, empacota com o Velopack, junto com o `docker/compose.yml`, e publica no GitHub Releases. Se algo falhar antes, o release não é publicado.
+
+Na primeira publicação, os três pacotes nascem privados no GHCR. Torne-os públicos uma vez (no GitHub, **Packages**, cada pacote, **Package settings**, **Change visibility**), senão o Docker de quem usa não consegue baixá-los. As imagens não levam segredo: a senha do TFS só é montada na hora de rodar.
 
 As novidades que o usuário lê no sino vêm do [NOVIDADES.md](../NOVIDADES.md): o texto abaixo do número da versão publicada. Antes da tag, acrescente a versão no topo e deixe as anteriores:
 
@@ -75,7 +77,7 @@ As novidades que o usuário lê no sino vêm do [NOVIDADES.md](../NOVIDADES.md):
 
 É opcional: sem o número da versão no arquivo, ela sai sem novidades.
 
-Uma versão publicada não se refaz: para corrigir, publique a seguinte. Mudanças em `docker/` não vão na atualização, e quem usa precisa recriar o ambiente ([instalacao-container.md](instalacao-container.md)).
+Uma versão publicada não se refaz: para corrigir, publique a seguinte. Mudanças em `docker/` vão na atualização: ao abrir, o painel instalado roda `docker compose up` com as imagens da própria versão, e o compose só recria os containers que mudaram ([instalacao-container.md](instalacao-container.md)).
 
 ## Atualização automática
 
@@ -101,6 +103,8 @@ Instale a primeira e abra o painel apontando para a pasta da segunda. O sino dev
 ```
 
 No fim, remova-o em **Aplicativos e recursos** do Windows.
+
+Instalado, o painel de teste também prepara o ambiente, com as imagens da versão de teste e o mesmo projeto `datapilot` do ambiente de verdade. Use números de versões já publicadas, senão o rodapé mostra que a imagem não existe.
 
 ## Dependências do terminal
 
@@ -146,16 +150,16 @@ Troque a versão no `.csproj`, rode `dotnet restore --force-evaluate`, repita as
 
 ## MCP do TFS
 
-O código fica em `docker/mcp-tfs` (organização em [arquitetura.md](arquitetura.md)). Não precisa de Python no Windows: os testes rodam no estágio `teste` da imagem, e a construção falha se algum teste falhar.
+O código fica em `mcps/tfs` (organização em [arquitetura.md](arquitetura.md)). Não precisa de Python no Windows: os testes rodam no estágio `teste` da imagem, e a construção falha se algum teste falhar.
 
 ```powershell
-docker build --target teste docker\mcp-tfs
+docker build --target teste mcps\tfs
 ```
 
 As dependências diretas ficam em `requirements.in` e `requirements-teste.in`. Os `requirements*.txt` travam versão e hash de tudo, e a imagem só instala com `--require-hashes`. Depois de mudar um `.in`, gere os dois de novo num container:
 
 ```powershell
-docker run --rm -v "${PWD}\docker\mcp-tfs:/w" -w /w python:3.12-slim sh -c "pip install -q pip-tools && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements.txt requirements.in && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements-teste.txt requirements-teste.in"
+docker run --rm -v "${PWD}\mcps\tfs:/w" -w /w python:3.12-slim sh -c "pip install -q pip-tools && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements.txt requirements.in && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements-teste.txt requirements-teste.in"
 ```
 
 O SDK do MCP está na versão 2.x, em que o antigo `FastMCP` se chama `MCPServer`.

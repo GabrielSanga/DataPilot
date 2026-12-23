@@ -3,8 +3,8 @@ name: datapilot
 services:
 # ----------------------> Agente do DataPilot: executa Claude Code e Codex.
   agente:
-    build: .
-    image: datapilot-agente
+    build: ./agente
+    image: ghcr.io/gabrielsanga/datapilot-agente:${DATAPILOT_VERSAO:-local}
     container_name: datapilot-agente
     init: true
     restart: unless-stopped
@@ -47,38 +47,38 @@ services:
 
 # ----------------------> Proxy Squid para acesso externo.
   proxy:
-    image: ubuntu/squid:6.6-24.04_edge
+    build: ./proxy
+    image: ghcr.io/gabrielsanga/datapilot-proxy:${DATAPILOT_VERSAO:-local}
+    container_name: datapilot-proxy
     restart: unless-stopped
     environment:
       TZ: ${TZ:-America/Sao_Paulo}
     volumes:
-      # Regras publicas
-      - ./proxy/squid.conf:/etc/squid/squid.conf:ro
       # Regras locais
-      - ./proxy/local:/etc/squid/local:ro
+      - ${PASTA_AMBIENTE:-./local}/proxy:/etc/squid/regras/local:ro
     networks:
       - interna
       - externa
 
 # ----------------------> Servidor MCP de leitura do TFS.
   mcp-tfs:
-    build: ./mcp-tfs
-    image: datapilot-mcp-tfs
+    build: ../mcps/tfs
+    image: ghcr.io/gabrielsanga/datapilot-mcp-tfs:${DATAPILOT_VERSAO:-local}
     container_name: datapilot-mcp-tfs
     init: true
     restart: unless-stopped
     depends_on:
       - proxy
-    # Configurações de acesso no docker/.env
+    # Configurações de acesso no .env
     environment:
       TZ: ${TZ:-America/Sao_Paulo}
       TFS_URL: ${TFS_URL:-}
       TFS_COLECAO: ${TFS_COLECAO:-}
       TFS_USUARIO: ${TFS_USUARIO:-}
-    # A senha fica em docker/segredos/tfs_senha (fora do git) e só este container a monta.
+    # A senha fica em segredos/tfs_senha (fora do git) e só este container a monta.
     volumes:
       - type: bind
-        source: ./segredos
+        source: ${PASTA_AMBIENTE:-./local}/segredos
         target: /run/segredos
         read_only: true
     # IP fixo para o proxy liberar o acesso ao TFS somente a ele.

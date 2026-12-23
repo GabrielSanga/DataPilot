@@ -392,6 +392,7 @@
                         </StackPanel>
                     </Border>
                 </Popup>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding TextoAmbiente}" Style="{StaticResource TextoMeta}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <TextBlock Text="{Binding Abas.TextoContagem}" Style="{StaticResource TextoMeta}" VerticalAlignment="Center"/>
             </DockPanel>
         </Border>
