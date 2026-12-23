@@ -91,7 +91,7 @@ Baixe o `DataPilot-win-Setup.exe` da [última versão](https://github.com/Gabrie
 
 As versões seguintes chegam sozinhas: o sino do rodapé avisa e mostra as novidades.
 
-A preparação do ambiente está em [docs/instalacao-container.md](docs/instalacao-container.md). A compilação, os dados de exemplo e os roteiros de verificação estão em [docs/desenvolvimento.md](docs/desenvolvimento.md). O mapa do código está em [docs/arquitetura.md](docs/arquitetura.md).
+A preparação do ambiente está em [docs/instalacao-container.md](docs/instalacao-container.md). A compilação e os roteiros de verificação estão em [docs/desenvolvimento.md](docs/desenvolvimento.md). O mapa do código está em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Licença
 
