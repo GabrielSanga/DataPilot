@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Ambiente;
@@ -39,7 +40,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public void Iniciar()
     {
         Dados.Iniciar();
-        _ = PrepararAmbiente();
+        if (PainelInstalado) _ = PrepararAmbiente(_ambiente.Subir);
         _ = ProcurarAtualizacao();
     }
 
@@ -50,12 +51,10 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _textoAmbiente = "";
 
-    private async Task PrepararAmbiente()
+    private async Task PrepararAmbiente(Func<Resultado> preparar)
     {
-        if (!PainelInstalado) return;
-
         TextoAmbiente = "Preparando o ambiente...";
-        var resultado = await Task.Run(_ambiente.Subir);
+        var resultado = await Task.Run(preparar);
         TextoAmbiente = "";
 
         if (!resultado.Ok) Dados.MostrarErro(resultado.Erro);
@@ -107,7 +106,11 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private void AlternarMenu() => MenuExpandido = !MenuExpandido;
 
     [RelayCommand]
-    private void AbrirConfiguracoes() => Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(Dados.PastaStatus, Dados.Arquivo.Caminho)));
+    private void AbrirConfiguracoes()
+    {
+        var salvou = Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(Dados.PastaStatus, Dados.Arquivo.Caminho, _ambiente?.AcessoTfs)));
+        if (salvou && PainelInstalado) _ = PrepararAmbiente(_ambiente.AplicarConfiguracoes);
+    }
 
     private void Atualizar()
     {

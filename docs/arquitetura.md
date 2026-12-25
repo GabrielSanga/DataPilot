@@ -108,7 +108,8 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 | `LocaisContainer.cs` | As pastas do Windows que o container enxerga. |
 | `Agentes.cs` | O nome do agente no arquivo. |
 | `RegrasDemanda.cs` | Restrições de demanda e validade do lançamento. |
-| `ValidadorEntrada.cs` | Regras e mensagens de pasta, rótulo, título e identificadores. |
+| `ValidadorEntrada.cs` | Regras e mensagens de pasta, rótulo, título, identificadores e acesso ao TFS. |
+| `ConfiguracaoTfs.cs` | Endereço, coleção e usuário do TFS, sem a senha. |
 | `PedidoVinculo.cs` | `PedidoVinculo` (só agente e identificador cruzam do arquivo de status) e `RegrasVinculo`. |
 | `TextoExibicao.cs` | Limpa e corta todo texto não confiável antes de ele ir para a tela, e escreve as quantidades ("2 sessões"). |
 | `ChaveSessao.cs` | A chave que identifica uma sessão (agente e identificador, sem diferenciar maiúsculas). |
@@ -142,13 +143,13 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e 
 | Pasta | O que tem |
 |---|---|
 | `Features/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
-| `Features/Configuracoes` | Mostra a pasta de status e o arquivo de trabalhos em uso, só para leitura. |
+| `Features/Configuracoes` | Mostra a pasta de status e o arquivo de trabalhos em uso e, no painel instalado, edita o acesso ao TFS, cada assunto numa aba. |
 | `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos (veja "O molde"): `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Features/Repositorio` | Vincular e remover repositórios: `RepositorioService`. A pasta é escolhida em `AcoesDeSessao.EscolherPasta`. |
 | `Features/AbrirSessao` | Abrir e retomar sessões: `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
 | `Features/Terminais` | Os terminais da janela principal: `AbasDeTerminal` e `TerminalAberto` (regras e commands das abas, sem controle WPF), `AreaTerminais` (empilha os terminais), `TerminalView` (hospeda o controle, observa o fim do processo, o encerra e trata copiar e colar) e `Colagem` (marca o texto colado para o agente). |
 | `Features/Atualizacao` | `Atualizador` (`IAtualizador`): procura, baixa e instala a versão nova pelo Velopack. O `Main` do `App.xaml.cs` roda o Velopack antes do WPF, e o sino do rodapé (`MainWindow` e `PainelViewModel`) mostra a versão e as novidades. |
-| `Features/Ambiente` | `PreparadorDoAmbiente`: no painel instalado, roda `docker compose up` com o `compose.yml` do pacote, as imagens da versão instalada e a configuração local de `C:\ProgramData\Painel\ambiente`. O rodapé mostra "Preparando o ambiente..." enquanto isso. |
+| `Features/Ambiente` | `PreparadorDoAmbiente`: no painel instalado, roda `docker compose up` com o `compose.yml` do pacote, as imagens da versão instalada e a configuração local. Depois de salvar o acesso ao TFS, também faz o proxy reler as regras e reinicia o `mcp-tfs`. `PastaDoAmbiente`: cria `C:\ProgramData\Painel\ambiente`, com acesso só para o usuário e o sistema, e lê e grava os arquivos dela. `AcessoTfs`: valida e grava o que é do TFS: `tfs.json` (endereço, coleção e usuário), `segredos\tfs_senha` e a regra do proxy, `proxy\tfs.conf`. Uma configuração nova ganha a própria classe e o próprio arquivo, como `AcessoTfs`. O rodapé mostra "Preparando o ambiente..." enquanto isso. |
 | `Features/RemoverSessao` | Excluir uma sessão e cancelar um lançamento: `RemoverSessaoService`. |
 
 ## Container (`docker/`)
@@ -159,7 +160,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e 
 | `agente/Dockerfile`, `agente/entrypoint.sh` | Imagem do agente, com os CLIs fixados por versão. |
 | `proxy/Dockerfile`, `proxy/squid.conf` | Imagem do proxy, com os destinos liberados. Inclui as regras locais de `local/proxy/` e recusa ao `mcp-tfs` qualquer destino que elas não liberem. |
 | `local/proxy/` | Regras locais do proxy. O `tfs.conf` (fora do git, modelo em [instalacao-container.md](instalacao-container.md)) libera o TFS só para o IP do `mcp-tfs`. |
-| `local/segredos/` | Senha do usuário de serviço do TFS (`tfs_senha`, fora do git), montada só no `mcp-tfs`. No painel instalado, `.env`, `segredos/` e `proxy/` ficam em `C:\ProgramData\Painel\ambiente` (`PASTA_AMBIENTE`). |
+| `local/segredos/` | Senha do usuário de serviço do TFS (`tfs_senha`, fora do git), montada só no `mcp-tfs`. No painel instalado, `tfs.json`, `segredos/` e `proxy/` ficam em `C:\ProgramData\Painel\ambiente` (`PASTA_AMBIENTE`). |
 | `agente/abrir.sh`, `agente/hook.mjs` | Abertura e retomada das sessões e o hook do `SessionStart`, que cria `<id>.json` uma vez só, sem regravar; a data de criação desse arquivo é a data de início da sessão. |
 | `agente/claude-managed-settings.json`, `agente/codex-hooks.json` | Configuração dos hooks. |
 | `agente/claude-managed-mcp.json` | Servidor MCP do TFS para o Claude Code, em `/etc/claude-code` (com controle exclusivo dos servidores MCP). O Codex recebe o mesmo servidor pelo `abrir.sh` (`-c mcp_servers.tfs.url=...`). |

@@ -64,7 +64,7 @@ public partial class App : Application
         var raiz = caminhoFontes ?? Constantes.RaizFontesPadrao;
         var processos = new Processos();
         var versaoInstalada = VelopackLocator.IsCurrentSet ? VelopackLocator.Current.CurrentlyInstalledVersion?.ToString() : null;
-        var ambiente = versaoInstalada is null ? null : new PreparadorDoAmbiente(processos, versaoInstalada, raiz);
+        var ambiente = versaoInstalada is null ? null : new PreparadorDoAmbiente(processos, new PastaDoAmbiente(), versaoInstalada, raiz);
 
         // Cria a ViewModel principal
         _ViewModel = new PainelViewModel(pasta, Dispatcher, dados, processos, raiz, new Atualizador(caminhoVersoes), ambiente);

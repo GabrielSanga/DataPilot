@@ -21,7 +21,7 @@ docker compose -f docker\compose.yml up -d --build
 
 ## O que é só da sua máquina
 
-Fica fora do git. No painel instalado, os mesmos arquivos ficam em `C:\ProgramData\Painel\ambiente`.
+Fica fora do git. No painel instalado, a tela **Configurações** grava esses arquivos em `C:\ProgramData\Painel\ambiente`, com o `tfs.json` no lugar do `.env`.
 
 | No repositório | O que é |
 |---|---|
