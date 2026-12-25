@@ -3,7 +3,7 @@ using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.RemoverSessao;
-using DataPilot.Wpf.Features.PastaDeStatus;
+using DataPilot.Wpf.Features.PastaDeSessoes;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.AbrirSessao;

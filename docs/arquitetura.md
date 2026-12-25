@@ -142,8 +142,8 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e 
 
 | Pasta | O que tem |
 |---|---|
-| `Features/PastaDeStatus` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
-| `Features/Configuracoes` | Mostra a pasta de status e o arquivo de trabalhos em uso e, no painel instalado, edita o acesso ao TFS, cada assunto numa aba. |
+| `Features/PastaDeSessoes` | `MonitorPasta` e `LeitorPasta` leem a pasta de status, `ValidadorStatus` valida cada arquivo e `VinculoAutomatico` liga sessões novas a lançamentos pendentes e grava o vínculo. |
+| `Features/Configuracoes` | Mostra a pasta das sessões e o arquivo de trabalhos em uso e, no painel instalado, edita o acesso ao TFS, cada assunto numa aba. |
 | `Features/Demanda` | Criar, editar, arquivar e desarquivar trabalhos (veja "O molde"): `DemandaWindow`, `DemandaViewModel` e `DemandaService`, com as regras de quem pode ser editado e arquivado. |
 | `Features/Repositorio` | Vincular e remover repositórios: `RepositorioService`. A pasta é escolhida em `AcoesDeSessao.EscolherPasta`. |
 | `Features/AbrirSessao` | Abrir e retomar sessões: `NovaSessaoWindow`, `NovaSessaoViewModel`, `EscolherRepositorioWindow` e `AbrirSessaoService` (registra, abre e desfaz quando o terminal não abre). `ComandoTerminal` monta o comando do `docker exec`; `Terminal` confere e inicia o container antes de abrir; `Processos` (`IProcessos`) e o terminal do painel (`ITerminais`) são as interfaces trocadas por falsos nos testes. |
@@ -189,4 +189,4 @@ Tudo o que muda a tela passa por `DadosDoPainel` e termina no evento `Mudou`:
 4. O `PainelViewModel` ouve `Mudou`: `VisaoAgrupada.Montar` combina trabalhos, sessões registradas e sessões lidas, com as sessões que têm aba em execução (`AbasDeTerminal.SessoesEmExecucao`), e `RegrasExibicao` calcula a ordem (início mais recente primeiro) e o que fica oculto.
 5. Os itens de tela são atualizados no lugar a partir da visão.
 
-Os passos 1 e 3 ficam em `Features/PastaDeStatus` e o 4 em `Painel/Visao`.
+Os passos 1 e 3 ficam em `Features/PastaDeSessoes` e o 4 em `Painel/Visao`.

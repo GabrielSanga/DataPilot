@@ -59,6 +59,10 @@ public sealed class ConfiguracoesViewModelTests : IDisposable
         Assert.Equal("Projects", reaberto.Colecao);
         Assert.True(reaberto.SenhaGravada);
         Assert.Equal("", reaberto.Senha);
+        Assert.True(reaberto.MantemSenhaGravada);
+        reaberto.Senha = "n";
+        Assert.False(reaberto.MantemSenhaGravada);
+        reaberto.Senha = "";
 
         reaberto.Colecao = "Outra";
         reaberto.SalvarCommand.Execute(null);
@@ -71,6 +75,5 @@ public sealed class ConfiguracoesViewModelTests : IDisposable
     {
         var vm = new ConfiguracoesViewModel(@"C:\status", @"C:\demandas.json", null);
         Assert.False(vm.SalvarCommand.CanExecute(null));
-        Assert.True(vm.SemInstalador);
     }
 }

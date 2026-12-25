@@ -11,17 +11,16 @@ public sealed partial class ConfiguracoesViewModel : DialogoViewModel
 {
     private readonly AcessoTfs? _acessoTfs;
 
-    public string PastaStatus { get; }
+    public string PastaSessoes { get; }
     public string ArquivoTrabalhos { get; }
 
     // Sem o instalador, o ambiente é montado à mão e não há o que salvar por aqui.
     public bool PodeSalvar => _acessoTfs is not null;
-    public bool SemInstalador => !PodeSalvar;
 
-    public ConfiguracoesViewModel(string pastaStatus, string arquivoTrabalhos, AcessoTfs? acessoTfs)
+    public ConfiguracoesViewModel(string pastaSessoes, string arquivoTrabalhos, AcessoTfs? acessoTfs)
     {
         _acessoTfs = acessoTfs;
-        PastaStatus = pastaStatus;
+        PastaSessoes = pastaSessoes;
         ArquivoTrabalhos = arquivoTrabalhos;
 
         var tfs = acessoTfs?.Carregar();
@@ -44,8 +43,11 @@ public sealed partial class ConfiguracoesViewModel : DialogoViewModel
     private string _usuario;
 
     // A senha gravada nunca volta para a tela; em branco, continua a mesma.
-    public string Senha { get; set; } = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MantemSenhaGravada))]
+    private string _senha = "";
     public bool SenhaGravada { get; }
+    public bool MantemSenhaGravada => SenhaGravada && Senha.Length == 0;
 
     [ObservableProperty] private string _erroSenha = "";
 
@@ -61,11 +63,10 @@ public sealed partial class ConfiguracoesViewModel : DialogoViewModel
         ErroGeral = "";
         ValidateAllProperties();
 
-        var manterSenha = SenhaGravada && Senha.Length == 0;
-        ErroSenha = manterSenha || ValidadorEntrada.SenhaTfsValida(Senha) ? "" : ValidadorEntrada.MensagemSenhaTfs;
+        ErroSenha = MantemSenhaGravada || ValidadorEntrada.SenhaTfsValida(Senha) ? "" : ValidadorEntrada.MensagemSenhaTfs;
         if (HasErrors || ErroSenha.Length > 0) return;
 
-        var salvou = _acessoTfs!.Salvar(new ConfiguracaoTfs(Endereco.Trim(), Colecao.Trim(), Usuario.Trim()), manterSenha ? null : Senha);
+        var salvou = _acessoTfs!.Salvar(new ConfiguracaoTfs(Endereco.Trim(), Colecao.Trim(), Usuario.Trim()), MantemSenhaGravada ? null : Senha);
         if (!salvou.Ok)
         {
             ErroGeral = salvou.Erro;

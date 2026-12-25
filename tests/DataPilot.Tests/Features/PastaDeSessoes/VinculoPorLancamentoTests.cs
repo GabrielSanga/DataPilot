@@ -5,10 +5,10 @@ using DataPilot.Tests.Compartilhado;
 using DataPilot.Wpf.Features.Demanda;
 using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Features.RemoverSessao;
-using DataPilot.Wpf.Features.PastaDeStatus;
+using DataPilot.Wpf.Features.PastaDeSessoes;
 using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Tests.Features.PastaDeStatus;
+namespace DataPilot.Tests.Features.PastaDeSessoes;
 
 public class VinculoPorLancamentoTests
 {

@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace DataPilot.Wpf.Features.PastaDeStatus;
+namespace DataPilot.Wpf.Features.PastaDeSessoes;
 
 public sealed class MonitorPasta : IDisposable
 {

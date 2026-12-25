@@ -1,16 +1,16 @@
 # configuracoes Specification
 
 ## Purpose
-Permite ver, numa tela do próprio painel, a pasta de status das sessões de IA e o arquivo de trabalhos em uso, e configurar o acesso dos agentes ao TFS.
+Permite ver, numa tela do próprio painel, a pasta das sessões de IA e o arquivo de trabalhos em uso, e configurar o acesso dos agentes ao TFS.
 
 ## Requirements
 
 ### Requirement: Tela de configurações
-O painel SHALL oferecer, na janela principal, a ação "Configurações", que abre um diálogo com duas abas: "Geral", com a pasta de status das sessões de IA e o arquivo de trabalhos em uso, só para leitura, e "TFS", com o acesso ao TFS. O diálogo SHALL abrir na aba "Geral". O diálogo SHALL NOT oferecer o nome do container, a escolha de ambiente de execução nem opções de SSH. Na aba "TFS", "Salvar" e Enter gravam o acesso ao TFS e fecham; "Cancelar" e Esc fecham sem gravar. Na aba "Geral" há só "Fechar". Trocar de aba SHALL manter o que foi digitado.
+O painel SHALL oferecer, na janela principal, a ação "Configurações", que abre um diálogo com duas abas: "Geral", com a pasta das sessões de IA e o arquivo de trabalhos em uso, só para leitura, e "TFS", com o acesso ao TFS. O diálogo SHALL abrir na aba "Geral". O diálogo SHALL NOT oferecer o nome do container, a escolha de ambiente de execução nem opções de SSH. Na aba "TFS", "Salvar" e Enter gravam o acesso ao TFS e fecham; "Cancelar" e Esc fecham sem gravar. Na aba "Geral" há só "Fechar". Trocar de aba SHALL manter o que foi digitado.
 
 #### Scenario: Abrir as configurações
 - **WHEN** o usuário aciona "Configurações"
-- **THEN** o diálogo abre na aba "Geral", com a pasta de status e o arquivo de trabalhos em uso
+- **THEN** o diálogo abre na aba "Geral", com a pasta das sessões e o arquivo de trabalhos em uso
 
 #### Scenario: Caminhos só para leitura
 - **WHEN** o diálogo de configurações está aberto
@@ -36,10 +36,14 @@ No painel instalado, o diálogo SHALL permitir informar o endereço, a coleção
 
 #### Scenario: Painel aberto sem o instalador
 - **WHEN** o painel foi compilado e aberto direto da pasta
-- **THEN** os campos do TFS e "Salvar" ficam desabilitados, com a indicação de onde configurar
+- **THEN** os campos do TFS e "Salvar" ficam desabilitados
 
 ### Requirement: Senha do TFS protegida
 A senha SHALL ser gravada só em `C:\ProgramData\Painel\ambiente\segredos\tfs_senha`, numa pasta com acesso só para a conta do usuário e o sistema. Ela SHALL NOT voltar para a tela nem aparecer em `tfs.json`, em variáveis de ambiente, em comandos ou em mensagens de erro.
+
+#### Scenario: Indicação de senha gravada
+- **WHEN** já existe uma senha e o usuário abre a aba "TFS"
+- **THEN** o campo mostra dez asteriscos, seja qual for o tamanho da senha, e eles somem quando o campo recebe o foco ou um texto
 
 #### Scenario: Senha já gravada
 - **WHEN** o usuário reabre o diálogo, altera a coleção, deixa a senha em branco e salva

@@ -108,7 +108,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void AbrirConfiguracoes()
     {
-        var salvou = Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(Dados.PastaStatus, Dados.Arquivo.Caminho, _ambiente?.AcessoTfs)));
+        var salvou = Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(Dados.PastaSessoes, Dados.Arquivo.Caminho, _ambiente?.AcessoTfs)));
         if (salvou && PainelInstalado) _ = PrepararAmbiente(_ambiente.AplicarConfiguracoes);
     }
 

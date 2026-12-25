@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using DataPilot.Core;
 
-namespace DataPilot.Wpf.Features.PastaDeStatus;
+namespace DataPilot.Wpf.Features.PastaDeSessoes;
 
 public static partial class ValidadorStatus
 {
