@@ -82,7 +82,7 @@ public sealed partial class ArquivoDeDados(string caminho)
         return null;
     }
 
-    private static EstadoDados Projetar(JsonObject raiz) => new(true, Extrair(raiz), null) { Excluidas = ExtrairExcluidas(raiz), Configuracoes = ExtrairConfiguracoes(raiz) };
+    private static EstadoDados Projetar(JsonObject raiz) => new(true, Extrair(raiz), null) { Excluidas = ExtrairExcluidas(raiz) };
 
     private static List<Demanda> Extrair(JsonObject raiz)
     {
@@ -166,12 +166,6 @@ public sealed partial class ArquivoDeDados(string caminho)
             resultado.Add(new SessaoExcluida(agente, id!, data));
         }
         return resultado;
-    }
-
-    private static Configuracoes ExtrairConfiguracoes(JsonObject raiz)
-    {
-        var container = raiz["configuracoes"] is JsonObject c ? Texto(c, "container") : null;
-        return ValidadorEntrada.ContainerValido(container) ? new Configuracoes(container!) : Configuracoes.Padrao;
     }
 
     #endregion

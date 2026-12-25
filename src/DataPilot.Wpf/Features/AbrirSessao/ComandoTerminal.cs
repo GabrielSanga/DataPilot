@@ -3,9 +3,7 @@ using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
-using Configuracoes = Core.Configuracoes;
-
-public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argumentos, string Container, string? SessaoId)
+public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argumentos, string? SessaoId)
 {
     public const string ExecutavelDocker = "docker";
     public const string ScriptAbrirContainer = "/opt/painel/abrir.sh";
@@ -20,29 +18,26 @@ public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argume
     // Juntar com espaço só é seguro porque nenhum argumento tem espaço nem aspas.
     public string LinhaDeComando => string.Join(' ', [Executavel, .. Argumentos]);
 
-    public static ComandoTerminal Novo(string demandaId, string? tituloDemanda, RepositorioCadastrado repo, Agente agente, string? sessionId, string? rotulo, Configuracoes? configuracoes = null)
+    public static ComandoTerminal Novo(string demandaId, string? tituloDemanda, RepositorioCadastrado repo, Agente agente, string? sessionId, string? rotulo)
     {
         // O Claude usa o identificador escolhido pelo painel; o Codex cria o dele.
         if (agente == Agente.Claude && sessionId is null) throw new ArgumentException("A sessão nova do Claude precisa de um identificador.");
         if (agente == Agente.Codex && sessionId is not null) throw new ArgumentException("A sessão nova do Codex não recebe identificador.");
 
-        return Montar(demandaId, tituloDemanda, agente, repo.Pasta, sessionId, ModoNovo, rotulo, configuracoes);
+        return Montar(demandaId, tituloDemanda, agente, repo.Pasta, sessionId, ModoNovo, rotulo);
     }
 
-    public static ComandoTerminal Retomar(SessaoRegistrada sessao, Configuracoes? configuracoes = null) => Montar(sessao.DemandaId, sessao.DemandaTitulo, sessao.Agente, sessao.Pasta, sessao.SessionId, ModoRetomar, sessao.Rotulo, configuracoes);
+    public static ComandoTerminal Retomar(SessaoRegistrada sessao) => Montar(sessao.DemandaId, sessao.DemandaTitulo, sessao.Agente, sessao.Pasta, sessao.SessionId, ModoRetomar, sessao.Rotulo);
 
     public static string ComporTitulo(Agente agente, string? rotulo) => rotulo is null ? Agentes.Nome(agente) : $"{Agentes.Nome(agente)} - {rotulo}";
 
-    private static ComandoTerminal Montar(string demandaId, string? tituloDemanda, Agente agente, string pasta, string? sessionId, string modo, string? rotulo, Configuracoes? configuracoes)
+    private static ComandoTerminal Montar(string demandaId, string? tituloDemanda, Agente agente, string pasta, string? sessionId, string modo, string? rotulo)
     {
-        var container = (configuracoes ?? Configuracoes.Padrao).Container;
-
         ValidarAgente(agente);
         ValidarTrabalho(demandaId, tituloDemanda);
         ValidarSessao(pasta, sessionId, rotulo);
-        ValidarContainer(container);
 
-        return new ComandoTerminal(ComporTitulo(agente, rotulo), MontarArgumentos(container, agente, pasta, sessionId, modo), container, sessionId);
+        return new ComandoTerminal(ComporTitulo(agente, rotulo), MontarArgumentos(agente, pasta, sessionId, modo), sessionId);
     }
 
     private static void ValidarAgente(Agente agente)
@@ -65,14 +60,9 @@ public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argume
         if (rotulo is not null && !ValidadorEntrada.RotuloValido(rotulo)) throw new ArgumentException(ValidadorEntrada.MensagemRotulo);
     }
 
-    private static void ValidarContainer(string container)
+    private static IReadOnlyList<string> MontarArgumentos(Agente agente, string pasta, string? sessionId, string modo)
     {
-        if (!ValidadorEntrada.ContainerValido(container)) throw new ArgumentException(ValidadorEntrada.MensagemContainer);
-    }
-
-    private static IReadOnlyList<string> MontarArgumentos(string container, Agente agente, string pasta, string? sessionId, string modo)
-    {
-        string[] entrarNoContainer = ["exec", "--interactive", "--tty", container];
+        string[] entrarNoContainer = ["exec", "--interactive", "--tty", Constantes.ContainerAgente];
         string[] sessao = sessionId is null ? [] : ["--sessao", sessionId];
 
         return [.. entrarNoContainer, ScriptAbrirContainer, "--agente", Agentes.NoArquivo(agente), .. ArgumentosDoRepositorio(pasta), .. sessao, "--modo", modo];

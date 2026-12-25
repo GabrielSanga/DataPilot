@@ -81,7 +81,7 @@ public sealed class DadosDoPainelTests : IDisposable
     {
         _arquivo.RegistrarLancamento("alfa", "Faturamento", Agente.Codex, ApoioVinculoAutomatico.L1, null, DateTimeOffset.UtcNow.AddMinutes(-5));
         using var dados = Novo();
-        _abas.Abrir(new ComandoTerminal("A", ["exec"], "datapilot-agente", ApoioVinculoAutomatico.L1));
+        _abas.Abrir(new ComandoTerminal("A", ["exec"], ApoioVinculoAutomatico.L1));
         var vistos = new List<string?>();
         dados.Mudou += (_, _) => vistos.Add(_abas.Terminais[0].SessaoId);
 

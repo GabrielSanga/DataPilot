@@ -107,7 +107,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     private void AlternarMenu() => MenuExpandido = !MenuExpandido;
 
     [RelayCommand]
-    private void AbrirConfiguracoes() => Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(new ConfiguracoesService(Dados.Arquivo), Dados.PastaStatus, Dados.Arquivo.Caminho, Dados.Arquivo.Carregar())));
+    private void AbrirConfiguracoes() => Dialogos.Mostrar(new ConfiguracoesWindow(new ConfiguracoesViewModel(Dados.PastaStatus, Dados.Arquivo.Caminho)));
 
     private void Atualizar()
     {

@@ -1,20 +1,18 @@
 using System.Text;
+using System.Text.Json.Nodes;
 using DataPilot.Core;
 using DataPilot.Tests.Helpers;
-using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Wpf.Features.Repositorio;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Compartilhado;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
 
-using Configuracoes = DataPilot.Core.Configuracoes;
-
 public class ComandoTerminalContainerTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static ComandoTerminal Novo(string pasta, Agente agente = Agente.Claude, Configuracoes? opcoes = null) => ComandoTerminal.Novo("CHG-142", "Ajuste", new RepositorioCadastrado(pasta, []), agente, agente == Agente.Claude ? Id : null, null, opcoes);
+    private static ComandoTerminal Novo(string pasta, Agente agente = Agente.Claude) => ComandoTerminal.Novo("CHG-142", "Ajuste", new RepositorioCadastrado(pasta, []), agente, agente == Agente.Claude ? Id : null, null);
 
     private static SessaoRegistrada Registrada() => new(Agente.Claude, Id, "Faturamento", null, Fabrica.Agora, "CHG-142", "Ajuste");
 
@@ -25,7 +23,6 @@ public class ComandoTerminalContainerTests
     {
         var c = Novo("Faturamento");
         Assert.Equal("docker", c.Executavel);
-        Assert.Equal("datapilot-agente", c.Container);
         Assert.Equal(Id, c.SessaoId);
         Assert.Equal(["exec", "--interactive", "--tty", "datapilot-agente",
             "/opt/painel/abrir.sh", "--agente", "claude", "--repo", "Faturamento", "--sessao", Id, "--modo", "novo"], c.Argumentos);
@@ -70,28 +67,6 @@ public class ComandoTerminalContainerTests
     }
 
     [Theory]
-    [InlineData("--privileged")]
-    [InlineData("")]
-    public void Nome_de_container_invalido_e_recusado(string container) => Assert.Throws<ArgumentException>(() => Novo("Faturamento", opcoes: Configuracoes.Padrao with { Container = container }));
-
-    [Theory]
-    [InlineData("datapilot-agente", true)]
-    [InlineData("agente_1", true)]
-    [InlineData("--privileged", false)]
-    [InlineData(".x", false)]
-    [InlineData("", false)]
-    [InlineData("a b", false)]
-    [InlineData("a\n", false)]
-    public void Validacao_do_nome_do_container(string nome, bool valido) => Assert.Equal(valido, ValidadorEntrada.ContainerValido(nome));
-
-    [Fact]
-    public void Nome_do_container_tem_ate_63_caracteres()
-    {
-        Assert.True(ValidadorEntrada.ContainerValido(new string('a', 63)));
-        Assert.False(ValidadorEntrada.ContainerValido(new string('a', 64)));
-    }
-
-    [Theory]
     [InlineData("/workspace/Faturamento", "Faturamento", true)]
     [InlineData("/openspec/ERP/Faturamento", @"C:\openspec\ERP\Faturamento", true)]
     [InlineData("/workspace/Grupo/Faturamento/", @"C:\Fontes\Grupo\Faturamento", true)]
@@ -120,33 +95,36 @@ public class AberturaContainerTests
         using var _ = pasta;
         Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
         Assert.Single(Repo(dados).Sessoes);
-        Assert.Equal("datapilot-agente", Assert.Single(disparador.Comandos).Container);
+        Assert.Contains("datapilot-agente", Assert.Single(disparador.Comandos).Argumentos);
     }
 
     [Fact]
-    public void Codex_novo_registra_o_lancamento_e_reabre_com_o_nome_em_uso()
+    public void Codex_novo_registra_o_lancamento_e_reabre_no_container()
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
         Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null).Ok);
         Assert.Single(Repo(dados).Lancamentos);
 
-        new ConfiguracoesService(dados).Salvar(new Configuracoes("agente_1"));
         Assert.True(abertura.ReabrirLancamento(Id).Ok);
-        Assert.Equal("agente_1", disparador.Comandos[1].Container);
+        Assert.Contains("datapilot-agente", disparador.Comandos[1].Argumentos);
     }
 
     [Fact]
-    public void Retomada_usa_o_nome_do_container_em_uso()
+    public void Retomada_ignora_o_container_gravado_por_versao_anterior()
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
         Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
-        new ConfiguracoesService(dados).Salvar(new Configuracoes("outro"));
+        using (var edicao = dados.Editar())
+        {
+            edicao.Raiz["configuracoes"] = new JsonObject { ["container"] = "outro" };
+            Assert.True(edicao.Gravar().Ok);
+        }
 
         Assert.True(abertura.Retomar(Repo(dados).Sessoes.Single()).Ok);
 
-        Assert.Equal("outro", disparador.Comandos[1].Container);
+        Assert.Contains("datapilot-agente", disparador.Comandos[1].Argumentos);
     }
 
     [Fact]
@@ -159,7 +137,7 @@ public class AberturaContainerTests
         Assert.True(abertura.RetomarNaoRegistrada(pedido, "Faturamento").Ok);
 
         Assert.Single(Repo(dados, "sem-demanda").Sessoes);
-        Assert.Equal("datapilot-agente", Assert.Single(disparador.Comandos).Container);
+        Assert.Contains("datapilot-agente", Assert.Single(disparador.Comandos).Argumentos);
     }
 
     [Fact]

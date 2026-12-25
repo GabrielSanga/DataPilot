@@ -14,7 +14,7 @@ public sealed class Terminal(IProcessos processos, ITerminais terminais)
 
     public Resultado Abrir(ComandoTerminal comando)
     {
-        var preparado = PrepararContainer(comando.Container);
+        var preparado = PrepararContainer();
         if (!preparado.Ok) return preparado;
 
         try
@@ -28,15 +28,15 @@ public sealed class Terminal(IProcessos processos, ITerminais terminais)
         }
     }
 
-    private Resultado PrepararContainer(string container)
+    private Resultado PrepararContainer()
     {
         try
         {
-            var consulta = ConsultarExecucao(container);
-            if (consulta.Codigo != 0) return Resultado.Falha(ContainerInexistente(consulta) ? $"O container {container} não existe. {Alternativa}" : SemResposta);
+            var consulta = ConsultarExecucao();
+            if (consulta.Codigo != 0) return Resultado.Falha(ContainerInexistente(consulta) ? $"O container {Constantes.ContainerAgente} não existe. {Alternativa}" : SemResposta);
 
             var emExecucao = consulta.Saida.Trim() == "true";
-            return emExecucao ? Resultado.Sucesso : Iniciar(container);
+            return emExecucao ? Resultado.Sucesso : Iniciar();
         }
         catch (TimeoutException)
         {
@@ -49,18 +49,18 @@ public sealed class Terminal(IProcessos processos, ITerminais terminais)
     }
 
     // Sem "--type container", o inspect também procura imagens, redes e volumes com esse nome.
-    private ResultadoProcesso ConsultarExecucao(string container) => Docker(LimiteVerificacao, "inspect", "--type", "container", "--format", "{{.State.Running}}", container);
+    private ResultadoProcesso ConsultarExecucao() => Docker(LimiteVerificacao, "inspect", "--type", "container", "--format", "{{.State.Running}}", Constantes.ContainerAgente);
 
     // O texto muda conforme a versão do Docker.
     private static bool ContainerInexistente(ResultadoProcesso consulta) => consulta.Erro.Contains("no such object", StringComparison.OrdinalIgnoreCase) || consulta.Erro.Contains("no such container", StringComparison.OrdinalIgnoreCase);
 
-    private Resultado Iniciar(string container)
+    private Resultado Iniciar()
     {
-        var inicio = Docker(LimiteInicio, "start", container);
+        var inicio = Docker(LimiteInicio, "start", Constantes.ContainerAgente);
         if (inicio.Codigo == 0) return Resultado.Sucesso;
 
         var erroDocker = TextoExibicao.Limpar(inicio.Erro.Trim());
-        return Resultado.Falha($"Não foi possível iniciar o container {container} ({erroDocker}). {Alternativa}");
+        return Resultado.Falha($"Não foi possível iniciar o container {Constantes.ContainerAgente} ({erroDocker}). {Alternativa}");
     }
 
     private ResultadoProcesso Docker(TimeSpan limite, params string[] argumentos) => processos.Executar(ComandoTerminal.ExecutavelDocker, argumentos, limite);

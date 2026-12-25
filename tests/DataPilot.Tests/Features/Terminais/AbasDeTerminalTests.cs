@@ -7,7 +7,7 @@ public class AbasDeTerminalTests
 {
     private const string Sessao = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static ComandoTerminal Comando(string titulo, string? sessaoId = null) => new(titulo, ["exec"], "datapilot-agente", sessaoId);
+    private static ComandoTerminal Comando(string titulo, string? sessaoId = null) => new(titulo, ["exec"], sessaoId);
 
     private static AbasDeTerminal Com(params ComandoTerminal[] comandos)
     {

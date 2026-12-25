@@ -55,15 +55,11 @@ Os valores de agente, pasta e identificador usados no comando SHALL vir do arqui
 - **THEN** a retomada usa `Faturamento` como `--repo`
 
 ### Requirement: Validação imediatamente antes de lançar
-Antes de iniciar o terminal, o painel SHALL validar de novo o agente (`claude` ou `codex`), a pasta (regra do cadastro), o identificador (GUID canônico) e o nome do container (regra das configurações). Se algum valor for inválido, o painel SHALL NOT iniciar nenhum processo e SHALL informar o usuário.
+Antes de iniciar o terminal, o painel SHALL validar de novo o agente (`claude` ou `codex`), a pasta (regra do cadastro) e o identificador (GUID canônico). Se algum valor for inválido, o painel SHALL NOT iniciar nenhum processo e SHALL informar o usuário.
 
 #### Scenario: Valor inválido chega ao lançamento
 - **WHEN** a pasta ou o identificador de uma sessão não passa na validação no momento de lançar
 - **THEN** nenhum processo é iniciado e o painel mostra uma mensagem de erro
-
-#### Scenario: Nome de container inválido no lançamento
-- **WHEN** o nome do container em uso não passa na validação no momento de lançar uma sessão
-- **THEN** nenhum processo é iniciado, nem mesmo a verificação do Docker, e o painel mostra uma mensagem de erro
 
 ### Requirement: Título da aba e rótulo
 O título da aba SHALL ser o nome do agente, seguido de " - " e do rótulo quando houver, sem o trabalho nem o repositório, tanto nos trabalhos quanto em "Sessões". O rótulo SHALL ter no máximo 40 caracteres e SHALL NOT conter `;` nem caracteres de controle; um rótulo fora dessa regra SHALL ser recusado na tela.
@@ -150,10 +146,10 @@ Aberto do card de um repositório, o diálogo de nova sessão SHALL pedir só o 
 - **THEN** o diálogo continua aberto, com a pasta que já estava no campo
 
 ### Requirement: Composição do comando no container
-O painel SHALL iniciar, num terminal do painel, o `docker` com os argumentos, nesta ordem e cada um separado: `exec`, `--interactive`, `--tty`, o nome do container, `/opt/painel/abrir.sh`, `--agente`, o agente, `--repo` e a pasta (ou, para um repositório cadastrado por caminho completo, `--caminho` e o caminho no container em Base64), `--sessao` e o identificador quando houver, `--modo` e o modo. Nenhum shell SHALL intermediar a chamada.
+O painel SHALL iniciar, num terminal do painel, o `docker` com os argumentos, nesta ordem e cada um separado: `exec`, `--interactive`, `--tty`, `datapilot-agente`, `/opt/painel/abrir.sh`, `--agente`, o agente, `--repo` e a pasta (ou, para um repositório cadastrado por caminho completo, `--caminho` e o caminho no container em Base64), `--sessao` e o identificador quando houver, `--modo` e o modo. Nenhum shell SHALL intermediar a chamada.
 
 #### Scenario: Nova sessão do Claude no container
-- **WHEN** o painel abre a sessão nova `0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10` do Claude em `Faturamento`, com o container `datapilot-agente`
+- **WHEN** o painel abre a sessão nova `0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10` do Claude em `Faturamento`
 - **THEN** o comando é `docker` seguido de `exec`, `--interactive`, `--tty`, `datapilot-agente`, `/opt/painel/abrir.sh`, `--agente`, `claude`, `--repo`, `Faturamento`, `--sessao`, `0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10`, `--modo`, `novo`
 
 #### Scenario: Nova sessão do Codex no container
@@ -195,7 +191,7 @@ Antes de abrir ou retomar uma sessão, o painel SHALL verificar se o Docker resp
 - **THEN** o painel inicia o container e a aba abre
 
 #### Scenario: Container inexistente
-- **WHEN** não existe container com o nome configurado
+- **WHEN** não existe o container `datapilot-agente`
 - **THEN** nenhuma aba abre, nada fica registrado e o painel orienta a subir o ambiente com `docker compose up -d`, sem sugerir outro ambiente
 
 ### Requirement: Argumentos do comando sem espaço nem aspas

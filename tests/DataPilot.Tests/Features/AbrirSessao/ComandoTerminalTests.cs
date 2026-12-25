@@ -101,5 +101,5 @@ public class ComandoTerminalTests
     [InlineData("a b")]
     [InlineData("a\tb")]
     [InlineData("a\"b")]
-    public void Argumento_com_espaco_ou_aspas_e_recusado(string argumento) => Assert.Throws<ArgumentException>(() => new ComandoTerminal("t", ["exec", argumento], "datapilot-agente", null));
+    public void Argumento_com_espaco_ou_aspas_e_recusado(string argumento) => Assert.Throws<ArgumentException>(() => new ComandoTerminal("t", ["exec", argumento], null));
 }

@@ -6,16 +6,10 @@
         <TextBox Text="{Binding PastaStatus, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,16" AutomationProperties.Name="Status"/>
 
         <TextBlock Text="Trabalhos:" Style="{StaticResource TextoCampo}"/>
-        <TextBox Text="{Binding ArquivoTrabalhos, Mode=OneWay}" IsReadOnly="True" Margin="0,0,0,16" AutomationProperties.Name="Trabalhos"/>
-
-        <TextBlock Text="Container:" Style="{StaticResource TextoCampo}"/>
-        <TextBox x:Name="CampoContainer" Text="{Binding Container, UpdateSourceTrigger=PropertyChanged}" MaxLength="63" AutomationProperties.Name="Container"/>
-        <TextBlock Text="{Binding (Validation.Errors)/ErrorContent, ElementName=CampoContainer}" Style="{StaticResource TextoErro}"/>
-        <TextBlock Text="{Binding ErroGeral}" Style="{StaticResource TextoErro}"/>
+        <TextBox Text="{Binding ArquivoTrabalhos, Mode=OneWay}" IsReadOnly="True" AutomationProperties.Name="Trabalhos"/>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-            <Button x:Name="Principal" Content="Salvar" Style="{StaticResource BotaoPrincipal}" Margin="0,0,8,0" MinWidth="110" IsDefault="True" Command="{Binding SalvarCommand}"/>
-            <Button Content="Cancelar" IsCancel="True" MinWidth="86"/>
+            <Button Content="Fechar" IsCancel="True" IsDefault="True" MinWidth="86"/>
         </StackPanel>
     </StackPanel>
 </Window>
