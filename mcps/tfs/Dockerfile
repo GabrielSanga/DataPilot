@@ -1,7 +1,7 @@
 # Servidor MCP de leitura do TFS. So este container tem a senha e a rota (pelo proxy) ate o TFS.
 #
-#   docker build docker/mcp-tfs                  imagem final
-#   docker build --target teste docker/mcp-tfs   roda os testes
+#   docker build mcps/tfs                  imagem final
+#   docker build --target teste mcps/tfs   roda os testes
 
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1

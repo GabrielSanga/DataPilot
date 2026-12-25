@@ -6,9 +6,11 @@ using System.Windows.Threading;
 using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.Ambiente;
 using DataPilot.Wpf.Features.Atualizacao;
 using DataPilot.Wpf.Painel;
 using Velopack;
+using Velopack.Locators;
 
 namespace DataPilot.Wpf;
 
@@ -59,8 +61,13 @@ public partial class App : Application
         try { Directory.CreateDirectory(pasta); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
         var dados = new ArquivoDeDados(caminhoTrabalhos ?? ArquivoDeDados.CaminhoPadrao);
 
+        var raiz = caminhoFontes ?? Constantes.RaizFontesPadrao;
+        var processos = new Processos();
+        var versaoInstalada = VelopackLocator.IsCurrentSet ? VelopackLocator.Current.CurrentlyInstalledVersion?.ToString() : null;
+        var ambiente = versaoInstalada is null ? null : new PreparadorDoAmbiente(processos, versaoInstalada, raiz);
+
         // Cria a ViewModel principal
-        _ViewModel = new PainelViewModel(pasta, Dispatcher, dados, new Processos(), caminhoFontes ?? Constantes.RaizFontesPadrao, new Atualizador(caminhoVersoes));
+        _ViewModel = new PainelViewModel(pasta, Dispatcher, dados, processos, raiz, new Atualizador(caminhoVersoes), ambiente);
 
         // Cria o WPF principal com a ViewModel
         var janela = new MainWindow { DataContext = _ViewModel };

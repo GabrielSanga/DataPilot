@@ -1,8 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
+using DataPilot.Wpf.Features.Ambiente;
 using DataPilot.Wpf.Features.Atualizacao;
 using DataPilot.Wpf.Features.Configuracoes;
 using DataPilot.Wpf.Features.Terminais;
@@ -20,9 +22,10 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public SessoesViewModel Sessoes { get; }
     public TrabalhosViewModel Trabalhos { get; }
 
-    public PainelViewModel(string pasta, Dispatcher dispatcher, ArquivoDeDados arquivo, IProcessos processos, string raiz, IAtualizador atualizador)
+    public PainelViewModel(string pasta, Dispatcher dispatcher, ArquivoDeDados arquivo, IProcessos processos, string raiz, IAtualizador atualizador, PreparadorDoAmbiente? ambiente = null)
     {
         _atualizador = atualizador;
+        _ambiente = ambiente;
 
         Dados = new DadosDoPainel(pasta, dispatcher, arquivo, Abas);
         Dados.Mudou += (_, _) => Atualizar();
@@ -36,7 +39,26 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public void Iniciar()
     {
         Dados.Iniciar();
+        _ = PrepararAmbiente();
         _ = ProcurarAtualizacao();
+    }
+
+    private readonly PreparadorDoAmbiente? _ambiente;
+    // Compilado e aberto direto da pasta, sem o instalador, o ambiente é montado à mão com as imagens locais.
+    [MemberNotNullWhen(true, nameof(_ambiente))]
+    private bool PainelInstalado => _ambiente is not null;
+    [ObservableProperty]
+    private string _textoAmbiente = "";
+
+    private async Task PrepararAmbiente()
+    {
+        if (!PainelInstalado) return;
+
+        TextoAmbiente = "Preparando o ambiente...";
+        var resultado = await Task.Run(_ambiente.Subir);
+        TextoAmbiente = "";
+
+        if (!resultado.Ok) Dados.MostrarErro(resultado.Erro);
     }
 
     [ObservableProperty]

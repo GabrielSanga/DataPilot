@@ -29,4 +29,4 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - run: docker build --target teste docker/mcp-tfs
+      - run: docker build --target teste mcps/tfs

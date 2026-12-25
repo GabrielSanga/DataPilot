@@ -1,6 +1,6 @@
 # Instalação do ambiente em container
 
-O DataPilot roda o Claude Code e o Codex num container Docker. O container não tem rota para nenhuma rede (a única saída é um proxy com lista de destinos), não vê o perfil nem as credenciais do Windows e roda com um usuário sem privilégios. Este guia instala e confere esse ambiente. Os comandos são para o PowerShell, na raiz deste repositório.
+O DataPilot roda o Claude Code e o Codex num container Docker. O container não tem rota para nenhuma rede (a única saída é um proxy com lista de destinos), não vê o perfil nem as credenciais do Windows e roda com um usuário sem privilégios. O painel instalado sobe e atualiza esse ambiente sozinho. Este guia cobre o que é feito uma vez (Docker, permissão, login, TFS) e a conferência. Os comandos são para o PowerShell.
 
 O que o container enxerga do computador:
 
@@ -41,14 +41,20 @@ Isso é necessário em quem tem a pasta criada por uma versão anterior do DataP
 
 ## 3. Subir o ambiente
 
+Abra o painel com o Docker Desktop aberto. A cada abertura, ele roda `docker compose up` com o `compose.yml` que veio no pacote e as imagens da própria versão, baixadas do GHCR. Enquanto isso, o rodapé mostra "Preparando o ambiente...". A primeira vez baixa as imagens inteiras e leva alguns minutos. Depois de uma atualização, só baixa as camadas que mudaram, e o compose só recria os containers que mudaram. Se o Docker estiver fechado, o painel avisa: abra o Docker Desktop e reabra o painel.
+
+A configuração local (o `.env`, a senha e a regra do TFS) fica em `C:\ProgramData\Painel\ambiente`, fora da pasta do painel, que o instalador troca inteira a cada versão.
+
+Compilado e aberto direto da pasta, sem o instalador, o painel não mexe no ambiente. Nesse caso, construa e suba as imagens a partir do repositório, com a configuração local em `docker\.env` e `docker\local`:
+
 ```powershell
-docker compose -f docker\compose.yml up -d
+docker compose -f docker\compose.yml up -d --build
 ```
 
-A primeira vez baixa as imagens e constrói a do agente. Confira:
+Confira:
 
 ```powershell
-docker compose -f docker\compose.yml ps
+docker ps --filter name=datapilot
 ```
 
 ```powershell
@@ -59,17 +65,7 @@ docker exec datapilot-agente claude --version
 docker exec datapilot-agente codex --version
 ```
 
-Quem já tinha o ambiente de uma versão anterior precisa recriá-lo uma vez, porque a rede interna ganhou uma faixa de endereços fixa. Use `down` **sem** `-v`, para não apagar o login e as conversas:
-
-```powershell
-docker compose -f docker\compose.yml down
-```
-
-```powershell
-docker compose -f docker\compose.yml up -d --build
-```
-
-Para usar outra pasta no lugar de `C:\Fontes`, defina `RAIZ_FONTES` antes de subir (e abra o painel com `--raiz-fontes` na mesma pasta). Nesse caso, só os repositórios diretos dessa pasta e os de `C:\openspec\ERP` abrem no container.
+Para usar outra pasta no lugar de `C:\Fontes`, abra o painel com `--raiz-fontes`: ele passa a mesma pasta ao ambiente. Nesse caso, só os repositórios diretos dessa pasta e os de `C:\openspec\ERP` abrem no container.
 
 ## 4. Login dos agentes
 
@@ -142,7 +138,7 @@ docker exec datapilot-agente claude mcp list
 Para rodar a verificação automatizada dos scripts do container (leva cerca de um minuto; a última linha deve terminar com `Falhas: 0`):
 
 ```powershell
-docker cp docker\testes\verificar.sh datapilot-agente:/tmp/verificar.sh
+docker cp docker\agente\testes\verificar.sh datapilot-agente:/tmp/verificar.sh
 ```
 
 ```powershell
@@ -151,16 +147,16 @@ docker exec datapilot-agente bash /tmp/verificar.sh
 
 ## Lista de destinos do proxy
 
-A lista fica em [docker/proxy/squid.conf](../docker/proxy/squid.conf). Para ver o que foi recusado:
+A lista fica em [docker/proxy/squid.conf](../docker/proxy/squid.conf), dentro da imagem do proxy. Para ver o que foi recusado:
 
 ```powershell
-docker compose -f docker\compose.yml exec proxy grep TCP_DENIED /var/log/squid/access.log
+docker exec datapilot-proxy grep TCP_DENIED /var/log/squid/access.log
 ```
 
-Para liberar um destino, acrescente o domínio numa linha `acl liberados dstdomain -n ...` e reinicie o proxy:
+Para liberar um destino, acrescente o domínio numa linha `acl liberados dstdomain -n ...` e publique uma versão nova: o painel atualizado recria o proxy. Para testar antes, sem o instalador, reconstrua o proxy a partir do repositório:
 
 ```powershell
-docker compose -f docker\compose.yml restart proxy
+docker compose -f docker\compose.yml up -d --build proxy
 ```
 
 ### TFS somente leitura, pelo MCP
@@ -168,7 +164,15 @@ docker compose -f docker\compose.yml restart proxy
 O agente **nunca** alcança o TFS: nem pelo proxy, nem direto. Quem lê o TFS é o container `datapilot-mcp-tfs`, um servidor MCP com cinco funções de leitura (listar changesets, ver changeset, diff, ler arquivo e histórico). Só ele tem a senha, e o proxy libera o TFS só para o IP dele. O Claude Code e o Codex já vêm configurados para usar esse servidor. Sem a configuração abaixo, o resto do ambiente funciona igual, e as funções respondem que o TFS não está configurado.
 
 1. Peça à TI um usuário de serviço do AD num grupo do TFS **só com leitura**, com senha longa e aleatória e sem logon interativo. Não use a sua credencial.
-2. Crie o arquivo `docker\.env` (fica fora do git), sem aspas nos valores:
+2. Crie a pasta da configuração local, com acesso só para a sua conta (por padrão, os outros usuários do Windows leem o que está em `C:\ProgramData`). Sem o instalador, use `docker\local` do repositório no lugar de `$ambiente`, e o `.env` fica em `docker\.env` (tudo fora do git):
+
+   ```powershell
+   $ambiente = "C:\ProgramData\Painel\ambiente"
+   New-Item -ItemType Directory -Force "$ambiente\segredos", "$ambiente\proxy" | Out-Null
+   icacls $ambiente /inheritance:r /grant:r "$(whoami):(OI)(CI)F" "*S-1-5-18:(OI)(CI)F"
+   ```
+
+   Crie o arquivo `$ambiente\.env`, sem aspas nos valores:
 
    ```
    TFS_URL=http://192.168.100.214:8080/tfs
@@ -176,30 +180,28 @@ O agente **nunca** alcança o TFS: nem pelo proxy, nem direto. Quem lê o TFS é
    TFS_USUARIO=DOMINIO\usuario
    ```
 
-3. Grave a senha em `docker\segredos\tfs_senha` (fica fora do git, e só o `mcp-tfs` monta essa pasta). O comando pede a senha sem mostrá-la:
+3. Grave a senha em `$ambiente\segredos\tfs_senha` (só o `mcp-tfs` monta essa pasta). O comando pede a senha sem mostrá-la:
 
    ```powershell
-   [Net.NetworkCredential]::new("", (Read-Host "Senha do usuario de servico" -AsSecureString)).Password | Set-Content -NoNewline -Encoding utf8 docker\segredos\tfs_senha
+   [Net.NetworkCredential]::new("", (Read-Host "Senha do usuario de servico" -AsSecureString)).Password | Set-Content -NoNewline -Encoding utf8 "$ambiente\segredos\tfs_senha"
    ```
 
-4. Copie a regra do proxy e, se o seu TFS tiver outro endereço ou porta, troque-os no arquivo copiado:
+4. Crie a regra do proxy em `$ambiente\proxy\tfs.conf`, que libera o TFS só para o IP do `mcp-tfs`. Troque o endereço e a porta pelos do seu TFS:
 
-   ```powershell
-   Copy-Item docker\proxy\local\tfs.conf.exemplo docker\proxy\local\tfs.conf
+   ```text
+   acl tfs dst 192.168.100.214
+   acl porta_tfs port 8080
+   http_access allow mcp_tfs tfs porta_tfs
    ```
 
-5. Suba o ambiente de novo, reinicie o proxy para ele ler a regra e confira o log do MCP (não deve aparecer "Acesso ao TFS não configurado"):
+5. Reabra o painel, para ele recriar o `mcp-tfs` com o `.env`. Reinicie o proxy, para ele ler a regra. Depois confira o log do MCP (não deve aparecer "Acesso ao TFS não configurado"):
 
    ```powershell
-   docker compose -f docker\compose.yml up -d --build
+   docker restart datapilot-proxy
    ```
 
    ```powershell
-   docker compose -f docker\compose.yml restart proxy
-   ```
-
-   ```powershell
-   docker compose -f docker\compose.yml logs mcp-tfs
+   docker logs datapilot-mcp-tfs
    ```
 
 O log do `mcp-tfs` tem uma linha por chamada de função (hora, função, parâmetros e resultado), sem o conteúdo dos arquivos e sem a senha. Depois de uma senha recusada, o MCP para de tentar por 5 minutos, para não bloquear a conta no AD.
@@ -211,13 +213,13 @@ Duas consequências dessa configuração:
 
 ## Parar e iniciar
 
-Se o container do agente estiver parado, o painel o inicia sozinho. Ele **não** inicia o proxy: se você parou o ambiente inteiro, suba-o de novo com o comando do passo 3. O Docker Desktop precisa estar aberto.
+Os containers voltam sozinhos quando o Docker Desktop abre. Ao abrir, o painel instalado sobe o que estiver parado, e antes de cada sessão inicia o container do agente, se estiver parado. O Docker Desktop precisa estar aberto.
 
 Não use `docker compose down -v`: o `-v` apaga os volumes com o login e as conversas.
 
 ## Atualizar os agentes
 
-Mude `CLAUDE_CODE_VERSION` ou `CODEX_VERSION` em [docker/Dockerfile](../docker/Dockerfile) e reconstrua. O mesmo comando leva ao container as mudanças nos scripts de `docker\painel`:
+Mude `CLAUDE_CODE_VERSION` ou `CODEX_VERSION` em [docker/agente/Dockerfile](../docker/agente/Dockerfile) e publique uma versão nova. As mudanças nos scripts de `docker\agente` vão do mesmo jeito. O painel atualizado baixa a imagem nova e recria o container. Para testar antes, sem o instalador:
 
 ```powershell
 docker compose -f docker\compose.yml up -d --build

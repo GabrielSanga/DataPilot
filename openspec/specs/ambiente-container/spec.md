@@ -81,7 +81,7 @@ O script de abertura e o hook de status SHALL ficar em `/opt/painel`, dentro da 
 - **THEN** a operação é negada
 
 #### Scenario: Versão nova dos scripts
-- **WHEN** um script em `docker/painel` muda e o usuário executa `docker compose up -d --build`
+- **WHEN** um script em `docker/agente` muda e o usuário executa `docker compose up -d --build`
 - **THEN** o container passa a usar a versão nova
 
 ### Requirement: Hooks configurados pelo ambiente

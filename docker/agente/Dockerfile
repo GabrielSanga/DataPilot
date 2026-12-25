@@ -20,9 +20,9 @@ ENV EDITOR=nano
 RUN git config --system --add safe.directory '*'
 
 # Scripts do painel: dono root, configuração do MCP, so leitura e execucao para o usuario dos agentes.
-COPY entrypoint.sh painel/abrir.sh painel/hook.mjs painel/codex-hooks.json /opt/painel/
-COPY painel/claude-managed-settings.json /etc/claude-code/managed-settings.json
-COPY painel/claude-managed-mcp.json /etc/claude-code/managed-mcp.json
+COPY entrypoint.sh abrir.sh hook.mjs codex-hooks.json /opt/painel/
+COPY claude-managed-settings.json /etc/claude-code/managed-settings.json
+COPY claude-managed-mcp.json /etc/claude-code/managed-mcp.json
 RUN chown -R root:root /opt/painel /etc/claude-code \
  && chmod 0755 /opt/painel /etc/claude-code \
  && chmod 0555 /opt/painel/* \

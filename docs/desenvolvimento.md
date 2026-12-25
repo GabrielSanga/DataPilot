@@ -1,6 +1,6 @@
 # Desenvolvimento e verificação
 
-Guia técnico do DataPilot (o mapa do código está em [arquitetura.md](arquitetura.md)): como compilar, gerar os dados de exemplo e conferir cada funcionalidade. Os comandos são executados na raiz do repositório. Para a visão geral do produto, veja o [README](../README.md).
+Guia técnico do DataPilot (o mapa do código está em [arquitetura.md](arquitetura.md)): como compilar e conferir cada funcionalidade. Os comandos são executados na raiz do repositório. Para a visão geral do produto, veja o [README](../README.md).
 
 ## Painel
 
@@ -20,28 +20,6 @@ As sessões abrem no container Docker ([instalacao-container.md](instalacao-cont
 
 Na tela, o que o arquivo de dados, o código e as specs chamam de **demanda** é o **trabalho**, e a seção que reúne as sessões fora de trabalhos é **Sessões** (a demanda fixa `sem-demanda`, que o painel cria sozinho quando precisa). Neste README, "trabalho" e "Sessões" são os nomes da tela; `demandas.json`, `sem-demanda` e `openspecChange` são os do arquivo.
 
-### Pasta de exemplo e roteiro de conferência
-
-Para ver o painel sem o container, gere os dados de exemplo (datas relativas ao momento da geração). O script cria a pasta de status, uma raiz de fontes de exemplo e os arquivos de dados, tudo em `$TEMP`:
-
-```bash
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/exemplos/gerar-sessoes-exemplo.ps1
-```
-
-Para conferir só as sessões lidas da pasta de status (a seção **Sessões**), use um arquivo de dados que não existe; ele só seria criado numa alteração:
-
-```bash
-dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exemplo" --dados "$TEMP/datapilot-vazio.json"
-```
-
-Logo após gerar, a janela deve mostrar:
-
-- Em **Sessões**: da sessão iniciada mais recentemente para a mais antiga (`ex-agora` no topo, `ex-1-d` no fim), todas com o indicador cinza, porque nenhuma tem terminal aberto. `ex-formato-antigo`, gravado pelo hook antigo com `status` e `atualizado`, aparece normalmente.
-- `ex-cwd-longo` com a pasta cortada em 260 caracteres (indicação `…`) e `ex-cwd-controle` sem quebras de linha.
-- Não aparecem: os arquivos inválidos (`ex-json-ruim`, `ex-sem-cwd`, `ex-id-diferente`, `ex-grande`, `.tmp`).
-- Ocultas até marcar **Mostrar antigas** (dentro de **Sessões**): `ex-antiga-7-d` e `ex-antiga-4-d`, iniciadas há mais de 3 dias.
-- Passar o mouse sobre uma linha mostra a pasta completa e o identificador (e "Terminal aberto", quando há).
-
 ## Integração contínua (CI)
 
 Todo pull request e todo push na `main` rodam o [ci.yml](../.github/workflows/ci.yml) no GitHub Actions: build e testes do painel no Windows, com o SDK do .NET 10, e testes do MCP do TFS no Docker. Os comandos são os mesmos deste guia.
@@ -59,7 +37,9 @@ git tag v1.2.0
 git push origin v1.2.0
 ```
 
-O [release.yml](../.github/workflows/release.yml) repete o CI, gera o executável com o .NET incluído, empacota com o Velopack e publica no GitHub Releases. Se algo falhar, nada é publicado.
+O [release.yml](../.github/workflows/release.yml) repete o CI, publica as imagens do ambiente (`datapilot-agente`, `datapilot-proxy` e `datapilot-mcp-tfs`) no GHCR com a tag da versão, gera o executável com o .NET incluído, empacota com o Velopack, junto com o `docker/compose.yml`, e publica no GitHub Releases. Se algo falhar antes, o release não é publicado.
+
+Na primeira publicação, os três pacotes nascem privados no GHCR. Torne-os públicos uma vez (no GitHub, **Packages**, cada pacote, **Package settings**, **Change visibility**), senão o Docker de quem usa não consegue baixá-los. As imagens não levam segredo: a senha do TFS só é montada na hora de rodar.
 
 As novidades que o usuário lê no sino vêm do [NOVIDADES.md](../NOVIDADES.md): o texto abaixo do número da versão publicada. Antes da tag, acrescente a versão no topo e deixe as anteriores:
 
@@ -75,7 +55,7 @@ As novidades que o usuário lê no sino vêm do [NOVIDADES.md](../NOVIDADES.md):
 
 É opcional: sem o número da versão no arquivo, ela sai sem novidades.
 
-Uma versão publicada não se refaz: para corrigir, publique a seguinte. Mudanças em `docker/` não vão na atualização, e quem usa precisa recriar o ambiente ([instalacao-container.md](instalacao-container.md)).
+Uma versão publicada não se refaz: para corrigir, publique a seguinte. Mudanças em `docker/` vão na atualização: ao abrir, o painel instalado roda `docker compose up` com as imagens da própria versão, e o compose só recria os containers que mudaram ([instalacao-container.md](instalacao-container.md)).
 
 ## Atualização automática
 
@@ -101,6 +81,8 @@ Instale a primeira e abra o painel apontando para a pasta da segunda. O sino dev
 ```
 
 No fim, remova-o em **Aplicativos e recursos** do Windows.
+
+Instalado, o painel de teste também prepara o ambiente, com as imagens da versão de teste e o mesmo projeto `datapilot` do ambiente de verdade. Use números de versões já publicadas, senão o rodapé mostra que a imagem não existe.
 
 ## Dependências do terminal
 
@@ -146,16 +128,16 @@ Troque a versão no `.csproj`, rode `dotnet restore --force-evaluate`, repita as
 
 ## MCP do TFS
 
-O código fica em `docker/mcp-tfs` (organização em [arquitetura.md](arquitetura.md)). Não precisa de Python no Windows: os testes rodam no estágio `teste` da imagem, e a construção falha se algum teste falhar.
+O código fica em `mcps/tfs` (organização em [arquitetura.md](arquitetura.md)). Não precisa de Python no Windows: os testes rodam no estágio `teste` da imagem, e a construção falha se algum teste falhar.
 
 ```powershell
-docker build --target teste docker\mcp-tfs
+docker build --target teste mcps\tfs
 ```
 
 As dependências diretas ficam em `requirements.in` e `requirements-teste.in`. Os `requirements*.txt` travam versão e hash de tudo, e a imagem só instala com `--require-hashes`. Depois de mudar um `.in`, gere os dois de novo num container:
 
 ```powershell
-docker run --rm -v "${PWD}\docker\mcp-tfs:/w" -w /w python:3.12-slim sh -c "pip install -q pip-tools && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements.txt requirements.in && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements-teste.txt requirements-teste.in"
+docker run --rm -v "${PWD}\mcps\tfs:/w" -w /w python:3.12-slim sh -c "pip install -q pip-tools && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements.txt requirements.in && pip-compile -q --generate-hashes --strip-extras --allow-unsafe -o requirements-teste.txt requirements-teste.in"
 ```
 
 O SDK do MCP está na versão 2.x, em que o antigo `FastMCP` se chama `MCPServer`.
@@ -221,7 +203,7 @@ O comando é montado só com dados do arquivo de dados ou da escolha na tela, nu
 
 O Codex cria o identificador da sessão depois de aberto, então o painel não o conhece ao abrir a aba. Em **Nova sessão** com o Codex, o painel grava no repositório do card um **lançamento pendente** (agente, rótulo e data) em `demandas.json`, antes de abrir o terminal; se o terminal não abrir, o lançamento é desfeito. "Nova sessão" do Claude e **Retomar** não geram lançamento.
 
-O Codex só dispara o `SessionStart`, e o hook só cria o arquivo de status, ao receber a primeira mensagem. Quando surge uma sessão do Codex ainda não registrada, com identificador GUID, cuja pasta de trabalho termina no nome do repositório (sem diferenciar maiúsculas) e cujo arquivo `<id>.json` foi criado na data do lançamento ou depois, o painel a registra naquele trabalho e repositório, com o rótulo do lançamento e `vinculadaEm`, sem outra ação. A data de criação é lida do sistema de arquivos; o hook cria o arquivo uma vez só e não o regrava, nem na retomada (verificado em `docker/testes/verificar.sh`). A aba aberta pelo lançamento passa a ser a da sessão no mesmo instante, então a linha continua verde e **Retomar** mostra essa aba. Sessões excluídas nunca são vinculadas.
+O Codex só dispara o `SessionStart`, e o hook só cria o arquivo de status, ao receber a primeira mensagem. Quando surge uma sessão do Codex ainda não registrada, com identificador GUID, cuja pasta de trabalho termina no nome do repositório (sem diferenciar maiúsculas) e cujo arquivo `<id>.json` foi criado na data do lançamento ou depois, o painel a registra naquele trabalho e repositório, com o rótulo do lançamento e `vinculadaEm`, sem outra ação. A data de criação é lida do sistema de arquivos; o hook cria o arquivo uma vez só e não o regrava, nem na retomada (verificado em `docker/agente/testes/verificar.sh`). A aba aberta pelo lançamento passa a ser a da sessão no mesmo instante, então a linha continua verde e **Retomar** mostra essa aba. Sessões excluídas nunca são vinculadas.
 
 Limites:
 
@@ -232,21 +214,6 @@ Limites:
 - Uma sessão do Codex aberta à mão na mesma pasta, depois do clique e antes da sessão do painel, pode ocupar o lançamento; **Excluir** e o vínculo manual corrigem.
 - Continuam manuais: sessões abertas fora do painel, a criada por `/clear` no Claude e a segunda conversa no mesmo terminal do Codex.
 - Do arquivo de status só o identificador e o agente são gravados; o nome da pasta e a data de criação do arquivo apenas são comparados com o lançamento, nunca gravados nem usados em comandos.
-
-#### Roteiro do vínculo automático (Etapa 4c)
-
-O script de exemplo também gera `datapilot-exemplo-lancamento.json`: o de vários trabalhos com um lançamento pendente do Codex (rótulo `ajuste automatico`) no card `Faturamento` de `CHG-142` ("Ajuste NF-e"), de uma hora atrás. A sessão de exemplo do Codex `99999999-aaaa-bbbb-cccc-dddddddddddd` (pasta `Faturamento`) é criada na hora da geração, portanto depois do lançamento. Trabalhe numa cópia, porque o vínculo grava no arquivo:
-
-```bash
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/exemplos/gerar-sessoes-exemplo.ps1
-cp "$TEMP/datapilot-exemplo-lancamento.json" "$TEMP/datapilot-automatico.json"
-dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exemplo" --dados "$TEMP/datapilot-automatico.json"
-```
-
-- Em **Trabalhos**, entre em "Ajuste NF-e": a sessão do Codex aparece direto no card `Faturamento`, com o rótulo `ajuste automatico`, e não aparece em **Sessões**. O trabalho selecionado não muda.
-- No arquivo copiado, o lançamento sumiu e a sessão tem `agente`, `sessionId`, `rotulo`, `criadaEm` e `vinculadaEm`, sem a pasta de trabalho.
-- **Excluir** a sessão (lixeira da linha, confirmando): ela some do painel e não é vinculada de novo.
-- Com `datapilot-exemplo-varias-demandas.json` (sem lançamento) a mesma sessão fica em **Sessões**.
 
 ### Sessão ainda sem mensagem (Etapa 4d)
 
@@ -262,21 +229,6 @@ Uma sessão que ainda não recebeu a primeira mensagem se comporta de um jeito d
 
 **Claude: retomar uma sessão fechada antes da primeira mensagem.** O Claude só grava a conversa depois da primeira mensagem, então `claude --resume` não encontra uma sessão fechada antes disso e termina com erro. O `abrir.sh` trata esse caso: se a retomada do Claude terminar com código diferente de 0 em menos de 30 segundos, ele avisa "A conversa ainda nao tem mensagens" e inicia o Claude com `--session-id` e o mesmo identificador, de modo que o registro e o arquivo de status continuam valendo. Uma retomada que falha depois de 30 segundos e a retomada do Codex nunca têm segunda tentativa. O comando montado pelo painel não muda.
 
-#### Roteiro da linha do lançamento pendente (Etapa 4d)
-
-O script de exemplo também gera `datapilot-exemplo-aguardando.json`: o de vários trabalhos com dois lançamentos pendentes do Codex no card `Estoque` de `CHG-142`, um de 5 minutos atrás (rótulo `aguardando exemplo`) e um de 3 horas atrás (sem rótulo). Não há sessão do Codex na pasta `Estoque`, então nada os vincula. Trabalhe numa cópia, porque **Cancelar** grava no arquivo:
-
-```bash
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/exemplos/gerar-sessoes-exemplo.ps1
-cp "$TEMP/datapilot-exemplo-aguardando.json" "$TEMP/datapilot-aguardando.json"
-dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exemplo" --dados "$TEMP/datapilot-aguardando.json"
-```
-
-- Em **Trabalhos**, entre em "Ajuste NF-e": o card `Estoque` mostra as duas sessões e, depois delas, duas linhas do Codex "aguardando a primeira mensagem" (primeiro a de rótulo `aguardando exemplo`, depois a sem rótulo), cada uma com **Abrir** e, no menu "Mais ações", **Cancelar**. O resumo do trabalho continua `2 repositórios, 3 sessões`.
-- **Cancelar** (menu da linha) a linha `aguardando exemplo`: só ela some, a sem rótulo continua, o trabalho continua selecionado e o arquivo copiado perde só aquele lançamento.
-- Para ver a substituição pela sessão, com o painel aberto crie na pasta de status um arquivo de uma sessão do Codex com `cwd` `/workspace/Estoque` (GUID novo, com `agente` `codex`, `session_id` e `cwd`): a linha restante é substituída pela sessão, sem o lançamento no arquivo, e o trabalho selecionado não muda.
-- Com `datapilot-exemplo-varias-demandas.json` (sem lançamento) o card `Estoque` não mostra nenhuma linha de lançamento.
-
 #### Roteiro da retomada sem mensagem (Etapa 4d)
 
 1. Rode a verificação dos scripts do container ([instalacao-container.md](instalacao-container.md), passo 6): a última linha deve terminar com `Falhas: 0`.
@@ -288,7 +240,7 @@ dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exempl
 A escolha de pasta abre em `C:\Fontes`, e os repositórios gravados só pelo nome ficam nela. Para usar outra raiz, sem tocar em `C:\Fontes`:
 
 ```bash
-dotnet run --project src/DataPilot.Wpf -- --raiz-fontes "$TEMP/datapilot-exemplo-fontes"
+dotnet run --project src/DataPilot.Wpf -- --raiz-fontes "$TEMP/meus-fontes"
 ```
 
 ### Arquivo de dados
@@ -303,17 +255,6 @@ Ao carregar, entradas inválidas são desconsideradas: trabalho com `id` ou tít
 
 ### Roteiro de verificação
 
-Com os arquivos gerados pelo script (`datapilot-exemplo` e `datapilot-exemplo-varias-demandas.json`):
-
-```bash
-dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exemplo" --dados "$TEMP/datapilot-exemplo-varias-demandas.json"
-```
-
-- **Trabalhos** mostra, nesta ordem: "Relatorio mensal" (sessão iniciada há 2 horas), "Ajuste NF-e" (sessões de 1 dia), e "Sem repositorios ainda" (nenhum repositório, nenhuma sessão). "Concluida" só aparece com **Mostrar arquivados**, por último e marcada como arquivada.
-- Em "Ajuste NF-e": dois cards, `Faturamento` e `Estoque`; em `Estoque`, as sessões "ajuste de saldo" e "sem arquivo de status", as duas com o indicador cinza e **Retomar**. Retomar uma deixa a linha, o trabalho e o card verdes; fechar a aba os devolve ao cinza, sem mudar a seleção.
-- `Faturamento` aparece em "Ajuste NF-e", em "Relatorio mensal" e em **Sessões**, cada um com a própria sessão.
-- Em **Sessões**, as sessões registradas de `Faturamento` e `Estoque` têm **Retomar**, e a linha mostra o repositório de abertura (vale o registrado).
-- Em "Sem repositorios ainda", a área orienta a vincular um repositório e não há cards.
 - Para ver o aviso de dados indisponíveis, aponte `--dados` para um arquivo com texto que não seja JSON: **Novo trabalho** e as ações dos trabalhos ficam desabilitados e o arquivo não é alterado.
 - Para ver o estado de nenhum trabalho, aponte `--dados` para um arquivo que não existe: **Trabalhos** orienta a criar um trabalho ou usar **Sessões**.
 
@@ -321,18 +262,10 @@ Com os dados reais (grupo 6 de `openspec/changes/archive/2026-11-14-etapa-4a-dem
 
 ### Roteiro de trabalhos e sessões
 
-O script também gera `datapilot-exemplo-trabalhos.json`, no formato novo: trabalhos com repositórios e sessões, as sessões de **Sessões** (a sessão `11111111-...`, registrada em `Estoque`, e as lidas da pasta de status) e **uma sessão excluída** (`22222222-3333-4444-5555-666666666666`, do Claude em `Estoque`), que existe na pasta de status mas não aparece em lugar nenhum. Trabalhe numa cópia, porque criar, excluir e vincular gravam no arquivo:
-
-```bash
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/exemplos/gerar-sessoes-exemplo.ps1
-cp "$TEMP/datapilot-exemplo-trabalhos.json" "$TEMP/datapilot-trabalhos.json"
-dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exemplo" --dados "$TEMP/datapilot-trabalhos.json" --raiz-fontes "$TEMP/datapilot-exemplo-fontes"
-```
-
 Confira na tela:
 
 - **Sem identificador:** nenhum texto da janela nem dos diálogos mostra o identificador de um trabalho. **Novo trabalho** abre um diálogo só com o título, sem texto de ajuda; um título vazio mostra o erro junto do campo.
-- **Sessões:** a quantidade confere e a sessão excluída não aparece. Cada linha mostra o indicador, o agente, o repositório, **Retomar** e a lixeira.
+- **Sessões:** a quantidade confere. Cada linha mostra o indicador, o agente, o repositório, **Retomar** e a lixeira.
 - **Linha de sessão num trabalho:** sem rótulo o lugar fica em branco, só **Retomar** e a lixeira, sem menu. Com o terminal aberto, "Terminal aberto" aparece na dica e, com o alto contraste ligado, em texto.
 - **Excluir:** a lixeira abre a confirmação "Excluir esta sessão?" com os botões **Excluir sessão** e **Cancelar**; **Enter** cancela.
 
@@ -346,18 +279,17 @@ Conferência manual com sessões reais (grupo 5 de `openspec/changes/archive/202
 
 ### Roteiro do design e da usabilidade
 
-Abra o painel com os exemplos (o arquivo de dados é uma cópia, porque ações como excluir e arquivar gravam nele):
+Abra o painel com uma cópia dos seus dados, porque ações como excluir e arquivar gravam no arquivo:
 
 ```bash
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/exemplos/gerar-sessoes-exemplo.ps1
-cp "$TEMP/datapilot-exemplo-aguardando.json" "$TEMP/datapilot-design.json"
-dotnet run --project src/DataPilot.Wpf -- --pasta-status "$TEMP/datapilot-exemplo" --dados "$TEMP/datapilot-design.json" --raiz-fontes "$TEMP/datapilot-exemplo-fontes"
+cp "$APPDATA/Painel/demandas.json" "$TEMP/datapilot-design.json"
+dotnet run --project src/DataPilot.Wpf -- --dados "$TEMP/datapilot-design.json"
 ```
 
 - **Seções:** o painel abre em **Sessões**; **Agentes**, **Workflows** e **Execuções** mostram só o título e "Em breve"; a aba fixa acompanha o nome da seção.
-- **Filtro:** em **Trabalhos**, **Ctrl+F** leva ao campo; `estoque` mostra "Ajuste NF-e"; `relatorio` acha "Relatorio mensal"; **Esc** limpa o filtro.
-- **Indicador:** todas as linhas começam cinza; **Abrir** na linha `aguardando a primeira mensagem` deixa ela e o trabalho verdes, e o menu dela tem **Cancelar**.
-- **Cards e sessões:** maximize a janela (monitor de 1920) e os dois cards de "Ajuste NF-e" ficam lado a lado; no tamanho padrão voltam a uma coluna, sem rolagem horizontal. Claude e Codex têm símbolo e cor diferentes nas linhas e no diálogo de nova sessão.
+- **Filtro:** em **Trabalhos**, **Ctrl+F** leva ao campo; parte do título ou do nome de um repositório acha o trabalho, com ou sem acentos; **Esc** limpa o filtro.
+- **Indicador:** todas as linhas começam cinza; **Abrir** numa linha "aguardando a primeira mensagem" deixa ela e o trabalho verdes, e o menu dela tem **Cancelar**.
+- **Cards e sessões:** maximize a janela (monitor de 1920) e os cards de um trabalho com dois repositórios ficam lado a lado; no tamanho padrão voltam a uma coluna, sem rolagem horizontal. Claude e Codex têm símbolo e cor diferentes nas linhas e no diálogo de nova sessão.
 - **Menus:** com o foco no cabeçalho de um repositório, **Shift+F10** abre "Mais ações" (Remover repositório).
 - **Diálogos:** **Ctrl+N** abre o diálogo da nova sessão, com o campo da pasta; **Esc** cancela.
 - **Confirmação:** a lixeira de uma sessão abre a confirmação com os botões "Excluir sessão" e "Cancelar"; **Enter** cancela.
