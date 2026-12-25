@@ -50,13 +50,13 @@ public partial class App : Application
         SystemParameters.StaticPropertyChanged += ParametrosDoSistemaMudaram;
 
         // Capturando parâmetros recebidos
-        var caminhoSessoes = LerParametro(e.Args, "--pasta-status");
+        var caminhoSessoes = LerParametro(e.Args, "--pasta-sessoes");
         var caminhoTrabalhos = LerParametro(e.Args, "--dados");
         var caminhoFontes = LerParametro(e.Args, "--raiz-fontes");
         var caminhoVersoes = LerParametro(e.Args, "--versoes");
 
         // Montando os objetos
-        var pasta = caminhoSessoes ?? Constantes.PastaStatusPadrao;
+        var pasta = caminhoSessoes ?? Constantes.PastaSessoesPadrao;
         // Falha (sem permissão, caminho inválido) cai no aviso de pasta indisponível do leitor.
         try { Directory.CreateDirectory(pasta); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
         var dados = new ArquivoDeDados(caminhoTrabalhos ?? ArquivoDeDados.CaminhoPadrao);
@@ -64,7 +64,7 @@ public partial class App : Application
         var raiz = caminhoFontes ?? Constantes.RaizFontesPadrao;
         var processos = new Processos();
         var versaoInstalada = VelopackLocator.IsCurrentSet ? VelopackLocator.Current.CurrentlyInstalledVersion?.ToString() : null;
-        var ambiente = versaoInstalada is null ? null : new PreparadorDoAmbiente(processos, versaoInstalada, raiz);
+        var ambiente = versaoInstalada is null ? null : new PreparadorDoAmbiente(processos, new PastaDoAmbiente(), versaoInstalada, raiz);
 
         // Cria a ViewModel principal
         _ViewModel = new PainelViewModel(pasta, Dispatcher, dados, processos, raiz, new Atualizador(caminhoVersoes), ambiente);

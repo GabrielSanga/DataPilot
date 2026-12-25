@@ -325,6 +325,46 @@
         </Style.Triggers>
     </Style>
 
+    <!-- ===== Abas dos diálogos: a escolhida ganha o texto claro e um traço embaixo ===== -->
+    <Style TargetType="TabControl">
+        <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.DirectionalNavigation="Contained">
+                        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Linha}" BorderThickness="0,0,0,1" Margin="0,0,0,18" KeyboardNavigation.TabIndex="1">
+                            <TabPanel IsItemsHost="True" Margin="0,0,0,-1"/>
+                        </Border>
+                        <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local"/>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextoApagado}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource EstiloFocoInterno}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Moldura" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="16,9" Cursor="Hand">
+                        <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" TextElement.FontWeight="SemiBold"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
+                            <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource Destaque}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ===== Campo de texto ===== -->
     <Style TargetType="TextBox">
         <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
@@ -362,6 +402,39 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{DynamicResource Desabilitado}"/>
+                            <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource Linha}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="PasswordBox">
+        <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
+        <Setter Property="Background" Value="{DynamicResource SuperficieRebaixada}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BordaControle}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="{StaticResource TamCorpo}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource Texto}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource Destaque}"/>
+        <Setter Property="Padding" Value="7,5"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Moldura" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource RaioControle}"/>
+                        <Border x:Name="Foco" Margin="1" BorderThickness="1" CornerRadius="7" Visibility="Collapsed" BorderBrush="{DynamicResource Destaque}"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource Destaque}"/>
+                            <Setter TargetName="Foco" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Moldura" Property="BorderBrush" Value="{DynamicResource Linha}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>

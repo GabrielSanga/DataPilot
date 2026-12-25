@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
-using DataPilot.Wpf.Features.PastaDeStatus;
+using DataPilot.Wpf.Features.PastaDeSessoes;
 using DataPilot.Wpf.Features.Terminais;
 
 namespace DataPilot.Wpf.Painel;
@@ -15,7 +15,7 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
     private readonly AbasDeTerminal _abas;
 
     public ArquivoDeDados Arquivo { get; }
-    public string PastaStatus => _monitor.Pasta;
+    public string PastaSessoes => _monitor.Pasta;
     public string AvisoPasta { get; }
 
     public event EventHandler? Mudou;
@@ -27,7 +27,7 @@ public sealed partial class DadosDoPainel : ObservableObject, IDisposable
         _monitor = new MonitorPasta(pasta);
         _monitor.RetratoAtualizado += r => dispatcher.BeginInvoke(() => Receber(r));
         abas.Mudou += (_, _) => Avisar();
-        AvisoPasta = $"Pasta de status indisponível: {TextoExibicao.Limpar(pasta)}";
+        AvisoPasta = $"Pasta de sessões indisponível: {TextoExibicao.Limpar(pasta)}";
         Ler();
     }
 

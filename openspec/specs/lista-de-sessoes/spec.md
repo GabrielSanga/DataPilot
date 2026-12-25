@@ -66,7 +66,7 @@ O painel SHALL ler `C:\ProgramData\Painel\sessoes` por padrão e SHALL aceitar o
 - **THEN** ele lê `C:\ProgramData\Painel\sessoes`
 
 #### Scenario: Pasta informada na linha de comando
-- **WHEN** o painel é iniciado com `--pasta-status` seguido de um caminho
+- **WHEN** o painel é iniciado com `--pasta-sessoes` seguido de um caminho
 - **THEN** ele lê as sessões dessa pasta
 
 #### Scenario: Pasta que não existe

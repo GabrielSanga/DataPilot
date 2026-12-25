@@ -23,7 +23,7 @@ _TETO_PARAMETROS = 2_000
 def mensagem(erro: erros.ErroTfs) -> str:
     match erro:
         case erros.NaoConfigurado():
-            return "O acesso ao TFS não está configurado neste ambiente. Quem administra o DataPilot precisa preencher o docker/.env e a senha do mcp-tfs."
+            return "O acesso ao TFS não está configurado neste ambiente. Peça ao usuário para preencher a aba TFS nas Configurações do DataPilot."
         case erros.FalhaAutenticacao():
             return "O MCP não conseguiu se autenticar no TFS (usuário de serviço sem acesso, senha errada ou expirada). Novas tentativas ficam suspensas por 5 minutos."
         case erros.NaoEncontrado():

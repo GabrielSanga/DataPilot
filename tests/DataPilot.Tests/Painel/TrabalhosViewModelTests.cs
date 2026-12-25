@@ -3,7 +3,7 @@ using System.Windows.Threading;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.Demanda;
-using DataPilot.Wpf.Features.PastaDeStatus;
+using DataPilot.Wpf.Features.PastaDeSessoes;
 using DataPilot.Wpf.Painel;
 using DataPilot.Wpf.Painel.LinhaDeSessao;
 using DataPilot.Wpf.Painel.Trabalhos;

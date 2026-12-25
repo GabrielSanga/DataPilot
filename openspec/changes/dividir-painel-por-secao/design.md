@@ -51,7 +51,7 @@ O custo é que a pergunta de confirmação deixa a pasta da funcionalidade. Ela 
 
 *Alternativas descartadas:*
 - **Seções em `Features/Sessoes` e `Features/Trabalhos`:** dependeriam de `DadosDoPainel`, e o painel dependeria delas. O ciclo de hoje continuaria.
-- **`DadosDoPainel` em `Compartilhado`:** ele usa `PastaDeStatus` e `Terminais`, e `Compartilhado` passaria a depender de `Features`.
+- **`DadosDoPainel` em `Compartilhado`:** ele usa `PastaDeSessoes` e `Terminais`, e `Compartilhado` passaria a depender de `Features`.
 - **Uma classe de ações por funcionalidade (`AcoesDeDemanda`, `AcoesDeRepositorio`...):** só Trabalhos usa essas ações. Seriam classes com um usuário só.
 
 ### 2. `DadosDoPainel`: um caminho único de atualização

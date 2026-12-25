@@ -43,7 +43,7 @@ Isso é necessário em quem tem a pasta criada por uma versão anterior do DataP
 
 Abra o painel com o Docker Desktop aberto. A cada abertura, ele roda `docker compose up` com o `compose.yml` que veio no pacote e as imagens da própria versão, baixadas do GHCR. Enquanto isso, o rodapé mostra "Preparando o ambiente...". A primeira vez baixa as imagens inteiras e leva alguns minutos. Depois de uma atualização, só baixa as camadas que mudaram, e o compose só recria os containers que mudaram. Se o Docker estiver fechado, o painel avisa: abra o Docker Desktop e reabra o painel.
 
-A configuração local (o `.env`, a senha e a regra do TFS) fica em `C:\ProgramData\Painel\ambiente`, fora da pasta do painel, que o instalador troca inteira a cada versão.
+O acesso ao TFS, preenchido em **Configurações**, fica em `C:\ProgramData\Painel\ambiente`, fora da pasta do painel, que o instalador troca inteira a cada versão.
 
 Compilado e aberto direto da pasta, sem o instalador, o painel não mexe no ambiente. Nesse caso, construa e suba as imagens a partir do repositório, com a configuração local em `docker\.env` e `docker\local`:
 
@@ -164,44 +164,41 @@ docker compose -f docker\compose.yml up -d --build proxy
 O agente **nunca** alcança o TFS: nem pelo proxy, nem direto. Quem lê o TFS é o container `datapilot-mcp-tfs`, um servidor MCP com cinco funções de leitura (listar changesets, ver changeset, diff, ler arquivo e histórico). Só ele tem a senha, e o proxy libera o TFS só para o IP dele. O Claude Code e o Codex já vêm configurados para usar esse servidor. Sem a configuração abaixo, o resto do ambiente funciona igual, e as funções respondem que o TFS não está configurado.
 
 1. Peça à TI um usuário de serviço do AD num grupo do TFS **só com leitura**, com senha longa e aleatória e sem logon interativo. Não use a sua credencial.
-2. Crie a pasta da configuração local, com acesso só para a sua conta (por padrão, os outros usuários do Windows leem o que está em `C:\ProgramData`). Sem o instalador, use `docker\local` do repositório no lugar de `$ambiente`, e o `.env` fica em `docker\.env` (tudo fora do git):
+2. No painel instalado, abra **Configurações**, preencha a aba **TFS** (endereço, como `http://192.168.100.214:8080/tfs`, coleção, usuário e senha) e salve. O painel grava os arquivos em `C:\ProgramData\Painel\ambiente`, com acesso só para a sua conta do Windows e o sistema, libera o endereço no proxy só para o `mcp-tfs` e reinicia esse container. Para trocar a senha, digite a nova; em branco, a gravada continua.
+3. Confira o log do MCP. A última inicialização não deve dizer "Acesso ao TFS não configurado":
 
    ```powershell
-   $ambiente = "C:\ProgramData\Painel\ambiente"
-   New-Item -ItemType Directory -Force "$ambiente\segredos", "$ambiente\proxy" | Out-Null
-   icacls $ambiente /inheritance:r /grant:r "$(whoami):(OI)(CI)F" "*S-1-5-18:(OI)(CI)F"
+   docker logs datapilot-mcp-tfs
    ```
 
-   Crie o arquivo `$ambiente\.env`, sem aspas nos valores:
+O painel não testa o usuário nem a senha ao salvar: um erro neles aparece na resposta da primeira consulta do agente.
 
-   ```
-   TFS_URL=http://192.168.100.214:8080/tfs
-   TFS_COLECAO=Projects
-   TFS_USUARIO=DOMINIO\usuario
-   ```
+Sem o instalador, a aba fica desabilitada e os arquivos são criados à mão, na raiz do repositório (tudo fora do git):
 
-3. Grave a senha em `$ambiente\segredos\tfs_senha` (só o `mcp-tfs` monta essa pasta). O comando pede a senha sem mostrá-la:
+1. Copie `docker\.env.example` para `docker\.env` e preencha `TFS_URL`, `TFS_COLECAO` e `TFS_USUARIO`, sem aspas.
+2. Grave a senha. O comando a pede sem mostrá-la:
 
    ```powershell
-   [Net.NetworkCredential]::new("", (Read-Host "Senha do usuario de servico" -AsSecureString)).Password | Set-Content -NoNewline -Encoding utf8 "$ambiente\segredos\tfs_senha"
+   New-Item -ItemType Directory -Force docker\local\segredos, docker\local\proxy | Out-Null
+   [Net.NetworkCredential]::new("", (Read-Host "Senha do usuario de servico" -AsSecureString)).Password | Set-Content -NoNewline -Encoding utf8 docker\local\segredos\tfs_senha
    ```
 
-4. Crie a regra do proxy em `$ambiente\proxy\tfs.conf`, que libera o TFS só para o IP do `mcp-tfs`. Troque o endereço e a porta pelos do seu TFS:
+3. Crie `docker\local\proxy\tfs.conf`, com o servidor e a porta do seu TFS:
 
    ```text
-   acl tfs dst 192.168.100.214
+   acl tfs dstdomain -n 192.168.100.214
    acl porta_tfs port 8080
    http_access allow mcp_tfs tfs porta_tfs
    ```
 
-5. Reabra o painel, para ele recriar o `mcp-tfs` com o `.env`. Reinicie o proxy, para ele ler a regra. Depois confira o log do MCP (não deve aparecer "Acesso ao TFS não configurado"):
+4. Suba o ambiente e reinicie os dois containers:
 
    ```powershell
-   docker restart datapilot-proxy
+   docker compose -f docker\compose.yml up -d
    ```
 
    ```powershell
-   docker logs datapilot-mcp-tfs
+   docker restart datapilot-proxy datapilot-mcp-tfs
    ```
 
 O log do `mcp-tfs` tem uma linha por chamada de função (hora, função, parâmetros e resultado), sem o conteúdo dos arquivos e sem a senha. Depois de uma senha recusada, o MCP para de tentar por 5 minutos, para não bloquear a conta no AD.

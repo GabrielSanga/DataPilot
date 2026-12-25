@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Text;
 using DataPilot.Tests.Helpers;
-using DataPilot.Wpf.Features.PastaDeStatus;
+using DataPilot.Wpf.Features.PastaDeSessoes;
 
-namespace DataPilot.Tests.Features.PastaDeStatus;
+namespace DataPilot.Tests.Features.PastaDeSessoes;
 
 public class LeitorPastaTests
 {

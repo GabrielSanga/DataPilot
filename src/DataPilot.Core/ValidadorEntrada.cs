@@ -45,6 +45,26 @@ public static partial class ValidadorEntrada
 
     public static bool RotuloValido(string? rotulo) => TextoSimplesValido(rotulo, TamanhoMaximoRotulo, permitirPontoEVirgula: false);
 
+    public const string MensagemEnderecoTfs = "Endereço inválido: use http ou https, o servidor e, se houver, a porta e o caminho (como http://servidor:8080/tfs).";
+    public const string MensagemColecaoTfs = "Coleção inválida: use de 1 a 64 caracteres entre letras, dígitos, \"_\", \".\" e \"-\".";
+    public const string MensagemUsuarioTfs = "Usuário inválido: informe o usuário do TFS (como DOMINIO\\usuario).";
+    public const string MensagemSenhaTfs = "Informe a senha, de até 256 caracteres.";
+
+    // O servidor entra numa regra do proxy, então só vale um nome ou IP comum. O MCP repete a regra do endereço e a da coleção.
+    [GeneratedRegex(@"\Ahttps?://[A-Za-z0-9](?:[A-Za-z0-9_-]|\.(?=[A-Za-z0-9])){0,252}(?::[0-9]{1,5})?(?:/[A-Za-z0-9_.~%-]+)*/?\z")]
+    private static partial Regex PadraoEnderecoTfs();
+
+    [GeneratedRegex(@"\A[A-Za-z0-9_.-]{1,64}\z")]
+    private static partial Regex PadraoColecaoTfs();
+
+    public static bool EnderecoTfsValido(string? endereco) => endereco is not null && PadraoEnderecoTfs().IsMatch(endereco) && Uri.TryCreate(endereco, UriKind.Absolute, out var uri) && uri.Port > 0;
+
+    public static bool ColecaoTfsValida(string? colecao) => colecao is not null && PadraoColecaoTfs().IsMatch(colecao);
+
+    public static bool UsuarioTfsValido(string? usuario) => !string.IsNullOrWhiteSpace(usuario) && TextoSimplesValido(usuario, 256, permitirPontoEVirgula: true);
+
+    public static bool SenhaTfsValida(string? senha) => TextoSimplesValido(senha, 256, permitirPontoEVirgula: true);
+
     private static bool TextoSimplesValido(string? texto, int maximo, bool permitirPontoEVirgula)
     {
         if (string.IsNullOrEmpty(texto) || texto.Length > maximo) return false;

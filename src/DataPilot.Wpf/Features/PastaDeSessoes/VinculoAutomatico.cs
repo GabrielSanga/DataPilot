@@ -3,7 +3,7 @@ using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
-namespace DataPilot.Wpf.Features.PastaDeStatus;
+namespace DataPilot.Wpf.Features.PastaDeSessoes;
 
 using Demanda = Core.Demanda;
 

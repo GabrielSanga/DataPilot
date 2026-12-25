@@ -2,7 +2,7 @@ using DataPilot.Core;
 using System.IO;
 using DataPilot.Wpf.Compartilhado;
 
-namespace DataPilot.Wpf.Features.PastaDeStatus;
+namespace DataPilot.Wpf.Features.PastaDeSessoes;
 
 public sealed record RetratoPasta(bool Disponivel, IReadOnlyList<Sessao> Sessoes)
 {
