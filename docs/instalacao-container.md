@@ -103,6 +103,20 @@ A confiança é ligada ao conteúdo: só é pedida de novo quando o hook mudar n
 
 A sandbox própria do Codex (`bubblewrap`) **não funciona** neste container, que não tem as permissões para criar namespaces. Os comandos que o Codex tenta rodar nela falham com `bwrap: No permissions to create a new namespace`. Desligar essa sandbox (`sandbox_mode = "danger-full-access"` em `/home/node/.codex/config.toml`) deixa o isolamento só por conta do container. O ambiente **não** faz isso sozinho.
 
+### Regras padrão dos agentes
+
+Ao iniciar, o container cria as regras globais dos dois agentes com o mesmo texto padrão, de [docker/agente/regras-padrao.md](../docker/agente/regras-padrao.md). Só cria o arquivo que não existe: depois disso, ele é seu e nenhuma versão nova o altera. Para ajustar as do Claude Code e as do Codex:
+
+```powershell
+docker exec -it datapilot-agente nano /home/node/.claude/CLAUDE.md
+```
+
+```powershell
+docker exec -it datapilot-agente nano /home/node/.codex/AGENTS.md
+```
+
+A mudança vale para as próximas sessões. Para ficar sem regras, deixe o arquivo vazio: apagado, ele volta com o texto padrão no próximo início do container.
+
 ## 6. Conferir o isolamento
 
 Os três comandos abaixo devem falhar. Troque o endereço do primeiro por um servidor da sua empresa:

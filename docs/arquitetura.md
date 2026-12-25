@@ -163,6 +163,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e 
 | `local/segredos/` | Senha do usuário de serviço do TFS (`tfs_senha`, fora do git), montada só no `mcp-tfs`. No painel instalado, `tfs.json`, `segredos/` e `proxy/` ficam em `C:\ProgramData\Painel\ambiente` (`PASTA_AMBIENTE`). |
 | `agente/abrir.sh`, `agente/hook.mjs` | Abertura e retomada das sessões e o hook do `SessionStart`, que cria `<id>.json` uma vez só, sem regravar; a data de criação desse arquivo é a data de início da sessão. |
 | `agente/claude-managed-settings.json`, `agente/codex-hooks.json` | Configuração dos hooks. |
+| `agente/regras-padrao.md` | Texto padrão do `CLAUDE.md` e do `AGENTS.md` globais, que o `entrypoint.sh` cria só quando não existem. |
 | `agente/claude-managed-mcp.json` | Servidor MCP do TFS para o Claude Code, em `/etc/claude-code` (com controle exclusivo dos servidores MCP). O Codex recebe o mesmo servidor pelo `abrir.sh` (`-c mcp_servers.tfs.url=...`). |
 | `agente/testes/verificar.sh` | Verificação dos scripts, dentro do container. |
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Verificacao dos scripts do container (abrir.sh e hook.mjs). Roda dentro do container:
+# Verificacao dos scripts do container (entrypoint.sh, abrir.sh e hook.mjs). Roda dentro do container:
 #
 #   docker cp docker/agente/testes/verificar.sh datapilot-agente:/tmp/verificar.sh
 #   docker exec datapilot-agente bash /tmp/verificar.sh
@@ -32,6 +32,22 @@ conferir() {
 
 nova_pasta() { mktemp -d "$base/XXXXXX"; }
 contar() { ls -A "$1" | wc -l; }
+
+# ----- entrypoint.sh -------------------------------------------------------
+
+grupo 'entrypoint: regras padrao dos agentes'
+casa=$(nova_pasta)
+mkdir "$casa/.claude" "$casa/.codex"
+conferir 'executa o comando recebido' test "$(HOME=$casa "$pasta_scripts/entrypoint.sh" echo iniciado)" = iniciado
+for regras in .claude/CLAUDE.md .codex/AGENTS.md; do
+    conferir "$regras criado com o texto padrao" cmp -s /opt/painel/regras-padrao.md "$casa/$regras"
+    conferir "$regras pode ser editado pelo usuario" test "$(stat -c %a "$casa/$regras")" = 644
+done
+echo 'minhas regras' >"$casa/.claude/CLAUDE.md"
+: >"$casa/.codex/AGENTS.md"
+HOME=$casa "$pasta_scripts/entrypoint.sh" true
+conferir 'arquivo editado nao e alterado' test "$(cat "$casa/.claude/CLAUDE.md")" = 'minhas regras'
+conferir 'arquivo vazio continua vazio' test ! -s "$casa/.codex/AGENTS.md"
 
 # ----- hook.mjs ------------------------------------------------------------
 
