@@ -17,11 +17,9 @@ Motivação e escopo: ver `proposal.md`. Requisitos: ver `specs/`.
 
 - Uma noção explícita de "seção à mostra" no view model, no lugar da seleção sentinela.
 - Sessões e Trabalhos com o mesmo esqueleto de tela, sem um controle novo genérico.
-- Seções agênticas acionáveis, que não exigem mexer na navegação quando ganharem funcionalidade.
 
 **Non-Goals:**
 
-- Qualquer modelo de dados, serviço ou view de agentes, workflows e execuções.
 - Lembrar a última seção entre aberturas do painel.
 - Atalhos para trocar de seção ou para voltar do detalhe.
 - Recolher a lateral.
@@ -30,7 +28,7 @@ Motivação e escopo: ver `proposal.md`. Requisitos: ver `specs/`.
 
 ### 1. Enum `Secao` e `DemandaSelecionada` só dentro de Trabalhos
 
-O `PainelViewModel` ganha `Secao` (`Sessoes`, `Trabalhos`, `Agentes`, `Workflows`, `Execucoes`), com `[ObservableProperty] Secao _secao = Secao.Sessoes`, e um `MostrarSecaoCommand(Secao)` que:
+O `PainelViewModel` ganha `Secao` (`Sessoes` e `Trabalhos`), com `[ObservableProperty] Secao _secao = Secao.Sessoes`, e um `MostrarSecaoCommand(Secao)` que:
 
 1. troca a seção;
 2. zera `DemandaSelecionada`, para que acionar "Trabalhos" sempre mostre a lista, inclusive estando no detalhe;
@@ -45,14 +43,14 @@ Dentro de Trabalhos, `DemandaSelecionada` nulo é a lista e um item é o detalhe
 
 Alternativas consideradas:
 
-- Manter o sentinela e pôr outros sentinelas para as seções novas: cada seção agêntica viraria um `DemandaItem` falso.
+- Manter o sentinela: "Sessões" continuaria sendo um `DemandaItem` falso.
 - Uma pilha de navegação genérica: não há nada que a peça hoje, além de voltar do detalhe.
 
 ### 2. Lateral com botões, e a seção marcada por um conversor de igualdade
 
 Cada entrada é um `Button` com o estilo de hoje, `BotaoSessoes`, renomeado para `BotaoNavegacao`, com `Command="{Binding MostrarSecaoCommand}"` e `CommandParameter="{x:Static painel:Secao.X}"`. A marcação de selecionado continua no `Tag`, ligado a `Secao` por um conversor `IgualA` (novo em `Compartilhado`, no mesmo formato de `TodosVerdadeiros`), com o mesmo `x:Static` como `ConverterParameter`.
 
-Os títulos dos grupos, "IA INTERATIVA" e "IA AGÊNTICA", são `TextBlock` com o estilo `TextoMeta`, como o "Meus trabalhos" de hoje. A quantidade de sessões e o indicador de terminal aberto ficam à direita de "Sessões"; o indicador também aparece em "Trabalhos", vindo de qualquer trabalho com terminal aberto.
+O título do grupo, "IA INTERATIVA", é um `TextBlock` com o estilo `TextoMeta`, como o "Meus trabalhos" de hoje. A quantidade de sessões e o indicador de terminal aberto ficam à direita de "Sessões"; o indicador também aparece em "Trabalhos", vindo de qualquer trabalho com terminal aberto.
 
 Sai do `Lateral.xaml.cs` tudo o que era do `ListBox`: sincronização de seleção, `PreviewMouseLeftButtonDown`, `PreviewKeyDown` e o `FocarFiltro`.
 
@@ -60,17 +58,16 @@ Alternativas consideradas:
 
 - `ListBox` de seções: exige sincronização de seleção como a que está saindo, e setas em vez de Tab mudam o padrão de teclado da janela.
 - `RadioButton`: a semântica é de escolha de opção, e o leitor de tela anunciaria "botão de opção" para algo que é navegação.
-- Cinco propriedades booleanas (`EmSessoes`, `EmTrabalhos`...): mais código no view model e mais uma notificação por seção nova.
+- Uma propriedade booleana por seção (`EmSessoes`, `EmTrabalhos`): mais código no view model e mais uma notificação por seção nova.
 
 ### 3. Seções como painéis irmãos no `Detalhe.xaml`, não como modelos
 
-O `ContentControl` que troca de modelo dá lugar a três painéis irmãos na raiz do `Detalhe`, cada um visível só com a sua seção, por uma propriedade do `PainelViewModel` (`MostrandoSessoes`, `MostrandoListaDeTrabalhos`, `MostrandoDetalheDoTrabalho`, `MostrandoEmBreve`) e o `BoolParaVisibilidade`:
+O `ContentControl` que troca de modelo dá lugar a painéis irmãos na raiz do `Detalhe`, cada um visível só com a sua seção, por uma propriedade do `PainelViewModel` (`MostrandoSessoes`, `MostrandoListaDeTrabalhos`, `MostrandoDetalheDoTrabalho`) e o `BoolParaVisibilidade`:
 
 - **Sessões**: o conteúdo atual de `DetalheSessoes`, ligado a `Sessoes`.
 - **Trabalhos**: a lista, visível com `DemandaSelecionada` nula, e o detalhe, que é o `ContentControl` com o modelo `DetalheDemanda` ligado a `DemandaSelecionada`.
-- **Em breve**: um só painel para as três seções agênticas, com o título vindo de `TituloSecao` (decisão 6) e o texto "Em breve".
 
-O motivo é o Ctrl+F: com os campos de filtro fora de `DataTemplate`, eles têm `x:Name` acessível e o `Detalhe` expõe `FocarFiltro()`, que foca `CampoFiltroRotulo` ou `CampoFiltroTrabalhos` conforme a seção e não faz nada no detalhe nem nas seções em breve. Os modelos de linha e de card continuam como `DataTemplate`.
+O motivo é o Ctrl+F: com os campos de filtro fora de `DataTemplate`, eles têm `x:Name` acessível e o `Detalhe` expõe `FocarFiltro()`, que foca `CampoFiltroRotulo` ou `CampoFiltroTrabalhos` conforme a seção e não faz nada no detalhe. Os modelos de linha e de card continuam como `DataTemplate`.
 
 Alternativa considerada: manter o `ContentControl` com um modelo por seção e procurar o campo com `ContentTemplate.FindName` ou percorrendo a árvore visual. Funciona, mas depende de o modelo já estar aplicado e é mais difícil de ler.
 
@@ -80,7 +77,7 @@ Sessões e Trabalhos usam a mesma marcação: uma linha com o título (`TamIdent
 
 O campo com texto de espera já existe duas vezes hoje (lateral e Sessões) e continua existindo duas vezes, as duas agora no `Detalhe.xaml`.
 
-Alternativa considerada: um `UserControl` `CabecalhoSecao` com propriedades de dependência para título, comando, texto do filtro e caixa de seleção. Para duas telas, a quantidade de código das propriedades passa a da marcação repetida. Vale extrair quando a primeira seção agêntica ganhar tela.
+Alternativa considerada: um `UserControl` `CabecalhoSecao` com propriedades de dependência para título, comando, texto do filtro e caixa de seleção. Para duas telas, a quantidade de código das propriedades passa a da marcação repetida. Vale extrair quando uma terceira seção ganhar tela.
 
 ### 5. Linha do trabalho: botão da linha e "Mais ações" lado a lado
 
@@ -97,9 +94,9 @@ Alternativa considerada: `ListBox` com `ItemTrilho`. A seleção não teria fun�
 
 ### 6. Aba fixa com o nome da seção
 
-`AbasDeTerminal` continua sem saber de seções: `MostrandoTrabalho` vira `MostrandoPainel` e `MostrarTrabalho()` vira `MostrarPainel()`, junto com o comando do `PainelViewModel` e os usos em `MainWindow.xaml.cs` e nos testes. Um nome que diz "Trabalho" ficaria errado em quatro das cinco seções.
+`AbasDeTerminal` continua sem saber de seções: `MostrandoTrabalho` vira `MostrandoPainel` e `MostrarTrabalho()` vira `MostrarPainel()`, junto com o comando do `PainelViewModel` e os usos em `MainWindow.xaml.cs` e nos testes. Um nome que diz "Trabalho" ficaria errado em "Sessões".
 
-O `PainelViewModel` expõe `TituloSecao` e `IconeSecao`, calculados a partir de `Secao`, e notificados por `[NotifyPropertyChangedFor]`. A `FaixaDeAbas` liga o texto, o ícone e o nome acessível da aba fixa a eles. O painel "Em breve" usa o mesmo `TituloSecao`.
+O `PainelViewModel` expõe `TituloSecao` e `IconeSecao`, calculados a partir de `Secao`, e notificados por `[NotifyPropertyChangedFor]`. A `FaixaDeAbas` liga o texto, o ícone e o nome acessível da aba fixa a eles.
 
 ### 7. Tempo do trabalho a partir da sessão mais recente
 

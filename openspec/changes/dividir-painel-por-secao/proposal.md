@@ -4,8 +4,6 @@
 
 O `PainelViewModel` reúne cinco papéis: a navegação, a tela de Sessões, a tela de Trabalhos, a leitura dos dados e a faixa de mensagem. Além disso, recebe as ações de seis funcionalidades por `partial`. Os sete arquivos são uma classe só, com os mesmos campos privados, e a atualização da tela passa por cinco métodos de nomes parecidos (`Receber`, `RecarregarDados`, `Recarregar`, `Aplicar`, `Concluir`). Para entender uma tela é preciso ler todas.
 
-A hora é agora porque Agentes, Workflows e Execuções ainda não têm tela: com uma estrutura por seção, cada uma nasce no lugar certo, em vez de virar mais um pedaço do painel.
-
 ## What Changes
 
 - **Um ViewModel e uma View por seção.** Sessões e Trabalhos ganham `SessoesViewModel`/`SessoesView` e `TrabalhosViewModel`/`TrabalhosView`, cada um com a sua lista, o seu filtro e as suas opções. A `MainWindow` as hospeda, e `Detalhe`, `Lateral` e `FaixaDeAbas`, usados uma vez só, deixam de ser arquivos à parte.
@@ -19,7 +17,6 @@ A hora é agora porque Agentes, Workflows e Execuções ainda não têm tela: co
 Fora desta change:
 - qualquer mudança de tela (menos a posição da mensagem de erro, que passa a ficar com os avisos no topo da janela), de texto, de atalho, do `demandas.json` ou da pasta de status;
 - mover regra de negócio: ela já está nos Services e no Core, e continua lá;
-- as telas de Agentes, Workflows e Execuções;
 - Prism, contêiner de injeção de dependência, mediator, messenger ou outra dependência nova;
 - renomear `Demanda` para `Trabalho` no código.
 

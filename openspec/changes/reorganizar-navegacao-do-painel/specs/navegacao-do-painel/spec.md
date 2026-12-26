@@ -2,16 +2,16 @@
 
 ## Purpose
 
-Organiza a janela do painel em seções acionadas pela lateral, para que sessões, trabalhos e os recursos de IA agêntica convivam como partes iguais da ferramenta.
+Organiza a janela do painel em seções acionadas pela lateral, para que sessões e trabalhos convivam como partes iguais da ferramenta.
 
 ## ADDED Requirements
 
 ### Requirement: Seções da lateral
-A lateral SHALL mostrar, de cima para baixo: o botão "Nova sessão"; o grupo "IA interativa", com "Sessões" e "Trabalhos"; o grupo "IA agêntica", com "Agentes", "Workflows" e "Execuções"; e, no pé, "Configurações". "Sessões" SHALL mostrar a quantidade de sessões e "Trabalhos" a quantidade de trabalhos listados, sem considerar o filtro de texto. A lateral SHALL NOT listar trabalhos nem sessões.
+A lateral SHALL mostrar, de cima para baixo: o botão "Nova sessão"; o grupo "IA interativa", com "Sessões" e "Trabalhos"; e, no pé, "Configurações". "Sessões" SHALL mostrar a quantidade de sessões e "Trabalhos" a quantidade de trabalhos listados, sem considerar o filtro de texto. A lateral SHALL NOT listar trabalhos nem sessões.
 
 #### Scenario: Painel aberto
 - **WHEN** o painel abre
-- **THEN** a lateral mostra "Nova sessão", os grupos "IA interativa" e "IA agêntica" com as cinco seções, e "Configurações" no pé
+- **THEN** a lateral mostra "Nova sessão", o grupo "IA interativa" com as duas seções, e "Configurações" no pé
 
 #### Scenario: Quantidade de sessões
 - **WHEN** "Sessões" reúne cinco sessões
@@ -53,17 +53,6 @@ O botão "Nova sessão" da lateral SHALL abrir uma sessão fora de trabalhos, pe
 #### Scenario: Nova sessão com um trabalho aberto
 - **WHEN** o detalhe do trabalho "Ajuste NF-e" está à mostra e o usuário aciona "Nova sessão" na lateral, escolhe a pasta `Faturamento` e o Claude
 - **THEN** a sessão abre no terminal e aparece em "Sessões", e não no trabalho "Ajuste NF-e"
-
-### Requirement: Seções ainda sem funcionalidade
-"Agentes", "Workflows" e "Execuções" SHALL poder ser acionadas e SHALL mostrar só o nome da seção e o texto "Em breve", sem ações e sem indicador de estado na lateral.
-
-#### Scenario: Abrir Agentes
-- **WHEN** o usuário aciona "Agentes"
-- **THEN** a aba fixa se chama "Agentes" e mostra o título "Agentes" e "Em breve", sem botões
-
-#### Scenario: Execuções sem indicador
-- **WHEN** há um terminal em execução
-- **THEN** a entrada "Execuções" da lateral não mostra indicador
 
 ### Requirement: Cabeçalho das seções
 "Sessões" e "Trabalhos" SHALL ter o mesmo cabeçalho: o título da seção à esquerda, a ação principal à direita e, abaixo, o campo de filtro seguido da opção de mostrar itens ocultos. Em "Sessões" SHALL ser "Nova sessão", "Filtrar por rótulo" e "Mostrar antigas"; em "Trabalhos", "Novo trabalho", "Filtrar trabalhos" e "Mostrar arquivados".

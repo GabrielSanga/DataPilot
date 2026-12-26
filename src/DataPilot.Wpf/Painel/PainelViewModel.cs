@@ -62,13 +62,12 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TituloSecao), nameof(IconeSecao), nameof(MostrandoSessoes), nameof(MostrandoTrabalhos), nameof(MostrandoEmBreve))]
+    [NotifyPropertyChangedFor(nameof(TituloSecao), nameof(IconeSecao), nameof(MostrandoSessoes), nameof(MostrandoTrabalhos))]
     private Secao _secao = Secao.Sessoes;
-    public string TituloSecao => Secao switch { Secao.Sessoes => "Sessões", Secao.Trabalhos => "Trabalhos", Secao.Agentes => "Agentes", Secao.Workflows => "Workflows", Secao.Execucoes => "Execuções", _ => "" };
-    public string IconeSecao => Secao switch { Secao.Sessoes => "\uE8BD", Secao.Trabalhos => "\uE821", Secao.Agentes => "\uE99A", Secao.Workflows => "\uE9D5", Secao.Execucoes => "\uE768", _ => "" };
+    public string TituloSecao => Secao switch { Secao.Sessoes => "Sessões", Secao.Trabalhos => "Trabalhos", _ => "" };
+    public string IconeSecao => Secao switch { Secao.Sessoes => "\uE8BD", Secao.Trabalhos => "\uE821", _ => "" };
     public bool MostrandoSessoes => Secao == Secao.Sessoes;
     public bool MostrandoTrabalhos => Secao == Secao.Trabalhos;
-    public bool MostrandoEmBreve => Secao is Secao.Agentes or Secao.Workflows or Secao.Execucoes;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TextoMenu))]
@@ -125,4 +124,4 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
     public void Dispose() => Dados.Dispose();
 }
 
-public enum Secao { Sessoes, Trabalhos, Agentes, Workflows, Execucoes }
+public enum Secao { Sessoes, Trabalhos }

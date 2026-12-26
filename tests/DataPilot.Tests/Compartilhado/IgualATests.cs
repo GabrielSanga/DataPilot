@@ -8,7 +8,7 @@ public class IgualATests
 {
     [Theory]
     [InlineData(Secao.Trabalhos, true)]
-    [InlineData(Secao.Agentes, false)]
+    [InlineData(Secao.Sessoes, false)]
     [InlineData(null, false)]
     public void Compara_o_valor_com_o_parametro(Secao? valor, bool esperado) =>
         Assert.Equal(esperado, IgualA.Instancia.Convert(valor!, typeof(bool), Secao.Trabalhos, CultureInfo.InvariantCulture));

@@ -14,8 +14,8 @@ A área à direita da lateral SHALL ter uma faixa de abas. A primeira SHALL ser 
 - **THEN** a faixa passa a ter as abas "Trabalhos" e "Claude - revisão", e a lateral continua visível à esquerda
 
 #### Scenario: Nome da aba fixa acompanha a seção
-- **WHEN** um terminal está à mostra e o usuário aciona "Workflows" na lateral
-- **THEN** a aba fixa passa a se chamar "Workflows" e fica à mostra, e a aba do terminal continua na faixa
+- **WHEN** um terminal está à mostra e o usuário aciona "Trabalhos" na lateral
+- **THEN** a aba fixa passa a se chamar "Trabalhos" e fica à mostra, e a aba do terminal continua na faixa
 
 ### Requirement: Seleção na lista volta para o trabalho
 Acionar uma seção na lateral, ou um trabalho na lista de "Trabalhos", SHALL mostrar a aba fixa com a tela correspondente, seja pelo mouse ou pelo teclado, inclusive quando a seção já estava selecionada. Os terminais SHALL continuar abertos.
