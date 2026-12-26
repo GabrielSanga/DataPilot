@@ -10,13 +10,13 @@ public class AbrirSessaoServiceTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, PastaTemporaria Pasta) Novo(bool cadastrar = true)
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, AbasDeTerminalFalso Disparador, PastaTemporaria Pasta) Novo(bool cadastrar = true)
     {
         var pasta = new PastaTemporaria();
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
         dados.CriarDemanda("CHG-142", "Ajuste NF-e", Fabrica.Agora);
         if (cadastrar) new RepositorioService(dados).Vincular("CHG-142", "Faturamento");
-        var disparador = new TerminaisFalso();
+        var disparador = new AbasDeTerminalFalso();
         var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo));
         return (abertura, dados, disparador, pasta);
     }
@@ -26,7 +26,7 @@ public class AbrirSessaoServiceTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        var r = abertura.Nova("CHG-142", "Faturamento", Agente.Claude, "implementação");
+        var r = abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, "implementação");
         Assert.True(r.Ok);
 
         var s = dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes.Single();
@@ -43,7 +43,7 @@ public class AbrirSessaoServiceTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Codex, "ajuste").Ok);
+        Assert.True(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Codex, "ajuste").Ok);
 
         var repo = dados.Carregar().Demandas.Single().Repositorios.Single();
         Assert.Empty(repo.Sessoes);
@@ -57,9 +57,21 @@ public class AbrirSessaoServiceTests
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
         disparador.Falhar = true;
-        var r = abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null);
+        var r = abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, null);
         Assert.False(r.Ok);
         Assert.Contains("Não foi possível abrir o terminal", r.Erro);
+        Assert.Contains("terminal recusado", r.Erro);
+        Assert.Empty(dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes);
+    }
+
+    [Fact]
+    public void Container_que_nao_responde_nao_abre_a_aba_e_desfaz_o_registro()
+    {
+        var (_, dados, disparador, pasta) = Novo();
+        using var _p = pasta;
+        var abertura = new AbrirSessaoService(dados, new ProcessosFalso(() => throw new TimeoutException()), disparador, new RelogioFalso(Fabrica.Agora));
+        Assert.False(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, null).Ok);
+        Assert.Empty(disparador.Comandos);
         Assert.Empty(dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes);
     }
 
@@ -68,7 +80,7 @@ public class AbrirSessaoServiceTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        Assert.False(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, "a;b").Ok);
+        Assert.False(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, "a;b").Ok);
         Assert.Empty(disparador.Comandos);
         Assert.Empty(dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes);
     }
@@ -78,7 +90,7 @@ public class AbrirSessaoServiceTests
     {
         var (abertura, dados, _, pasta) = Novo();
         using var _p = pasta;
-        Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, "   ").Ok);
+        Assert.True(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, "   ").Ok);
         Assert.Null(dados.Carregar().Demandas.Single().Repositorios.Single().Sessoes.Single().Rotulo);
     }
 
@@ -87,7 +99,7 @@ public class AbrirSessaoServiceTests
     {
         var (abertura, _, disparador, pasta) = Novo(cadastrar: false);
         using var _ = pasta;
-        Assert.False(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
+        Assert.False(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, null).Ok);
         Assert.Empty(disparador.Comandos);
     }
 
@@ -97,7 +109,7 @@ public class AbrirSessaoServiceTests
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
         File.WriteAllText(dados.Caminho, "lixo");
-        Assert.False(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
+        Assert.False(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, null).Ok);
         Assert.Empty(disparador.Comandos);
         Assert.Equal("lixo", File.ReadAllText(dados.Caminho));
     }

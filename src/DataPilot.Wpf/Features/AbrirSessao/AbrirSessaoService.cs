@@ -6,25 +6,26 @@ using static DataPilot.Wpf.Compartilhado.ArquivoDeDados.Edicao;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
-public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos processos, ITerminais terminais, TimeProvider relogio, Func<Guid>? gerarGuid = null)
+public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos processos, IAbasDeTerminal abas, TimeProvider relogio, Func<Guid>? gerarGuid = null)
 {
     #region "Variáveis"
 
-    private readonly Terminal _terminal = new(processos, terminais);
+    private readonly ContainerDoAgente _container = new(processos);
     private readonly Func<Guid> _gerarGuid = gerarGuid ?? Guid.NewGuid;
 
     #endregion
 
     #region "Métodos (Public)"
 
-    public Resultado Nova(string demandaId, string pasta, Agente agente, string? rotulo) => RegistrarEAbrir(demandaId, pasta, agente, rotulo, emSessoes: false);
+    public Resultado NovaSessao(string demandaId, string pasta, Agente agente, string? rotulo) => RegistrarEAbrir(demandaId, pasta, agente, rotulo, emSessoes: false);
 
-    public Resultado NovaEmSessoes(string pasta, Agente agente, string? rotulo) => RegistrarEAbrir(RegrasDemanda.IdDemandaImplicita, pasta, agente, rotulo, emSessoes: true);
+    /// <summary>Sem trabalho: a sessão fica na seção Sessões.</summary>
+    public Resultado NovaSessao(string pasta, Agente agente, string? rotulo) => RegistrarEAbrir(RegrasDemanda.IdDemandaImplicita, pasta, agente, rotulo, emSessoes: true);
 
     public Resultado Retomar(SessaoRegistrada sessao)
     {
         var formato = ConferirFormato(sessao.Pasta, sessao.Rotulo, sessao.SessionId);
-        return formato.Ok ? _terminal.Abrir(ComandoTerminal.Retomar(sessao)) : formato;
+        return formato.Ok ? Abrir(ComandoTerminal.Retomar(sessao)) : formato;
     }
 
     public Resultado RetomarNaoRegistrada(PedidoVinculo pedido, string pasta)
@@ -125,13 +126,29 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
 
     private Resultado AbrirOuDesfazer(ComandoTerminal comando, Func<ArquivoDeDados.Edicao, bool> desfazer)
     {
-        var abriu = _terminal.Abrir(comando);
+        var abriu = Abrir(comando);
         if (!abriu.Ok)
         {
             using var edicao = arquivo.Editar();
             if (edicao.Ok && desfazer(edicao)) edicao.Gravar();
         }
         return abriu;
+    }
+
+    private Resultado Abrir(ComandoTerminal comando)
+    {
+        var preparado = _container.Preparar();
+        if (!preparado.Ok) return preparado;
+
+        try
+        {
+            abas.Abrir(comando);
+            return Resultado.Sucesso;
+        }
+        catch (Exception e) // qualquer falha aqui precisa virar resultado, para o registro ser desfeito
+        {
+            return Resultado.Falha($"Não foi possível abrir o terminal no painel. ({e.Message})");
+        }
     }
 
     private static Resultado ConferirFormato(string pasta, string? rotulo, string? sessionId = null)

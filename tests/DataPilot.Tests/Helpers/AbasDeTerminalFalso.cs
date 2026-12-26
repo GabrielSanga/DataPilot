@@ -2,7 +2,7 @@ using DataPilot.Wpf.Features.AbrirSessao;
 
 namespace DataPilot.Tests.Helpers;
 
-public sealed class TerminaisFalso : ITerminais
+public sealed class AbasDeTerminalFalso : IAbasDeTerminal
 {
     public List<ComandoTerminal> Comandos { get; } = [];
     public bool Falhar { get; set; }

@@ -1,3 +1,4 @@
+using System.Windows.Threading;
 using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Terminais;
@@ -38,6 +39,23 @@ public class AbasDeTerminalTests
         Assert.Same(abas.Terminais[1], abas.Selecionado);
         Assert.False(abas.MostrandoPainel);
         Assert.Equal([false, true], abas.Terminais.Select(t => t.Selecionado));
+    }
+
+    [Fact]
+    public void Abrir_de_outra_thread_cria_a_aba_na_thread_da_interface()
+    {
+        var abas = new AbasDeTerminal(new ProcessosFalso());
+        var thread = 0;
+        abas.Mudou += (_, _) => thread = Environment.CurrentManagedThreadId;
+        var quadro = new DispatcherFrame();
+        _ = Task.Run(() =>
+        {
+            try { abas.Abrir(Comando("A")); }
+            finally { quadro.Continue = false; }
+        });
+        Dispatcher.PushFrame(quadro);
+        Assert.Equal(["A"], Titulos(abas));
+        Assert.Equal(Environment.CurrentManagedThreadId, thread);
     }
 
     [Fact]

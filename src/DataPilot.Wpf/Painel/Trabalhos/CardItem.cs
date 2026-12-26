@@ -41,7 +41,7 @@ public sealed partial class CardItem : ObservableObject
     }
 
     [RelayCommand]
-    private Task NovaSessao() => _acoes.NovaNoRepositorio(_demanda!, Pasta);
+    private Task NovaSessao() => _acoes.NovaSessao(_demanda!, Pasta);
 
     [RelayCommand]
     private void RemoverRepositorio() => _trabalhos.RemoverRepositorio(this);

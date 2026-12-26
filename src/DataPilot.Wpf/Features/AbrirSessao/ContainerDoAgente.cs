@@ -4,7 +4,8 @@ using DataPilot.Core;
 
 namespace DataPilot.Wpf.Features.AbrirSessao;
 
-public sealed class Terminal(IProcessos processos, ITerminais terminais)
+/// <summary>Confere se o container está em execução e o inicia se estiver parado.</summary>
+public sealed class ContainerDoAgente(IProcessos processos)
 {
     public static readonly TimeSpan LimiteVerificacao = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan LimiteInicio = TimeSpan.FromSeconds(20);
@@ -12,23 +13,7 @@ public sealed class Terminal(IProcessos processos, ITerminais terminais)
     private const string SemResposta = "O Docker não respondeu. Abra o Docker Desktop, espere ele iniciar e tente de novo.";
     private const string Alternativa = "Reabra o painel, que prepara o ambiente ao abrir (sem o instalador, rode \"docker compose up -d\" na pasta docker).";
 
-    public Resultado Abrir(ComandoTerminal comando)
-    {
-        var preparado = PrepararContainer();
-        if (!preparado.Ok) return preparado;
-
-        try
-        {
-            terminais.Abrir(comando);
-            return Resultado.Sucesso;
-        }
-        catch (Exception e) // qualquer falha aqui precisa voltar ao serviço, que desfaz o registro
-        {
-            return Resultado.Falha($"Não foi possível abrir o terminal no painel. ({e.Message})");
-        }
-    }
-
-    private Resultado PrepararContainer()
+    public Resultado Preparar()
     {
         try
         {

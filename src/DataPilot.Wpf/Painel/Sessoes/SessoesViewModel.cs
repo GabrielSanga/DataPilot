@@ -42,7 +42,7 @@ public sealed partial class SessoesViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task NovaSessao() => _acoes.NovaEmSessoes();
+    private Task NovaSessao() => _acoes.NovaSessao();
 
     partial void OnFiltroRotuloChanged(string value) => Filtrar();
 

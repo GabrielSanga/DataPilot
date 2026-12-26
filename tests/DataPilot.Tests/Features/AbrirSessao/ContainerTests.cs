@@ -78,10 +78,10 @@ public class AberturaContainerTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, AbasDeTerminalFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        var disparador = new TerminaisFalso();
+        var disparador = new AbasDeTerminalFalso();
         return (new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(Id)), dados, disparador, pasta);
     }
 
@@ -92,7 +92,7 @@ public class AberturaContainerTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
+        Assert.True(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, null).Ok);
         Assert.Single(Repo(dados).Sessoes);
         Assert.Contains("datapilot-agente", Assert.Single(disparador.Comandos).Argumentos);
     }
@@ -102,7 +102,7 @@ public class AberturaContainerTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null).Ok);
+        Assert.True(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Codex, null).Ok);
         Assert.Single(Repo(dados).Lancamentos);
 
         Assert.True(abertura.ReabrirLancamento(Id).Ok);
@@ -114,7 +114,7 @@ public class AberturaContainerTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
+        Assert.True(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, null).Ok);
         using (var edicao = dados.Editar())
         {
             edicao.Raiz["configuracoes"] = new JsonObject { ["container"] = "outro" };
@@ -150,9 +150,9 @@ public class AberturaContainerTests
 
         foreach (var r in new[]
         {
-            abertura.Nova("CHG-142", fora, Agente.Claude, null),
-            abertura.Nova("CHG-142", fora, Agente.Codex, null),
-            abertura.NovaEmSessoes(fora, Agente.Claude, null),
+            abertura.NovaSessao("CHG-142", fora, Agente.Claude, null),
+            abertura.NovaSessao("CHG-142", fora, Agente.Codex, null),
+            abertura.NovaSessao(fora, Agente.Claude, null),
         })
             Assert.Equal(LocaisContainer.MensagemFora, r.Erro);
 
@@ -172,7 +172,7 @@ public class FalhaNaVerificacaoTests
         using var _ = pasta;
         var processos = new ProcessosFalso(() => new ResultadoProcesso(1, "", "No such container"));
 
-        var r = new AbrirSessaoService(dados, processos, new TerminaisFalso(), new RelogioFalso(Fabrica.Agora)).Nova("CHG-142", "Faturamento", agente, null);
+        var r = new AbrirSessaoService(dados, processos, new AbasDeTerminalFalso(), new RelogioFalso(Fabrica.Agora)).NovaSessao("CHG-142", "Faturamento", agente, null);
 
         Assert.False(r.Ok);
         var repo = dados.Carregar().Demandas.Single().Repositorios.Single();

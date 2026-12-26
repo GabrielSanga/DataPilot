@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
@@ -10,13 +11,14 @@ using DataPilot.Wpf.Features.AbrirSessao;
 namespace DataPilot.Wpf.Features.Terminais;
 
 /// <summary>Regras da faixa de abas: a aba fixa do painel (nenhum terminal selecionado) e uma por terminal. Roda na thread da interface.</summary>
-public sealed partial class AbasDeTerminal : ObservableObject
+public sealed partial class AbasDeTerminal : ObservableObject, IAbasDeTerminal
 {
     #region "Variáveis"
 
     private static readonly TimeSpan LimiteDeEncerramento = TimeSpan.FromSeconds(5);
 
     private readonly IProcessos _processos;
+    private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
 
     public ObservableCollection<TerminalAberto> Terminais { get; } = [];
 
@@ -54,25 +56,8 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     #region "Métodos (Public)"
 
-    public void Abrir(ComandoTerminal comando)
-    {
-        // Dois "Retomar" seguidos passam juntos pela conferência de quem chama; a regra de uma aba por sessão vale aqui também.
-        if (comando.SessaoId is { } id && EmExecucaoDaSessao(id) is { } aberta)
-        {
-            Selecionado = aberta;
-            return;
-        }
-
-        var novo = new TerminalAberto(comando);
-        var parada = Terminais.FirstOrDefault(t => !t.Ativo && MesmaSessao(t, comando.SessaoId));
-        if (parada is null) Terminais.Add(novo);
-        else
-        {
-            parada.Encerrar();
-            Terminais[Terminais.IndexOf(parada)] = novo;
-        }
-        Selecionado = novo;
-    }
+    // O serviço de abertura roda fora da thread da interface; o Invoke é síncrono para a falha voltar a ele.
+    public void Abrir(ComandoTerminal comando) => _dispatcher.Invoke(() => AbrirAba(comando));
 
     public void Fechar(TerminalAberto terminal)
     {
@@ -143,6 +128,26 @@ public sealed partial class AbasDeTerminal : ObservableObject
     #endregion
 
     #region "Métodos (Private)"
+
+    private void AbrirAba(ComandoTerminal comando)
+    {
+        // Dois "Retomar" seguidos passam juntos pela conferência de quem chama; a regra de uma aba por sessão vale aqui também.
+        if (comando.SessaoId is { } id && EmExecucaoDaSessao(id) is { } aberta)
+        {
+            Selecionado = aberta;
+            return;
+        }
+
+        var novo = new TerminalAberto(comando);
+        var parada = Terminais.FirstOrDefault(t => !t.Ativo && MesmaSessao(t, comando.SessaoId));
+        if (parada is null) Terminais.Add(novo);
+        else
+        {
+            parada.Encerrar();
+            Terminais[Terminais.IndexOf(parada)] = novo;
+        }
+        Selecionado = novo;
+    }
 
     // Encerrar o terminal só encerra o "docker exec": o agente continuaria no container, com a conversa aberta. Uma falha aqui não impede fechar, porque o abrir.sh repete o encerramento ao retomar.
     private Task EncerrarNoContainer(IEnumerable<TerminalAberto> terminais)

@@ -11,7 +11,7 @@ public class AbrirSessaoDemandaTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, AbasDeTerminalFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var pasta = new PastaTemporaria();
         var dados = new ArquivoDeDados(Path.Combine(pasta.Caminho, "demandas.json"));
@@ -19,7 +19,7 @@ public class AbrirSessaoDemandaTests
         dados.CriarDemanda("B", "B", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         new RepositorioService(dados).Vincular("B", "Faturamento");
-        var disparador = new TerminaisFalso();
+        var disparador = new AbasDeTerminalFalso();
         return (new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
     }
 
@@ -28,7 +28,7 @@ public class AbrirSessaoDemandaTests
     {
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
-        Assert.True(abertura.Nova("B", "Faturamento", Agente.Claude, null).Ok);
+        Assert.True(abertura.NovaSessao("B", "Faturamento", Agente.Claude, null).Ok);
 
         var demandas = dados.Carregar().Demandas;
         Assert.Empty(demandas.Single(d => d.Id == "A").Repositorios.Single().Sessoes);
@@ -43,7 +43,7 @@ public class AbrirSessaoDemandaTests
     {
         var (abertura, _, disparador, pasta) = Novo();
         using var _ = pasta;
-        abertura.Nova("A", "Faturamento", Agente.Claude, "implementação");
+        abertura.NovaSessao("A", "Faturamento", Agente.Claude, "implementação");
         Assert.Equal("Claude - implementação", Assert.Single(disparador.Comandos).Titulo);
     }
 
@@ -53,8 +53,8 @@ public class AbrirSessaoDemandaTests
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
         new DemandaService(dados).Arquivar("A");
-        Assert.False(abertura.Nova("A", "Faturamento", Agente.Claude, null).Ok);
-        Assert.False(abertura.Nova("Z", "Faturamento", Agente.Claude, null).Ok);
+        Assert.False(abertura.NovaSessao("A", "Faturamento", Agente.Claude, null).Ok);
+        Assert.False(abertura.NovaSessao("Z", "Faturamento", Agente.Claude, null).Ok);
         Assert.Empty(disparador.Comandos);
     }
 
@@ -64,7 +64,7 @@ public class AbrirSessaoDemandaTests
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
         new RepositorioService(dados).Vincular("A", "Estoque");
-        Assert.False(abertura.Nova("B", "Estoque", Agente.Claude, null).Ok);
+        Assert.False(abertura.NovaSessao("B", "Estoque", Agente.Claude, null).Ok);
         Assert.Empty(disparador.Comandos);
     }
 }

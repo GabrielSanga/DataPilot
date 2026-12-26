@@ -17,7 +17,7 @@ public class RegistroDeSessaoTests
 
     private static PedidoVinculo Pedido(string id, Agente agente = Agente.Claude) => PedidoVinculo.Criar(new Sessao(agente, id, "/workspace/Faturamento", Fabrica.Agora)).Valor!;
 
-    private static AbrirSessaoService Servico(ArquivoDeDados dados, string id = Id1, bool terminalFalha = false) => new(dados, new ProcessosFalso(), new TerminaisFalso { Falhar = terminalFalha }, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(id));
+    private static AbrirSessaoService Servico(ArquivoDeDados dados, string id = Id1, bool terminalFalha = false) => new(dados, new ProcessosFalso(), new AbasDeTerminalFalso { Falhar = terminalFalha }, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(id));
 
     // ---------- Registro de sessões ----------
 
@@ -28,7 +28,7 @@ public class RegistroDeSessaoTests
         using var _p = pasta;
         dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
-        Assert.True(Servico(dados).Nova("A", "Faturamento", Agente.Claude, "implementação").Ok);
+        Assert.True(Servico(dados).NovaSessao("A", "Faturamento", Agente.Claude, "implementação").Ok);
         var s = Demanda(dados, "A").Repositorios.Single().Sessoes.Single();
         Assert.Equal(Agente.Claude, s.Agente);
         Assert.Equal(Id1, s.SessionId);
@@ -46,7 +46,7 @@ public class RegistroDeSessaoTests
         dados.CriarDemanda("B", "B", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "Faturamento");
         new RepositorioService(dados).Vincular("B", "Faturamento");
-        Servico(dados).Nova("B", "Faturamento", Agente.Claude, null);
+        Servico(dados).NovaSessao("B", "Faturamento", Agente.Claude, null);
         Assert.Empty(Demanda(dados, "A").Repositorios.Single().Sessoes);
         Assert.Single(Demanda(dados, "B").Repositorios.Single().Sessoes);
     }
@@ -57,8 +57,8 @@ public class RegistroDeSessaoTests
         var (dados, pasta, _) = Novo();
         using var _p = pasta;
         dados.CriarDemanda("A", "A", Fabrica.Agora);
-        Assert.False(Servico(dados).Nova("A", "X", Agente.Claude, null).Ok);
-        Assert.False(Servico(dados).Nova("Z", "X", Agente.Claude, null).Ok);
+        Assert.False(Servico(dados).NovaSessao("A", "X", Agente.Claude, null).Ok);
+        Assert.False(Servico(dados).NovaSessao("Z", "X", Agente.Claude, null).Ok);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class RegistroDeSessaoTests
         new RepositorioService(dados).Vincular("A", "X");
         // O identificador só vem de fora na retomada; nas sessões novas o painel o gera.
         Assert.False(Servico(dados).Retomar(new SessaoRegistrada(Agente.Claude, "x", "X", null, Fabrica.Agora, "A", "A")).Ok);
-        Assert.False(Servico(dados).Nova("A", "X", Agente.Claude, "a;b").Ok);
+        Assert.False(Servico(dados).NovaSessao("A", "X", Agente.Claude, "a;b").Ok);
         Assert.Empty(Demanda(dados, "A").Repositorios.Single().Sessoes);
     }
 
@@ -84,7 +84,7 @@ public class RegistroDeSessaoTests
         new RepositorioService(dados).Vincular("A", "X");
         new RepositorioService(dados).Vincular("B", "X");
         Assert.True(dados.RegistrarSessao("A", "X", Agente.Claude, Id1.ToUpperInvariant(), null, Fabrica.Agora).Ok);
-        Assert.False(Servico(dados).Nova("B", "X", Agente.Claude, null).Ok);
+        Assert.False(Servico(dados).NovaSessao("B", "X", Agente.Claude, null).Ok);
         Assert.Empty(Demanda(dados, "B").Repositorios.Single().Sessoes);
     }
 
@@ -95,8 +95,8 @@ public class RegistroDeSessaoTests
         using var _p = pasta;
         dados.CriarDemanda("A", "A", Fabrica.Agora);
         new RepositorioService(dados).Vincular("A", "X");
-        Assert.True(Servico(dados, Id2).Nova("A", "X", Agente.Claude, null).Ok);
-        Assert.False(Servico(dados, Id1, terminalFalha: true).Nova("A", "X", Agente.Claude, null).Ok);
+        Assert.True(Servico(dados, Id2).NovaSessao("A", "X", Agente.Claude, null).Ok);
+        Assert.False(Servico(dados, Id1, terminalFalha: true).NovaSessao("A", "X", Agente.Claude, null).Ok);
         Assert.Equal([Id2], Demanda(dados, "A").Repositorios.Single().Sessoes.Select(s => s.SessionId));
     }
 
