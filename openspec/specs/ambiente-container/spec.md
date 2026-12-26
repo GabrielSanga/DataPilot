@@ -85,19 +85,19 @@ O script de abertura e o hook de status SHALL ficar em `/opt/painel`, dentro da 
 - **THEN** o container passa a usar a versão nova
 
 ### Requirement: Hooks configurados pelo ambiente
-O hook de `SessionStart` do Claude Code e do Codex SHALL vir configurado no ambiente, apontando para o hook em `/opt/painel`, sem passo manual além da confirmação de confiança que o Codex exige. Nenhum outro evento de hook SHALL ser configurado pelo ambiente. A configuração do Claude Code SHALL ficar num local que o usuário dos agentes não pode alterar. O hook do container SHALL cumprir o contrato do arquivo de status, da validação do identificador e do silêncio definidos em `status-de-sessao`.
+O hook de `SessionStart` do Claude Code e do Codex SHALL vir configurado no ambiente, apontando para o hook em `/opt/painel`, sem passo manual nem confirmação de confiança. Nenhum outro evento de hook SHALL ser configurado pelo ambiente. A configuração dos dois agentes SHALL ficar num local que o usuário dos agentes não pode alterar. O hook do container SHALL cumprir o contrato do arquivo de status, da validação do identificador e do silêncio definidos em `status-de-sessao`.
 
 #### Scenario: Sessão nova no container
 - **WHEN** uma sessão do Claude Code é aberta no container
 - **THEN** surge em `C:\ProgramData\Painel\sessoes` o arquivo de status dessa sessão, com `agente`, `session_id` e `cwd`
 
-#### Scenario: Agente tenta desligar os hooks do Claude
-- **WHEN** um processo do agente tenta alterar a configuração de hooks do Claude Code definida pelo ambiente
+#### Scenario: Agente tenta desligar os hooks
+- **WHEN** um processo do agente tenta alterar a configuração de hooks do Claude Code ou do Codex definida pelo ambiente
 - **THEN** a operação é negada e os hooks continuam valendo
 
 #### Scenario: Primeira sessão do Codex
-- **WHEN** o Codex é aberto pela primeira vez no container, ou pela primeira vez depois de a configuração de hooks do painel mudar
-- **THEN** ele pede para confiar nos hooks do painel e, depois de confirmados, registra o início das sessões seguintes sem nova confirmação
+- **WHEN** o Codex é aberto pela primeira vez no container, ou pela primeira vez depois de a configuração de hooks do painel mudar, e recebe a primeira mensagem
+- **THEN** o início da sessão é registrado, sem pedir para confiar nos hooks do painel
 
 ### Requirement: Login persistente
 O login e o histórico de conversas dos agentes SHALL ficar em volumes do Docker e SHALL sobreviver a reiniciar, parar ou recriar o container.
@@ -118,13 +118,13 @@ O container `mcp-tfs` SHALL ficar só na rede interna, sem porta publicada na m�
 - **THEN** a tentativa falha
 
 ### Requirement: Servidor MCP do TFS configurado pelo ambiente
-O Claude Code e o Codex SHALL encontrar o servidor MCP do TFS já configurado ao abrir, sem passo manual. A configuração do Claude Code SHALL ficar num local que o usuário dos agentes não pode alterar, e o Codex SHALL recebê-la do script de abertura protegido. A conexão do agente ao MCP SHALL NOT passar pelo proxy.
+O Claude Code e o Codex SHALL encontrar o servidor MCP do TFS já configurado ao abrir, sem passo manual. A configuração dos dois SHALL ficar em arquivos que o usuário dos agentes não pode alterar. No Codex, a configuração pessoal do usuário pode ter prioridade sobre ela. A conexão do agente ao MCP SHALL NOT passar pelo proxy.
 
 #### Scenario: Sessão nova com o MCP
 - **WHEN** uma sessão do Claude Code ou do Codex é aberta pelo painel no container
 - **THEN** as funções do servidor MCP do TFS estão disponíveis na sessão
 
-#### Scenario: Agente tenta remover a configuração do MCP do Claude
+#### Scenario: Agente tenta remover a configuração do MCP
 - **WHEN** um processo do agente tenta alterar ou excluir a configuração do MCP definida pelo ambiente
 - **THEN** a operação é negada
 

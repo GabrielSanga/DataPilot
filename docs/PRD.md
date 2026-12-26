@@ -158,7 +158,7 @@ O hook cria o arquivo no `SessionStart` e não o regrava depois, nem na retomada
 
 ### 3. hook.mjs (roda no container)
 
-Regras obrigatórias: nunca escrever na saída padrão (em `SessionStart` e `UserPromptSubmit` a saída vira contexto do modelo), sempre terminar com código 0 (no Claude, código 2 bloqueia a ação) e ser rápido. Só trata o `SessionStart`, e cria o arquivo de forma exclusiva (`wx`), sem temporário nem troca. A configuração dos hooks está em `docker/painel`; o Codex pede para revisar e confiar neles pelo comando `/hooks`.
+Regras obrigatórias: nunca escrever na saída padrão (em `SessionStart` e `UserPromptSubmit` a saída vira contexto do modelo), sempre terminar com código 0 (no Claude, código 2 bloqueia a ação) e ser rápido. Só trata o `SessionStart`, e cria o arquivo de forma exclusiva (`wx`), sem temporário nem troca. A configuração dos hooks está em `docker/agente` e é gerenciada pelo ambiente nos dois agentes, sem confirmação do usuário.
 
 ### 4. abrir.sh (roda no container, chamado por docker exec)
 

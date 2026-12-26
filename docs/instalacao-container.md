@@ -89,19 +89,23 @@ Ou com uma chave de API que já esteja na variável `OPENAI_API_KEY`:
 $env:OPENAI_API_KEY | docker exec -i datapilot-agente codex login --with-api-key
 ```
 
-## 5. Confiar nos hooks do Codex
-
-O hook que registra o início de cada sessão já vem configurado. O Claude o usa direto; o Codex pede confirmação. Abra-o, digite `/hooks`, revise e marque como confiável:
-
-```powershell
-docker exec -it datapilot-agente codex
-```
-
-A confiança é ligada ao conteúdo: só é pedida de novo quando o hook mudar numa versão nova do ambiente. Sem ela, as sessões novas do Codex não são vinculadas ao trabalho.
-
 ### Limitação conhecida: sandbox do Codex
 
 A sandbox própria do Codex (`bubblewrap`) **não funciona** neste container, que não tem as permissões para criar namespaces. Os comandos que o Codex tenta rodar nela falham com `bwrap: No permissions to create a new namespace`. Desligar essa sandbox (`sandbox_mode = "danger-full-access"` em `/home/node/.codex/config.toml`) deixa o isolamento só por conta do container. O ambiente **não** faz isso sozinho.
+
+## 5. Regras padrão dos agentes
+
+Na primeira instalação, as regras globais dos dois agentes já vêm com o mesmo texto padrão, de [docker/agente/regras-padrao.md](../docker/agente/regras-padrao.md). Depois disso, os arquivos são seus: nenhuma versão nova os altera, e os volumes que já existem não recebem o texto. Para ajustar as do Claude Code e as do Codex:
+
+```powershell
+docker exec -it datapilot-agente nano /home/node/.claude/CLAUDE.md
+```
+
+```powershell
+docker exec -it datapilot-agente nano /home/node/.codex/AGENTS.md
+```
+
+A mudança vale para as próximas sessões.
 
 ## 6. Conferir o isolamento
 
@@ -206,7 +210,7 @@ O log do `mcp-tfs` tem uma linha por chamada de função (hora, função, parâm
 Duas consequências dessa configuração:
 
 - O Claude Code passa a usar só os servidores MCP definidos pelo ambiente (`/etc/claude-code/managed-mcp.json`): `claude mcp add` é recusado no container.
-- No Codex, o servidor é passado pelo `abrir.sh`. Ele existe nas sessões abertas pelo painel, não num `codex` aberto à mão com `docker exec`.
+- No Codex, o servidor vem de `/etc/codex/config.toml`, mas o `/home/node/.codex/config.toml` tem prioridade. Não defina `mcp_servers.tfs` nele.
 
 ## Parar e iniciar
 
@@ -222,14 +226,14 @@ Mude `CLAUDE_CODE_VERSION` ou `CODEX_VERSION` em [docker/agente/Dockerfile](../d
 docker compose -f docker\compose.yml up -d --build
 ```
 
-Depois, confira o log do proxy: os domínios usados podem mudar entre versões. Se a versão nova mudou o `codex-hooks.json`, confie de novo nos hooks do Codex, como no passo 5. Confira também que o MCP do TFS continua registrado nos dois agentes: `tfs` deve aparecer como `Connected` no Claude e `enabled` no Codex.
+Depois, confira o log do proxy: os domínios usados podem mudar entre versões. Abra uma sessão nova do Codex pelo painel, mande uma mensagem e confira se ela é vinculada ao trabalho: isso mostra que o hook continua valendo. Confira também que o MCP do TFS continua registrado nos dois agentes: `tfs` deve aparecer como `Connected` no Claude e `enabled` no Codex.
 
 ```powershell
 docker exec datapilot-agente claude mcp list
 ```
 
 ```powershell
-docker exec datapilot-agente codex -c 'mcp_servers.tfs.url="http://mcp-tfs:8000/mcp"' mcp list
+docker exec datapilot-agente codex mcp list
 ```
 
 ## Remover a instalação antiga do modo Windows (opcional)

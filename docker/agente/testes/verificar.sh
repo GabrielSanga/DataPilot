@@ -33,6 +33,11 @@ conferir() {
 nova_pasta() { mktemp -d "$base/XXXXXX"; }
 contar() { ls -A "$1" | wc -l; }
 
+grupo 'configuracao do Codex'
+for arquivo in requirements.toml config.toml; do
+    conferir "$arquivo nao pode ser alterado pelo agente" test -r /etc/codex/$arquivo -a ! -w /etc/codex/$arquivo -a ! -w /etc/codex
+done
+
 # ----- hook.mjs ------------------------------------------------------------
 
 # evento <nome> [id] [json com campos extras]
@@ -245,11 +250,10 @@ else
         rodar_abrir --agente codex --caminho "$(b64 "$local")" --modo novo
         conferir "--caminho $local: agente iniciado na pasta" test "$codigo $(cat "$FAKE_LOG.info" 2>/dev/null)" = "0 $local $(id -u)"
     done
-    mcp_tfs='-c mcp_servers.tfs.url="http://mcp-tfs:8000/mcp"'
     rodar_abrir --agente codex --repo "$repo" --modo novo
-    conferir 'codex novo: so o servidor MCP do TFS' test "$chamadas" = "$mcp_tfs"
+    conferir 'codex novo: iniciado sem argumentos' test "$codigo,$chamadas" = 0,
     rodar_abrir --agente codex --repo "$repo" --sessao "$id" --modo retomar
-    conferir 'codex retomar: servidor MCP do TFS e resume' test "$chamadas" = "$mcp_tfs resume $id"
+    conferir 'codex retomar: resume' test "$chamadas" = "resume $id"
 
     export FAKE_CODIGO=0 FAKE_CODIGO2=0 FAKE_ATRASO=
     rodar_abrir --agente claude --repo "$repo" --sessao "$id" --modo retomar
@@ -271,7 +275,7 @@ else
 
     FAKE_CODIGO=1 FAKE_ATRASO=
     rodar_abrir --agente codex --repo "$repo" --sessao "$id" --modo retomar
-    conferir 'codex retomar falha: sem segunda chamada' test "$codigo,$chamadas" = "1,$mcp_tfs resume $id"
+    conferir 'codex retomar falha: sem segunda chamada' test "$codigo,$chamadas" = "1,resume $id"
 fi
 
 printf '\nCasos: %s   Falhas: %s\n' "$total" "$falhas"
