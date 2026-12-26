@@ -133,7 +133,7 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e 
 
 | Pasta | O que tem |
 |---|---|
-| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (a janela inteira: barra de título, avisos e mensagem de erro, menu das seções, abas, a tela da seção ou "Em breve", terminais e rodapé), `PainelViewModel` (a seção à mostra, em `Secao`, as abas e a montagem das partes) e `DadosDoPainel` (lê o arquivo de dados e a pasta de status, avisa que mudou e guarda o erro à mostra). |
+| `Painel` | A tela principal e o ciclo de leitura: `MainWindow` (a janela inteira: barra de título, avisos e mensagem de erro, menu das seções, abas, a tela da seção, terminais e rodapé), `PainelViewModel` (a seção à mostra, em `Secao`, as abas e a montagem das partes) e `DadosDoPainel` (lê o arquivo de dados e a pasta de status, avisa que mudou e guarda o erro à mostra). |
 | `Painel/LinhaDeSessao` | O que Sessões e os cards de um trabalho usam: `AcoesDeSessao` (nova, retomar, abrir lançamento, excluir e cancelar, com as perguntas), `SessaoItem`, `LancamentoItem`, `LinhaSessao` e `LinhaLancamento`. |
 | `Painel/Sessoes` | A seção **Sessões**: `SessoesViewModel` (lista, filtro por rótulo e "Mostrar antigas") e `SessoesView`. |
 | `Painel/Trabalhos` | A seção **Trabalhos**: `TrabalhosViewModel` (lista, filtro, "Mostrar arquivados", trabalho aberto e as ações de trabalho e de repositório, com as perguntas), `TrabalhosView`, `DemandaItem` e `CardItem`. |

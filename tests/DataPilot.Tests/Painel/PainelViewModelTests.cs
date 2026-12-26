@@ -28,21 +28,18 @@ public sealed class PainelViewModelTests : IDisposable
         _pasta.Dispose();
     }
 
-    private bool[] TelasAMostra() => [_painel.MostrandoSessoes, _painel.MostrandoTrabalhos && _painel.Trabalhos.MostrandoLista, _painel.MostrandoTrabalhos && _painel.Trabalhos.MostrandoDetalhe, _painel.MostrandoEmBreve];
+    private bool[] TelasAMostra() => [_painel.MostrandoSessoes, _painel.MostrandoTrabalhos && _painel.Trabalhos.MostrandoLista, _painel.MostrandoTrabalhos && _painel.Trabalhos.MostrandoDetalhe];
 
     [Fact]
     public void Cada_secao_mostra_uma_tela_so()
     {
-        Assert.Equal([true, false, false, false], TelasAMostra());
+        Assert.Equal([true, false, false], TelasAMostra());
         _painel.MostrarSecaoCommand.Execute(Secao.Trabalhos);
-        Assert.Equal([false, true, false, false], TelasAMostra());
+        Assert.Equal([false, true, false], TelasAMostra());
         _painel.Trabalhos.EntrarNoTrabalhoCommand.Execute(_painel.Trabalhos.Demandas[0]);
-        Assert.Equal([false, false, true, false], TelasAMostra());
-        foreach (var secao in new[] { Secao.Agentes, Secao.Workflows, Secao.Execucoes })
-        {
-            _painel.MostrarSecaoCommand.Execute(secao);
-            Assert.Equal([false, false, false, true], TelasAMostra());
-        }
+        Assert.Equal([false, false, true], TelasAMostra());
+        _painel.MostrarSecaoCommand.Execute(Secao.Sessoes);
+        Assert.Equal([true, false, false], TelasAMostra());
     }
 
     [Fact]

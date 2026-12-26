@@ -227,25 +227,6 @@
                                     <TextBlock Text="Trabalhos" FontSize="{StaticResource TamTitulo}" Margin="20,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center" Visibility="{Binding MenuExpandido, Converter={StaticResource BoolParaVisibilidade}}"/>
                                 </DockPanel>
                             </Button>
-                            <TextBlock Text="IA AGÊNTICA" Style="{StaticResource TextoMeta}" FontWeight="SemiBold" Margin="16,14,16,6" Visibility="{Binding MenuExpandido, Converter={StaticResource BoolParaVisibilidade}}"/>
-                            <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Agentes}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Agentes}}" AutomationProperties.Name="Agentes">
-                                <DockPanel Margin="12,8,12,8" MinHeight="20">
-                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE99A;" Foreground="{DynamicResource TextoApagado}"/>
-                                    <TextBlock Text="Agentes" FontSize="{StaticResource TamTitulo}" Margin="20,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center" Visibility="{Binding MenuExpandido, Converter={StaticResource BoolParaVisibilidade}}"/>
-                                </DockPanel>
-                            </Button>
-                            <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Workflows}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Workflows}}" AutomationProperties.Name="Workflows">
-                                <DockPanel Margin="12,8,12,8" MinHeight="20">
-                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE9D5;" Foreground="{DynamicResource TextoApagado}"/>
-                                    <TextBlock Text="Workflows" FontSize="{StaticResource TamTitulo}" Margin="20,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center" Visibility="{Binding MenuExpandido, Converter={StaticResource BoolParaVisibilidade}}"/>
-                                </DockPanel>
-                            </Button>
-                            <Button Style="{StaticResource BotaoNavegacao}" Command="{Binding MostrarSecaoCommand}" CommandParameter="{x:Static painel:Secao.Execucoes}" Tag="{Binding Secao, Converter={x:Static conv:IgualA.Instancia}, ConverterParameter={x:Static painel:Secao.Execucoes}}" AutomationProperties.Name="Execuções">
-                                <DockPanel Margin="12,8,12,8" MinHeight="20">
-                                    <TextBlock Style="{StaticResource Icone}" Text="&#xE768;" Foreground="{DynamicResource TextoApagado}"/>
-                                    <TextBlock Text="Execuções" FontSize="{StaticResource TamTitulo}" Margin="20,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center" Visibility="{Binding MenuExpandido, Converter={StaticResource BoolParaVisibilidade}}"/>
-                                </DockPanel>
-                            </Button>
                         </StackPanel>
                     </ScrollViewer>
 
@@ -338,10 +319,6 @@
                     <Border Visibility="{Binding MostrandoTrabalhos, Converter={StaticResource BoolParaVisibilidade}}">
                         <trabalhos:TrabalhosView x:Name="TelaTrabalhos" DataContext="{Binding Trabalhos}"/>
                     </Border>
-                    <StackPanel Visibility="{Binding MostrandoEmBreve, Converter={StaticResource BoolParaVisibilidade}}">
-                        <TextBlock Text="{Binding TituloSecao}" FontSize="{StaticResource TamIdentificador}" FontWeight="SemiBold"/>
-                        <TextBlock Text="Em breve" Style="{StaticResource TextoSecundario}" FontSize="{StaticResource TamCorpo}" Margin="0,12,0,0"/>
-                    </StackPanel>
                 </Grid>
 
                 <!-- TERMINAL -->

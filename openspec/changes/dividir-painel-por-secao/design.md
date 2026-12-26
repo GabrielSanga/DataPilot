@@ -45,7 +45,7 @@ Features/
 
 As abas ficam na janela porque a aba fixa mostra o nome e o ícone da seção. Com isso e sem os `partial`, nenhum arquivo de `Features` cita `DataPilot.Wpf.Painel`, e um `grep` confere a regra.
 
-Quando Agentes, Workflows ou Execuções ganhar tela, a View e o ViewModel ficam em `Painel/<Seção>`, e as ações e regras, em `Features`.
+Quando uma seção nova ganhar tela, a View e o ViewModel ficam em `Painel/<Seção>`, e as ações e regras, em `Features`.
 
 O custo é que a pergunta de confirmação deixa a pasta da funcionalidade. Ela passa a ficar junto da tela que pergunta; o que grava e as regras continuam na funcionalidade.
 
@@ -94,7 +94,7 @@ Recebe `DadosDoPainel`, `IProcessos`, `AbasDeTerminal`, a raiz dos fontes e o `D
 
 ### 5. Seções como propriedades do painel, com as Views sempre vivas
 
-O `PainelViewModel` expõe `Sessoes`, `Trabalhos`, `Abas` e `Dados`, criados no construtor, que mantém a assinatura atual. A `MainWindow.xaml` hospeda três irmãos: `SessoesView` (`DataContext="{Binding Sessoes}"`), `TrabalhosView` (`DataContext="{Binding Trabalhos}"`) e "Em breve", cada um visível pela propriedade `Mostrando*` do painel.
+O `PainelViewModel` expõe `Sessoes`, `Trabalhos`, `Abas` e `Dados`, criados no construtor, que mantém a assinatura atual. A `MainWindow.xaml` hospeda duas irmãs: `SessoesView` (`DataContext="{Binding Sessoes}"`) e `TrabalhosView` (`DataContext="{Binding Trabalhos}"`), cada uma visível pela propriedade `Mostrando*` do painel.
 
 - A lista e o detalhe do trabalho são estados do `TrabalhosViewModel` (`MostrandoLista`, `MostrandoDetalhe`); o painel só sabe `MostrandoTrabalhos`.
 - `MostrarSecao` troca a seção, chama `Trabalhos.VoltarParaLista()` e mostra a aba fixa.
