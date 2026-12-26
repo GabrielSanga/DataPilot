@@ -1,5 +1,4 @@
-﻿using System.Windows.Threading;
-using DataPilot.Core;
+﻿using DataPilot.Core;
 using DataPilot.Wpf.Compartilhado;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.RemoverSessao;
@@ -8,7 +7,7 @@ using DataPilot.Wpf.Features.Terminais;
 namespace DataPilot.Wpf.Painel.LinhaDeSessao;
 
 /// <summary>O que se faz com uma sessão, em Sessões ou nos cards de um trabalho.</summary>
-public sealed class AcoesDeSessao : ITerminais
+public sealed class AcoesDeSessao
 {
     #region "Variáveis"
 
@@ -16,41 +15,40 @@ public sealed class AcoesDeSessao : ITerminais
     private readonly IProcessos _processos;
     private readonly AbasDeTerminal _abas;
     private readonly string _raiz;
-    private readonly Dispatcher _dispatcher;
-    private AbrirSessaoService Servico => new(_dados.Arquivo, _processos, this, TimeProvider.System);
+    private AbrirSessaoService Servico => new(_dados.Arquivo, _processos, _abas, TimeProvider.System);
     private RemoverSessaoService Remocao => new(_dados.Arquivo);
 
     #endregion
 
     #region "Construtor"
 
-    public AcoesDeSessao(DadosDoPainel dados, IProcessos processos, AbasDeTerminal abas, string raiz, Dispatcher dispatcher)
+    public AcoesDeSessao(DadosDoPainel dados, IProcessos processos, AbasDeTerminal abas, string raiz)
     {
         _dados = dados;
         _processos = processos;
         _abas = abas;
         _raiz = raiz;
-        _dispatcher = dispatcher;
     }
 
     #endregion
 
     #region "Métodos (Public)"
 
-    public async Task NovaNoRepositorio(Demanda demanda, string pasta)
+    public async Task NovaSessao(Demanda demanda, string pasta)
     {
         if (!_dados.Disponivel || !RegrasDemanda.PodeAbrirNovaSessao(demanda)) return;
         if (PedirNovaSessao(new NovaSessaoViewModel()) is not { } escolha) return;
 
-        _dados.Concluir(await Task.Run(() => Servico.Nova(demanda.Id, pasta, escolha.Agente, escolha.RotuloEscolhido)));
+        _dados.Concluir(await Task.Run(() => Servico.NovaSessao(demanda.Id, pasta, escolha.Agente, escolha.RotuloEscolhido)));
     }
 
-    public async Task NovaEmSessoes()
+    /// <summary>Sem trabalho: o diálogo pede também a pasta.</summary>
+    public async Task NovaSessao()
     {
         if (!_dados.Disponivel) return;
         if (PedirNovaSessao(new NovaSessaoViewModel(_raiz)) is not { } escolha) return;
 
-        _dados.Concluir(await Task.Run(() => Servico.NovaEmSessoes(escolha.PastaEscolhida, escolha.Agente, escolha.RotuloEscolhido)));
+        _dados.Concluir(await Task.Run(() => Servico.NovaSessao(escolha.PastaEscolhida, escolha.Agente, escolha.RotuloEscolhido)));
     }
 
     public async Task Retomar(SessaoItem item)
@@ -108,9 +106,6 @@ public sealed class AcoesDeSessao : ITerminais
     #endregion
 
     #region "Métodos (Private)"
-
-    // O serviço de abertura roda fora da thread da interface; o Invoke é síncrono para a falha voltar a ele.
-    void ITerminais.Abrir(ComandoTerminal comando) => _dispatcher.Invoke(() => _abas.Abrir(comando));
 
     private async Task RetomarNaoRegistrada(Sessao lida)
     {

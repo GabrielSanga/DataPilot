@@ -32,7 +32,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         Dados = new DadosDoPainel(pasta, dispatcher, arquivo, Abas);
         Dados.Mudou += (_, _) => Atualizar();
 
-        var acoes = new AcoesDeSessao(Dados, processos, Abas, raiz, dispatcher);
+        var acoes = new AcoesDeSessao(Dados, processos, Abas, raiz);
 
         Sessoes = new SessoesViewModel(Dados, acoes);
         Trabalhos = new TrabalhosViewModel(Dados, acoes);

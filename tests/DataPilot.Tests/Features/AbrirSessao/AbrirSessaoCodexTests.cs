@@ -9,10 +9,10 @@ public class AbrirSessaoCodexTests
 {
     private const string IdFixo = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, TerminaisFalso Disparador, PastaTemporaria Pasta) Novo()
+    private static (AbrirSessaoService Abertura, ArquivoDeDados Dados, AbasDeTerminalFalso Disparador, PastaTemporaria Pasta) Novo()
     {
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
-        var disparador = new TerminaisFalso();
+        var disparador = new AbasDeTerminalFalso();
         return (new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)), dados, disparador, pasta);
     }
 
@@ -23,7 +23,7 @@ public class AbrirSessaoCodexTests
     {
         var (abertura, dados, _, pasta) = Novo();
         using var _ = pasta;
-        Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Codex, "ajuste").Ok);
+        Assert.True(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Codex, "ajuste").Ok);
         Assert.Equal(new LancamentoPendente(IdFixo, Agente.Codex, Fabrica.Agora, "ajuste"), Assert.Single(Repo(dados).Lancamentos));
         Assert.Empty(Repo(dados).Sessoes);
     }
@@ -34,8 +34,8 @@ public class AbrirSessaoCodexTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
         var vistos = -1;
-        var disparador = new TerminaisFalso { AoAbrir = () => vistos = Repo(dados).Lancamentos.Count };
-        new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)).Nova("CHG-142", "Faturamento", Agente.Codex, null);
+        var disparador = new AbasDeTerminalFalso { AoAbrir = () => vistos = Repo(dados).Lancamentos.Count };
+        new AbrirSessaoService(dados, new ProcessosFalso(), disparador, new RelogioFalso(Fabrica.Agora), () => Guid.Parse(IdFixo)).NovaSessao("CHG-142", "Faturamento", Agente.Codex, null);
         Assert.Equal(1, vistos);
     }
 
@@ -44,7 +44,7 @@ public class AbrirSessaoCodexTests
     {
         var (abertura, _, disparador, pasta) = Novo();
         using var _1 = pasta;
-        Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null).Ok);
+        Assert.True(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Codex, null).Ok);
         Assert.Equal(IdFixo, Assert.Single(disparador.Comandos).SessaoId);
     }
 
@@ -54,7 +54,7 @@ public class AbrirSessaoCodexTests
         var (abertura, dados, disparador, pasta) = Novo();
         using var _ = pasta;
         disparador.Falhar = true;
-        Assert.False(abertura.Nova("CHG-142", "Faturamento", Agente.Codex, "ajuste").Ok);
+        Assert.False(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Codex, "ajuste").Ok);
         Assert.Empty(Repo(dados).Lancamentos);
     }
 
@@ -63,7 +63,7 @@ public class AbrirSessaoCodexTests
     {
         var (abertura, dados, _, pasta) = Novo();
         using var _ = pasta;
-        Assert.True(abertura.Nova("CHG-142", "Faturamento", Agente.Claude, null).Ok);
+        Assert.True(abertura.NovaSessao("CHG-142", "Faturamento", Agente.Claude, null).Ok);
         Assert.Empty(Repo(dados).Lancamentos);
         Assert.Single(Repo(dados).Sessoes);
     }
@@ -84,9 +84,9 @@ public class AbrirSessaoCodexTests
         var (dados, pasta) = ApoioVinculoAutomatico.NovoDados("CHG-142");
         using var _ = pasta;
         var ids = new Queue<Guid>([Guid.Parse(ApoioVinculoAutomatico.L1), Guid.Parse(ApoioVinculoAutomatico.L2)]);
-        var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), new TerminaisFalso(), new RelogioFalso(Fabrica.Agora), ids.Dequeue);
-        abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null);
-        abertura.Nova("CHG-142", "Faturamento", Agente.Codex, null);
+        var abertura = new AbrirSessaoService(dados, new ProcessosFalso(), new AbasDeTerminalFalso(), new RelogioFalso(Fabrica.Agora), ids.Dequeue);
+        abertura.NovaSessao("CHG-142", "Faturamento", Agente.Codex, null);
+        abertura.NovaSessao("CHG-142", "Faturamento", Agente.Codex, null);
         Assert.Equal(2, Repo(dados).Lancamentos.Count);
     }
 }

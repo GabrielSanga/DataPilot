@@ -4,29 +4,23 @@ using DataPilot.Wpf.Features.AbrirSessao;
 
 namespace DataPilot.Tests.Features.AbrirSessao;
 
-public class TerminalTests
+public class ContainerDoAgenteTests
 {
-    private static readonly ComandoTerminal NoContainer = new("Ajuste · App", ["exec"], null);
-
     private static ResultadoProcesso Ok(string saida = "") => new(0, saida, "");
     private static ResultadoProcesso Erro(string erro) => new(1, "", erro);
 
     private static string Falha(ProcessosFalso processos)
     {
-        var terminais = new TerminaisFalso();
-        var r = new Terminal(processos, terminais).Abrir(NoContainer);
+        var r = new ContainerDoAgente(processos).Preparar();
         Assert.False(r.Ok);
-        Assert.Empty(terminais.Comandos);
         return r.Erro!;
     }
 
     [Fact]
-    public void Container_em_execucao_abre_direto()
+    public void Container_em_execucao_nao_e_iniciado_de_novo()
     {
         var processos = new ProcessosFalso(() => Ok("true\n"));
-        var terminais = new TerminaisFalso();
-        Assert.True(new Terminal(processos, terminais).Abrir(NoContainer).Ok);
-        Assert.Same(NoContainer, Assert.Single(terminais.Comandos));
+        Assert.True(new ContainerDoAgente(processos).Preparar().Ok);
         Assert.Equal(("docker", "inspect --type container --format {{.State.Running}} datapilot-agente", TimeSpan.FromSeconds(10)), Assert.Single(processos.Chamadas));
     }
 
@@ -34,9 +28,7 @@ public class TerminalTests
     public void Container_parado_e_iniciado()
     {
         var processos = new ProcessosFalso(() => Ok("false\n"), () => Ok());
-        var terminais = new TerminaisFalso();
-        Assert.True(new Terminal(processos, terminais).Abrir(NoContainer).Ok);
-        Assert.Same(NoContainer, Assert.Single(terminais.Comandos));
+        Assert.True(new ContainerDoAgente(processos).Preparar().Ok);
         Assert.Equal(("docker", "start datapilot-agente", TimeSpan.FromSeconds(20)), processos.Chamadas[1]);
     }
 
@@ -69,15 +61,6 @@ public class TerminalTests
         var mensagem = Falha(new(() => throw new Win32Exception(2)));
         Assert.Contains("Não foi possível executar o docker", mensagem);
         Assert.DoesNotContain("Windows", mensagem);
-    }
-
-    [Fact]
-    public void Falha_ao_criar_o_terminal_vira_mensagem()
-    {
-        var r = new Terminal(new ProcessosFalso(), new TerminaisFalso { Falhar = true }).Abrir(NoContainer);
-        Assert.False(r.Ok);
-        Assert.Contains("Não foi possível abrir o terminal", r.Erro);
-        Assert.Contains("terminal recusado", r.Erro);
     }
 
     [Fact]
