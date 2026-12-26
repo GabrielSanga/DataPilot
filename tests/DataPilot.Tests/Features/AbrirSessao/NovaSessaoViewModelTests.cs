@@ -88,12 +88,14 @@ public class NovaSessaoViewModelTests
     }
 
     [Fact]
-    public void Comeca_no_claude_e_troca_para_o_codex()
+    public void Oferece_todos_os_agentes_e_vale_o_escolhido()
     {
         var (vm, _) = Novo();
+        Assert.Equal(Agentes.Todos, vm.Opcoes.Select(o => o.Agente));
         Assert.Equal(Agente.Claude, vm.Agente);
 
-        vm.Codex = true;
+        vm.Opcoes[0].Escolhido = false;
+        vm.Opcoes[1].Escolhido = true;
 
         Assert.Equal(Agente.Codex, vm.Agente);
     }

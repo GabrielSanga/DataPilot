@@ -1,15 +1,15 @@
 #!/bin/bash
 #
-# Abre ou retoma uma sessao do Claude Code ou do Codex, dentro do container.
+# Abre ou retoma uma sessao de um agente, dentro do container. O que muda de um agente para outro fica em agentes/<agente>.sh.
 #
 # Uso:
 #   abrir.sh --agente claude --repo Faturamento --sessao <guid> --modo novo
 #
 # Parametros:
-#   --agente   claude ou codex
+#   --agente   nome de um arquivo de agentes/, que e tambem o comando do agente: claude ou codex
 #   --repo     pasta direta de /workspace
 #   --caminho  no lugar de --repo: caminho completo no container, em Base64
-#   --sessao   GUID da sessao; no codex novo, o do lancamento pendente do painel
+#   --sessao   GUID da sessao, ou do lancamento pendente na sessao nova de um agente que cria o proprio ID
 #   --modo     novo (padrao) ou retomar
 #
 # Codigos de saida (nos demais casos, o codigo e o do agente):
@@ -17,6 +17,8 @@
 #   3  repositorio nao encontrado
 #   4  comando do agente nao encontrado
 
+readonly PAINEL="${0%/*}"
+readonly AGENTES="${PAINEL}/agentes"
 readonly RAIZ='/workspace'
 readonly OPENSPEC='/openspec/ERP'
 readonly FORMATO_GUID='^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$'
@@ -57,8 +59,8 @@ ler_parametros() {
 }
 
 validar_agente_e_modo() {
-  if [[ "${agente}" != 'claude' && "${agente}" != 'codex' ]]; then
-    recusar "${PARAMETRO_INVALIDO}" 'Parametro --agente invalido: use claude ou codex.'
+  if [[ ! "${agente}" =~ ^[a-z]+$ || ! -f "${AGENTES}/${agente}.sh" ]]; then
+    recusar "${PARAMETRO_INVALIDO}" 'Parametro --agente invalido: agente desconhecido.'
   fi
   if [[ "${modo}" != 'novo' && "${modo}" != 'retomar' ]]; then
     recusar "${PARAMETRO_INVALIDO}" 'Parametro --modo invalido: use novo ou retomar.'
@@ -113,39 +115,18 @@ entrar_no_destino() {
   fi
 }
 
-# O Claude so grava a conversa depois da primeira mensagem. Se a retomada falha logo, a sessao foi fechada antes disso: inicia como nova, com o mesmo identificador.
-retomar_claude() {
-  local inicio="${SECONDS}"
-  local codigo
-
-  claude --resume "${sessao}"
-  codigo=$?
-  if (( codigo != 0 && SECONDS - inicio < 30 )); then
-    echo 'A conversa ainda nao tem mensagens. Iniciando a sessao com o mesmo identificador.'
-    exec claude --session-id "${sessao}"
-  fi
-  exit "${codigo}"
-}
-
-# O Codex cria o proprio ID. O GUID do lancamento vai para o hook, que o grava para o painel vincular a sessao.
-# Com --no-daemon, o hook recebe as variaveis deste terminal, e nao as de outra sessao.
-iniciar_codex() {
-  export DATAPILOT_LANCAMENTO="${sessao}"
-  exec codex --no-daemon
-}
-
-# "exec" entrega o terminal e os sinais ao agente.
+# Chama "novo" ou "retomar", do arquivo do agente. O "exec" de la entrega o terminal e os sinais ao agente.
 iniciar_agente() {
   if ! command -v "${agente}" >/dev/null; then
     recusar "${COMANDO_NAO_ENCONTRADO}" "Comando nao encontrado: ${agente}"
   fi
 
-  case "${agente}-${modo}" in
-    claude-novo) exec claude --session-id "${sessao}" ;;
-    claude-retomar) retomar_claude ;;
-    codex-novo) iniciar_codex ;;
-    codex-retomar) exec codex resume "${sessao}" ;;
-  esac
+  # Se o painel caiu sem fechar a aba, o agente anterior ainda segura a conversa.
+  "${PAINEL}/encerrar.sh" "${sessao}"
+  export DATAPILOT_SESSAO="${sessao}" # e por ela que o encerrar.sh acha o agente
+
+  source "${AGENTES}/${agente}.sh"
+  "${modo}" "${sessao}"
 }
 
 main() {

@@ -21,8 +21,8 @@ public sealed class TrabalhosViewModelTests : IDisposable
     public TrabalhosViewModelTests()
     {
         (_arquivo, _pasta) = ApoioVinculoAutomatico.NovoDados("alfa", "beta");
-        _dados = new DadosDoPainel(_pasta.Caminho, Dispatcher.CurrentDispatcher, _arquivo, new());
-        var sessoes = new AcoesDeSessao(_dados, new ProcessosFalso(), new(), _pasta.Caminho, Dispatcher.CurrentDispatcher);
+        _dados = new DadosDoPainel(_pasta.Caminho, Dispatcher.CurrentDispatcher, _arquivo, new(new ProcessosFalso()));
+        var sessoes = new AcoesDeSessao(_dados, new ProcessosFalso(), new(new ProcessosFalso()), _pasta.Caminho, Dispatcher.CurrentDispatcher);
         _trabalhos = new TrabalhosViewModel(_dados, sessoes);
         _dados.Mudou += (_, _) => _trabalhos.Atualizar(VisaoAgrupada.Montar(_dados.Estado.Demandas, [], _trabalhos.MostrarArquivadas, false, TimeProvider.System).Demandas);
         _dados.Recarregar();

@@ -69,9 +69,9 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             var (demanda, repo, lancamento) = achado;
             if (!RegrasDemanda.LancamentoValido(demanda, lancamento, agora))
                 return Resultado.Falha("Este lançamento não existe mais.");
-            // Só o Codex gera lançamento; um do Claude vem de edição à mão do arquivo.
-            if (lancamento.Agente == Agente.Claude)
-                return Resultado.Falha("A sessão nova do Claude precisa de um identificador.");
+            // Um agente que aceita o identificador do painel não gera lançamento; este vem de edição à mão do arquivo.
+            if (Agentes.AceitaId(lancamento.Agente))
+                return Resultado.Falha($"O {Agentes.Nome(lancamento.Agente)} não usa lançamento pendente. Abra uma sessão nova.");
             var formato = ConferirFormato(repo.Pasta, lancamento.Rotulo);
             if (!formato.Ok) return formato;
 
@@ -96,7 +96,7 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
         var formato = ConferirFormato(pasta, rotulo);
         if (!formato.Ok) return formato;
 
-        var claude = agente == Agente.Claude;
+        var aceitaId = Agentes.AceitaId(agente);
         var id = _gerarGuid().ToString("D");
         var agora = relogio.GetUtcNow();
         ComandoTerminal comando;
@@ -109,18 +109,18 @@ public sealed class AbrirSessaoService(ArquivoDeDados arquivo, IProcessos proces
             if (EstaArquivada(demanda)) return Resultado.Falha("O trabalho está arquivado.");
             var repo = ArquivoDeDados.Edicao.Repositorio(demanda, pasta) ?? (emSessoes ? NovoRepositorio(demanda, pasta) : null);
             if (repo is null) return Resultado.Falha("Repositório não vinculado a este trabalho.");
-            if ((claude ? edicao.SessoesComId(id) : edicao.LancamentosComId(id)).Any())
-                return Resultado.Falha(claude ? "Esta sessão já está registrada." : "Este lançamento já está registrado.");
+            if ((aceitaId ? edicao.SessoesComId(id) : edicao.LancamentosComId(id)).Any())
+                return Resultado.Falha(aceitaId ? "Esta sessão já está registrada." : "Este lançamento já está registrado.");
 
             comando = ComandoTerminal.Novo(Texto(demanda, "id")!, Texto(demanda, "titulo"), new RepositorioCadastrado(Texto(repo, "pasta")!, []), agente, id, rotulo);
-            if (claude) AdicionarSessao(repo, agente, id, rotulo, agora, vinculadaEm: null);
+            if (aceitaId) AdicionarSessao(repo, agente, id, rotulo, agora, vinculadaEm: null);
             else AdicionarLancamento(repo, agente, id, rotulo, agora);
 
             var gravou = edicao.Gravar();
             if (!gravou.Ok) return gravou;
         }
 
-        return AbrirOuDesfazer(comando, e => claude ? e.RetirarSessoes(id) : e.RetirarLancamento(id));
+        return AbrirOuDesfazer(comando, e => aceitaId ? e.RetirarSessoes(id) : e.RetirarLancamento(id));
     }
 
     private Resultado AbrirOuDesfazer(ComandoTerminal comando, Func<ArquivoDeDados.Edicao, bool> desfazer)

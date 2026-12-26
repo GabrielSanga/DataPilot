@@ -1,3 +1,4 @@
+using DataPilot.Tests.Helpers;
 using DataPilot.Wpf.Features.AbrirSessao;
 using DataPilot.Wpf.Features.Terminais;
 
@@ -11,7 +12,7 @@ public class AbasDeTerminalTests
 
     private static AbasDeTerminal Com(params ComandoTerminal[] comandos)
     {
-        var abas = new AbasDeTerminal();
+        var abas = new AbasDeTerminal(new ProcessosFalso());
         foreach (var comando in comandos) abas.Abrir(comando);
         return abas;
     }
@@ -21,7 +22,7 @@ public class AbasDeTerminalTests
     [Fact]
     public void Sem_terminais_so_ha_a_aba_trabalho()
     {
-        var abas = new AbasDeTerminal();
+        var abas = new AbasDeTerminal(new ProcessosFalso());
         Assert.Empty(abas.Terminais);
         Assert.True(abas.MostrandoPainel);
         abas.Seguinte();
@@ -171,6 +172,38 @@ public class AbasDeTerminalTests
     }
 
     [Fact]
+    public void Fechar_encerra_o_agente_no_container_pelo_id_de_abertura()
+    {
+        const string lancamento = "11111111-2222-3333-4444-555555555555";
+        var processos = new ProcessosFalso();
+        var abas = new AbasDeTerminal(processos);
+        abas.Abrir(Comando("Codex", lancamento));
+        abas.TrocarSessao(lancamento, Sessao);
+        abas.Fechar(abas.Terminais[0]);
+        Assert.True(Espera.Ate(() => processos.Chamadas.Count == 1, TimeSpan.FromSeconds(5)));
+        Assert.Equal(("docker", $"exec --detach datapilot-agente /opt/painel/encerrar.sh {lancamento}"), (processos.Chamadas[0].Executavel, processos.Chamadas[0].Argumentos));
+    }
+
+    [Fact]
+    public void Encerrar_todos_avisa_o_container_uma_vez_so_com_os_ativos()
+    {
+        var processos = new ProcessosFalso();
+        var abas = new AbasDeTerminal(processos);
+        foreach (var id in new[] { "a", "b", "c" }) abas.Abrir(Comando(id, id));
+        abas.Terminais[1].Estado = EstadoTerminal.Encerrado;
+        abas.EncerrarTodos();
+        Assert.EndsWith("encerrar.sh a c", Assert.Single(processos.Chamadas).Argumentos);
+    }
+
+    [Fact]
+    public void Falha_do_docker_nao_impede_fechar()
+    {
+        var abas = new AbasDeTerminal(new ProcessosFalso(() => throw new TimeoutException()));
+        abas.Abrir(Comando("A", Sessao));
+        abas.EncerrarTodos();
+    }
+
+    [Fact]
     public void Troca_de_chave_faz_retomar_a_sessao_mostrar_a_aba_do_lancamento()
     {
         const string lancamento = "11111111-2222-3333-4444-555555555555";
@@ -186,7 +219,7 @@ public class AbasDeTerminalTests
     [Fact]
     public void Abas_com_terminal_ativo_mudam_ao_abrir_ao_fim_do_processo_e_ao_fechar()
     {
-        var abas = new AbasDeTerminal();
+        var abas = new AbasDeTerminal(new ProcessosFalso());
         var mudancas = 0;
         abas.Mudou += (_, _) => mudancas++;
 
@@ -215,7 +248,7 @@ public class AbasDeTerminalTests
     [Fact]
     public void Contagem_so_considera_os_terminais_em_execucao()
     {
-        Assert.Equal("Nenhum terminal aberto", new AbasDeTerminal().TextoContagem);
+        Assert.Equal("Nenhum terminal aberto", new AbasDeTerminal(new ProcessosFalso()).TextoContagem);
         var abas = Com(Comando("A"));
         Assert.Equal("1 terminal aberto", abas.TextoContagem);
         abas.Abrir(Comando("B"));
@@ -227,7 +260,7 @@ public class AbasDeTerminalTests
     [Fact]
     public void Contagem_avisa_ao_abrir_encerrar_e_fechar()
     {
-        var abas = new AbasDeTerminal();
+        var abas = new AbasDeTerminal(new ProcessosFalso());
         var vistos = new List<string>();
         abas.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(AbasDeTerminal.TextoContagem)) vistos.Add(abas.TextoContagem); };
         abas.Abrir(Comando("A"));

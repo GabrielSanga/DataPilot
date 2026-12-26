@@ -1,5 +1,5 @@
 #!/bin/bash
-# Verificacao dos scripts do container (abrir.sh e hook.mjs). Roda dentro do container:
+# Verificacao dos scripts do container (abrir.sh, encerrar.sh, agentes/ e hook.mjs). Roda dentro do container:
 #
 #   docker cp docker/agente/testes/verificar.sh datapilot-agente:/tmp/verificar.sh
 #   docker exec datapilot-agente bash /tmp/verificar.sh
@@ -37,6 +37,12 @@ contar() { ls -A "$1" | wc -l; }
 grupo 'configuracao do Codex'
 for arquivo in requirements.toml config.toml; do
     conferir "$arquivo nao pode ser alterado pelo agente" test -r /etc/codex/$arquivo -a ! -w /etc/codex/$arquivo -a ! -w /etc/codex
+done
+
+grupo 'arquivos dos agentes'
+for arquivo in "$pasta_scripts"/agentes/*.sh; do
+    conferir "$(basename "$arquivo"): define novo e retomar" bash -c 'source "$1" && declare -F novo retomar >/dev/null' - "$arquivo"
+    conferir "$(basename "$arquivo"): nao pode ser alterado pelo agente" test -r "$arquivo" -a ! -w "$arquivo" -a ! -w "$pasta_scripts/agentes"
 done
 
 # ----- hook.mjs ------------------------------------------------------------
@@ -117,6 +123,8 @@ pasta=$(nova_pasta)
 rodar_hook "$pasta" "$(evento SessionStart)" outro
 silencio 'agente desconhecido'
 conferir 'agente desconhecido nao grava' test "$(contar "$pasta")" -eq 0
+rodar_hook "$pasta" "$(evento SessionStart)" ../agentes/claude
+conferir 'agente com caminho nao grava' test "$(contar "$pasta")" -eq 0
 pasta=$(nova_pasta)
 for _ in 1 2 3 4 5 6 7 8; do
     printf '%s' "$(evento SessionStart)" | node "$hook" claude "$pasta" &
@@ -138,7 +146,9 @@ recusar_entrada 'entrada que nao e JSON' 'isto nao e json'
 recusar_entrada 'entrada vazia' ''
 recusar_entrada 'entrada null' 'null'
 recusar_entrada 'entrada que e uma lista' '[1,2,3]'
-recusar_entrada 'session_id ausente' '{"hook_event_name":"SessionStart","cwd":"/workspace/x"}'
+recusar_entrada 'session_id ausente' '{"hook_event_name":"SessionStart","cwd":"/workspace/x","transcript_path":"/x"}'
+recusar_entrada 'sessao interna, sem arquivo de conversa' "$(evento SessionStart "$id" '{"transcript_path":null}')"
+recusar_entrada 'transcript_path vazio' "$(evento SessionStart "$id" '{"transcript_path":""}')"
 recusar_entrada 'session_id com barra' "$(evento SessionStart a/b)"
 recusar_entrada 'session_id apontando para fora' "$(evento SessionStart ../fora)"
 recusar_entrada 'session_id com barra invertida' "$(evento SessionStart 'a\b')"
@@ -230,6 +240,7 @@ recusa 'codex retomar sem --sessao' 2 --agente codex --repo Faturamento --modo r
 grupo 'abrir: validacao do agente e do modo'
 recusa 'agente desconhecido' 2 --agente outro --repo Faturamento --sessao "$id" --modo novo
 recusa 'agente com maiuscula' 2 --agente Claude --repo Faturamento --sessao "$id" --modo novo
+recusa 'agente com caminho' 2 --agente ../agentes/claude --repo Faturamento --sessao "$id" --modo novo
 recusa 'sem --agente' 2 --repo Faturamento --sessao "$id" --modo novo
 recusa 'modo desconhecido' 2 --agente claude --repo Faturamento --sessao "$id" --modo apagar
 recusa 'sem parametros' 2
@@ -269,7 +280,7 @@ else
     conferir 'codex novo: sem o processo compartilhado' test "$codigo,$chamadas" = 0,--no-daemon
     conferir 'codex novo: lancamento entregue ao hook' test "$(cat "$FAKE_LOG.lancamento")" = "$id"
     rodar_abrir --agente codex --repo "$repo" --sessao "$id" --modo retomar
-    conferir 'codex retomar: resume, sem lancamento' test "$chamadas,$(cat "$FAKE_LOG.lancamento")" = "resume $id,"
+    conferir 'codex retomar: resume, sem lancamento' test "$chamadas,$(cat "$FAKE_LOG.lancamento")" = "resume --no-daemon $id,"
 
     export FAKE_CODIGO=0 FAKE_CODIGO2=0 FAKE_ATRASO=
     rodar_abrir --agente claude --repo "$repo" --sessao "$id" --modo retomar
@@ -291,7 +302,50 @@ else
 
     FAKE_CODIGO=1 FAKE_ATRASO=
     rodar_abrir --agente codex --repo "$repo" --sessao "$id" --modo retomar
-    conferir 'codex retomar falha: sem segunda chamada' test "$codigo,$chamadas" = "1,resume $id"
+    conferir 'codex retomar falha: sem segunda chamada' test "$codigo,$chamadas" = "1,resume --no-daemon $id"
+fi
+
+# ----- encerrar.sh ---------------------------------------------------------
+
+encerrar=$pasta_scripts/encerrar.sh
+sessao_a=aaaaaaaa-1111-4111-8111-000000000001
+lancamento_a=aaaaaaaa-1111-4111-8111-000000000002
+sessao_b=aaaaaaaa-1111-4111-8111-000000000003
+
+# agente_falso <guid> [comando]; roda noutro terminal, com um filho, e deixa em "pid" o processo
+agente_falso() {
+    DATAPILOT_SESSAO=$1 setsid bash -c "${2:-:}; sleep 300 & wait" >/dev/null 2>&1 &
+    pid=$!
+    sleep 0.3
+}
+rodando() { pgrep -s "$1" >/dev/null; }
+parado() { ! rodando "$1"; }
+
+grupo 'encerrar: agente que ficou no container'
+agente_falso "$sessao_a"; a=$pid
+agente_falso "$sessao_b"; b=$pid
+"$encerrar" nao-e-guid '.*' ''
+conferir 'GUID invalido: ninguem e encerrado' rodando "$a"
+"$encerrar" "$sessao_a"
+conferir 'encerra o agente da sessao e os filhos dele' parado "$a"
+conferir 'nao encerra o de outra sessao' rodando "$b"
+agente_falso "$sessao_a"; a=$pid
+"$encerrar" "$sessao_a" "$sessao_b"
+conferir 'aceita varias sessoes' test "$(rodando "$a" || rodando "$b"; echo $?)" = 1
+agente_falso "$sessao_a" "trap '' HUP"; a=$pid
+"$encerrar" "$sessao_a"
+conferir 'forca o agente que ignora o aviso' parado "$a"
+if [[ -w /status ]]; then
+    agente_falso "$lancamento_a"; a=$pid
+    echo "{\"agente\":\"codex\",\"session_id\":\"$sessao_a\",\"lancamento\":\"$lancamento_a\"}" >"/status/$sessao_a.json"
+    "$encerrar" "$sessao_a"
+    rm -f "/status/$sessao_a.json"
+    conferir 'acha pelo lancamento a sessao que nasceu dele' parado "$a"
+fi
+if [[ -n $repo ]]; then
+    agente_falso "$id"; a=$pid
+    FAKE_CODIGO=0 rodar_abrir --agente claude --repo "$repo" --sessao "$id" --modo novo
+    conferir 'abrir encerra o anterior e inicia o novo' test "$(rodando "$a"; echo $?),$codigo" = 1,0
 fi
 
 printf '\nCasos: %s   Falhas: %s\n' "$total" "$falhas"

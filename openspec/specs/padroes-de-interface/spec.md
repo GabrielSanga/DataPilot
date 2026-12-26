@@ -81,7 +81,7 @@ Os textos do painel SHALL usar português com inicial maiúscula só no começo 
 
 #### Scenario: Repositório sem sessões
 - **WHEN** um repositório da demanda selecionada não tem sessões
-- **THEN** o painel orienta a usar "Nova sessão" para abrir o Claude ou o Codex nele
+- **THEN** o painel orienta a usar "Nova sessão" para abrir um agente nele
 
 ### Requirement: Nomes na interface
 A interface SHALL chamar de "trabalho" o que as specs, o arquivo de dados e o código chamam de "demanda", e de "Sessões" a entrada que as specs chamam de "Não vinculadas" ou de demanda `sem-demanda`. Nenhum texto da interface SHALL usar "demanda" nem "Não vinculadas".

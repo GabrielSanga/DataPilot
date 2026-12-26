@@ -19,7 +19,7 @@ namespace DataPilot.Wpf.Painel;
 public sealed partial class PainelViewModel : ObservableObject, IDisposable
 {
     public DadosDoPainel Dados { get; }
-    public AbasDeTerminal Abas { get; } = new();
+    public AbasDeTerminal Abas { get; }
     public SessoesViewModel Sessoes { get; }
     public TrabalhosViewModel Trabalhos { get; }
 
@@ -28,6 +28,7 @@ public sealed partial class PainelViewModel : ObservableObject, IDisposable
         _atualizador = atualizador;
         _ambiente = ambiente;
 
+        Abas = new AbasDeTerminal(processos);
         Dados = new DadosDoPainel(pasta, dispatcher, arquivo, Abas);
         Dados.Mudou += (_, _) => Atualizar();
 

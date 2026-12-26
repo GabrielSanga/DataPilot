@@ -86,11 +86,19 @@ Quando o processo de um terminal termina, a aba SHALL continuar aberta, com a ú
 - **THEN** a aba continua aberta, marcada como encerrada, e o aviso do script fica legível no terminal
 
 ### Requirement: Fechar uma aba de terminal
-Cada aba de terminal SHALL ter um botão de fechar, acessível pelo teclado. Fechar a aba de um terminal em execução SHALL pedir confirmação e, confirmada, SHALL encerrar o processo. Fechar uma aba encerrada SHALL NOT pedir confirmação. Ao fechar a aba à mostra, a aba à esquerda dela SHALL ficar à mostra.
+Cada aba de terminal SHALL ter um botão de fechar, acessível pelo teclado. Fechar a aba de um terminal em execução SHALL pedir confirmação e, confirmada, SHALL encerrar o processo e o agente dentro do container. Fechar uma aba encerrada SHALL NOT pedir confirmação. Ao fechar a aba à mostra, a aba à esquerda dela SHALL ficar à mostra.
 
 #### Scenario: Fechar um terminal em execução
 - **WHEN** o usuário fecha a aba de um terminal em execução
 - **THEN** o painel pede confirmação dizendo que o agente dessa aba será encerrado e que a conversa pode ser retomada pelo painel, e só fecha a aba e encerra o processo se o usuário confirmar
+
+#### Scenario: Retomar no Codex uma conversa cuja aba foi fechada
+- **WHEN** o usuário fecha a aba de uma sessão do Codex em execução e depois a retoma
+- **THEN** a conversa abre pronta para receber mensagens, sem o aviso de que está aberta em outro aplicativo
+
+#### Scenario: Painel encerrado sem fechar as abas
+- **WHEN** o painel cai com uma sessão em execução e o usuário a retoma depois
+- **THEN** o `abrir.sh` encerra o agente que ficou no container antes de abrir o novo
 
 #### Scenario: Desistir de fechar
 - **WHEN** o usuário fecha a aba de um terminal em execução e cancela a confirmação
@@ -101,7 +109,7 @@ Cada aba de terminal SHALL ter um botão de fechar, acessível pelo teclado. Fec
 - **THEN** a aba sai da faixa sem pedido de confirmação
 
 ### Requirement: Fechar o painel com terminais em execução
-Ao fechar a janela principal com algum terminal em execução, o painel SHALL pedir confirmação dizendo quantos terminais serão encerrados. Confirmada, SHALL encerrar todos os processos e fechar. Cancelada, a janela e os terminais SHALL continuar como estavam. Sem terminal em execução, SHALL fechar sem perguntar.
+Ao fechar a janela principal com algum terminal em execução, o painel SHALL pedir confirmação dizendo quantos terminais serão encerrados. Confirmada, SHALL encerrar todos os processos, com os agentes dentro do container, e fechar. Cancelada, a janela e os terminais SHALL continuar como estavam. Sem terminal em execução, SHALL fechar sem perguntar.
 
 #### Scenario: Dois terminais em execução
 - **WHEN** há dois terminais em execução e o usuário fecha a janela principal

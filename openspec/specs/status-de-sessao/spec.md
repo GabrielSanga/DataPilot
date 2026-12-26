@@ -7,7 +7,7 @@ Registra o status de cada sessão do Claude Code e do Codex em arquivos que o Pa
 ## Requirements
 
 ### Requirement: Arquivo de status por sessão
-O hook SHALL criar, no `SessionStart`, um arquivo por sessão em `C:\ProgramData\Painel\sessoes\<session_id>.json`, contendo um objeto JSON com exatamente os campos `agente`, `session_id` e `cwd` e, na sessão nova do Codex aberta pelo painel, também `lancamento`, com o identificador do lançamento pendente recebido do script de abertura. Se esse valor não for um GUID canônico, o arquivo SHALL ser criado sem ele. O arquivo SHALL ser criado uma única vez: se ele já existir, o hook SHALL NOT alterá-lo. Qualquer outro evento SHALL ser ignorado sem criar nem alterar arquivos.
+O hook SHALL criar, no `SessionStart`, um arquivo por sessão em `C:\ProgramData\Painel\sessoes\<session_id>.json`, contendo um objeto JSON com exatamente os campos `agente`, `session_id` e `cwd` e, na sessão nova do Codex aberta pelo painel, também `lancamento`, com o identificador do lançamento pendente recebido do script de abertura. Se esse valor não for um GUID canônico, o arquivo SHALL ser criado sem ele. O arquivo SHALL ser criado uma única vez: se ele já existir, o hook SHALL NOT alterá-lo. Qualquer outro evento SHALL ser ignorado sem criar nem alterar arquivos. Um `SessionStart` sem arquivo de conversa (`transcript_path`) SHALL ser ignorado também: é uma sessão interna do agente, que não pode ser retomada.
 
 #### Scenario: Primeiro evento da sessão
 - **WHEN** o hook recebe `SessionStart` de uma sessão que ainda não tem arquivo
@@ -24,6 +24,10 @@ O hook SHALL criar, no `SessionStart`, um arquivo por sessão em `C:\ProgramData
 #### Scenario: Evento seguinte da mesma sessão
 - **WHEN** o hook recebe `UserPromptSubmit`, `Stop`, `Notification` ou qualquer evento diferente de `SessionStart`
 - **THEN** nenhum arquivo é criado ou alterado
+
+#### Scenario: Conversa interna do Codex
+- **WHEN** o Codex abre uma conversa interna, como a que gera o título da sessão, e o hook recebe o `SessionStart` dela sem `transcript_path`
+- **THEN** nenhum arquivo é criado, e o painel mostra só a sessão do usuário
 
 #### Scenario: Sessão nova depois de /clear
 - **WHEN** o usuário executa `/clear` e o hook recebe `SessionStart` com um identificador novo

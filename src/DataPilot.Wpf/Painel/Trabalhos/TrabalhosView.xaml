@@ -86,7 +86,7 @@
                     <Border Height="1" Background="{DynamicResource Linha}" Margin="0,12,0,0"/>
                     <ItemsControl ItemsSource="{Binding Sessoes}" ItemTemplate="{StaticResource LinhaSessao}" Focusable="False"/>
                     <ItemsControl ItemsSource="{Binding Lancamentos}" ItemTemplate="{StaticResource LinhaLancamento}" Focusable="False"/>
-                    <TextBlock Text="Nenhuma sessão aqui ainda. Use &quot;Nova sessão&quot; para abrir o Claude ou o Codex neste repositório." Margin="0,10,0,0">
+                    <TextBlock Text="Nenhuma sessão aqui ainda. Use &quot;Nova sessão&quot; para abrir um agente neste repositório." Margin="0,10,0,0">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource TextoSecundario}">
                                 <Setter Property="Visibility" Value="Collapsed"/>

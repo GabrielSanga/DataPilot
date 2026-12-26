@@ -7,6 +7,7 @@ public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argume
 {
     public const string ExecutavelDocker = "docker";
     public const string ScriptAbrirContainer = "/opt/painel/abrir.sh";
+    public const string ScriptEncerrarContainer = "/opt/painel/encerrar.sh";
 
     private const string ModoNovo = "novo";
     private const string ModoRetomar = "retomar";
@@ -18,7 +19,7 @@ public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argume
     // Juntar com espaço só é seguro porque nenhum argumento tem espaço nem aspas.
     public string LinhaDeComando => string.Join(' ', [Executavel, .. Argumentos]);
 
-    // O id é o da sessão no Claude e o do lançamento pendente no Codex, que cria o próprio identificador.
+    // O id é o da sessão, ou o do lançamento pendente quando o agente cria o próprio identificador.
     public static ComandoTerminal Novo(string demandaId, string? tituloDemanda, RepositorioCadastrado repo, Agente agente, string id, string? rotulo) => Montar(demandaId, tituloDemanda, agente, repo.Pasta, id, ModoNovo, rotulo);
 
     public static ComandoTerminal Retomar(SessaoRegistrada sessao) => Montar(sessao.DemandaId, sessao.DemandaTitulo, sessao.Agente, sessao.Pasta, sessao.SessionId, ModoRetomar, sessao.Rotulo);

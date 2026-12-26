@@ -10,6 +10,9 @@ public sealed partial class TerminalAberto(ComandoTerminal comando) : Observable
     public string Titulo => comando.Titulo;
     public string LinhaDeComando => comando.LinhaDeComando;
 
+    /// <summary>O identificador com que o agente foi aberto no container; não muda no vínculo.</summary>
+    public string? IdDeAbertura => comando.SessaoId;
+
     /// <summary>A tela, que é quem conhece o processo, encerra ao ouvir.</summary>
     public event EventHandler? EncerramentoPedido;
 
