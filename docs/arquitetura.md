@@ -101,12 +101,12 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 
 | Arquivo | O que tem |
 |---|---|
-| `Sessao.cs` | A sessão lida de um arquivo de status (agente, identificador, pasta de trabalho e data de início) e o enum de agente. |
+| `Sessao.cs` | A sessão lida de um arquivo de status (agente, identificador, pasta de trabalho e data de início). |
 | `Demanda.cs` | Os registros do arquivo de dados (`Demanda`, repositório, sessão, lançamento, excluída) e o `EstadoDados`. |
 | `Resultado.cs` | `Resultado` e `Resultado<T>`. |
 | `Constantes.cs` | Os caminhos padrão e o nome do container dos agentes. |
 | `LocaisContainer.cs` | As pastas do Windows que o container enxerga. |
-| `Agentes.cs` | O nome do agente no arquivo. |
+| `Agentes.cs` | O enum de agente e a ficha de cada um: nome no arquivo, nome na tela e se aceita o identificador de sessão criado pelo painel. |
 | `RegrasDemanda.cs` | Restrições de demanda e validade do lançamento. |
 | `ValidadorEntrada.cs` | Regras e mensagens de pasta, rótulo, título, identificadores e acesso ao TFS. |
 | `ConfiguracaoTfs.cs` | Endereço, coleção e usuário do TFS, sem a senha. |
@@ -123,6 +123,7 @@ Sem subpastas, no namespace `DataPilot.Core`, sem ler nem gravar arquivos e sem 
 | `EscolhaDePasta.cs` | Valida a pasta escolhida para um repositório e lista as pastas da raiz dos fontes. |
 | `Dialogos.cs`, `DialogoViewModel.cs`, `ConfirmacaoWindow.xaml` | Perguntas, abertura de diálogos e a base dos view models deles. |
 | `SincronizacaoColecao.cs`, `TodosVerdadeiros.cs`, `IgualA.cs` | Atualização das listas no lugar e conversores. |
+| `CorDoAgente.cs` | Pinta o nome de um agente com a cor dele. |
 | `MaisAcoes.cs` | Abre o menu "Mais ações" alinhado ao botão. |
 | `Tema.xaml`, `Cores.xaml`, `CoresAltoContraste.xaml`, `BarraDeTitulo.cs` | Fontes, raios e estilos; as cores do tema escuro e as do alto contraste (o `App` escolhe uma das duas); e a barra de título escura dos diálogos. |
 
@@ -162,6 +163,8 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e 
 | `local/proxy/` | Regras locais do proxy. O `tfs.conf` (fora do git, modelo em [instalacao-container.md](instalacao-container.md)) libera o TFS só para o IP do `mcp-tfs`. |
 | `local/segredos/` | Senha do usuário de serviço do TFS (`tfs_senha`, fora do git), montada só no `mcp-tfs`. No painel instalado, `tfs.json`, `segredos/` e `proxy/` ficam em `C:\ProgramData\Painel\ambiente` (`PASTA_AMBIENTE`). |
 | `agente/abrir.sh`, `agente/hook.mjs` | Abertura e retomada das sessões e o hook do `SessionStart`, que cria `<id>.json` uma vez só, sem regravar; a data de criação desse arquivo é a data de início da sessão. |
+| `agente/encerrar.sh` | Encerra no container os agentes de uma sessão. O painel chama ao fechar a aba, e o `abrir.sh`, antes de abrir. |
+| `agente/agentes/<agente>.sh` | O que muda de um agente para outro no `abrir.sh`: as funções `novo` e `retomar`. O nome do arquivo é o do agente e o do comando dele. |
 | `agente/claude-managed-settings.json`, `agente/codex-requirements.toml` | Configuração gerenciada dos hooks, em `/etc/claude-code` e `/etc/codex`: vale sem confirmação, e os agentes não conseguem alterá-la. |
 | `agente/regras-padrao.md` | Texto padrão do `CLAUDE.md` e do `AGENTS.md` globais, que a imagem leva para os volumes novos. |
 | `agente/claude-managed-mcp.json` | Servidor MCP do TFS para o Claude Code, em `/etc/claude-code` (com controle exclusivo dos servidores MCP). |

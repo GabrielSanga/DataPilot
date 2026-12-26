@@ -3,10 +3,18 @@
         <TextBlock Text="Nova sessão" FontSize="{StaticResource TamTitulo}" FontWeight="SemiBold" Margin="0,0,0,16"/>
 
         <TextBlock Text="Agente" Style="{StaticResource TextoCampo}"/>
-        <UniformGrid Columns="2" Margin="0,0,0,16">
-            <RadioButton Content="Claude" Tag="Claude" GroupName="Agente" IsChecked="True" Margin="0,0,4,0" Style="{StaticResource EscolhaAgente}" AutomationProperties.Name="Agente Claude"/>
-            <RadioButton Content="Codex" Tag="Codex" GroupName="Agente" IsChecked="{Binding Codex}" Margin="4,0,0,0" Style="{StaticResource EscolhaAgente}" AutomationProperties.Name="Agente Codex"/>
-        </UniformGrid>
+        <ItemsControl ItemsSource="{Binding Opcoes}" Margin="-4,0,-4,8" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="2"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <RadioButton Content="{Binding Nome}" GroupName="Agente" IsChecked="{Binding Escolhido}" Margin="4,0,4,8" Style="{StaticResource EscolhaAgente}" AutomationProperties.Name="{Binding Nome, StringFormat=Agente {0}}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
 
         <TextBlock Text="Rótulo" Style="{StaticResource TextoCampo}"/>
         <TextBox x:Name="CampoRotulo" Text="{Binding Rotulo, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="Rótulo"/>

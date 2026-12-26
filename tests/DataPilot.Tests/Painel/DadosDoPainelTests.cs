@@ -13,7 +13,7 @@ public sealed class DadosDoPainelTests : IDisposable
 {
     private readonly ArquivoDeDados _arquivo;
     private readonly PastaTemporaria _pasta;
-    private readonly AbasDeTerminal _abas = new();
+    private readonly AbasDeTerminal _abas = new(new ProcessosFalso());
 
     public DadosDoPainelTests() => (_arquivo, _pasta) = ApoioVinculoAutomatico.NovoDados("alfa");
 

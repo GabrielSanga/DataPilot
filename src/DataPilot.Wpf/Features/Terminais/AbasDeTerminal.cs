@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DataPilot.Core;
@@ -13,6 +14,10 @@ public sealed partial class AbasDeTerminal : ObservableObject
 {
     #region "Variáveis"
 
+    private static readonly TimeSpan LimiteDeEncerramento = TimeSpan.FromSeconds(5);
+
+    private readonly IProcessos _processos;
+
     public ObservableCollection<TerminalAberto> Terminais { get; } = [];
 
     /// <summary>Um terminal entrou, saiu ou mudou de estado.</summary>
@@ -22,12 +27,16 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     #region "Construtor"
 
-    public AbasDeTerminal() => Terminais.CollectionChanged += (_, e) =>
+    public AbasDeTerminal(IProcessos processos)
     {
-        foreach (TerminalAberto t in e.OldItems ?? Array.Empty<TerminalAberto>()) t.PropertyChanged -= AoMudarTerminal;
-        foreach (TerminalAberto t in e.NewItems ?? Array.Empty<TerminalAberto>()) t.PropertyChanged += AoMudarTerminal;
-        AvisarMudanca();
-    };
+        _processos = processos;
+        Terminais.CollectionChanged += (_, e) =>
+        {
+            foreach (TerminalAberto t in e.OldItems ?? Array.Empty<TerminalAberto>()) t.PropertyChanged -= AoMudarTerminal;
+            foreach (TerminalAberto t in e.NewItems ?? Array.Empty<TerminalAberto>()) t.PropertyChanged += AoMudarTerminal;
+            AvisarMudanca();
+        };
+    }
 
     #endregion
 
@@ -71,6 +80,7 @@ public sealed partial class AbasDeTerminal : ObservableObject
         if (posicao < 0) return;
         // A seleção muda antes de a aba sair, para a tela nunca apontar para um terminal fora da faixa.
         if (Selecionado == terminal) Selecionado = posicao == 0 ? null : Terminais[posicao - 1];
+        _ = EncerrarNoContainer([terminal]);
         terminal.Encerrar();
         Terminais.RemoveAt(posicao);
     }
@@ -93,7 +103,10 @@ public sealed partial class AbasDeTerminal : ObservableObject
 
     public void EncerrarTodos()
     {
+        var noContainer = EncerrarNoContainer(Terminais);
         foreach (var terminal in Terminais) terminal.Encerrar();
+        // O painel está fechando: sem esperar, ele sairia antes de avisar o container.
+        noContainer.Wait();
     }
 
     public void TrocarSessao(string anterior, string nova)
@@ -130,6 +143,19 @@ public sealed partial class AbasDeTerminal : ObservableObject
     #endregion
 
     #region "Métodos (Private)"
+
+    // Encerrar o terminal só encerra o "docker exec": o agente continuaria no container, com a conversa aberta. Uma falha aqui não impede fechar, porque o abrir.sh repete o encerramento ao retomar.
+    private Task EncerrarNoContainer(IEnumerable<TerminalAberto> terminais)
+    {
+        var ids = terminais.Where(t => t.Ativo).Select(t => t.IdDeAbertura).OfType<string>().ToList();
+        if (ids.Count == 0) return Task.CompletedTask;
+
+        return Task.Run(() =>
+        {
+            try { _processos.Executar(ComandoTerminal.ExecutavelDocker, ["exec", "--detach", Constantes.ContainerAgente, ComandoTerminal.ScriptEncerrarContainer, .. ids], LimiteDeEncerramento); }
+            catch (Exception e) when (e is TimeoutException or Win32Exception or InvalidOperationException or IOException) { }
+        });
+    }
 
     private void Avancar(int passo)
     {

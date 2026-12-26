@@ -9,8 +9,6 @@ namespace DataPilot.Wpf.Features.AbrirSessao;
 /// <summary>Sem raiz dos fontes, o repositório já está definido (o do card) e o diálogo não pede a pasta.</summary>
 public sealed partial class NovaSessaoViewModel(string? raiz = null) : DialogoViewModel
 {
-    [ObservableProperty] private bool _codex;
-
     [ObservableProperty]
     [CustomValidation(typeof(NovaSessaoViewModel), nameof(ValidarRotulo))]
     private string _rotulo = "";
@@ -21,7 +19,9 @@ public sealed partial class NovaSessaoViewModel(string? raiz = null) : DialogoVi
     private string _pasta = "";
     public bool PedePasta => raiz is not null;
 
-    public Agente Agente => Codex ? Agente.Codex : Agente.Claude;
+    public IReadOnlyList<OpcaoDeAgente> Opcoes { get; } = [.. Agentes.Todos.Select((agente, i) => new OpcaoDeAgente(agente) { Escolhido = i == 0 })];
+
+    public Agente Agente => Opcoes.First(o => o.Escolhido).Agente;
 
     public string RotuloEscolhido => Rotulo.Trim();
 

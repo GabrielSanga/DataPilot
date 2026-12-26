@@ -10,7 +10,7 @@ public sealed class RemoverSessaoService(ArquivoDeDados arquivo)
 {
     public Resultado Excluir(Agente agente, string sessionId, DateTimeOffset excluidaEm)
     {
-        // O agente vem de um tipo já lido; fora do enum é bug, e gravá-lo viraria "codex" no arquivo.
+        // O agente vem de um tipo já lido; fora do enum é bug.
         if (!Enum.IsDefined(agente)) throw new ArgumentException("Agente inválido.");
         if (!ValidadorEntrada.IdentificadorExclusaoValido(sessionId)) return Resultado.Falha("Identificador de sessão inválido.");
 
