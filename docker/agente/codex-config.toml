@@ -1,0 +1,3 @@
+# Servidor MCP do TFS para o Codex
+[mcp_servers.tfs]
+url = "http://mcp-tfs:8000/mcp"

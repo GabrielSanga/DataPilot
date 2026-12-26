@@ -1,0 +1,12 @@
+# Hooks gerenciados do Codex
+[features]
+hooks = true
+
+[hooks]
+managed_dir = "/opt/painel"
+
+[[hooks.SessionStart]]
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "node /opt/painel/hook.mjs codex"

@@ -1,8 +1,0 @@
-{
-  "description": "DataPilot: registra o inicio de cada sessao em /status",
-  "hooks": {
-    "SessionStart": [
-      { "hooks": [{ "type": "command", "command": "node /opt/painel/hook.mjs codex" }] }
-    ]
-  }
-}

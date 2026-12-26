@@ -157,14 +157,15 @@ O `App.xaml.cs` cria o `ArquivoDeDados`, o `Processos` e o `PainelViewModel`, e 
 | Caminho | O que é |
 |---|---|
 | `compose.yml` | Os serviços `agente`, `proxy` e `mcp-tfs`, com a rede interna (faixa fixa; o `mcp-tfs` tem IP fixo) e as montagens. As imagens são `ghcr.io/gabrielsanga/<nome>:<versão>`, publicadas pelo `release.yml`; sem `DATAPILOT_VERSAO`, a tag é `local`, construída com `--build`. |
-| `agente/Dockerfile`, `agente/entrypoint.sh` | Imagem do agente, com os CLIs fixados por versão. |
+| `agente/Dockerfile` | Imagem do agente, com os CLIs fixados por versão. |
 | `proxy/Dockerfile`, `proxy/squid.conf` | Imagem do proxy, com os destinos liberados. Inclui as regras locais de `local/proxy/` e recusa ao `mcp-tfs` qualquer destino que elas não liberem. |
 | `local/proxy/` | Regras locais do proxy. O `tfs.conf` (fora do git, modelo em [instalacao-container.md](instalacao-container.md)) libera o TFS só para o IP do `mcp-tfs`. |
 | `local/segredos/` | Senha do usuário de serviço do TFS (`tfs_senha`, fora do git), montada só no `mcp-tfs`. No painel instalado, `tfs.json`, `segredos/` e `proxy/` ficam em `C:\ProgramData\Painel\ambiente` (`PASTA_AMBIENTE`). |
 | `agente/abrir.sh`, `agente/hook.mjs` | Abertura e retomada das sessões e o hook do `SessionStart`, que cria `<id>.json` uma vez só, sem regravar; a data de criação desse arquivo é a data de início da sessão. |
-| `agente/claude-managed-settings.json`, `agente/codex-hooks.json` | Configuração dos hooks. |
-| `agente/regras-padrao.md` | Texto padrão do `CLAUDE.md` e do `AGENTS.md` globais, que o `entrypoint.sh` cria só quando não existem. |
-| `agente/claude-managed-mcp.json` | Servidor MCP do TFS para o Claude Code, em `/etc/claude-code` (com controle exclusivo dos servidores MCP). O Codex recebe o mesmo servidor pelo `abrir.sh` (`-c mcp_servers.tfs.url=...`). |
+| `agente/claude-managed-settings.json`, `agente/codex-requirements.toml` | Configuração gerenciada dos hooks, em `/etc/claude-code` e `/etc/codex`: vale sem confirmação, e os agentes não conseguem alterá-la. |
+| `agente/regras-padrao.md` | Texto padrão do `CLAUDE.md` e do `AGENTS.md` globais, que a imagem leva para os volumes novos. |
+| `agente/claude-managed-mcp.json` | Servidor MCP do TFS para o Claude Code, em `/etc/claude-code` (com controle exclusivo dos servidores MCP). |
+| `agente/codex-config.toml` | O mesmo servidor MCP para o Codex, em `/etc/codex`. O `config.toml` do usuário, no volume, tem prioridade sobre ele. |
 | `agente/testes/verificar.sh` | Verificação dos scripts, dentro do container. |
 
 ## Servidores MCP (`mcps/`)
