@@ -6,7 +6,7 @@ Registra no arquivo de dados uma sessão que o painel não abriu com identificad
 ## Requirements
 
 ### Requirement: Somente identificador e agente cruzam
-No vínculo por lançamento e no registro ao retomar uma sessão sem registro, os únicos valores do arquivo de status gravados no arquivo de dados SHALL ser o identificador da sessão e o agente. A demanda, o repositório e o rótulo SHALL vir da escolha do usuário, feita ao abrir a sessão pelo card ou ao escolher o repositório em "Retomar". A pasta de trabalho, o status, o evento e as datas do arquivo de status SHALL NOT ser gravados.
+No vínculo por lançamento e no registro ao retomar uma sessão sem registro, os únicos valores do arquivo de status gravados no arquivo de dados SHALL ser o identificador da sessão e o agente. A demanda, o repositório e o rótulo SHALL vir da escolha do usuário, feita ao abrir a sessão pelo card ou ao escolher o repositório em "Retomar". A pasta de trabalho, o lançamento, o status, o evento e as datas do arquivo de status SHALL NOT ser gravados.
 
 #### Scenario: Pasta de trabalho diferente do repositório escolhido
 - **WHEN** o usuário retoma uma sessão sem registro escolhendo o repositório `Faturamento` e o arquivo de status dela traz outra pasta de trabalho
@@ -61,7 +61,7 @@ O painel SHALL recusar registrar, ao retomar, uma sessão cujo identificador já
 - **THEN** o registro é recusado com uma mensagem e o arquivo de dados não é alterado
 
 ### Requirement: Vínculo automático por lançamento pendente
-O painel SHALL registrar, sem outra ação do usuário, uma sessão não registrada que corresponda a um lançamento pendente, na demanda e no repositório desse lançamento e com o rótulo dele. Há correspondência quando o agente é o do lançamento, o identificador é um GUID canônico, o último segmento da pasta de trabalho é o nome do repositório e o arquivo de status foi criado depois do lançamento. Cada lançamento SHALL vincular uma única sessão. A aba aberta pelo lançamento, se ainda estiver em execução, SHALL passar a ser a aba da sessão vinculada.
+O painel SHALL registrar, sem outra ação do usuário, uma sessão não registrada que corresponda a um lançamento pendente, na demanda e no repositório desse lançamento e com o rótulo dele. Há correspondência quando o arquivo de status traz em `lancamento` o identificador do lançamento, o agente é o dele e o identificador da sessão é um GUID canônico. A pasta de trabalho e as datas SHALL NOT participar da escolha. Cada lançamento SHALL vincular uma única sessão; se mais de uma trouxer o mesmo lançamento, vale a mais antiga, pela data de criação do arquivo de status. A aba aberta pelo lançamento, se ainda estiver em execução, SHALL passar a ser a aba da sessão vinculada.
 
 #### Scenario: Codex aberto pelo card
 - **WHEN** o usuário abre uma sessão nova do Codex no card `Faturamento` de `CHG-142`, com o rótulo `ajuste`, e envia a primeira mensagem
@@ -75,20 +75,16 @@ O painel SHALL registrar, sem outra ação do usuário, uma sessão não registr
 - **WHEN** o usuário abre uma sessão nova do Codex pelo card e ainda não enviou nenhuma mensagem
 - **THEN** nenhuma sessão nova aparece no card e o lançamento continua pendente
 
-#### Scenario: Sessão que já existia antes do clique
-- **WHEN** existe uma sessão do Codex não vinculada na pasta `Faturamento`, criada antes do lançamento, e ela recebe uma mensagem depois dele
-- **THEN** a sessão permanece em "Não vinculadas" e o lançamento continua pendente
+#### Scenario: Codex aberto à mão na mesma pasta
+- **WHEN** há um lançamento pendente em `Faturamento` e surge nessa pasta uma sessão do Codex que não foi aberta pelo painel
+- **THEN** a sessão aparece em "Não vinculadas" e o lançamento continua pendente
 
 #### Scenario: Agente diferente do lançamento
 - **WHEN** surge uma sessão do Claude não registrada na pasta `Faturamento` e o único lançamento pendente nesse repositório é do Codex
 - **THEN** a sessão não é registrada e aparece em "Não vinculadas"
 
-#### Scenario: Pasta diferente do repositório
-- **WHEN** surge uma sessão do Codex cuja pasta de trabalho termina em `Estoque` e só há lançamento pendente no repositório `Faturamento`
-- **THEN** a sessão não é registrada e aparece em "Não vinculadas"
-
 #### Scenario: Segunda sessão no mesmo terminal
-- **WHEN** a sessão de um lançamento já foi vinculada e surge outra sessão do Codex na mesma pasta, sem novo lançamento
+- **WHEN** a sessão de um lançamento já foi vinculada e surge outra sessão do Codex no mesmo terminal, sem novo lançamento
 - **THEN** a segunda sessão aparece em "Não vinculadas"
 
 ### Requirement: Limites do vínculo automático
@@ -106,8 +102,12 @@ O painel SHALL NOT vincular automaticamente por um lançamento registrado há ma
 - **WHEN** o repositório do lançamento foi removido da demanda antes de a sessão surgir
 - **THEN** o lançamento não existe mais, a sessão não é registrada e aparece em "Não vinculadas"
 
-### Requirement: Escolha entre lançamentos pendentes
-Quando mais de um lançamento pendente corresponder a uma sessão, o painel SHALL usar o mais recente deles. Quando houver mais de uma sessão a vincular na mesma leitura, o painel SHALL tratá-las da mais antiga para a mais nova, pela data de criação do arquivo de status.
+### Requirement: Vários lançamentos pendentes
+Com vários lançamentos pendentes, inclusive no mesmo repositório, cada sessão SHALL ser vinculada ao lançamento da aba em que foi aberta, em qualquer ordem de envio das primeiras mensagens.
+
+#### Scenario: Mesmo repositório em dois trabalhos
+- **WHEN** o usuário abre o Codex em `Faturamento` de `CHG-100`, depois em `Faturamento` de `CHG-142`, e envia a primeira mensagem na aba de `CHG-100`
+- **THEN** a sessão é registrada em `CHG-100`, e o lançamento de `CHG-142` continua pendente
 
 #### Scenario: Lançamento abandonado em outra demanda
 - **WHEN** há um lançamento pendente das 10:00 em `Faturamento` de `CHG-100`, sem sessão, e o usuário abre às 10:30 uma sessão do Codex em `Faturamento` de `CHG-142` e envia uma mensagem

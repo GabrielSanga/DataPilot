@@ -21,10 +21,10 @@ public class ComandoTerminalTests
     }
 
     [Fact]
-    public void Codex_novo_sem_sessao()
+    public void Codex_novo_leva_o_id_do_lancamento()
     {
-        var c = ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Codex, null, null);
-        Assert.Equal([.. Prefixo, "--agente", "codex", "--repo", "Faturamento", "--modo", "novo"], c.Argumentos);
+        var c = ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Codex, Id, null);
+        Assert.Equal([.. Prefixo, "--agente", "codex", "--repo", "Faturamento", "--sessao", Id, "--modo", "novo"], c.Argumentos);
     }
 
     [Fact]
@@ -90,12 +90,6 @@ public class ComandoTerminalTests
 
     [Fact]
     public void Agente_invalido_e_recusado() => Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, (Agente)7, Id, null));
-
-    [Fact]
-    public void Claude_novo_sem_identificador_e_recusado() => Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Claude, null, null));
-
-    [Fact]
-    public void Codex_novo_com_identificador_e_recusado() => Assert.Throws<ArgumentException>(() => ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", Repo, Agente.Codex, Id, null));
 
     [Theory]
     [InlineData("a b")]

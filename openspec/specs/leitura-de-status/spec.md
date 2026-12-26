@@ -22,7 +22,7 @@ O painel SHALL obter as sessões dos arquivos `<session_id>.json` da pasta de st
 - **THEN** esse arquivo não gera sessão
 
 ### Requirement: Validação do conteúdo
-O painel SHALL aceitar um arquivo apenas se ele for um objeto JSON com `agente` igual a `claude` ou `codex`, `session_id` casando com `^[A-Za-z0-9_-]{1,100}$` e igual ao nome do arquivo, e `cwd` como texto que começa com `/` (caminho dentro do container). Qualquer outro arquivo SHALL ser ignorado. Campos adicionais, inclusive `status`, `evento` e `atualizado` dos arquivos antigos, SHALL ser desconsiderados.
+O painel SHALL aceitar um arquivo apenas se ele for um objeto JSON com `agente` igual a `claude` ou `codex`, `session_id` casando com `^[A-Za-z0-9_-]{1,100}$` e igual ao nome do arquivo, e `cwd` como texto que começa com `/` (caminho dentro do container). Qualquer outro arquivo SHALL ser ignorado. `lancamento` é opcional: se não for um GUID canônico, a sessão SHALL ser lida sem ele. Campos adicionais, inclusive `status`, `evento` e `atualizado` dos arquivos antigos, SHALL ser desconsiderados.
 
 #### Scenario: Conteúdo que não é JSON
 - **WHEN** um arquivo `.json` da pasta contém texto que não é JSON válido
@@ -112,7 +112,7 @@ Toda criação ou remoção de arquivo de status SHALL refletir no painel em at�
 - **THEN** a sessão deixa de aparecer no painel em até 5 segundos
 
 ### Requirement: Dados de status servem apenas para exibição
-O painel SHALL NOT usar nenhum valor lido de um arquivo de status para montar comandos, argumentos ou caminhos, nem para abrir, executar ou acessar o que esses valores indicam. Além da exibição, o painel SHALL poder comparar o agente, o nome da pasta de trabalho e a data de criação do arquivo com os lançamentos pendentes do arquivo de dados, e nada mais.
+O painel SHALL NOT usar nenhum valor lido de um arquivo de status para montar comandos, argumentos ou caminhos, nem para abrir, executar ou acessar o que esses valores indicam. Além da exibição, o painel SHALL poder comparar o agente e o `lancamento` com os lançamentos pendentes do arquivo de dados, e nada mais.
 
 #### Scenario: Pasta de trabalho apontando para outro lugar
 - **WHEN** um arquivo de status traz em `cwd` um caminho de rede, um executável ou um caminho inexistente
@@ -120,7 +120,7 @@ O painel SHALL NOT usar nenhum valor lido de um arquivo de status para montar co
 
 #### Scenario: Comparação com lançamento pendente
 - **WHEN** o painel verifica se uma sessão corresponde a um lançamento pendente
-- **THEN** ele compara o texto do último segmento de `cwd` com o nome do repositório, sem acessar o caminho indicado
+- **THEN** ele compara o `lancamento` e o agente do arquivo com os do lançamento, sem usar o `cwd`
 
 ### Requirement: Data de criação pelo próprio arquivo de status
 O painel SHALL conhecer, para cada sessão lida, a data em que ela surgiu na pasta de status pela data de criação do próprio `<session_id>.json`, obtida do sistema de arquivos, sem alterar nada. O painel SHALL NOT usar marcadores `.criado`, e SHALL desconsiderar um `<session_id>.json` que seja atalho.

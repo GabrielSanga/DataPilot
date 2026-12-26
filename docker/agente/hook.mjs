@@ -7,7 +7,7 @@
 // Regras que nao podem ser quebradas:
 //   - nunca escrever na saida padrao (no SessionStart ela vira contexto do modelo);
 //   - sempre terminar com codigo 0 (codigo 2 bloqueia a acao do agente);
-//   - gravar somente os tres campos do contrato, nada do conteudo do evento.
+//   - gravar somente os campos do contrato, nada mais do conteudo do evento.
 import { statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -25,8 +25,13 @@ async function registrar(agente = 'claude', pasta = '/status') {
     if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,100}$/.test(id)) return;
     if (!statSync(pasta).isDirectory()) return;
 
+    // GUID do lancamento, que o abrir.sh define so no Codex novo. O painel vincula a sessao por ele.
+    const guid = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+    const valor = process.env.DATAPILOT_LANCAMENTO;
+    const lancamento = guid.test(valor) ? valor : undefined;
+
     // Criacao exclusiva: na retomada o arquivo ja existe e fica como esta, com a data de criacao do inicio.
-    writeFileSync(join(pasta, `${id}.json`), JSON.stringify({ agente, session_id: id, cwd: String(ev.cwd ?? '') }), { flag: 'wx' });
+    writeFileSync(join(pasta, `${id}.json`), JSON.stringify({ agente, session_id: id, cwd: String(ev.cwd ?? ''), lancamento }), { flag: 'wx' });
 }
 
 // Nenhuma falha pode chegar ao agente.

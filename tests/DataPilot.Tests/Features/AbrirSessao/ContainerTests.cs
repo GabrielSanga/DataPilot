@@ -12,7 +12,7 @@ public class ComandoTerminalContainerTests
 {
     private const string Id = "0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10";
 
-    private static ComandoTerminal Novo(string pasta, Agente agente = Agente.Claude) => ComandoTerminal.Novo("CHG-142", "Ajuste", new RepositorioCadastrado(pasta, []), agente, agente == Agente.Claude ? Id : null, null);
+    private static ComandoTerminal Novo(string pasta, Agente agente = Agente.Claude) => ComandoTerminal.Novo("CHG-142", "Ajuste", new RepositorioCadastrado(pasta, []), agente, Id, null);
 
     private static SessaoRegistrada Registrada() => new(Agente.Claude, Id, "Faturamento", null, Fabrica.Agora, "CHG-142", "Ajuste");
 
@@ -30,11 +30,10 @@ public class ComandoTerminalContainerTests
     }
 
     [Fact]
-    public void Codex_novo_no_container_nao_leva_sessao()
+    public void Codex_novo_no_container_leva_o_id_do_lancamento()
     {
         var c = Novo("Faturamento", Agente.Codex);
-        Assert.Equal(["--agente", "codex", "--repo", "Faturamento", "--modo", "novo"], c.Argumentos.TakeLast(6));
-        Assert.DoesNotContain("--sessao", c.Argumentos);
+        Assert.Equal(["--agente", "codex", "--repo", "Faturamento", "--sessao", Id, "--modo", "novo"], c.Argumentos.TakeLast(8));
     }
 
     [Fact]

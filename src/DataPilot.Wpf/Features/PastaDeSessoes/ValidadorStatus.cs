@@ -29,7 +29,10 @@ public static partial class ValidadorStatus
             // Só sessões do container: o cwd de lá começa com "/", o do antigo hook do Windows não.
             if (!Texto(raiz, "cwd", out var cwd) || !cwd.StartsWith('/')) return false;
 
-            sessao = new Sessao(agente, id, cwd, arquivoCriadoEm);
+            // Só as sessões novas do Codex abertas pelo painel têm lançamento. Um valor inválido não impede a leitura da sessão.
+            var lancamento = Texto(raiz, "lancamento", out var lido) && ValidadorEntrada.IdentificadorValido(lido) ? lido : null;
+
+            sessao = new Sessao(agente, id, cwd, arquivoCriadoEm, lancamento);
             return true;
         }
         catch (JsonException)

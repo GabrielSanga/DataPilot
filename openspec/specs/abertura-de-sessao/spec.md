@@ -18,11 +18,15 @@ Com `--agente claude --modo novo`, o script SHALL iniciar uma sessão interativa
 - **THEN** nenhum agente é iniciado e o script termina com código diferente de 0
 
 ### Requirement: Nova sessão do Codex
-Com `--agente codex --modo novo`, o script SHALL iniciar uma sessão interativa do Codex sem exigir `--sessao`.
+Com `--agente codex --modo novo`, o script SHALL iniciar uma sessão interativa do Codex, que cria o próprio identificador. `--sessao` SHALL ser obrigatório e, nesse caso, é o identificador do lançamento pendente: o script SHALL entregá-lo ao hook pela variável de ambiente `DATAPILOT_LANCAMENTO` e SHALL abrir o Codex sem o processo compartilhado entre sessões (`--no-daemon`), para o hook receber as variáveis do próprio terminal.
 
 #### Scenario: Nova sessão do Codex
-- **WHEN** o script é chamado com `--agente codex --repo Faturamento --modo novo`
-- **THEN** o Codex inicia em modo interativo no repositório indicado
+- **WHEN** o script é chamado com `--agente codex --repo Faturamento --sessao <guid> --modo novo`
+- **THEN** o Codex inicia em modo interativo no repositório indicado, e o hook dessa sessão recebe `<guid>` como lançamento
+
+#### Scenario: Nova sessão do Codex sem identificador
+- **WHEN** o script é chamado com `--agente codex --modo novo` e sem `--sessao`
+- **THEN** nenhum agente é iniciado e o script termina com código 2
 
 ### Requirement: Retomada de sessão
 Com `--modo retomar`, o script SHALL retomar a conversa identificada por `--sessao` no agente indicado. `--sessao` SHALL ser obrigatório nesse caso. Quando a retomada do Claude terminar com código diferente de 0 em menos de 30 segundos, o script SHALL avisar e iniciar o Claude como sessão nova com o mesmo identificador, e SHALL terminar com o código dessa segunda execução. A retomada do Codex SHALL NOT ter segunda tentativa.
@@ -108,7 +112,7 @@ O script de abertura SHALL ser o `/opt/painel/abrir.sh`, dentro do container. Os
 O `abrir.sh` SHALL funcionar chamado por `docker exec --interactive --tty <container> /opt/painel/abrir.sh` seguido dos parâmetros, sem exigir aspas em nenhum valor. Os códigos de saída próprios SHALL ser 2 para parâmetro inválido, 3 para repositório não encontrado e 4 para agente não encontrado.
 
 #### Scenario: Chamada manual pelo usuário principal
-- **WHEN** o usuário principal executa `docker exec --interactive --tty datapilot-agente /opt/painel/abrir.sh --agente codex --repo Faturamento --modo novo` num terminal
+- **WHEN** o usuário principal executa `docker exec --interactive --tty datapilot-agente /opt/painel/abrir.sh --agente codex --repo Faturamento --sessao <guid> --modo novo` num terminal
 - **THEN** o Codex abre nesse terminal, interativo, rodando dentro do container
 
 #### Scenario: Repositório apontando para a pasta pai

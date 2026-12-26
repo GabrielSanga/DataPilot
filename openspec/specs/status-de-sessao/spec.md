@@ -7,11 +7,15 @@ Registra o status de cada sessão do Claude Code e do Codex em arquivos que o Pa
 ## Requirements
 
 ### Requirement: Arquivo de status por sessão
-O hook SHALL criar, no `SessionStart`, um arquivo por sessão em `C:\ProgramData\Painel\sessoes\<session_id>.json`, contendo um objeto JSON com exatamente os campos `agente`, `session_id` e `cwd`. O arquivo SHALL ser criado uma única vez: se ele já existir, o hook SHALL NOT alterá-lo. Qualquer outro evento SHALL ser ignorado sem criar nem alterar arquivos.
+O hook SHALL criar, no `SessionStart`, um arquivo por sessão em `C:\ProgramData\Painel\sessoes\<session_id>.json`, contendo um objeto JSON com exatamente os campos `agente`, `session_id` e `cwd` e, na sessão nova do Codex aberta pelo painel, também `lancamento`, com o identificador do lançamento pendente recebido do script de abertura. Se esse valor não for um GUID canônico, o arquivo SHALL ser criado sem ele. O arquivo SHALL ser criado uma única vez: se ele já existir, o hook SHALL NOT alterá-lo. Qualquer outro evento SHALL ser ignorado sem criar nem alterar arquivos.
 
 #### Scenario: Primeiro evento da sessão
 - **WHEN** o hook recebe `SessionStart` de uma sessão que ainda não tem arquivo
 - **THEN** o arquivo `<session_id>.json` é criado com os três campos preenchidos
+
+#### Scenario: Sessão nova do Codex aberta pelo painel
+- **WHEN** o hook recebe `SessionStart` de uma sessão do Codex aberta com o lançamento `aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa`
+- **THEN** o arquivo traz também `lancamento` igual a `aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa`
 
 #### Scenario: Sessão retomada
 - **WHEN** o hook recebe `SessionStart` de uma sessão que já tem arquivo, como na retomada
@@ -59,7 +63,7 @@ O hook SHALL gravar apenas quando `session_id` casar com `^[A-Za-z0-9_-]{1,100}$
 - **THEN** nenhum arquivo é criado ou alterado
 
 ### Requirement: Arquivo de status sem conteúdo sensível
-O arquivo de status SHALL NOT conter texto de prompts, entradas ou saídas de ferramentas, caminhos de transcrição ou qualquer dado do evento além dos três campos do contrato.
+O arquivo de status SHALL NOT conter texto de prompts, entradas ou saídas de ferramentas, caminhos de transcrição ou qualquer dado do evento além dos campos do contrato.
 
 #### Scenario: Prompt com conteúdo confidencial
 - **WHEN** o hook recebe `UserPromptSubmit` com o texto do prompt no evento

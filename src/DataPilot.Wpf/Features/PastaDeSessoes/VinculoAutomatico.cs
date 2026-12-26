@@ -69,11 +69,11 @@ public static class VinculoAutomatico
             var pedido = PedidoVinculo.Criar(sessao);
             if (!pedido.Ok) continue;
 
-            var escolhido = disponiveis.Where(x => x.Lancamento.Agente == sessao.Agente && RegrasVinculo.PastaCoincide(sessao.Cwd, x.Pasta) && x.Lancamento.CriadoEm <= sessao.ArquivoCriadoEm).OrderByDescending(x => x.Lancamento.CriadoEm).ThenBy(x => x.Lancamento.Id, StringComparer.Ordinal).Select(x => ((string Demanda, string Pasta, LancamentoPendente Lancamento)?)x).FirstOrDefault();
-            if (escolhido is null) continue;
+            var indice = disponiveis.FindIndex(x => x.Lancamento.Agente == sessao.Agente && string.Equals(x.Lancamento.Id, sessao.LancamentoId, StringComparison.OrdinalIgnoreCase));
+            if (indice < 0) continue;
 
-            var (demanda, pasta, lancamento) = escolhido.Value;
-            disponiveis.RemoveAll(x => x.Lancamento.Id == lancamento.Id);
+            var (demanda, pasta, lancamento) = disponiveis[indice];
+            disponiveis.RemoveAt(indice);
             resultado.Add(new VinculoPorLancamento(pedido.Valor, demanda, pasta, lancamento));
         }
         return resultado;
