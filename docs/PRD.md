@@ -154,7 +154,7 @@ Um arquivo por sessão em `C:\ProgramData\Painel\sessoes\<session_id>.json`. O p
 {"agente":"claude","session_id":"0b6f1c2e-...","cwd":"/workspace/Faturamento"}
 ```
 
-O hook cria o arquivo no `SessionStart` e não o regrava depois, nem na retomada; a data de criação do arquivo é a data de início da sessão. Campos a mais (como o `status` e o `atualizado` do formato antigo) são ignorados.
+O hook cria o arquivo no `SessionStart` e não o regrava depois, nem na retomada; a data de criação do arquivo é a data de início da sessão. Na sessão nova do Codex aberta pelo painel, o arquivo tem também `lancamento`, o GUID do lançamento pendente, usado só para comparar com o `demandas.json`. Campos a mais (como o `status` e o `atualizado` do formato antigo) são ignorados.
 
 ### 3. hook.mjs (roda no container)
 
@@ -162,9 +162,9 @@ Regras obrigatórias: nunca escrever na saída padrão (em `SessionStart` e `Use
 
 ### 4. abrir.sh (roda no container, chamado por docker exec)
 
-Recebe só parâmetros validados, sem shell intermediário: `--agente`, `--repo` ou `--caminho` (caminho no container em Base64), `--sessao` e `--modo` (`novo` ou `retomar`).
+Recebe só parâmetros validados, sem shell intermediário: `--agente`, `--repo` ou `--caminho` (caminho no container em Base64), `--sessao` (GUID, sempre obrigatório) e `--modo` (`novo` ou `retomar`).
 
-No Claude, o painel gera o GUID da sessão antes de abrir. No Codex, o ID só aparece no hook `SessionStart`: o painel registra um lançamento pendente e vincula a sessão quando ela surge na pasta de status.
+No Claude, o painel gera o GUID da sessão antes de abrir. No Codex, o ID só aparece no hook `SessionStart`: o painel registra um lançamento pendente e passa o GUID dele em `--sessao`; o hook o grava no arquivo de status, e o painel vincula a sessão por ele.
 
 ## Interface
 

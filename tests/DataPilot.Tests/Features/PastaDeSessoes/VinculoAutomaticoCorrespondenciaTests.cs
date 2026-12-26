@@ -14,7 +14,7 @@ public class VinculoAutomaticoCorrespondenciaTests
 
     private static Demanda D(string id, bool arquivada, params LancamentoPendente[] l) => ApoioVinculoAutomatico.Demanda(id, arquivada, l);
     private static LancamentoPendente L(string id, DateTimeOffset criado, string? rotulo = null, Agente agente = Agente.Codex) => ApoioVinculoAutomatico.Lanc(id, criado, rotulo, agente);
-    private static Sessao S(string id, DateTimeOffset criado, string cwd = "/workspace/Faturamento", Agente agente = Agente.Codex) => ApoioVinculoAutomatico.Codex(id, criado, cwd, agente);
+    private static Sessao S(string id, DateTimeOffset criado, string? lancamento = L1, string cwd = "/workspace/Faturamento", Agente agente = Agente.Codex) => ApoioVinculoAutomatico.Codex(id, criado, lancamento, cwd, agente);
 
     private const string L1 = ApoioVinculoAutomatico.L1;
     private const string L2 = ApoioVinculoAutomatico.L2;
@@ -22,7 +22,7 @@ public class VinculoAutomaticoCorrespondenciaTests
     private const string S2 = ApoioVinculoAutomatico.S2;
 
     [Fact]
-    public void Sessao_criada_depois_do_lancamento_e_vinculada_com_demanda_repositorio_e_lancamento()
+    public void Sessao_com_o_id_do_lancamento_e_vinculada_com_demanda_repositorio_e_rotulo()
     {
         var v = Assert.Single(VinculoAutomatico.Calcular([D("CHG-142", false, L(L1, B, "ajuste"))], [S(S1, B.AddMinutes(5))], Agora));
         Assert.Equal(S1, v.Pedido.SessionId);
@@ -33,25 +33,19 @@ public class VinculoAutomaticoCorrespondenciaTests
         Assert.Equal("ajuste", v.Lancamento.Rotulo);
     }
 
-    [Fact]
-    public void Criada_no_mesmo_instante_do_lancamento_corresponde() => Assert.Single(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B)], Agora));
+    [Theory]
+    [InlineData(null)]
+    [InlineData(L2)]
+    public void Sessao_sem_lancamento_ou_de_outro_lancamento_nao_corresponde(string? lancamento) => Assert.Empty(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddMinutes(1), lancamento)], Agora));
 
     [Fact]
-    public void Sessao_criada_antes_do_lancamento_nao_corresponde() => Assert.Empty(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddSeconds(-1))], Agora));
+    public void Id_do_lancamento_nao_diferencia_maiusculas() => Assert.Single(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddMinutes(1), L1.ToUpperInvariant())], Agora));
+
+    [Fact]
+    public void Pasta_e_data_da_sessao_nao_participam_da_escolha() => Assert.Single(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddMinutes(-1), cwd: "/workspace/Estoque")], Agora));
 
     [Fact]
     public void Agente_diferente_do_lancamento_nao_corresponde() => Assert.Empty(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddMinutes(1), agente: Agente.Claude)], Agora));
-
-    [Theory]
-    [InlineData("/workspace/Estoque")]
-    [InlineData("")]
-    [InlineData("/workspace/Faturamento2")]
-    public void Pasta_diferente_do_repositorio_nao_corresponde(string cwd) => Assert.Empty(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddMinutes(1), cwd)], Agora));
-
-    [Theory]
-    [InlineData("/Workspace/FATURAMENTO")]
-    [InlineData("/workspace/Faturamento/")]
-    public void Pasta_igual_ao_repositorio_corresponde_sem_diferenciar_maiusculas(string cwd) => Assert.Single(VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddMinutes(1), cwd)], Agora));
 
     [Fact]
     public void Sessao_ja_registrada_nao_e_vinculada_de_novo()
@@ -79,51 +73,20 @@ public class VinculoAutomaticoCorrespondenciaTests
     public void Sem_lancamentos_nada_e_vinculado() => Assert.Empty(VinculoAutomatico.Calcular([D("A", false)], [S(S1, B.AddMinutes(1))], Agora));
 
     [Fact]
-    public void Entre_varios_lancamentos_vale_o_mais_recente_anterior_a_sessao()
+    public void Mesmo_repositorio_em_dois_trabalhos_cada_sessao_vai_para_o_trabalho_em_que_foi_aberta()
     {
-        // Lançamento abandonado das 10:00 em A; clique das 10:30 em B; sessão criada às 10:35.
-        var demandas = new[] { D("A", false, L(L1, B)), D("B", false, L(L2, B.AddMinutes(30))) };
-        var v = Assert.Single(VinculoAutomatico.Calcular(demandas, [S(S1, B.AddMinutes(35))], Agora));
-        Assert.Equal("B", v.DemandaId);
-        Assert.Equal(L2, v.Lancamento.Id);
+        // Abertas em A e depois em B; a primeira mensagem é enviada em A.
+        var demandas = new[] { D("A", false, L(L1, B)), D("B", false, L(L2, B.AddMinutes(5))) };
+        var r = VinculoAutomatico.Calcular(demandas, [S(S1, B.AddMinutes(6), L1), S(S2, B.AddMinutes(7), L2)], Agora);
+        Assert.Equal([("A", S1), ("B", S2)], r.Select(v => (v.DemandaId, v.Pedido.SessionId)));
     }
 
     [Fact]
-    public void Lancamento_posterior_a_sessao_nao_e_considerado()
+    public void Cada_lancamento_vincula_uma_unica_sessao_a_mais_antiga()
     {
-        var demandas = new[] { D("A", false, L(L1, B)), D("B", false, L(L2, B.AddMinutes(30))) };
-        var v = Assert.Single(VinculoAutomatico.Calcular(demandas, [S(S1, B.AddMinutes(10))], Agora));
-        Assert.Equal("A", v.DemandaId);
-    }
-
-    [Fact]
-    public void Cada_lancamento_vincula_uma_unica_sessao()
-    {
-        var r = VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddMinutes(1)), S(S2, B.AddMinutes(2))], Agora);
+        var r = VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S2, B.AddMinutes(2)), S(S1, B.AddMinutes(1))], Agora);
         var v = Assert.Single(r);
         Assert.Equal(S1, v.Pedido.SessionId);
-    }
-
-    [Fact]
-    public void Dois_lancamentos_no_mesmo_card_vinculam_duas_sessoes_da_mais_antiga_para_a_mais_nova()
-    {
-        var demandas = new[] { D("A", false, L(L1, B), L(L2, B.AddMinutes(10))) };
-        // Entrada fora de ordem: o painel trata da mais antiga para a mais nova.
-        var r = VinculoAutomatico.Calcular(demandas, [S(S2, B.AddMinutes(20)), S(S1, B.AddMinutes(12))], Agora);
-        Assert.Equal(2, r.Count);
-        Assert.Equal(S1, r[0].Pedido.SessionId);
-        Assert.Equal(L2, r[0].Lancamento.Id);
-        Assert.Equal(S2, r[1].Pedido.SessionId);
-        Assert.Equal(L1, r[1].Lancamento.Id);
-        Assert.All(r, x => Assert.Equal("A", x.DemandaId));
-    }
-
-    [Fact]
-    public void Sessao_antiga_na_mesma_pasta_nao_captura_o_lancamento_de_uma_sessao_nova()
-    {
-        // S1 existia antes do clique; S2 nasceu depois.
-        var r = VinculoAutomatico.Calcular([D("A", false, L(L1, B))], [S(S1, B.AddMinutes(-30)), S(S2, B.AddMinutes(5))], Agora);
-        Assert.Equal(S2, Assert.Single(r).Pedido.SessionId);
     }
 
     [Fact]

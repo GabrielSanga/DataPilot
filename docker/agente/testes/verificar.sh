@@ -12,6 +12,7 @@ hook=$pasta_scripts/hook.mjs
 id=0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10
 total=0
 falhas=0
+unset DATAPILOT_LANCAMENTO
 base=$(mktemp -d) || exit 1
 trap 'rm -rf "$base"' EXIT
 
@@ -101,6 +102,17 @@ conferir 'destino impossivel de gravar: nada a mais na pasta' test "$(contar "$p
 pasta=$(nova_pasta)
 rodar_hook "$pasta" "$(evento SessionStart)" codex
 conferir 'agente codex' test "$(campo "$pasta" agente)" = codex
+conferir 'sem lancamento: exatamente os tres campos' test "$(campo "$pasta" '*')" = 'agente,session_id,cwd'
+lancamento=aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa
+pasta=$(nova_pasta)
+DATAPILOT_LANCAMENTO=$lancamento rodar_hook "$pasta" "$(evento SessionStart)" codex
+silencio 'SessionStart com lancamento'
+conferir 'lancamento gravado' test "$(campo "$pasta" '*') $(campo "$pasta" lancamento)" = "agente,session_id,cwd,lancamento $lancamento"
+for valor in '' abc "$lancamento;x" $'a\nb'; do
+    pasta=$(nova_pasta)
+    DATAPILOT_LANCAMENTO=$valor rodar_hook "$pasta" "$(evento SessionStart)" codex
+    conferir "lancamento invalido '$valor': sessao gravada sem ele" test "$(campo "$pasta" '*')" = 'agente,session_id,cwd'
+done
 pasta=$(nova_pasta)
 rodar_hook "$pasta" "$(evento SessionStart)" outro
 silencio 'agente desconhecido'
@@ -157,6 +169,7 @@ primeira=1
 [ -n "$primeira" ] && [ -n "$FAKE_ATRASO" ] && sleep "$FAKE_ATRASO"
 echo "$*" >>"$FAKE_LOG"
 echo "$PWD $(id -u)" >"$FAKE_LOG.info"
+echo "$DATAPILOT_LANCAMENTO" >"$FAKE_LOG.lancamento"
 [ -n "$primeira" ] && exit "${FAKE_CODIGO:-0}"
 exit "${FAKE_CODIGO2:-0}"
 EOF
@@ -187,30 +200,31 @@ recusa() {
 
 grupo 'abrir: validacao do repositorio'
 for repo in .. . ... 'a b' 'a;b' 'a&b' 'a|b' 'a\b' a/b ../etc $'a\n' 'Produção' ''; do
-    recusa "--repo '$repo'" 2 --agente codex --repo "$repo" --modo novo
+    recusa "--repo '$repo'" 2 --agente codex --repo "$repo" --sessao "$id" --modo novo
 done
-recusa 'sem --repo' 2 --agente codex --modo novo
-recusa 'argumento solto' 2 --agente codex --repo a b --modo novo
-recusa 'parametro desconhecido' 2 --agente codex --repo a --caminho x
-recusa 'parametro sem valor' 2 --agente codex --repo
+recusa 'sem --repo' 2 --agente codex --sessao "$id" --modo novo
+recusa 'argumento solto' 2 --agente codex --repo a b --sessao "$id" --modo novo
+recusa 'parametro desconhecido' 2 --agente codex --repo a --sessao "$id" --outro x
+recusa 'parametro sem valor' 2 --agente codex --repo a --sessao "$id" --modo
 
 grupo 'abrir: validacao do caminho'
 b64() { printf '%s' "$1" | base64 -w0; }
 for caminho in workspace/x / /home/node /workspacex /openspec /openspec/ERPx /workspace/ /workspace//x \
     /workspace/../etc /workspace/./x /openspec/ERP/.. $'/workspace/a\nb'; do
-    recusa "--caminho '$caminho'" 2 --agente codex --caminho "$(b64 "$caminho")" --modo novo
+    recusa "--caminho '$caminho'" 2 --agente codex --caminho "$(b64 "$caminho")" --sessao "$id" --modo novo
 done
-recusa '--caminho fora de Base64' 2 --agente codex --caminho 'nao-e-base64!' --modo novo
-recusa '--repo e --caminho juntos' 2 --agente codex --repo Faturamento --caminho "$(b64 /workspace/x)" --modo novo
-recusa '--caminho inexistente' 3 --agente codex --caminho "$(b64 /openspec/ERP/painel-verificar-inexistente)" --modo novo
+recusa '--caminho fora de Base64' 2 --agente codex --caminho 'nao-e-base64!' --sessao "$id" --modo novo
+recusa '--repo e --caminho juntos' 2 --agente codex --repo Faturamento --caminho "$(b64 /workspace/x)" --sessao "$id" --modo novo
+recusa '--caminho inexistente' 3 --agente codex --caminho "$(b64 /openspec/ERP/painel-verificar-inexistente)" --sessao "$id" --modo novo
 
 grupo 'abrir: validacao da sessao'
-for sessao in ------------------------------------ zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz \
+for sessao in '' ------------------------------------ zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz \
     0b6f1c2e5-d1a-4c8e-9f3a-2b7d4e6a8c10 0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c1; do
-    recusa "--sessao $sessao" 2 --agente claude --repo Faturamento --sessao "$sessao" --modo retomar
+    recusa "--sessao '$sessao'" 2 --agente claude --repo Faturamento --sessao "$sessao" --modo retomar
 done
 recusa 'claude novo sem --sessao' 2 --agente claude --repo Faturamento --modo novo
 recusa 'claude retomar sem --sessao' 2 --agente claude --repo Faturamento --modo retomar
+recusa 'codex novo sem --sessao' 2 --agente codex --repo Faturamento --modo novo
 recusa 'codex retomar sem --sessao' 2 --agente codex --repo Faturamento --modo retomar
 
 grupo 'abrir: validacao do agente e do modo'
@@ -221,7 +235,7 @@ recusa 'modo desconhecido' 2 --agente claude --repo Faturamento --sessao "$id" -
 recusa 'sem parametros' 2
 
 grupo 'abrir: repositorio inexistente'
-recusa 'repositorio inexistente' 3 --agente codex --repo painel-verificar-inexistente --modo novo
+recusa 'repositorio inexistente' 3 --agente codex --repo painel-verificar-inexistente --sessao "$id" --modo novo
 conferir 'repositorio inexistente: mensagem' grep -q 'nao encontrado' <<<"$saida"
 
 # A raiz e fixa no abrir.sh, entao os casos abaixo usam uma pasta existente em /workspace.
@@ -239,21 +253,23 @@ if [[ -z $repo ]]; then
 else
     # PATH so com o que o abrir.sh usa antes de procurar o agente.
     mkdir "$base/sem-agentes" && ln -s "$(command -v realpath)" "$base/sem-agentes/"
-    PATH=$base/sem-agentes "$abrir" --agente codex --repo "$repo" --modo novo >/dev/null 2>&1 </dev/null
+    PATH=$base/sem-agentes "$abrir" --agente codex --repo "$repo" --sessao "$id" --modo novo >/dev/null 2>&1 </dev/null
     conferir 'agente ausente: codigo 4' test $? -eq 4
 
     rodar_abrir --agente claude --repo "$repo" --sessao "$id" --modo novo
     conferir 'claude novo: --session-id' test "$chamadas" = "--session-id $id"
     conferir 'claude novo: pasta do repositorio e usuario sem privilegios' \
         test "$(cat "$FAKE_LOG.info")" = "/workspace/$repo $(id -u)" -a "$(id -u)" -ne 0
+    conferir 'claude novo: sem lancamento' test -z "$(cat "$FAKE_LOG.lancamento")"
     for local in "/workspace/$repo" /workspace /openspec/ERP; do
-        rodar_abrir --agente codex --caminho "$(b64 "$local")" --modo novo
+        rodar_abrir --agente codex --caminho "$(b64 "$local")" --sessao "$id" --modo novo
         conferir "--caminho $local: agente iniciado na pasta" test "$codigo $(cat "$FAKE_LOG.info" 2>/dev/null)" = "0 $local $(id -u)"
     done
-    rodar_abrir --agente codex --repo "$repo" --modo novo
-    conferir 'codex novo: iniciado sem argumentos' test "$codigo,$chamadas" = 0,
+    rodar_abrir --agente codex --repo "$repo" --sessao "$id" --modo novo
+    conferir 'codex novo: sem o processo compartilhado' test "$codigo,$chamadas" = 0,--no-daemon
+    conferir 'codex novo: lancamento entregue ao hook' test "$(cat "$FAKE_LOG.lancamento")" = "$id"
     rodar_abrir --agente codex --repo "$repo" --sessao "$id" --modo retomar
-    conferir 'codex retomar: resume' test "$chamadas" = "resume $id"
+    conferir 'codex retomar: resume, sem lancamento' test "$chamadas,$(cat "$FAKE_LOG.lancamento")" = "resume $id,"
 
     export FAKE_CODIGO=0 FAKE_CODIGO2=0 FAKE_ATRASO=
     rodar_abrir --agente claude --repo "$repo" --sessao "$id" --modo retomar

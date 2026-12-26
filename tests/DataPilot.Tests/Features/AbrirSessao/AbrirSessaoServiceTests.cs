@@ -48,7 +48,7 @@ public class AbrirSessaoServiceTests
         var repo = dados.Carregar().Demandas.Single().Repositorios.Single();
         Assert.Empty(repo.Sessoes);
         Assert.Equal(new LancamentoPendente(IdFixo, Agente.Codex, Fabrica.Agora, "ajuste"), Assert.Single(repo.Lancamentos));
-        Assert.DoesNotContain("--sessao", Assert.Single(disparador.Comandos).Argumentos);
+        Assert.Equal(["--sessao", IdFixo, "--modo", "novo"], Assert.Single(disparador.Comandos).Argumentos.TakeLast(4));
     }
 
     [Fact]

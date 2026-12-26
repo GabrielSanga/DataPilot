@@ -146,15 +146,15 @@ Aberto do card de um repositório, o diálogo de nova sessão SHALL pedir só o 
 - **THEN** o diálogo continua aberto, com a pasta que já estava no campo
 
 ### Requirement: Composição do comando no container
-O painel SHALL iniciar, num terminal do painel, o `docker` com os argumentos, nesta ordem e cada um separado: `exec`, `--interactive`, `--tty`, `datapilot-agente`, `/opt/painel/abrir.sh`, `--agente`, o agente, `--repo` e a pasta (ou, para um repositório cadastrado por caminho completo, `--caminho` e o caminho no container em Base64), `--sessao` e o identificador quando houver, `--modo` e o modo. Nenhum shell SHALL intermediar a chamada.
+O painel SHALL iniciar, num terminal do painel, o `docker` com os argumentos, nesta ordem e cada um separado: `exec`, `--interactive`, `--tty`, `datapilot-agente`, `/opt/painel/abrir.sh`, `--agente`, o agente, `--repo` e a pasta (ou, para um repositório cadastrado por caminho completo, `--caminho` e o caminho no container em Base64), `--sessao` e o identificador, `--modo` e o modo. O identificador SHALL ser o da sessão, exceto na sessão nova do Codex, em que SHALL ser o do lançamento pendente. Nenhum shell SHALL intermediar a chamada.
 
 #### Scenario: Nova sessão do Claude no container
 - **WHEN** o painel abre a sessão nova `0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10` do Claude em `Faturamento`
 - **THEN** o comando é `docker` seguido de `exec`, `--interactive`, `--tty`, `datapilot-agente`, `/opt/painel/abrir.sh`, `--agente`, `claude`, `--repo`, `Faturamento`, `--sessao`, `0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10`, `--modo`, `novo`
 
 #### Scenario: Nova sessão do Codex no container
-- **WHEN** o painel abre uma sessão nova do Codex em `Faturamento` no container
-- **THEN** os argumentos terminam em `--agente`, `codex`, `--repo`, `Faturamento`, `--modo`, `novo`, sem `--sessao`
+- **WHEN** o painel abre uma sessão nova do Codex em `Faturamento` no container, com o lançamento pendente `aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa`
+- **THEN** os argumentos terminam em `--agente`, `codex`, `--repo`, `Faturamento`, `--sessao`, `aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa`, `--modo`, `novo`
 
 #### Scenario: Retomada do Claude no container
 - **WHEN** o painel retoma a sessão `0b6f1c2e-5d1a-4c8e-9f3a-2b7d4e6a8c10` do Claude em `Faturamento`

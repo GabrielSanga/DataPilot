@@ -33,11 +33,10 @@ public class ReabrirLancamentoTests
 
         Assert.True(abertura.ReabrirLancamento(L1).Ok);
 
-        var esperado = ComandoTerminal.Novo("CHG-142", "CHG-142", Repo(dados), Agente.Codex, null, "ajuste");
+        var esperado = ComandoTerminal.Novo("CHG-142", "CHG-142", Repo(dados), Agente.Codex, L1, "ajuste");
         var comando = Assert.Single(disparador.Comandos);
         Assert.Equal(esperado.Executavel, comando.Executavel);
         Assert.Equal(esperado.Argumentos, comando.Argumentos);
-        Assert.DoesNotContain("--sessao", comando.Argumentos);
         Assert.Equal(L1, comando.SessaoId);
     }
 
@@ -74,11 +73,11 @@ public class ReabrirLancamentoTests
         using var _1 = pasta;
         Assert.True(abertura.ReabrirLancamento(L1).Ok);
 
-        // Sessão criada depois da reabertura corresponde; uma criada entre o primeiro clique e a reabertura, não.
-        var antes = ApoioVinculoAutomatico.Codex(ApoioVinculoAutomatico.S2, Clique.AddMinutes(10));
+        // A reabertura mantém o id do lançamento; uma sessão aberta à mão na mesma pasta não o tem.
+        var aMao = ApoioVinculoAutomatico.Codex(ApoioVinculoAutomatico.S2, Depois, lancamento: null);
         var nova = ApoioVinculoAutomatico.Codex(ApoioVinculoAutomatico.S1, Depois.AddMinutes(1));
         relogio.Agora = Depois.AddMinutes(2);
-        Assert.Single(VinculoAutomatico.Aplicar(dados, dados.Carregar(), [antes, nova], relogio));
+        Assert.Single(VinculoAutomatico.Aplicar(dados, dados.Carregar(), [aMao, nova], relogio));
 
         var sessao = Assert.Single(Repo(dados).Sessoes);
         Assert.Equal(ApoioVinculoAutomatico.S1, sessao.SessionId);

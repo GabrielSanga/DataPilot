@@ -9,7 +9,7 @@
 #   --agente   claude ou codex
 #   --repo     pasta direta de /workspace
 #   --caminho  no lugar de --repo: caminho completo no container, em Base64
-#   --sessao   GUID da sessao; dispensado so no codex novo
+#   --sessao   GUID da sessao; no codex novo, o do lancamento pendente do painel
 #   --modo     novo (padrao) ou retomar
 #
 # Codigos de saida (nos demais casos, o codigo e o do agente):
@@ -66,12 +66,7 @@ validar_agente_e_modo() {
 }
 
 validar_sessao() {
-  if [[ -z "${sessao}" ]]; then
-    # So o Codex novo cria o proprio identificador.
-    if [[ "${agente}-${modo}" != 'codex-novo' ]]; then
-      recusar "${PARAMETRO_INVALIDO}" 'Parametro --sessao obrigatorio para esta combinacao de agente e modo.'
-    fi
-  elif [[ ! "${sessao}" =~ ${FORMATO_GUID} ]]; then
+  if [[ ! "${sessao}" =~ ${FORMATO_GUID} ]]; then
     recusar "${PARAMETRO_INVALIDO}" 'Parametro --sessao invalido: use um GUID no formato 00000000-0000-0000-0000-000000000000.'
   fi
 }
@@ -132,6 +127,13 @@ retomar_claude() {
   exit "${codigo}"
 }
 
+# O Codex cria o proprio ID. O GUID do lancamento vai para o hook, que o grava para o painel vincular a sessao.
+# Com --no-daemon, o hook recebe as variaveis deste terminal, e nao as de outra sessao.
+iniciar_codex() {
+  export DATAPILOT_LANCAMENTO="${sessao}"
+  exec codex --no-daemon
+}
+
 # "exec" entrega o terminal e os sinais ao agente.
 iniciar_agente() {
   if ! command -v "${agente}" >/dev/null; then
@@ -141,7 +143,7 @@ iniciar_agente() {
   case "${agente}-${modo}" in
     claude-novo) exec claude --session-id "${sessao}" ;;
     claude-retomar) retomar_claude ;;
-    codex-novo) exec codex ;;
+    codex-novo) iniciar_codex ;;
     codex-retomar) exec codex resume "${sessao}" ;;
   esac
 }

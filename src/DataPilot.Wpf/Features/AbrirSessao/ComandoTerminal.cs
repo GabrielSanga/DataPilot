@@ -18,20 +18,14 @@ public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argume
     // Juntar com espaço só é seguro porque nenhum argumento tem espaço nem aspas.
     public string LinhaDeComando => string.Join(' ', [Executavel, .. Argumentos]);
 
-    public static ComandoTerminal Novo(string demandaId, string? tituloDemanda, RepositorioCadastrado repo, Agente agente, string? sessionId, string? rotulo)
-    {
-        // O Claude usa o identificador escolhido pelo painel; o Codex cria o dele.
-        if (agente == Agente.Claude && sessionId is null) throw new ArgumentException("A sessão nova do Claude precisa de um identificador.");
-        if (agente == Agente.Codex && sessionId is not null) throw new ArgumentException("A sessão nova do Codex não recebe identificador.");
-
-        return Montar(demandaId, tituloDemanda, agente, repo.Pasta, sessionId, ModoNovo, rotulo);
-    }
+    // O id é o da sessão no Claude e o do lançamento pendente no Codex, que cria o próprio identificador.
+    public static ComandoTerminal Novo(string demandaId, string? tituloDemanda, RepositorioCadastrado repo, Agente agente, string id, string? rotulo) => Montar(demandaId, tituloDemanda, agente, repo.Pasta, id, ModoNovo, rotulo);
 
     public static ComandoTerminal Retomar(SessaoRegistrada sessao) => Montar(sessao.DemandaId, sessao.DemandaTitulo, sessao.Agente, sessao.Pasta, sessao.SessionId, ModoRetomar, sessao.Rotulo);
 
     public static string ComporTitulo(Agente agente, string? rotulo) => rotulo is null ? Agentes.Nome(agente) : $"{Agentes.Nome(agente)} - {rotulo}";
 
-    private static ComandoTerminal Montar(string demandaId, string? tituloDemanda, Agente agente, string pasta, string? sessionId, string modo, string? rotulo)
+    private static ComandoTerminal Montar(string demandaId, string? tituloDemanda, Agente agente, string pasta, string sessionId, string modo, string? rotulo)
     {
         ValidarAgente(agente);
         ValidarTrabalho(demandaId, tituloDemanda);
@@ -53,19 +47,18 @@ public sealed record ComandoTerminal(string Titulo, IReadOnlyList<string> Argume
         if (exigeTitulo && !ValidadorEntrada.TituloValido(titulo)) throw new ArgumentException("Título do trabalho inválido.");
     }
 
-    private static void ValidarSessao(string pasta, string? sessionId, string? rotulo)
+    private static void ValidarSessao(string pasta, string sessionId, string? rotulo)
     {
         if (!ValidadorEntrada.RepositorioValido(pasta)) throw new ArgumentException(ValidadorEntrada.MensagemRepositorio);
-        if (sessionId is not null && !ValidadorEntrada.IdentificadorValido(sessionId)) throw new ArgumentException("Identificador de sessão inválido.");
+        if (!ValidadorEntrada.IdentificadorValido(sessionId)) throw new ArgumentException("Identificador de sessão inválido.");
         if (rotulo is not null && !ValidadorEntrada.RotuloValido(rotulo)) throw new ArgumentException(ValidadorEntrada.MensagemRotulo);
     }
 
-    private static IReadOnlyList<string> MontarArgumentos(Agente agente, string pasta, string? sessionId, string modo)
+    private static IReadOnlyList<string> MontarArgumentos(Agente agente, string pasta, string sessionId, string modo)
     {
         string[] entrarNoContainer = ["exec", "--interactive", "--tty", Constantes.ContainerAgente];
-        string[] sessao = sessionId is null ? [] : ["--sessao", sessionId];
 
-        return [.. entrarNoContainer, ScriptAbrirContainer, "--agente", Agentes.NoArquivo(agente), .. ArgumentosDoRepositorio(pasta), .. sessao, "--modo", modo];
+        return [.. entrarNoContainer, ScriptAbrirContainer, "--agente", Agentes.NoArquivo(agente), .. ArgumentosDoRepositorio(pasta), "--sessao", sessionId, "--modo", modo];
     }
 
     private static string[] ArgumentosDoRepositorio(string pasta)

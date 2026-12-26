@@ -201,19 +201,16 @@ O comando é montado só com dados do arquivo de dados ou da escolha na tela, nu
 
 ### Vínculo automático do Codex
 
-O Codex cria o identificador da sessão depois de aberto, então o painel não o conhece ao abrir a aba. Em **Nova sessão** com o Codex, o painel grava no repositório do card um **lançamento pendente** (agente, rótulo e data) em `demandas.json`, antes de abrir o terminal; se o terminal não abrir, o lançamento é desfeito. "Nova sessão" do Claude e **Retomar** não geram lançamento.
+O Codex não aceita um identificador de sessão escolhido por quem o abre: cria o próprio, então o painel não o conhece ao abrir a aba. Em **Nova sessão** com o Codex, o painel grava no repositório do card um **lançamento pendente** (agente, rótulo e data) em `demandas.json`, antes de abrir o terminal; se o terminal não abrir, o lançamento é desfeito. O identificador do lançamento vai no `--sessao` do `abrir.sh`, que o entrega ao hook pela variável `DATAPILOT_LANCAMENTO`. "Nova sessão" do Claude e **Retomar** não geram lançamento.
 
-O Codex só dispara o `SessionStart`, e o hook só cria o arquivo de status, ao receber a primeira mensagem. Quando surge uma sessão do Codex ainda não registrada, com identificador GUID, cuja pasta de trabalho termina no nome do repositório (sem diferenciar maiúsculas) e cujo arquivo `<id>.json` foi criado na data do lançamento ou depois, o painel a registra naquele trabalho e repositório, com o rótulo do lançamento e `vinculadaEm`, sem outra ação. A data de criação é lida do sistema de arquivos; o hook cria o arquivo uma vez só e não o regrava, nem na retomada (verificado em `docker/agente/testes/verificar.sh`). A aba aberta pelo lançamento passa a ser a da sessão no mesmo instante, então a linha continua verde e **Retomar** mostra essa aba. Sessões excluídas nunca são vinculadas.
+O Codex só dispara o `SessionStart`, e o hook só cria o arquivo de status, ao receber a primeira mensagem, com o identificador do lançamento no campo `lancamento`. Quando surge uma sessão do Codex ainda não registrada com o identificador de um lançamento pendente, o painel a registra naquele trabalho e repositório, com o rótulo do lançamento e `vinculadaEm`, sem outra ação. O `abrir.sh` abre o Codex novo com `--no-daemon`: o processo compartilhado do Codex daria ao hook as variáveis da primeira sessão aberta. O hook cria o arquivo uma vez só e não o regrava, nem na retomada (verificado em `docker/agente/testes/verificar.sh`). A aba aberta pelo lançamento passa a ser a da sessão no mesmo instante, então a linha continua verde e **Retomar** mostra essa aba. Sessões excluídas nunca são vinculadas.
 
 Limites:
 
 - Cada lançamento vincula **uma** sessão e deixa de existir ao ser usado; por isso uma sessão excluída não volta sozinha.
 - Um lançamento não usado vale por **24 horas** (e é removido ao gravar outro no mesmo repositório). Trabalho arquivado ou repositório removido não vinculam.
-- Havendo vários lançamentos pendentes para a mesma pasta, vale o **mais recente** anterior à criação da sessão. Com o mesmo repositório em dois trabalhos e dois cliques sem mensagem entre eles, as sessões podem cair no trabalho trocado; exclua a sessão e abra outra, ou vincule à mão.
-- Uma sessão antiga do Codex na mesma pasta, criada antes do clique, continua em **Sessões**.
-- Uma sessão do Codex aberta à mão na mesma pasta, depois do clique e antes da sessão do painel, pode ocupar o lançamento; **Excluir** e o vínculo manual corrigem.
 - Continuam manuais: sessões abertas fora do painel, a criada por `/clear` no Claude e a segunda conversa no mesmo terminal do Codex.
-- Do arquivo de status só o identificador e o agente são gravados; o nome da pasta e a data de criação do arquivo apenas são comparados com o lançamento, nunca gravados nem usados em comandos.
+- Do arquivo de status só o identificador e o agente são gravados; o `lancamento` apenas é comparado com os lançamentos pendentes, nunca gravado a partir do arquivo nem usado em comandos.
 
 ### Sessão ainda sem mensagem (Etapa 4d)
 

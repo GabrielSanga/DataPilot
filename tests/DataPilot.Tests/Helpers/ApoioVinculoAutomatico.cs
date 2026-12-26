@@ -26,7 +26,7 @@ internal static class ApoioVinculoAutomatico
         return (dados, pasta);
     }
 
-    internal static Sessao Codex(string id, DateTimeOffset criado, string cwd = "/workspace/Faturamento", Agente agente = Agente.Codex) => new(agente, id, cwd, criado);
+    internal static Sessao Codex(string id, DateTimeOffset criado, string? lancamento = L1, string cwd = "/workspace/Faturamento", Agente agente = Agente.Codex) => new(agente, id, cwd, criado, lancamento);
 
     internal static Demanda Demanda(string id, bool arquivada, params LancamentoPendente[] lancamentos) => new(id, id, null, arquivada, [new RepositorioCadastrado("Faturamento", [], lancamentos)]);
 

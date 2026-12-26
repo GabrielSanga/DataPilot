@@ -25,7 +25,7 @@ public class ComandoTerminalDemandaTests
     [Fact]
     public void Novo_do_codex_em_trabalho_usa_agente_e_rotulo()
     {
-        var c = ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", new RepositorioCadastrado("Estoque", []), Agente.Codex, null, "teste");
+        var c = ComandoTerminal.Novo("CHG-142", "Ajuste NF-e", new RepositorioCadastrado("Estoque", []), Agente.Codex, Id, "teste");
         Assert.Equal("Codex - teste", c.Titulo);
     }
 

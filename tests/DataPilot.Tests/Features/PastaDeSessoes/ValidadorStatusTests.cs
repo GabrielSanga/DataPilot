@@ -70,6 +70,23 @@ public class ValidadorStatusTests
     public void CampoAdicional_Ignorado() => Assert.True(Ler(Fabrica.Json(extra: ",\"novo\":{\"a\":1}"), "s1", out _));
 
     [Fact]
+    public void Lancamento_LidoQuandoPresente()
+    {
+        Assert.True(Ler(Fabrica.Json(extra: $",\"lancamento\":\"{ApoioVinculoAutomatico.L1}\""), "s1", out var s));
+        Assert.Equal(ApoioVinculoAutomatico.L1, s!.LancamentoId);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(",\"lancamento\":\"abc\"")]
+    [InlineData(",\"lancamento\":7")]
+    public void LancamentoAusenteOuInvalido_SessaoLidaSemEle(string extra)
+    {
+        Assert.True(Ler(Fabrica.Json(extra: extra), "s1", out var s));
+        Assert.Null(s!.LancamentoId);
+    }
+
+    [Fact]
     public void JsonMuitoProfundo_Descartado()
     {
         var json = new string('[', 200) + new string(']', 200);
